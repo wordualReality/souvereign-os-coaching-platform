@@ -1,0 +1,128 @@
+{
+  "RETURN_ID": "ARCAVA-SEC-NEXT1646-ISOLATED-LOCAL-20261123-01",
+  "PACKET_ID": "ARCAVA-SEC-NEXT1646-FOUNDER-GRANT-20261124-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "CONTROLLER_RETURN": "ARCAVA-SEC-NEXT1646-FOUNDER-GRANT-20261124-01",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "LOCAL_ISOLATED_NEXT1646_PASS_OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE; ARC10-T050 LOCAL_PREPARATION_ONLY / NOT_FORMALLY_ADMITTED",
+  "GATE": "TEST_LOOPBACK_ONLY / ISOLATED_LOCAL_SECURITY / OWNER_QS_PENDING",
+  "MANDATE": "ISOLATED_LOCAL_NEXT_16_4_6_ONLY",
+  "SKILLS_USED": [
+    {
+      "skill": "implement",
+      "purpose": "Execute founder-admitted isolated Next 16.4.6 pin on a separate local worktree",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Reuse existing renderer/C19/ARCAVA08/Java public seams as the regression suite for the pin",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    }
+  ],
+  "ERGEBNIS": "Isolated local security worktree upgraded root Next from 16.4.3 to exact 16.4.6. Matching @next/env and @next/swc-* packages moved 16.4.3→16.4.6. npm ci and npm audit report 0 vulnerabilities (was 1 moderate on 16.4.3). Renderer, C19 workspace, ARCAVA08 and Java regressions PASS on Next 16.4.6. Product checkout feat/arc36p25-journey-service-integration remains at 4237738 with next 16.4.3. No remote push, merge, PR update or deployment.",
+  "BASE_SHA": "42377381e58ab6a6f7dd1fc06df67d39ed42c7da",
+  "TESTED_SOURCE_SHA": "94ce8a418390f6777a3e6f52f394b76e59880842",
+  "SOURCE_SHA": "94ce8a418390f6777a3e6f52f394b76e59880842",
+  "EVIDENCE_COMMIT_PARENT_SHA": "94ce8a418390f6777a3e6f52f394b76e59880842",
+  "EVIDENCE_HEAD": "Local evidence commit on sec/arcava-next1646-isolated-local, resolved after the evidence-only commit. Not pushed.",
+  "FULL_HEAD_AT_SOURCE": "94ce8a418390f6777a3e6f52f394b76e59880842",
+  "PRODUCT_CHECKOUT_HEAD": "42377381e58ab6a6f7dd1fc06df67d39ed42c7da",
+  "PRODUCT_CHECKOUT_NEXT": "16.4.3",
+  "REPO": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "sec/arcava-next1646-isolated-local",
+  "UPSTREAM": "NONE",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava-sec-next1646",
+  "GIT_DIR": "/Users/aydin/Documents/GitHub/souvereign-os-coaching-platform/.git/worktrees/Arcava-sec-next1646",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "PR": "12 UNCHANGED OPEN DRAFT at 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; this isolated branch is not on the PR",
+  "CHANGED_FILES": [
+    "package.json",
+    "package-lock.json"
+  ],
+  "SHA256": {
+    "package.json": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5"
+  },
+  "BLOB_SHA": {
+    "package.json": "b5f0077911b626616520164dc2ac73f40d092218",
+    "package-lock.json": "6c7d97476cf496b1b1c4731b6506b37ffb79d516"
+  },
+  "LOCKFILE_VERSION_MOVES": [
+    "next 16.4.3 -> 16.4.6",
+    "@next/env 16.4.3 -> 16.4.6",
+    "@next/swc-darwin-arm64 16.4.3 -> 16.4.6",
+    "@next/swc-darwin-x64 16.4.3 -> 16.4.6",
+    "@next/swc-linux-arm64-gnu 16.4.3 -> 16.4.6",
+    "@next/swc-linux-arm64-musl 16.4.3 -> 16.4.6",
+    "@next/swc-linux-x64-gnu 16.4.3 -> 16.4.6",
+    "@next/swc-linux-x64-musl 16.4.3 -> 16.4.6",
+    "@next/swc-win32-arm64-msvc 16.4.3 -> 16.4.6",
+    "@next/swc-win32-x64-msvc 16.4.3 -> 16.4.6"
+  ],
+  "PRESERVED_PRIOR_RECEIPTS": [
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-WORKSPACE-LOCAL-20261122-01/EXECUTOR_RETURN.json"
+  ],
+  "ACCEPTANCE": {
+    "pin": "PASS — root package.json and package-lock.json next are exactly 16.4.6; react 19.3.1 unchanged",
+    "npm_ci": "PASS — npm ci from the new lock, node_modules/next 16.4.6",
+    "npm_audit": "PASS — 0 vulnerabilities after the pin; 16.4.3 baseline had 1 moderate",
+    "renderer": "PASS — Next.js 16.4.6 four HTTP 200 routes, STOP_EXIT 143",
+    "c19": "PASS — arcava-c19-smoke w01/w02/w08/w09/w10 and prior a1–a7/r01–r03/r07 true",
+    "arcava08": "PASS — arcava-ui01-smoke result PASS",
+    "java": "PASS — JourneyKernel, CoachWorkspace W01–W07/W09, GoalDraft B1/B2/R04, Path/ARCAVA08, Producer, Atomicity, Authority",
+    "isolation": "PASS — product worktree HEAD 4237738, next 16.4.3, porcelain AGENTS.md only; this branch has no upstream and was not pushed"
+  },
+  "TESTS_CI": {
+    "source_binding": "Changed blobs at SOURCE_SHA 94ce8a4 matched the tested working-tree bytes.",
+    "github_ci": "NOT_RUN — remote push is out of grant. No PR #12 update.",
+    "maven_local": "NOT_RUN — Maven absent locally; Java coverage via javac -Xlint:all -Werror",
+    "commands": [
+      {
+        "command": "npm ci && npm audit",
+        "exit": 0,
+        "result": "0 vulnerabilities; next 16.4.6; audit metadata total=0"
+      },
+      {
+        "command": "javac -Xlint:all -Werror && java JourneyKernelTest, JourneyCoachWorkspaceTest, JourneyGoalDraftTest, JourneyPathTest, JourneyProducerTest, JournalAtomicityTest, AuthorityBoundaryTest",
+        "exit": 0,
+        "result": "ALL_JAVA_PASS including workspace W01–W09 and ARCAVA08 persisted_http"
+      },
+      {
+        "command": "apps/web/scripts/renderer-smoke.sh",
+        "exit": 0,
+        "result": "LOCK next=16.4.6 react=19.3.1; Next.js 16.4.6; four HTTP 200 routes; STOP_EXIT 143"
+      },
+      {
+        "command": "node apps/web/scripts/arcava-c19-smoke.mjs",
+        "exit": 0,
+        "result": "PASS on Next 16.4.6; draft cf035b0c-ffff-4014-9f28-1bfadcc7f328 revision 3; w01_list w02_search w08_dirty_switch w09_restart w10_workspace_ui true"
+      },
+      {
+        "command": "node apps/web/scripts/arcava-ui01-smoke.mjs",
+        "exit": 0,
+        "result": "ARCAVA08 regression PASS on Next 16.4.6"
+      }
+    ]
+  },
+  "GATE_RECORD": "ARCAVA_SEC_NEXT1646_ISOLATED_LOCAL_20261123_01 IMPLEMENTED_LOCAL_BY_EXECUTOR / NOT_INTEGRATED_TO_PRODUCT_BRANCH / OWNER_QS_PENDING",
+  "OPEN_GATES": [
+    "Product-branch adoption of 16.4.6 NOT_ADMITTED",
+    "T000 OPEN",
+    "G00 NOT_COMPLETE",
+    "T150 PARTIAL",
+    "T050 LOCAL_PREPARATION_ONLY / NOT_FORMALLY_ADMITTED",
+    "Q2 OPEN_UNVERIFIED",
+    "PIAC, Hosted, Security, Merge, Deployment and Release NOT_ADMITTED"
+  ],
+  "BLOCKER": "NONE for this isolated local pin. Integration into feat/arc36p25-journey-service-integration / PR #12 remains separately locked. No push was performed.",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "Perform one scoped Owner-QS of ARCAVA-SEC-NEXT1646-ISOLATED-LOCAL-20261123-01: confirm isolated worktree pin 16.4.6, product checkout still 16.4.3, tests, hashes, and no remote push. Do not adopt into the product branch unless a later grant says so.",
+  "RETURN_TO": "CROSS_LANE_CONTROLLER after security Owner-QS. No merge or release.",
+  "USER_ACTION": "NONE",
+  "CI": []
+}
