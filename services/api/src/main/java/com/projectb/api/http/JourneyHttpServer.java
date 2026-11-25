@@ -619,7 +619,11 @@ public final class JourneyHttpServer {
     data.put("review_state", state);
     data.put("review_label", "LOCAL TEST REVIEW, NOT PUBLISHING");
     C19LocalReview.Receipt current = journal.currentReview(actor, view.draftId());
-    if (current != null) data.put("review_receipt", receiptMap(current));
+    if (current != null
+        && current.revision() == view.revision()
+        && current.digest().equals(C19LocalReview.digest(view))) {
+      data.put("review_receipt", receiptMap(current));
+    }
   }
 
   private static Map<String, Object> receiptMap(C19LocalReview.Receipt receipt) {

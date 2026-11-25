@@ -81,7 +81,10 @@ export function C19GoalDraftFixture() {
   const [reuseTarget, setReuseTarget] = useState<DraftRow | null>(null);
   const [reuseTitle, setReuseTitle] = useState("");
   const [reuseKey, setReuseKey] = useState<string | null>(null);
+  const [reuseSubmitted, setReuseSubmitted] = useState(false);
+  const [reuseUncertain, setReuseUncertain] = useState(false);
   const dirty = snapshot(title, steps) !== persisted;
+  const reuseInFlight = reuseSubmitted;
 
   function clearPreview() {
     setPreview(null);
@@ -207,6 +210,14 @@ export function C19GoalDraftFixture() {
     }
   }
 
+  function clearReuseIntent() {
+    setReuseTarget(null);
+    setReuseTitle("");
+    setReuseKey(null);
+    setReuseSubmitted(false);
+    setReuseUncertain(false);
+  }
+
   function resetEditor() {
     setGoal("Build a calm two-source practice");
     setTitle("Calm practice draft");
@@ -216,9 +227,7 @@ export function C19GoalDraftFixture() {
     setReviewKey(null);
     setPersisted(snapshot("Calm practice draft", []));
     setPendingSwitch(null);
-    setReuseTarget(null);
-    setReuseTitle("");
-    setReuseKey(null);
+    clearReuseIntent();
     clearPreview();
   }
 
@@ -277,6 +286,11 @@ export function C19GoalDraftFixture() {
   async function load(draftId?: string) { await run("load", draftId ? { draft_id: draftId } : {}); }
 
   async function openDraft(draftId: string) {
+    if (reuseInFlight) {
+      setStatus("HTTP 409 REUSE_IN_FLIGHT");
+      setNotice("Finish or abandon the pending reuse before starting another.");
+      return;
+    }
     if (dirty) {
       setPendingSwitch(draftId);
       return;
@@ -285,6 +299,11 @@ export function C19GoalDraftFixture() {
   }
 
   function startNewDraft() {
+    if (reuseInFlight) {
+      setStatus("HTTP 409 REUSE_IN_FLIGHT");
+      setNotice("Finish or abandon the pending reuse before starting another.");
+      return;
+    }
     if (dirty) {
       setPendingSwitch("new");
       return;
@@ -293,6 +312,11 @@ export function C19GoalDraftFixture() {
   }
 
   function requestReuse(row: DraftRow) {
+    if (reuseInFlight) {
+      setStatus("HTTP 409 REUSE_IN_FLIGHT");
+      setNotice("Finish or abandon the pending reuse before starting another.");
+      return;
+    }
     if (dirty) {
       setStatus("HTTP 422 UNSAVED_CHANGES");
       setNotice("Save or discard edits before reusing a saved draft.");
@@ -300,30 +324,49 @@ export function C19GoalDraftFixture() {
     }
     setReuseTarget(row);
     setReuseTitle(row.title + " Kopie");
+    setReuseKey(null);
+    setReuseSubmitted(false);
+    setReuseUncertain(false);
     setNotice(null);
     setStatus(null);
   }
 
   function cancelReuse() {
-    setReuseTarget(null);
-    setReuseTitle("");
+    if (pending) return;
+    const abandonedUncertain = reuseUncertain;
+    clearReuseIntent();
+    if (abandonedUncertain) {
+      setNotice("Reuse request abandoned. If a copy was already created, it remains in the list.");
+      void listDrafts(undefined, true);
+    }
   }
 
   async function confirmReuse() {
     if (!reuseTarget) return;
-    if (dirty) {
+    if (!reuseSubmitted && dirty) {
       setStatus("HTTP 422 UNSAVED_CHANGES");
       setNotice("Save or discard edits before reusing a saved draft.");
       return;
     }
-    const nextTitle = reuseTitle.trim();
-    if (!nextTitle || nextTitle.length > 200) {
-      setStatus("HTTP 422 INVALID");
-      setNotice("Enter a valid title for the new draft.");
+    let nextTitle = reuseTitle.trim();
+    let key = reuseKey;
+    if (!reuseSubmitted) {
+      if (!nextTitle || nextTitle.length > 200) {
+        setStatus("HTTP 422 INVALID");
+        setNotice("Enter a valid title for the new draft.");
+        return;
+      }
+      key = crypto.randomUUID();
+      setReuseKey(key);
+      setReuseTitle(nextTitle);
+      setReuseSubmitted(true);
+    } else if (!key) {
       return;
+    } else {
+      nextTitle = reuseTitle;
     }
-    const key = reuseKey ?? crypto.randomUUID();
-    if (!reuseKey) setReuseKey(key);
+    const sourceId = reuseTarget.draft_id;
+    const expectedRevision = reuseTarget.revision;
     setPending(true);
     setStatus(null);
     setNotice(null);
@@ -334,8 +377,8 @@ export function C19GoalDraftFixture() {
         signal: AbortSignal.timeout(4000),
         body: JSON.stringify({
           action: "reuse",
-          draft_id: reuseTarget.draft_id,
-          expected_revision: reuseTarget.revision,
+          draft_id: sourceId,
+          expected_revision: expectedRevision,
           title: nextTitle,
           key,
         }),
@@ -352,19 +395,24 @@ export function C19GoalDraftFixture() {
         setSaveKey(null);
         setReviewKey(null);
         clearPreview();
-        setReuseTarget(null);
-        setReuseTitle("");
-        setReuseKey(null);
+        clearReuseIntent();
         setNotice(null);
         void listDrafts(undefined, true);
+      } else if (payload.error?.retryable || response.status === 503) {
+        setReuseUncertain(true);
+        setNotice("Reuse may already have created a copy. Confirm retries the same request. Cancel abandons it; check the list if a copy already exists.");
+        void listDrafts(undefined, true);
       } else {
-        setNotice(payload.error?.retryable
-          ? "Reuse is temporarily unavailable. The original draft was not changed."
-          : "This draft cannot be reused.");
+        setReuseKey(null);
+        setReuseSubmitted(false);
+        setReuseUncertain(false);
+        setNotice("This draft cannot be reused.");
       }
     } catch {
       setStatus("HTTP 0 FETCH_REJECTED");
-      setNotice("Reuse is temporarily unavailable. The original draft was not changed.");
+      setReuseUncertain(true);
+      setNotice("Reuse may already have created a copy. Confirm retries the same request. Cancel abandons it; check the list if a copy already exists.");
+      void listDrafts(undefined, true);
     } finally {
       setPending(false);
     }
@@ -392,20 +440,20 @@ export function C19GoalDraftFixture() {
           </p>
           <p>
             <button type="submit" disabled={listing}>Apply filters</button>
-            <button type="button" data-c19-new disabled={pending} onClick={startNewDraft}>New draft</button>
+            <button type="button" data-c19-new disabled={pending || reuseInFlight} onClick={startNewDraft}>New draft</button>
           </p>
         </form>
         <ul data-c19-drafts={String(rows.length)}>
           {rows.map(row => (
             <li key={row.draft_id} data-c19-row={row.draft_id} data-c19-row-state={row.review_state}>
-              <button type="button" disabled={pending} onClick={() => void openDraft(row.draft_id)}>
+              <button type="button" disabled={pending || reuseInFlight} onClick={() => void openDraft(row.draft_id)}>
                 Open {row.title}
               </button>
-              <button type="button" data-c19-preview-open={row.draft_id} disabled={pending}
+              <button type="button" data-c19-preview-open={row.draft_id} disabled={pending || reuseInFlight}
                 onClick={() => void openPreview(row.draft_id, row.revision)}>
                 Klientensicht prüfen
               </button>
-              <button type="button" data-c19-reuse-open={row.draft_id} disabled={pending}
+              <button type="button" data-c19-reuse-open={row.draft_id} disabled={pending || reuseInFlight}
                 onClick={() => requestReuse(row)}>
                 Als neuen Entwurf verwenden
               </button>
@@ -418,20 +466,29 @@ export function C19GoalDraftFixture() {
             onClick={() => void listDrafts(nextCursor)}>Next page</button></p>
         ) : null}
         {reuseTarget ? (
-          <div role="alertdialog" aria-label="Als neuen Entwurf verwenden" data-c19-reuse="true">
+          <form role="alertdialog" aria-label="Als neuen Entwurf verwenden" data-c19-reuse="true"
+            data-c19-reuse-submitted={reuseSubmitted ? "true" : "false"}
+            data-c19-reuse-uncertain={reuseUncertain ? "true" : "false"}
+            data-c19-reuse-key={reuseKey ?? ""}
+            onSubmit={event => { event.preventDefault(); void confirmReuse(); }}
+            onKeyDown={event => {
+              if (event.key === "Escape" && !pending) {
+                event.preventDefault();
+                cancelReuse();
+              }
+            }}>
             <p data-c19-reuse-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
             <p data-c19-reuse-source={reuseTarget.draft_id}>
               Source {reuseTarget.title} · revision {reuseTarget.revision}
             </p>
             <p>
               <label>New draft title <input data-c19-reuse-title value={reuseTitle} maxLength={200}
-                onChange={event => setReuseTitle(event.target.value)} /></label>
+                disabled={reuseSubmitted} onChange={event => setReuseTitle(event.target.value)} /></label>
             </p>
-            <button type="button" data-c19-reuse-confirm="true" disabled={pending}
-              onClick={() => void confirmReuse()}>Confirm reuse</button>
+            <button type="submit" data-c19-reuse-confirm="true" disabled={pending}>Confirm reuse</button>
             <button type="button" data-c19-reuse-cancel="true" disabled={pending}
               onClick={cancelReuse}>Cancel</button>
-          </div>
+          </form>
         ) : null}
         {pendingSwitch ? (
           <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true">
@@ -455,13 +512,13 @@ export function C19GoalDraftFixture() {
           onChange={event => { setTitle(event.target.value); setSaveKey(null); }} /></label>
       </p>
       <p>
-        <button type="button" disabled={pending} onClick={() => run("propose")}>Propose sourced outline</button>
-        <button type="button" disabled={pending || steps.length === 0} onClick={() => run("save")}>Save draft</button>
-        <button type="button" disabled={pending} onClick={() => void load()}>Reload saved draft</button>
-        <button type="button" disabled={pending || !draft?.draft_id}
+        <button type="button" disabled={pending || reuseInFlight} onClick={() => run("propose")}>Propose sourced outline</button>
+        <button type="button" disabled={pending || reuseInFlight || steps.length === 0} onClick={() => run("save")}>Save draft</button>
+        <button type="button" disabled={pending || reuseInFlight} onClick={() => void load()}>Reload saved draft</button>
+        <button type="button" disabled={pending || reuseInFlight || !draft?.draft_id}
           onClick={() => run("review")}>Confirm local review</button>
         <button type="button" data-c19-preview-editor="true"
-          disabled={pending || !draft?.draft_id || typeof draft.revision !== "number"}
+          disabled={pending || reuseInFlight || !draft?.draft_id || typeof draft.revision !== "number"}
           onClick={() => {
             if (!draft?.draft_id || typeof draft.revision !== "number") return;
             void openPreview(draft.draft_id, draft.revision);

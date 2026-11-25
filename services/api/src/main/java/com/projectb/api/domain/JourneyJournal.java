@@ -222,7 +222,7 @@ public final class JourneyJournal {
       throw new DomainException(ErrorCode.FORBIDDEN, "coach access required");
     String newTitle = requireReuseTitle(title);
     DraftView prior = kernel.peekReuse(actor, actor.tenantId(), sourceId, expectedRevision, newTitle, key);
-    if (prior != null) return prior;
+    if (prior != null) return ownedCurrentCopy(actor, prior);
     requireC19Owner(actor, sourceId);
     DraftView source = kernel.readDraft(actor, sourceId);
     if (!C19LocalReview.ORIGIN.equals(draftOrigins.get(sourceId)))
@@ -251,7 +251,12 @@ public final class JourneyJournal {
         + originField(C19LocalReview.ORIGIN) + "}");
     DraftView created = kernel.peekReuse(actor, actor.tenantId(), sourceId, expectedRevision, newTitle, key);
     if (created == null) throw new IOException("committed reuse was not visible");
-    return created;
+    return ownedCurrentCopy(actor, created);
+  }
+
+  private DraftView ownedCurrentCopy(Actor actor, DraftView identity) {
+    requireC19Owner(actor, identity.draftId());
+    return kernel.readDraft(actor, identity.draftId());
   }
 
   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
