@@ -100,6 +100,28 @@ public final class JourneyKernel {
     return remember(actor, key, fingerprint, draft.view());
   }
 
+  public synchronized DraftView peekReuse(Actor actor, String tenantId, UUID sourceId, long sourceRevision,
+                                          String title, String key) {
+    coach(actor, tenantId); required(title, "title");
+    return replay(actor, key, reuseFingerprint(actor, tenantId, sourceId, sourceRevision, title), DraftView.class);
+  }
+
+  public synchronized DraftView createReusedDraft(Actor actor, String tenantId, String title, String key,
+                                                  UUID draftId, UUID sourceId, long sourceRevision, List<Step> steps) {
+    coach(actor, tenantId); required(title, "title");
+    Objects.requireNonNull(steps);
+    if (steps.isEmpty()) throw fail(ErrorCode.INVALID, "at least one step required");
+    if (steps.stream().map(Step::stepId).distinct().count() != steps.size())
+      throw fail(ErrorCode.INVALID, "duplicate step identifier");
+    String fingerprint = reuseFingerprint(actor, tenantId, sourceId, sourceRevision, title);
+    DraftView prior = replay(actor, key, fingerprint, DraftView.class);
+    if (prior != null) return prior;
+    Draft draft = new Draft(tenantId, draftId == null ? UUID.randomUUID() : draftId, title);
+    draft.steps = List.copyOf(steps);
+    drafts.put(draft.id, draft);
+    return remember(actor, key, fingerprint, draft.view());
+  }
+
   public synchronized void validateUpdateDraft(Actor actor, String tenantId, UUID id, long expectedRevision,
                                                String title, List<Step> steps) {
     coach(actor, tenantId);
@@ -251,6 +273,10 @@ public final class JourneyKernel {
 
   private static String createFingerprint(Actor actor, String tenantId, String title) {
     return "create|" + tenantId + "|" + actor.subjectId + "|" + title;
+  }
+
+  private static String reuseFingerprint(Actor actor, String tenantId, UUID sourceId, long sourceRevision, String title) {
+    return "reuse|" + tenantId + "|" + actor.subjectId + "|" + sourceId + "|" + sourceRevision + "|" + title;
   }
 
   private static String publishFingerprint(String tenantId, UUID draftId, long expectedRevision) {

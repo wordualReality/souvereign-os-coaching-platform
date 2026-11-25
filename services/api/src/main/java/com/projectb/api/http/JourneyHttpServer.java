@@ -160,6 +160,12 @@ public final class JourneyHttpServer {
       send(exchange, 200, clientPreviewJson(actor, UUID.fromString(path[7]), exchange));
       return;
     }
+    if (path.length == 9 && "journeys".equals(path[5]) && "drafts".equals(path[6])
+        && "reuse".equals(path[8]) && "POST".equals(method)) {
+      requireCoach(actor);
+      send(exchange, 201, reuseDraft(actor, UUID.fromString(path[7]), body(exchange), idempotency(exchange)));
+      return;
+    }
     if (path.length == 7 && "journeys".equals(path[5]) && "draft-proposals".equals(path[6]) && "POST".equals(method)) {
       requireCoach(actor);
       send(exchange, 200, JsonMini.write(Map.of("data", propose(body(exchange)))));
@@ -540,6 +546,14 @@ public final class JourneyHttpServer {
     List<String> ids = new ArrayList<>();
     for (Object item : list) ids.add(JsonMini.text(item));
     return ids;
+  }
+
+  private String reuseDraft(Actor actor, UUID sourceId, Map<String, Object> body, String key) throws IOException {
+    if (!body.keySet().equals(Set.of("expected_revision", "title")))
+      throw new IllegalArgumentException("unknown reuse field");
+    DraftView view = journal.reuseDraft(actor, sourceId, JsonMini.integer(body.get("expected_revision")),
+        JsonMini.text(body.get("title")), key);
+    return draftDetailJson(actor, view);
   }
 
   private String clientPreviewJson(Actor actor, UUID draftId, HttpExchange exchange) {

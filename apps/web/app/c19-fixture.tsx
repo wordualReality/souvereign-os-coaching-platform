@@ -78,6 +78,9 @@ export function C19GoalDraftFixture() {
   const [pendingSwitch, setPendingSwitch] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
+  const [reuseTarget, setReuseTarget] = useState<DraftRow | null>(null);
+  const [reuseTitle, setReuseTitle] = useState("");
+  const [reuseKey, setReuseKey] = useState<string | null>(null);
   const dirty = snapshot(title, steps) !== persisted;
 
   function clearPreview() {
@@ -213,6 +216,9 @@ export function C19GoalDraftFixture() {
     setReviewKey(null);
     setPersisted(snapshot("Calm practice draft", []));
     setPendingSwitch(null);
+    setReuseTarget(null);
+    setReuseTitle("");
+    setReuseKey(null);
     clearPreview();
   }
 
@@ -286,6 +292,84 @@ export function C19GoalDraftFixture() {
     resetEditor();
   }
 
+  function requestReuse(row: DraftRow) {
+    if (dirty) {
+      setStatus("HTTP 422 UNSAVED_CHANGES");
+      setNotice("Save or discard edits before reusing a saved draft.");
+      return;
+    }
+    setReuseTarget(row);
+    setReuseTitle(row.title + " Kopie");
+    setNotice(null);
+    setStatus(null);
+  }
+
+  function cancelReuse() {
+    setReuseTarget(null);
+    setReuseTitle("");
+  }
+
+  async function confirmReuse() {
+    if (!reuseTarget) return;
+    if (dirty) {
+      setStatus("HTTP 422 UNSAVED_CHANGES");
+      setNotice("Save or discard edits before reusing a saved draft.");
+      return;
+    }
+    const nextTitle = reuseTitle.trim();
+    if (!nextTitle || nextTitle.length > 200) {
+      setStatus("HTTP 422 INVALID");
+      setNotice("Enter a valid title for the new draft.");
+      return;
+    }
+    const key = reuseKey ?? crypto.randomUUID();
+    if (!reuseKey) setReuseKey(key);
+    setPending(true);
+    setStatus(null);
+    setNotice(null);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(4000),
+        body: JSON.stringify({
+          action: "reuse",
+          draft_id: reuseTarget.draft_id,
+          expected_revision: reuseTarget.revision,
+          title: nextTitle,
+          key,
+        }),
+      });
+      const payload = await response.json();
+      setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
+      if (response.ok && payload.data?.draft_id) {
+        const nextSteps = payload.data.steps ?? [];
+        const nextSavedTitle = typeof payload.data.title === "string" ? payload.data.title : nextTitle;
+        setDraft(payload.data);
+        setTitle(nextSavedTitle);
+        setSteps(nextSteps);
+        setPersisted(snapshot(nextSavedTitle, nextSteps));
+        setSaveKey(null);
+        setReviewKey(null);
+        clearPreview();
+        setReuseTarget(null);
+        setReuseTitle("");
+        setReuseKey(null);
+        setNotice(null);
+        void listDrafts(undefined, true);
+      } else {
+        setNotice(payload.error?.retryable
+          ? "Reuse is temporarily unavailable. The original draft was not changed."
+          : "This draft cannot be reused.");
+      }
+    } catch {
+      setStatus("HTTP 0 FETCH_REJECTED");
+      setNotice("Reuse is temporarily unavailable. The original draft was not changed.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <section aria-label="C19 local goal draft fixture">
       <h2>TEST_ONLY goal to sourced draft</h2>
@@ -321,6 +405,10 @@ export function C19GoalDraftFixture() {
                 onClick={() => void openPreview(row.draft_id, row.revision)}>
                 Klientensicht prüfen
               </button>
+              <button type="button" data-c19-reuse-open={row.draft_id} disabled={pending}
+                onClick={() => requestReuse(row)}>
+                Als neuen Entwurf verwenden
+              </button>
               <span> revision {row.revision} · {row.step_count} steps · {row.review_state}</span>
             </li>
           ))}
@@ -328,6 +416,22 @@ export function C19GoalDraftFixture() {
         {nextCursor ? (
           <p><button type="button" data-c19-next disabled={listing}
             onClick={() => void listDrafts(nextCursor)}>Next page</button></p>
+        ) : null}
+        {reuseTarget ? (
+          <div role="alertdialog" aria-label="Als neuen Entwurf verwenden" data-c19-reuse="true">
+            <p data-c19-reuse-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
+            <p data-c19-reuse-source={reuseTarget.draft_id}>
+              Source {reuseTarget.title} · revision {reuseTarget.revision}
+            </p>
+            <p>
+              <label>New draft title <input data-c19-reuse-title value={reuseTitle} maxLength={200}
+                onChange={event => setReuseTitle(event.target.value)} /></label>
+            </p>
+            <button type="button" data-c19-reuse-confirm="true" disabled={pending}
+              onClick={() => void confirmReuse()}>Confirm reuse</button>
+            <button type="button" data-c19-reuse-cancel="true" disabled={pending}
+              onClick={cancelReuse}>Cancel</button>
+          </div>
         ) : null}
         {pendingSwitch ? (
           <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true">

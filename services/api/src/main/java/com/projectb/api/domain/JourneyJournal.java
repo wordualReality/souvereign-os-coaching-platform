@@ -216,6 +216,44 @@ public final class JourneyJournal {
     return kernel.readDraft(actor, draftId);
   }
 
+  public synchronized DraftView reuseDraft(Actor actor, UUID sourceId, long expectedRevision,
+                                           String title, String key) throws IOException {
+    if (actor.role() != Role.COACH)
+      throw new DomainException(ErrorCode.FORBIDDEN, "coach access required");
+    String newTitle = requireReuseTitle(title);
+    DraftView prior = kernel.peekReuse(actor, actor.tenantId(), sourceId, expectedRevision, newTitle, key);
+    if (prior != null) return prior;
+    requireC19Owner(actor, sourceId);
+    DraftView source = kernel.readDraft(actor, sourceId);
+    if (!C19LocalReview.ORIGIN.equals(draftOrigins.get(sourceId)))
+      throw new DomainException(ErrorCode.INVALID, "C19 draft origin required");
+    if (!"draft".equals(source.status()))
+      throw new DomainException(ErrorCode.INVALID, "C19 reuse requires an unpublished draft");
+    if (source.revision() != expectedRevision)
+      throw new DomainException(ErrorCode.STALE_REVISION, "expected draft revision differs");
+    if (source.steps().isEmpty())
+      throw new DomainException(ErrorCode.INVALID, "C19 reuse requires saved steps");
+    GoalProposalAdapter adapter = new GoalProposalAdapter();
+    for (Step step : source.steps()) {
+      if (!adapter.isAdmittedC19Pin(step.canonicalPin()))
+        throw new DomainException(ErrorCode.UNPUBLISHED_CANONICAL, "C19 source pin is not admitted");
+      adapter.requireCurrentPin(step.canonicalPin());
+    }
+    UUID draftId = UUID.randomUUID();
+    String phases = draftPhases.get(sourceId);
+    commit(command("reuse", actor, key)
+        + ",\"source_draft_id\":" + JsonMini.quote(sourceId.toString())
+        + ",\"expected_revision\":" + expectedRevision
+        + ",\"title\":" + JsonMini.quote(newTitle)
+        + ",\"draft_id\":" + JsonMini.quote(draftId.toString())
+        + ",\"steps\":" + stepsJson(source.steps())
+        + (phases == null ? "" : ",\"phases_json\":" + JsonMini.quote(phases))
+        + originField(C19LocalReview.ORIGIN) + "}");
+    DraftView created = kernel.peekReuse(actor, actor.tenantId(), sourceId, expectedRevision, newTitle, key);
+    if (created == null) throw new IOException("committed reuse was not visible");
+    return created;
+  }
+
   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
     if (actor.role() != Role.COACH)
       throw new DomainException(ErrorCode.FORBIDDEN, "coach access required");
@@ -698,6 +736,18 @@ public final class JourneyJournal {
         rememberOrigin(draftId, command.get("origin"));
         rememberOwner(draftId, actor);
       }
+      case "reuse" -> {
+        UUID draftId = UUID.fromString(JsonMini.text(command.get("draft_id")));
+        UUID sourceId = UUID.fromString(JsonMini.text(command.get("source_draft_id")));
+        List<Step> steps = readSteps(command.get("steps"));
+        kernel.createReusedDraft(actor, actor.tenantId(), JsonMini.text(command.get("title")),
+            JsonMini.text(command.get("key")), draftId, sourceId,
+            JsonMini.integer(command.get("expected_revision")), steps);
+        rememberOrigin(draftId, command.get("origin"));
+        rememberOwner(draftId, actor);
+        if (command.get("phases_json") instanceof String phases) draftPhases.put(draftId, phases);
+        rememberC19History(draftId, steps);
+      }
       case "update" -> {
         UUID draftId = UUID.fromString(JsonMini.text(command.get("draft_id")));
         List<Step> steps = readSteps(command.get("steps"));
@@ -792,6 +842,16 @@ public final class JourneyJournal {
          .append('}');
     }
     return out.append(']').toString();
+  }
+
+  private static String requireReuseTitle(String title) {
+    if (title == null) throw new DomainException(ErrorCode.INVALID, "title required");
+    String trimmed = title.trim();
+    if (trimmed.isEmpty() || trimmed.length() > 200)
+      throw new DomainException(ErrorCode.INVALID, "title is out of bounds");
+    if (trimmed.indexOf('\n') >= 0 || trimmed.indexOf('\r') >= 0)
+      throw new DomainException(ErrorCode.INVALID, "title is invalid");
+    return trimmed;
   }
 
   public synchronized void requireC19Owner(Actor actor, UUID draftId) {

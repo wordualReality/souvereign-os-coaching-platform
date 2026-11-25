@@ -560,6 +560,106 @@ try {
   assert.equal(await evaluate("document.querySelector('[data-c19-preview-banner]')?.textContent"),
     "TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED");
 
+  const reuseSource = restartedList.data.items.find(item => item.draft_id === restartedItem.draft_id)
+    ?? restartedList.data.items[0];
+  const listBeforeReuse = restartedList.data.items.length;
+  const reuseOpen = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-reuse-open="' + ${JSON.stringify(reuseSource.draft_id)} + '"]');
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(reuseOpen, true, "R01 reuse control");
+  await until(() => evaluate("document.querySelector('[data-c19-reuse]') !== null"), "R01 reuse dialog");
+  assert.equal(await evaluate("document.querySelector('[data-c19-reuse-banner]')?.textContent"),
+    "TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED");
+  assert.equal(await evaluate("document.querySelector('[data-c19-reuse-source]')?.textContent?.includes("
+    + JSON.stringify(reuseSource.title) + ")"), true);
+  await evaluate(`document.querySelector('[data-c19-reuse-cancel]').click()`);
+  await until(() => evaluate("document.querySelector('[data-c19-reuse]') === null"), "R03 cancel reuse");
+  const afterCancel = await click("Apply filters", 200);
+  assert.equal(afterCancel.data.items.length, listBeforeReuse, "R03 cancel is not a write");
+
+  const reuseOpen2 = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-reuse-open="' + ${JSON.stringify(reuseSource.draft_id)} + '"]');
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(reuseOpen2, true);
+  await until(() => evaluate("document.querySelector('[data-c19-reuse-confirm]') !== null"), "R01 confirm ready");
+  const reuseStart = events.length;
+  await evaluate(`document.querySelector('[data-c19-reuse-confirm]').click()`);
+  const reuseWire = await until(() => events.slice(reuseStart).find(event => event.response.url === endpoint),
+    "R01 reuse response");
+  assert.equal(reuseWire.response.status, 201);
+  const reuseRaw = await cdp("Network.getResponseBody", { requestId: reuseWire.requestId });
+  const reuseBody = JSON.parse(reuseRaw.body);
+  assert.notEqual(reuseBody.data.draft_id, reuseSource.draft_id);
+  assert.equal(reuseBody.data.review_state, "NONE");
+  assert.equal(reuseBody.data.review_receipt, undefined);
+  assert.ok(Array.isArray(reuseBody.data.steps) && reuseBody.data.steps.length >= 1);
+  await until(() => evaluate("document.querySelector('[data-c19-review-id]')?.textContent?.includes("
+    + JSON.stringify(reuseBody.data.draft_id) + ")"), "R02 editor opens copy");
+  assert.equal(await evaluate("document.querySelector('[data-c19-review-state]')?.textContent"), "Review NONE");
+  const afterReuseList = await click("Apply filters", 200);
+  assert.ok(afterReuseList.data.items.some(item => item.draft_id === reuseSource.draft_id
+    && item.revision === reuseSource.revision), "R01 original still listed");
+  assert.ok(afterReuseList.data.items.some(item => item.draft_id === reuseBody.data.draft_id),
+    "R02 copy listed");
+
+  await title("Dirty reuse title");
+  assert.equal(await evaluate("document.querySelector('[data-c19-dirty]').getAttribute('data-c19-dirty')"), "true");
+  const dirtyReuse = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-reuse-open="' + ${JSON.stringify(reuseSource.draft_id)} + '"]');
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(dirtyReuse, true);
+  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent === 'HTTP 422 UNSAVED_CHANGES'"),
+    "R03 dirty reuse denied");
+  assert.equal(await evaluate("document.querySelector('[data-c19-reuse]')"), null);
+
+  const reuseOriginDenied = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "http://127.0.0.1:9" },
+    body: JSON.stringify({
+      action: "reuse",
+      draft_id: reuseSource.draft_id,
+      expected_revision: reuseSource.revision,
+      title: "Origin copy",
+      key: crypto.randomUUID(),
+    }),
+  });
+  assert.equal(reuseOriginDenied.status, 403);
+  const reuseExtra = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({
+      action: "reuse",
+      draft_id: reuseSource.draft_id,
+      expected_revision: reuseSource.revision,
+      title: "Extra copy",
+      key: crypto.randomUUID(),
+      steps: [{ step_id: "tamper" }],
+    }),
+  });
+  assert.equal(reuseExtra.status, 422);
+  const reuseTimeout = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({
+      action: "reuse",
+      draft_id: reuseSource.draft_id,
+      expected_revision: reuseSource.revision,
+      title: "Timeout copy",
+      key: crypto.randomUUID(),
+      force_fetch_timeout: true,
+    }),
+  });
+  assert.equal(reuseTimeout.status, 503);
+
   console.log(JSON.stringify({
     result: "PASS",
     draft_id: draftId,
@@ -574,6 +674,7 @@ try {
     w01_list: true, w02_search: true, w08_dirty_switch: true, w09_restart: true, w10_workspace_ui: true,
     p01_three_owned: true, p03_nav_banner: true, p04_dirty_deny: true, p07_error_clears: true,
     p09_restart_preview: true, p10_workspace_regressed: true,
+    ru01_copy: true, ru03_cancel_dirty: true, ru06_origin_extra: true, ru07_timeout: true,
     loading_failed: rejected.errorText || rejected.blockedReason,
     test_only: true, no_live_kdb: true,
   }));

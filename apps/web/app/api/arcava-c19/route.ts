@@ -191,6 +191,26 @@ export async function POST(request: NextRequest) {
       if (!upstream.ok) return NextResponse.json({ error: body.error }, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
       return NextResponse.json({ data: sourcedDraft(body.data) }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (action === "reuse") {
+      const allowed = new Set(["action", "draft_id", "expected_revision", "title", "key", "force_fetch_timeout"]);
+      if (Object.keys(input).some(field => !allowed.has(field))) return deny(422, "INVALID");
+      if (!input.draft_id || !uuid.test(input.draft_id)
+          || typeof input.expected_revision !== "number" || !Number.isInteger(input.expected_revision)
+          || input.expected_revision < 1
+          || typeof input.title !== "string" || !input.title.trim() || input.title.trim().length > 200
+          || !input.key || !uuid.test(input.key))
+        return deny(422, "INVALID");
+      const upstream = await fetch(context.service + "/journeys/drafts/" + input.draft_id + "/reuse", {
+        ...options, method: "POST", headers,
+        body: JSON.stringify({
+          expected_revision: input.expected_revision,
+          title: input.title.trim(),
+        }),
+      });
+      const body = await upstream.json();
+      if (!upstream.ok) return NextResponse.json({ error: body.error }, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ data: sourcedDraft(body.data) }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    }
     if (action === "preview") {
       const allowed = new Set(["action", "draft_id", "expected_revision", "force_fetch_timeout"]);
       if (Object.keys(input).some(field => !allowed.has(field))) return deny(422, "INVALID");
