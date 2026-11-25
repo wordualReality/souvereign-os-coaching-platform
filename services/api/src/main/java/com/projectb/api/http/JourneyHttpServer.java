@@ -154,6 +154,12 @@ public final class JourneyHttpServer {
       send(exchange, 200, draftDetailJson(actor, view));
       return;
     }
+    if (path.length == 9 && "journeys".equals(path[5]) && "drafts".equals(path[6])
+        && "client-preview".equals(path[8]) && "GET".equals(method)) {
+      requireCoach(actor);
+      send(exchange, 200, clientPreviewJson(actor, UUID.fromString(path[7]), exchange));
+      return;
+    }
     if (path.length == 7 && "journeys".equals(path[5]) && "draft-proposals".equals(path[6]) && "POST".equals(method)) {
       requireCoach(actor);
       send(exchange, 200, JsonMini.write(Map.of("data", propose(body(exchange)))));
@@ -534,6 +540,37 @@ public final class JourneyHttpServer {
     List<String> ids = new ArrayList<>();
     for (Object item : list) ids.add(JsonMini.text(item));
     return ids;
+  }
+
+  private String clientPreviewJson(Actor actor, UUID draftId, HttpExchange exchange) {
+    Map<String, String> query = query(exchange);
+    if (!query.keySet().equals(Set.of("expected_revision")))
+      throw new IllegalArgumentException("expected revision required");
+    long expectedRevision;
+    try { expectedRevision = Long.parseLong(query.get("expected_revision")); }
+    catch (NumberFormatException ex) { throw new IllegalArgumentException("expected revision is invalid"); }
+    JourneyJournal.ClientPreview preview = journal.readC19ClientPreview(actor, draftId, expectedRevision);
+    List<Map<String, Object>> steps = new ArrayList<>();
+    for (JourneyJournal.ClientPreviewStep step : preview.steps()) {
+      Map<String, Object> row = new LinkedHashMap<>();
+      row.put("step_id", step.stepId());
+      row.put("title", step.title());
+      row.put("ordinal", step.ordinal());
+      steps.add(row);
+    }
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("draft_id", preview.draftId().toString());
+    data.put("title", preview.title());
+    data.put("revision", preview.revision());
+    data.put("steps", steps);
+    data.put("test_only", true);
+    data.put("preview_only", true);
+    data.put("assignable", false);
+    data.put("published", false);
+    data.put("publication_state", "NOT_PUBLISHED");
+    data.put("assignment_state", "NOT_ASSIGNED");
+    data.put("profile", LOOPBACK_PROFILE);
+    return JsonMini.write(Map.of("data", data));
   }
 
   private String draftDetailJson(Actor actor, DraftView view) {

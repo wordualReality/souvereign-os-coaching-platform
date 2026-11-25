@@ -81,6 +81,10 @@ public final class JourneyJournal {
   public record DraftSummary(String draftId, String title, long revision, int stepCount,
                              String reviewState, boolean testOnly) {}
   public record DraftPage(List<DraftSummary> items, String nextCursor, boolean testOnly) {}
+  public record ClientPreviewStep(String stepId, String title, long ordinal) {}
+  public record ClientPreview(UUID draftId, String title, long revision, List<ClientPreviewStep> steps) {
+    public ClientPreview { steps = List.copyOf(steps); }
+  }
 
   private final Map<UUID, MediaLink> mediaLinks = new LinkedHashMap<>();
   private final Map<MessageScope, UUID> activeMedia = new LinkedHashMap<>();
@@ -210,6 +214,31 @@ public final class JourneyJournal {
   public synchronized DraftView readDraft(Actor actor, UUID draftId) {
     requireC19Owner(actor, draftId);
     return kernel.readDraft(actor, draftId);
+  }
+
+  public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
+    if (actor.role() != Role.COACH)
+      throw new DomainException(ErrorCode.FORBIDDEN, "coach access required");
+    requireC19Owner(actor, draftId);
+    DraftView draft = kernel.readDraft(actor, draftId);
+    if (!C19LocalReview.ORIGIN.equals(draftOrigins.get(draftId)))
+      throw new DomainException(ErrorCode.INVALID, "C19 client preview requires typed origin");
+    if (!"draft".equals(draft.status()))
+      throw new DomainException(ErrorCode.INVALID, "C19 client preview requires an unpublished draft");
+    if (draft.revision() != expectedRevision)
+      throw new DomainException(ErrorCode.STALE_REVISION, "expected draft revision differs");
+    if (draft.steps().isEmpty())
+      throw new DomainException(ErrorCode.INVALID, "C19 client preview requires saved steps");
+    GoalProposalAdapter adapter = new GoalProposalAdapter();
+    List<ClientPreviewStep> steps = new ArrayList<>();
+    int ordinal = 1;
+    for (Step step : draft.steps()) {
+      if (!adapter.isAdmittedC19Pin(step.canonicalPin()))
+        throw new DomainException(ErrorCode.UNPUBLISHED_CANONICAL, "C19 source pin is not admitted");
+      adapter.requireCurrentPin(step.canonicalPin());
+      steps.add(new ClientPreviewStep(step.stepId(), step.title(), ordinal++));
+    }
+    return new ClientPreview(draft.draftId(), draft.title(), draft.revision(), steps);
   }
 
   public synchronized DraftPage listC19Drafts(Actor actor, String query, String reviewFilter,

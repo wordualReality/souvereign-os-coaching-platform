@@ -416,6 +416,150 @@ try {
   assert.equal(await evaluate("document.querySelector('[data-c19-workspace]') !== null"), true);
   assert.equal(await evaluate("document.querySelector('h3')?.textContent"), "Meine Kursentwürfe");
 
+  const previewItems = resumed.data.items.slice(0, 3);
+  assert.equal(previewItems.length >= 3, true, "P01 three owned drafts");
+  const previewed = [];
+  for (const item of previewItems) {
+    const start = events.length;
+    const opened = await evaluate(`(() => {
+      const button = document.querySelector('[data-c19-preview-open="' + ${JSON.stringify(item.draft_id)} + '"]');
+      if (!button || button.disabled) return false;
+      button.click();
+      return true;
+    })()`);
+    assert.equal(opened, true, "P01 preview control " + item.draft_id);
+    const wire = await until(() => events.slice(start).find(event => event.response.url === endpoint),
+      "P01 preview response");
+    assert.equal(wire.response.status, 200);
+    const raw = await cdp("Network.getResponseBody", { requestId: wire.requestId });
+    const body = JSON.parse(raw.body);
+    assert.equal(body.data.draft_id, item.draft_id);
+    assert.equal(body.data.revision, item.revision);
+    assert.equal(body.data.preview_only, true);
+    assert.equal(body.data.assignable, false);
+    assert.equal(body.data.published, false);
+    assert.equal(body.data.test_only, true);
+    assert.equal(body.data.publication_state, "NOT_PUBLISHED");
+    assert.ok(Array.isArray(body.data.steps) && body.data.steps.length >= 1);
+    previewed.push(body.data);
+  }
+  assert.equal(await evaluate("document.querySelector('[data-c19-preview-banner]')?.textContent"),
+    "TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED");
+  assert.equal(await evaluate("document.querySelector('[data-c19-preview-title]')?.textContent"),
+    previewed[previewed.length - 1].title);
+  assert.equal(await evaluate("document.querySelector('[data-c19-preview] [data-c19-hash]')"), null);
+  assert.equal(await evaluate("document.querySelector('[data-c19-preview]')?.textContent?.includes('reviewer')"),
+    false);
+  const beforeStep = await evaluate("document.querySelector('[data-c19-preview-current=\"true\"]')?.getAttribute('data-c19-preview-step')");
+  await evaluate(`(() => {
+    const section = document.querySelector("[data-c19-preview]");
+    section.focus();
+    section.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+  })()`);
+  if ((previewed[previewed.length - 1].steps?.length ?? 0) > 1) {
+    await until(() => evaluate("document.querySelector('[data-c19-preview-current=\"true\"]')?.getAttribute('data-c19-preview-step') !== "
+      + JSON.stringify(beforeStep)), "P03 keyboard next step");
+    await press("Previous step");
+  }
+  await press("Next step");
+  const originDenied = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "http://127.0.0.1:9" },
+    body: JSON.stringify({
+      action: "preview",
+      draft_id: previewItems[0].draft_id,
+      expected_revision: previewItems[0].revision,
+    }),
+  });
+  assert.equal(originDenied.status, 403);
+  const invalidPreview = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({
+      action: "preview",
+      draft_id: previewItems[0].draft_id,
+      expected_revision: previewItems[0].revision,
+      digest: "nope",
+    }),
+  });
+  assert.equal(invalidPreview.status, 422);
+  await title("Dirty client preview title");
+  assert.equal(await evaluate("document.querySelector('[data-c19-dirty]').getAttribute('data-c19-dirty')"), "true");
+  await until(() => evaluate("document.querySelector('[data-c19-preview]') === null"), "P04 dirty clears preview");
+  await press("Klientensicht prüfen");
+  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent === 'HTTP 422 UNSAVED_CHANGES'"),
+    "P04 dirty preview denied");
+  assert.equal(await evaluate("document.querySelector('[data-c19-preview]')"), null);
+  const previewSwitchStart = events.length;
+  const openedForEditor = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-row="' + ${JSON.stringify(previewItems[0].draft_id)} + '"] button');
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(openedForEditor, true);
+  await until(() => evaluate("document.querySelector('[data-c19-switch]') !== null"), "P04 discard to open");
+  await evaluate(`Array.from(document.querySelectorAll("[data-c19-switch] button"))
+    .find(button => button.textContent.trim() === "Discard and switch").click()`);
+  const discarded = await until(() => events.slice(previewSwitchStart).find(event => event.response.url === endpoint),
+    "P04 discard load");
+  assert.equal(discarded.response.status, 200);
+  await until(() => evaluate("document.querySelector('[data-c19-dirty]').getAttribute('data-c19-dirty') === 'false'"),
+    "P04 editor clean");
+  const reloadedPreviewDraft = { data: previewItems[0] };
+  const editorPreviewStart = events.length;
+  const editorPreviewed = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-preview-editor]');
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(editorPreviewed, true);
+  const editorWire = await until(() => events.slice(editorPreviewStart).find(event => event.response.url === endpoint),
+    "P07 editor preview");
+  assert.equal(editorWire.response.status, 200);
+  const journalBeforeLoss = await readFile(journal);
+  await cdp("Network.setBlockedURLs", { urls: [endpoint, "*/api/arcava-c19*"] });
+  const editorPreviewButton = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-preview-editor]');
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(editorPreviewButton, true);
+  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent === 'HTTP 0 FETCH_REJECTED'"),
+    "P07 preview fetch rejected");
+  await until(() => evaluate("document.querySelector('[data-c19-preview]') === null"), "P07 preview cleared");
+  await cdp("Network.setBlockedURLs", { urls: [] });
+  assert.deepEqual(await readFile(journal), journalBeforeLoss);
+
+  await stop(next);
+  await stop(backend.child);
+  backend = await service("replay");
+  next = await web(backend.port, version);
+  await navigate();
+  await idle("after preview restart");
+  const restartedList = await click("Apply filters", 200);
+  const restartedItem = restartedList.data.items.find(item => item.draft_id === reloadedPreviewDraft.data.draft_id)
+    ?? restartedList.data.items[0];
+  const restartStart = events.length;
+  const restartOpened = await evaluate(`(() => {
+    const button = document.querySelector('[data-c19-preview-open="' + ${JSON.stringify(restartedItem.draft_id)} + '"]');
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(restartOpened, true, "P09 restart preview");
+  const restartWire = await until(() => events.slice(restartStart).find(event => event.response.url === endpoint),
+    "P09 restart preview response");
+  assert.equal(restartWire.response.status, 200);
+  const restartRaw = await cdp("Network.getResponseBody", { requestId: restartWire.requestId });
+  const restartBody = JSON.parse(restartRaw.body);
+  assert.equal(restartBody.data.draft_id, restartedItem.draft_id);
+  assert.equal(restartBody.data.preview_only, true);
+  assert.equal(await evaluate("document.querySelector('[data-c19-preview-banner]')?.textContent"),
+    "TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED");
+
   console.log(JSON.stringify({
     result: "PASS",
     draft_id: draftId,
@@ -428,6 +572,8 @@ try {
     a7_browser_fetch_rejected: true,
     r01_review: true, r02_restart: true, r03_unsaved_and_invalidate: true, r07_review_fetch_rejected: true,
     w01_list: true, w02_search: true, w08_dirty_switch: true, w09_restart: true, w10_workspace_ui: true,
+    p01_three_owned: true, p03_nav_banner: true, p04_dirty_deny: true, p07_error_clears: true,
+    p09_restart_preview: true, p10_workspace_regressed: true,
     loading_failed: rejected.errorText || rejected.blockedReason,
     test_only: true, no_live_kdb: true,
   }));

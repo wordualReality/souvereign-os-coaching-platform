@@ -34,6 +34,17 @@ type DraftRow = {
   step_count: number;
   review_state: string;
 };
+type PreviewStep = { step_id: string; title: string; ordinal: number };
+type Preview = {
+  draft_id: string;
+  title: string;
+  revision: number;
+  steps: PreviewStep[];
+  test_only: boolean;
+  preview_only: boolean;
+  assignable: boolean;
+  published: boolean;
+};
 
 function snapshot(title: string, steps: Step[]) {
   return JSON.stringify({
@@ -65,7 +76,14 @@ export function C19GoalDraftFixture() {
   const [filter, setFilter] = useState("");
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [pendingSwitch, setPendingSwitch] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewIndex, setPreviewIndex] = useState(0);
   const dirty = snapshot(title, steps) !== persisted;
+
+  function clearPreview() {
+    setPreview(null);
+    setPreviewIndex(0);
+  }
 
   async function listDrafts(cursor?: string | null, silent = false) {
     setListing(true);
@@ -111,6 +129,12 @@ export function C19GoalDraftFixture() {
   }
 
   useEffect(() => { void listDrafts(); }, []);
+  useEffect(() => {
+    if (dirty) {
+      setPreview(null);
+      setPreviewIndex(0);
+    }
+  }, [dirty]);
 
   async function run(action: "propose" | "save" | "load" | "review", extra: Record<string, unknown> = {}) {
     if (action === "review" && dirty) {
@@ -157,8 +181,13 @@ export function C19GoalDraftFixture() {
           const nextSteps = payload.data.steps ?? steps;
           setPersisted(snapshot(nextTitle, nextSteps));
         }
+        if (action === "load") {
+          setPreview(null);
+          setPreviewIndex(0);
+        }
         if (action === "save") {
           setReviewKey(null);
+          clearPreview();
           void listDrafts(undefined, true);
         }
         setNotice(null);
@@ -184,6 +213,59 @@ export function C19GoalDraftFixture() {
     setReviewKey(null);
     setPersisted(snapshot("Calm practice draft", []));
     setPendingSwitch(null);
+    clearPreview();
+  }
+
+  async function openPreview(draftId: string, revision: number) {
+    if (dirty) {
+      setStatus("HTTP 422 UNSAVED_CHANGES");
+      setNotice("Save or discard edits before opening the client view.");
+      return;
+    }
+    setPending(true);
+    setStatus(null);
+    setNotice(null);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(4000),
+        body: JSON.stringify({ action: "preview", draft_id: draftId, expected_revision: revision }),
+      });
+      const payload = await response.json();
+      setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
+      if (response.ok && payload.data?.preview_only === true) {
+        setPreview({
+          draft_id: payload.data.draft_id,
+          title: payload.data.title,
+          revision: payload.data.revision,
+          steps: payload.data.steps ?? [],
+          test_only: true,
+          preview_only: true,
+          assignable: false,
+          published: false,
+        });
+        setPreviewIndex(0);
+        setNotice(null);
+      } else {
+        clearPreview();
+        setNotice(payload.error?.retryable
+          ? "Client view is temporarily unavailable."
+          : "This client view is not available.");
+      }
+    } catch {
+      clearPreview();
+      setStatus("HTTP 0 FETCH_REJECTED");
+      setNotice("Client view is temporarily unavailable.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function backToEditor() {
+    const previewId = preview?.draft_id;
+    clearPreview();
+    if (previewId && previewId !== draft?.draft_id) void load(previewId);
   }
 
   async function load(draftId?: string) { await run("load", draftId ? { draft_id: draftId } : {}); }
@@ -235,6 +317,10 @@ export function C19GoalDraftFixture() {
               <button type="button" disabled={pending} onClick={() => void openDraft(row.draft_id)}>
                 Open {row.title}
               </button>
+              <button type="button" data-c19-preview-open={row.draft_id} disabled={pending}
+                onClick={() => void openPreview(row.draft_id, row.revision)}>
+                Klientensicht prüfen
+              </button>
               <span> revision {row.revision} · {row.step_count} steps · {row.review_state}</span>
             </li>
           ))}
@@ -270,6 +356,12 @@ export function C19GoalDraftFixture() {
         <button type="button" disabled={pending} onClick={() => void load()}>Reload saved draft</button>
         <button type="button" disabled={pending || !draft?.draft_id}
           onClick={() => run("review")}>Confirm local review</button>
+        <button type="button" data-c19-preview-editor="true"
+          disabled={pending || !draft?.draft_id || typeof draft.revision !== "number"}
+          onClick={() => {
+            if (!draft?.draft_id || typeof draft.revision !== "number") return;
+            void openPreview(draft.draft_id, draft.revision);
+          }}>Klientensicht prüfen</button>
         <button type="button" disabled={pending} onClick={() => run("propose", { force_adapter_error: true })}>
           Simulate adapter failure
         </button>
@@ -337,6 +429,56 @@ export function C19GoalDraftFixture() {
           </li>
         ))}
       </ol>
+      {preview ? (
+        <section
+          aria-label="Klientensicht-Vorschau"
+          data-c19-preview="true"
+          tabIndex={0}
+          onKeyDown={event => {
+            if (!preview.steps.length) return;
+            if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+              event.preventDefault();
+              setPreviewIndex(current => Math.min(preview.steps.length - 1, current + 1));
+            }
+            if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+              event.preventDefault();
+              setPreviewIndex(current => Math.max(0, current - 1));
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              backToEditor();
+            }
+          }}
+        >
+          <p data-c19-preview-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
+          <h3 data-c19-preview-title="true">{preview.title}</h3>
+          <p data-c19-preview-revision={String(preview.revision)}>Saved revision {preview.revision}</p>
+          <ol data-c19-preview-steps={String(preview.steps.length)}>
+            {preview.steps.map((step, index) => (
+              <li key={step.step_id}
+                data-c19-preview-step={step.step_id}
+                data-c19-preview-current={index === previewIndex ? "true" : "false"}>
+                {step.ordinal}. {step.title}
+              </li>
+            ))}
+          </ol>
+          <p>
+            <button type="button" data-c19-preview-prev="true"
+              disabled={previewIndex === 0}
+              onClick={() => setPreviewIndex(current => Math.max(0, current - 1))}>
+              Previous step
+            </button>
+            <button type="button" data-c19-preview-next="true"
+              disabled={previewIndex >= preview.steps.length - 1}
+              onClick={() => setPreviewIndex(current => Math.min(preview.steps.length - 1, current + 1))}>
+              Next step
+            </button>
+            <button type="button" data-c19-preview-back="true" onClick={backToEditor}>
+              Back to editor
+            </button>
+          </p>
+        </section>
+      ) : null}
       {notice ? <p data-c19-notice="true">{notice}</p> : null}
       {status ? <p role="status" data-c19-status="true">{status}</p> : null}
     </section>

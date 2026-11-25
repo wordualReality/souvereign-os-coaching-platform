@@ -191,6 +191,43 @@ export async function POST(request: NextRequest) {
       if (!upstream.ok) return NextResponse.json({ error: body.error }, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
       return NextResponse.json({ data: sourcedDraft(body.data) }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (action === "preview") {
+      const allowed = new Set(["action", "draft_id", "expected_revision", "force_fetch_timeout"]);
+      if (Object.keys(input).some(field => !allowed.has(field))) return deny(422, "INVALID");
+      if (!input.draft_id || !uuid.test(input.draft_id)
+          || typeof input.expected_revision !== "number" || !Number.isInteger(input.expected_revision)
+          || input.expected_revision < 1)
+        return deny(422, "INVALID");
+      const upstream = await fetch(
+        context.service + "/journeys/drafts/" + input.draft_id
+          + "/client-preview?expected_revision=" + input.expected_revision,
+        { ...options, headers: { Authorization: "Bearer " + context.coach } },
+      );
+      const body = await upstream.json();
+      if (!upstream.ok) return NextResponse.json({ error: body.error }, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+      const data = body.data;
+      if (!data || data.preview_only !== true || data.assignable !== false || data.published !== false
+          || !Array.isArray(data.steps))
+        return deny(503, "FIXTURE_UNAVAILABLE", true);
+      return NextResponse.json({
+        data: {
+          draft_id: data.draft_id,
+          title: data.title,
+          revision: data.revision,
+          steps: data.steps.map((step: { step_id?: string; title?: string; ordinal?: number }) => ({
+            step_id: step.step_id,
+            title: step.title,
+            ordinal: step.ordinal,
+          })),
+          test_only: true,
+          preview_only: true,
+          assignable: false,
+          published: false,
+          publication_state: "NOT_PUBLISHED",
+          assignment_state: "NOT_ASSIGNED",
+        },
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
     return deny(422, "INVALID");
   } catch {
     return deny(503, "FIXTURE_UNAVAILABLE", true);
