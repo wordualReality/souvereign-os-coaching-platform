@@ -1,0 +1,128 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-DRAFT-REUSE-OWNER-QS-20261125-01",
+  "PACKET_ID": "ARCAVA-P25-COACH-DRAFT-REUSE-OWNER-QS-20261125-01",
+  "PARENT_RETURN": "ARCAVA-P25-COACH-DRAFT-REUSE-LOCAL-20261125-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "SAME_QS_CORRECTION_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "GATE": "TEST_LOOPBACK_ONLY / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "MANDATE": "FOUNDER_STANDING_MANDATE / SAME_QS_BOUNDED_CORRECTIVE_DELTA",
+  "SKILLS_USED": [
+    {
+      "skill": "diagnosing-bugs",
+      "purpose": "Red-capable C2 retry after copy edit, then C1 lost-response key lifecycle",
+      "path": "/Users/aydin/.agents/skills/diagnosing-bugs/SKILL.md",
+      "sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Red-green only the D1/D2 seams: coherent reuse replay and intent-key abandon",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "skill": "implement",
+      "purpose": "Apply the two Owner-QS defects on admitted journal/HTTP/C19 UI files",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "google-drive",
+      "purpose": "Canonical originals into child folder of existing reuse evidence, no prior reupload",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7"
+    }
+  ],
+  "ERGEBNIS": "D1: reuse idempotency key is frozen to one submitted tuple; cancel/abandon after uncertain response drops the key so a later source/title/revision is a fresh intent. Exact retry after a lost successful response keeps the same key and copy ID with one reuse append. D2: exact retry after the copy was edited and reviewed returns the current owned revision/title/steps/digest and a matching ACCEPTED receipt, not a frozen revision-1 snapshot. Same-key changed source or revision is 409; version-mismatch is 422 without title/hash leak; wrong Host is 404 FIXTURE_DISABLED. Accepted R01-R09 and P01-P10 were not rerun as QS deliverables; JourneyCoachDraftReuseTest was run once as the affected reuseDraft return-path regression and stayed PASS. Next 16.4.6 lock bytes unchanged. No push, merge, publish or assignment.",
+  "DEFECTS": {
+    "D1": "reuse intent key survived cancel/switch after uncertain response; fixed by immutable submitted tuple plus explicit abandon that clears the key",
+    "D2": "exact retry returned cached DraftView revision 1 with current review metadata; journal now returns owned current copy under the same lock; attachReview withholds a receipt unless revision and digest match the response view"
+  },
+  "DRIVE10_CHECKPOINT": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+  "BASE_SHA": "37a843b008825f219f5caa3537c3e6f25a0a1025",
+  "TESTED_SOURCE_SHA": "8214d4123a05467ec81c17d1b1fcc91b717f81c7",
+  "SOURCE_SHA": "8214d4123a05467ec81c17d1b1fcc91b717f81c7",
+  "SOURCE_PARENT": "37a843b008825f219f5caa3537c3e6f25a0a1025",
+  "SOURCE_TREE": "76f55d9d4de4eb6c8ce1ff693bebc3b8206d9ee8",
+  "EVIDENCE_COMMIT_PARENT_SHA": "8214d4123a05467ec81c17d1b1fcc91b717f81c7",
+  "EVIDENCE_HEAD": "Local evidence commit on feat/arc36p25-journey-service-integration after this JSON. Not pushed.",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "PR": "12 OPEN DRAFT; remote still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; no push",
+  "CHANGED_FILES": [
+    ".github/workflows/arcava-journey-kernel.yml",
+    "apps/web/app/c19-fixture.tsx",
+    "apps/web/scripts/arcava-c19-reuse-correction.mjs",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java"
+  ],
+  "SHA256": {
+    ".github/workflows/arcava-journey-kernel.yml": "2cace7d0d96d708d79a826173399bf3dc78a288af4d6050f3d76c4884ee2f0ff",
+    "apps/web/app/c19-fixture.tsx": "bc4c947fd8967b4c273a655c120838d6aa7484b2c9aa363051cabcf1898f65c6",
+    "apps/web/scripts/arcava-c19-reuse-correction.mjs": "0db7fa2f714fb5f5e9944d6d3f5b8540b32625659428e48f4bffa85d3cc58aed",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "7fd1c7735dd47a95b1dea2c04a434ff704e39399e45967267388050bbc81d8af",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "aeef99a29c76facc3518a98f73cfbd37c1c1574fc5236877d6463cb7811ca23b",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java": "7d38938f67f879496b669b64f6cce864b767707fd41de5bc59d7fe535ea71729"
+  },
+  "BLOB_SHA": {
+    ".github/workflows/arcava-journey-kernel.yml": "8a9c5f065c547077e47a3dec348a0947d02efc30",
+    "apps/web/app/c19-fixture.tsx": "fe73876e42a0569dcc6ee0797c03c963e0f2e1c1",
+    "apps/web/scripts/arcava-c19-reuse-correction.mjs": "940a7b7b547fd31c2e50faa3b13ab1bb56800c88",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "f68fc2bf09f705039b5771b05b9b59826849effd",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "9c5ec979e3bac87b50bc60437afab6b48e6e0255",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java": "950d66f79ec35e0d1db3a360134346a7ad911c4c"
+  },
+  "SOURCE_DELTA": {
+    "command": "git diff --binary 37a843b008825f219f5caa3537c3e6f25a0a1025 8214d4123a05467ec81c17d1b1fcc91b717f81c7",
+    "bytes": 47669,
+    "sha256": "6ca7851071eaa54fb5ee4c97f9272718b7efc940e72c9b38d419f057dba95892"
+  },
+  "LOCKFILE_PRESERVED": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6"
+  },
+  "NO_PRIOR_ORIGINAL_REUPLOAD": true,
+  "EXISTING_FOLDER": "https://drive.google.com/drive/folders/1atBsLddGpHEHa1wS_tobuoNQZXnBT0lJ",
+  "CORRECTION_FOLDER": "https://drive.google.com/drive/folders/1NgPH-aNLAzuQw31fcqc0JntcvohpI5nS",
+  "CORRECTION_FOLDER_ID": "1NgPH-aNLAzuQw31fcqc0JntcvohpI5nS",
+  "TESTS": {
+    "JourneyCoachDraftReuseCorrectionTest": {
+      "c2_coherent_retry": true,
+      "r04_key_source_revision_409": true,
+      "version_mismatch_422": true,
+      "no_title_leak": true,
+      "log_bytes": 472,
+      "log_sha256": "735576119c9a2425406d865f350f85ebba570e2a7f0cc24d3c6b74a6e27561d8"
+    },
+    "JourneyCoachDraftReuseTest_affected_regression": {
+      "rerun_as_qs": false,
+      "result": "PASS",
+      "note": "reuseDraft now returns current owned copy; accepted R01-R09 not presented as a new QS suite"
+    },
+    "arcava-c19-reuse-correction.mjs": {
+      "c1_lost_response_retry_same_id": true,
+      "c1_one_append": true,
+      "c1_abandon_fresh_key": true,
+      "c2_retry_current_revision": true,
+      "host_denied_404": true,
+      "keyboard_escape_cancel": true,
+      "keyboard_submit": true,
+      "in_flight_switch_blocked": true,
+      "original_unchanged": true,
+      "log_bytes": 445,
+      "log_sha256": "5bc0c54b5b12c33652f741e2672f5425cc7bb76c2a674ba69222d043687e9e4e"
+    },
+    "NOT_RERUN": ["P01-P10", "R01-R09 as QS deliverable", "arcava-c19-smoke.mjs", "arcava-c19-reuse-proxy.mjs"]
+  },
+  "A09": "UNCHANGED / T150 PARTIAL / T000 OPEN / G00 NOT_COMPLETE / A09-FX-v1 NOT_APPROVED",
+  "NO_PUSH": true,
+  "NO_MERGE": true,
+  "NO_HOSTED": true,
+  "NO_PIAC": true
+}

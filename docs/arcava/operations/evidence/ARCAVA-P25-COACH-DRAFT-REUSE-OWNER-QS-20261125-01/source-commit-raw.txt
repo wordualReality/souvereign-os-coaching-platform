@@ -1,0 +1,10 @@
+tree 76f55d9d4de4eb6c8ce1ff693bebc3b8206d9ee8
+parent 37a843b008825f219f5caa3537c3e6f25a0a1025
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795640279 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795640279 +0100
+
+fix(arcava): bind C19 reuse retry to one intent and replay current copy
+
+Cancel/abandon drops the idempotency key so a new reuse cannot collide; exact retry after a lost response or later copy edit returns the owned current revision without a second append.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

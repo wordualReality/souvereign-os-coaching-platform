@@ -1,0 +1,21 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-DRAFT-REUSE-OWNER-QS-20261125-01",
+  "FOLDER_ID": "1NgPH-aNLAzuQw31fcqc0JntcvohpI5nS",
+  "FOLDER_URL": "https://drive.google.com/drive/folders/1NgPH-aNLAzuQw31fcqc0JntcvohpI5nS",
+  "PARENT_FOLDER_ID": "1atBsLddGpHEHa1wS_tobuoNQZXnBT0lJ",
+  "NO_PRIOR_ORIGINAL_REUPLOAD": true,
+  "READBACK": "Drive download SHA256 MATCH for every original listed below",
+  "FILES": [
+    {"name": "source-delta.diff", "bytes": 47669, "sha256": "6ca7851071eaa54fb5ee4c97f9272718b7efc940e72c9b38d419f057dba95892", "drive_id": "1y5AIOhIGX6mrOsxdtSX3i9ILULJnGdR9", "readback": "MATCH"},
+    {"name": "c19-fixture.tsx", "bytes": 25204, "sha256": "bc4c947fd8967b4c273a655c120838d6aa7484b2c9aa363051cabcf1898f65c6", "drive_id": "1IwkJBDTbMiY_VIsm3syi1SF_Qz5Gffec", "readback": "MATCH"},
+    {"name": "JourneyJournal.java", "bytes": 55161, "sha256": "7fd1c7735dd47a95b1dea2c04a434ff704e39399e45967267388050bbc81d8af", "drive_id": "1TxkHS70Gh0z_wiTBhOt3gnWhJ8x2FzP4", "readback": "MATCH"},
+    {"name": "JourneyHttpServer.java", "bytes": 36170, "sha256": "aeef99a29c76facc3518a98f73cfbd37c1c1574fc5236877d6463cb7811ca23b", "drive_id": "1f9q0UelN2fTsWEG3HKthQ_ho2HMxj6l-", "readback": "MATCH"},
+    {"name": "JourneyCoachDraftReuseCorrectionTest.java", "bytes": 12474, "sha256": "7d38938f67f879496b669b64f6cce864b767707fd41de5bc59d7fe535ea71729", "drive_id": "1SX8na6P5sfgMYboNyAHcI08LybAoivWG", "readback": "MATCH"},
+    {"name": "arcava-c19-reuse-correction.mjs", "bytes": 18512, "sha256": "0db7fa2f714fb5f5e9944d6d3f5b8540b32625659428e48f4bffa85d3cc58aed", "drive_id": "1jfEP4s_ZGy-kjRR7xR9YWg-da2_iVV4U", "readback": "MATCH"},
+    {"name": "arcava-journey-kernel.yml", "bytes": 11002, "sha256": "2cace7d0d96d708d79a826173399bf3dc78a288af4d6050f3d76c4884ee2f0ff", "drive_id": "1Dj4ZoiqpIcBD6RURaWF725NqgyY2Ql0r", "readback": "MATCH"},
+    {"name": "java-correction.log", "bytes": 472, "sha256": "735576119c9a2425406d865f350f85ebba570e2a7f0cc24d3c6b74a6e27561d8", "drive_id": "1kxqJTLDQzVOq_hJ4EVEp9wHoXfJMFD3D", "readback": "MATCH"},
+    {"name": "reuse-correction.log", "bytes": 445, "sha256": "5bc0c54b5b12c33652f741e2672f5425cc7bb76c2a674ba69222d043687e9e4e", "drive_id": "1ZDaZMxbc5N0KpndimF-OfCFrowCt66af", "readback": "MATCH"},
+    {"name": "source-commit-raw.txt", "bytes": 579, "sha256": "811611d7c1b504ae2f348732611b53546d4a17b41717297e8f19dd81c0c24048", "drive_id": "1DdsM640WeqMfxZpvDJwH0ZnIylxrz9MF", "readback": "MATCH"},
+    {"name": "worktree-readback.txt", "bytes": 707, "sha256": "d59fa7c6b9390a9b7a8a7034bc3293d8a8decda15b8e947686aa691348d980c9", "drive_id": "1_fYhcm7h8t54Mtjcz6zKiFxT77w4OAfZ", "readback": "MATCH"}
+  ]
+}

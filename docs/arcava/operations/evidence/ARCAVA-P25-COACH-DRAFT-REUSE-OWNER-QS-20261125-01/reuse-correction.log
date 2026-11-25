@@ -1,0 +1,6 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:55362
+- Network:       http://127.0.0.1:55362
+✓ Ready in 119ms
+✓ Running next.config.mjs took 13ms
+{"result":"PASS","c1_lost_response_retry_same_id":true,"c1_one_append":true,"c1_abandon_fresh_key":true,"c2_retry_current_revision":true,"host_denied_404":true,"keyboard_escape_cancel":true,"keyboard_submit":true,"in_flight_switch_blocked":true,"original_unchanged":true,"test_only":true}

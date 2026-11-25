@@ -1,0 +1,6 @@
+=== JourneyCoachDraftReuseCorrectionTest ===
+PASS JourneyCoachDraftReuseCorrectionTest c2_coherent_retry=true r04_key_source_revision_409=true version_mismatch_422=true no_title_leak=true test_only=true
+EXIT:0
+=== JourneyCoachDraftReuseTest affected regression ===
+PASS JourneyCoachDraftReuseTest r01_copy=true r02_independent=true r03_restart=true r04_idempotent=true r05_fail_closed=true r06_role_deny=true r07_append_fail=true r08_no_publish=true test_only=true
+EXIT:0

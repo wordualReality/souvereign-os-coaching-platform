@@ -1,0 +1,964 @@
+diff --git a/.github/workflows/arcava-journey-kernel.yml b/.github/workflows/arcava-journey-kernel.yml
+index ae4e614..8a9c5f0 100644
+--- a/.github/workflows/arcava-journey-kernel.yml
++++ b/.github/workflows/arcava-journey-kernel.yml
+@@ -93,6 +93,7 @@ jobs:
+             services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewTest.java \
+             services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewSourceGapTest.java \
+             services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseTest.java \
++            services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java \
+             services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java \
+             services/api/src/test/java/com/projectb/api/http/JournalAtomicityTest.java \
+             services/api/src/test/java/com/projectb/api/http/AuthorityBoundaryTest.java
+@@ -170,6 +171,7 @@ jobs:
+           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachPreviewTest
+           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachPreviewSourceGapTest
+           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftReuseTest
++          java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftReuseCorrectionTest
+           producer_log="${RUNNER_TEMP}/producer.out"
+           java -cp "$classes_dir" com.projectb.api.http.JourneyProducerTest | tee "$producer_log"
+           bodies="$(awk '/^BODIES / { print $2 }' "$producer_log")"
+diff --git a/apps/web/app/c19-fixture.tsx b/apps/web/app/c19-fixture.tsx
+index 3c02a8a..fe73876 100644
+--- a/apps/web/app/c19-fixture.tsx
++++ b/apps/web/app/c19-fixture.tsx
+@@ -81,7 +81,10 @@ export function C19GoalDraftFixture() {
+   const [reuseTarget, setReuseTarget] = useState<DraftRow | null>(null);
+   const [reuseTitle, setReuseTitle] = useState("");
+   const [reuseKey, setReuseKey] = useState<string | null>(null);
++  const [reuseSubmitted, setReuseSubmitted] = useState(false);
++  const [reuseUncertain, setReuseUncertain] = useState(false);
+   const dirty = snapshot(title, steps) !== persisted;
++  const reuseInFlight = reuseSubmitted;
+ 
+   function clearPreview() {
+     setPreview(null);
+@@ -207,6 +210,14 @@ export function C19GoalDraftFixture() {
+     }
+   }
+ 
++  function clearReuseIntent() {
++    setReuseTarget(null);
++    setReuseTitle("");
++    setReuseKey(null);
++    setReuseSubmitted(false);
++    setReuseUncertain(false);
++  }
++
+   function resetEditor() {
+     setGoal("Build a calm two-source practice");
+     setTitle("Calm practice draft");
+@@ -216,9 +227,7 @@ export function C19GoalDraftFixture() {
+     setReviewKey(null);
+     setPersisted(snapshot("Calm practice draft", []));
+     setPendingSwitch(null);
+-    setReuseTarget(null);
+-    setReuseTitle("");
+-    setReuseKey(null);
++    clearReuseIntent();
+     clearPreview();
+   }
+ 
+@@ -277,6 +286,11 @@ export function C19GoalDraftFixture() {
+   async function load(draftId?: string) { await run("load", draftId ? { draft_id: draftId } : {}); }
+ 
+   async function openDraft(draftId: string) {
++    if (reuseInFlight) {
++      setStatus("HTTP 409 REUSE_IN_FLIGHT");
++      setNotice("Finish or abandon the pending reuse before starting another.");
++      return;
++    }
+     if (dirty) {
+       setPendingSwitch(draftId);
+       return;
+@@ -285,6 +299,11 @@ export function C19GoalDraftFixture() {
+   }
+ 
+   function startNewDraft() {
++    if (reuseInFlight) {
++      setStatus("HTTP 409 REUSE_IN_FLIGHT");
++      setNotice("Finish or abandon the pending reuse before starting another.");
++      return;
++    }
+     if (dirty) {
+       setPendingSwitch("new");
+       return;
+@@ -293,6 +312,11 @@ export function C19GoalDraftFixture() {
+   }
+ 
+   function requestReuse(row: DraftRow) {
++    if (reuseInFlight) {
++      setStatus("HTTP 409 REUSE_IN_FLIGHT");
++      setNotice("Finish or abandon the pending reuse before starting another.");
++      return;
++    }
+     if (dirty) {
+       setStatus("HTTP 422 UNSAVED_CHANGES");
+       setNotice("Save or discard edits before reusing a saved draft.");
+@@ -300,30 +324,49 @@ export function C19GoalDraftFixture() {
+     }
+     setReuseTarget(row);
+     setReuseTitle(row.title + " Kopie");
++    setReuseKey(null);
++    setReuseSubmitted(false);
++    setReuseUncertain(false);
+     setNotice(null);
+     setStatus(null);
+   }
+ 
+   function cancelReuse() {
+-    setReuseTarget(null);
+-    setReuseTitle("");
++    if (pending) return;
++    const abandonedUncertain = reuseUncertain;
++    clearReuseIntent();
++    if (abandonedUncertain) {
++      setNotice("Reuse request abandoned. If a copy was already created, it remains in the list.");
++      void listDrafts(undefined, true);
++    }
+   }
+ 
+   async function confirmReuse() {
+     if (!reuseTarget) return;
+-    if (dirty) {
++    if (!reuseSubmitted && dirty) {
+       setStatus("HTTP 422 UNSAVED_CHANGES");
+       setNotice("Save or discard edits before reusing a saved draft.");
+       return;
+     }
+-    const nextTitle = reuseTitle.trim();
+-    if (!nextTitle || nextTitle.length > 200) {
+-      setStatus("HTTP 422 INVALID");
+-      setNotice("Enter a valid title for the new draft.");
++    let nextTitle = reuseTitle.trim();
++    let key = reuseKey;
++    if (!reuseSubmitted) {
++      if (!nextTitle || nextTitle.length > 200) {
++        setStatus("HTTP 422 INVALID");
++        setNotice("Enter a valid title for the new draft.");
++        return;
++      }
++      key = crypto.randomUUID();
++      setReuseKey(key);
++      setReuseTitle(nextTitle);
++      setReuseSubmitted(true);
++    } else if (!key) {
+       return;
++    } else {
++      nextTitle = reuseTitle;
+     }
+-    const key = reuseKey ?? crypto.randomUUID();
+-    if (!reuseKey) setReuseKey(key);
++    const sourceId = reuseTarget.draft_id;
++    const expectedRevision = reuseTarget.revision;
+     setPending(true);
+     setStatus(null);
+     setNotice(null);
+@@ -334,8 +377,8 @@ export function C19GoalDraftFixture() {
+         signal: AbortSignal.timeout(4000),
+         body: JSON.stringify({
+           action: "reuse",
+-          draft_id: reuseTarget.draft_id,
+-          expected_revision: reuseTarget.revision,
++          draft_id: sourceId,
++          expected_revision: expectedRevision,
+           title: nextTitle,
+           key,
+         }),
+@@ -352,19 +395,24 @@ export function C19GoalDraftFixture() {
+         setSaveKey(null);
+         setReviewKey(null);
+         clearPreview();
+-        setReuseTarget(null);
+-        setReuseTitle("");
+-        setReuseKey(null);
++        clearReuseIntent();
+         setNotice(null);
+         void listDrafts(undefined, true);
++      } else if (payload.error?.retryable || response.status === 503) {
++        setReuseUncertain(true);
++        setNotice("Reuse may already have created a copy. Confirm retries the same request. Cancel abandons it; check the list if a copy already exists.");
++        void listDrafts(undefined, true);
+       } else {
+-        setNotice(payload.error?.retryable
+-          ? "Reuse is temporarily unavailable. The original draft was not changed."
+-          : "This draft cannot be reused.");
++        setReuseKey(null);
++        setReuseSubmitted(false);
++        setReuseUncertain(false);
++        setNotice("This draft cannot be reused.");
+       }
+     } catch {
+       setStatus("HTTP 0 FETCH_REJECTED");
+-      setNotice("Reuse is temporarily unavailable. The original draft was not changed.");
++      setReuseUncertain(true);
++      setNotice("Reuse may already have created a copy. Confirm retries the same request. Cancel abandons it; check the list if a copy already exists.");
++      void listDrafts(undefined, true);
+     } finally {
+       setPending(false);
+     }
+@@ -392,20 +440,20 @@ export function C19GoalDraftFixture() {
+           </p>
+           <p>
+             <button type="submit" disabled={listing}>Apply filters</button>
+-            <button type="button" data-c19-new disabled={pending} onClick={startNewDraft}>New draft</button>
++            <button type="button" data-c19-new disabled={pending || reuseInFlight} onClick={startNewDraft}>New draft</button>
+           </p>
+         </form>
+         <ul data-c19-drafts={String(rows.length)}>
+           {rows.map(row => (
+             <li key={row.draft_id} data-c19-row={row.draft_id} data-c19-row-state={row.review_state}>
+-              <button type="button" disabled={pending} onClick={() => void openDraft(row.draft_id)}>
++              <button type="button" disabled={pending || reuseInFlight} onClick={() => void openDraft(row.draft_id)}>
+                 Open {row.title}
+               </button>
+-              <button type="button" data-c19-preview-open={row.draft_id} disabled={pending}
++              <button type="button" data-c19-preview-open={row.draft_id} disabled={pending || reuseInFlight}
+                 onClick={() => void openPreview(row.draft_id, row.revision)}>
+                 Klientensicht prüfen
+               </button>
+-              <button type="button" data-c19-reuse-open={row.draft_id} disabled={pending}
++              <button type="button" data-c19-reuse-open={row.draft_id} disabled={pending || reuseInFlight}
+                 onClick={() => requestReuse(row)}>
+                 Als neuen Entwurf verwenden
+               </button>
+@@ -418,20 +466,29 @@ export function C19GoalDraftFixture() {
+             onClick={() => void listDrafts(nextCursor)}>Next page</button></p>
+         ) : null}
+         {reuseTarget ? (
+-          <div role="alertdialog" aria-label="Als neuen Entwurf verwenden" data-c19-reuse="true">
++          <form role="alertdialog" aria-label="Als neuen Entwurf verwenden" data-c19-reuse="true"
++            data-c19-reuse-submitted={reuseSubmitted ? "true" : "false"}
++            data-c19-reuse-uncertain={reuseUncertain ? "true" : "false"}
++            data-c19-reuse-key={reuseKey ?? ""}
++            onSubmit={event => { event.preventDefault(); void confirmReuse(); }}
++            onKeyDown={event => {
++              if (event.key === "Escape" && !pending) {
++                event.preventDefault();
++                cancelReuse();
++              }
++            }}>
+             <p data-c19-reuse-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
+             <p data-c19-reuse-source={reuseTarget.draft_id}>
+               Source {reuseTarget.title} · revision {reuseTarget.revision}
+             </p>
+             <p>
+               <label>New draft title <input data-c19-reuse-title value={reuseTitle} maxLength={200}
+-                onChange={event => setReuseTitle(event.target.value)} /></label>
++                disabled={reuseSubmitted} onChange={event => setReuseTitle(event.target.value)} /></label>
+             </p>
+-            <button type="button" data-c19-reuse-confirm="true" disabled={pending}
+-              onClick={() => void confirmReuse()}>Confirm reuse</button>
++            <button type="submit" data-c19-reuse-confirm="true" disabled={pending}>Confirm reuse</button>
+             <button type="button" data-c19-reuse-cancel="true" disabled={pending}
+               onClick={cancelReuse}>Cancel</button>
+-          </div>
++          </form>
+         ) : null}
+         {pendingSwitch ? (
+           <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true">
+@@ -455,13 +512,13 @@ export function C19GoalDraftFixture() {
+           onChange={event => { setTitle(event.target.value); setSaveKey(null); }} /></label>
+       </p>
+       <p>
+-        <button type="button" disabled={pending} onClick={() => run("propose")}>Propose sourced outline</button>
+-        <button type="button" disabled={pending || steps.length === 0} onClick={() => run("save")}>Save draft</button>
+-        <button type="button" disabled={pending} onClick={() => void load()}>Reload saved draft</button>
+-        <button type="button" disabled={pending || !draft?.draft_id}
++        <button type="button" disabled={pending || reuseInFlight} onClick={() => run("propose")}>Propose sourced outline</button>
++        <button type="button" disabled={pending || reuseInFlight || steps.length === 0} onClick={() => run("save")}>Save draft</button>
++        <button type="button" disabled={pending || reuseInFlight} onClick={() => void load()}>Reload saved draft</button>
++        <button type="button" disabled={pending || reuseInFlight || !draft?.draft_id}
+           onClick={() => run("review")}>Confirm local review</button>
+         <button type="button" data-c19-preview-editor="true"
+-          disabled={pending || !draft?.draft_id || typeof draft.revision !== "number"}
++          disabled={pending || reuseInFlight || !draft?.draft_id || typeof draft.revision !== "number"}
+           onClick={() => {
+             if (!draft?.draft_id || typeof draft.revision !== "number") return;
+             void openPreview(draft.draft_id, draft.revision);
+diff --git a/apps/web/scripts/arcava-c19-reuse-correction.mjs b/apps/web/scripts/arcava-c19-reuse-correction.mjs
+new file mode 100644
+index 0000000..940a7b7
+--- /dev/null
++++ b/apps/web/scripts/arcava-c19-reuse-correction.mjs
+@@ -0,0 +1,407 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { createServer } from "node:http";
++import { mkdtemp, mkdir, readFile, rm } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++import http from "node:http";
++
++/**
++ * Same-QS D1/D2 correction only: lost-response retry identity, abandon then
++ * fresh key, coherent list revision after copy edit, host deny, keyboard.
++ * Does not rerun accepted P01-P10 or R01-R09 suites.
++ */
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-c19-reuse-corr-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const coach = randomUUID();
++const client = randomUUID();
++const tenant = "11111111-1111-4111-8111-111111111111";
++const CALM = "c19.synthetic.course.calm-foundation";
++const FOCUS = "c19.synthetic.course.focus-reset";
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++};
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 120; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++async function service() {
++  const child = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, "seed"]);
++  let log = "";
++  child.stdout.on("data", chunk => { log += chunk; });
++  child.stderr.pipe(process.stderr);
++  const port = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  return { child, port, version: log.match(/^VERSION (\S+)$/m)?.[1] };
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++const endpoint = origin + "/api/arcava-c19";
++
++async function web(servicePort, version) {
++  const child = launch(process.execPath, ["node_modules/next/dist/bin/next", "start",
++    "apps/web", "--hostname", "127.0.0.1", "--port", String(port)], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  child.stdout.pipe(process.stdout);
++  child.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++  return child;
++}
++
++function reuseOps() {
++  return readFile(journal, "utf8").then(text => (text.match(/"op":"reuse"/g) || []).length);
++}
++
++function rawReuse(hostHeader, body) {
++  return new Promise((resolve, reject) => {
++    const payload = Buffer.from(body);
++    const request = http.request({
++      hostname: "127.0.0.1",
++      port,
++      path: "/api/arcava-c19",
++      method: "POST",
++      headers: {
++        host: hostHeader,
++        origin,
++        "content-type": "application/json",
++        "content-length": payload.length,
++      },
++    }, response => {
++      let data = "";
++      response.setEncoding("utf8");
++      response.on("data", chunk => { data += chunk; });
++      response.on("end", () => resolve({ status: response.statusCode, body: data }));
++    });
++    request.on("error", reject);
++    request.write(payload);
++    request.end();
++  });
++}
++
++let socket;
++try {
++  await mkdir(classes);
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const backend = await service();
++  const javaBase = "http://127.0.0.1:" + backend.port + "/project-b/v1/tenants/" + tenant;
++  async function saveDraft(title, key) {
++    const proposed = await fetch(javaBase + "/journeys/draft-proposals", {
++      method: "POST",
++      headers: { Authorization: "Bearer " + coach, "Content-Type": "application/json" },
++      body: JSON.stringify({ learning_goal: "Build a calm two-source practice", candidate_ids: [CALM, FOCUS] }),
++    });
++    assert.equal(proposed.status, 200, "propose " + title);
++    const steps = (await proposed.json()).data.steps.slice(0, 2);
++    const saved = await fetch(javaBase + "/journeys/draft-proposals/commit", {
++      method: "POST",
++      headers: { Authorization: "Bearer " + coach, "Content-Type": "application/json",
++        "Idempotency-Key": key },
++      body: JSON.stringify({ learning_goal: "Build a calm two-source practice", title, steps }),
++    });
++    assert.equal(saved.status, 201, "save " + title);
++    return (await saved.json()).data;
++  }
++  const sourceA = await saveDraft("Correction source A", randomUUID());
++  const sourceB = await saveDraft("Correction source B", randomUUID());
++  const next = await web(backend.port, backend.version);
++
++  const hostDenied = await rawReuse("example.com", JSON.stringify({
++    action: "reuse",
++    draft_id: sourceA.draft_id,
++    expected_revision: sourceA.revision,
++    title: "Host copy",
++    key: randomUUID(),
++  }));
++  assert.equal(hostDenied.status, 404, "wrong Host is fixture-disabled");
++  assert.match(hostDenied.body, /FIXTURE_DISABLED/);
++  assert.equal(hostDenied.body.includes("\"data\""), false);
++  assert.equal(await reuseOps(), 0, "host deny is not a write");
++
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const debugPort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]; }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  socket = new WebSocket(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(socket, "open");
++  const commands = new Map();
++  const events = [];
++  const failures = [];
++  let sequence = 0;
++  let failNextReuseResponse = false;
++  let fetchGate = Promise.resolve();
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    } else if (message.method === "Network.responseReceived") events.push(message.params);
++    else if (message.method === "Network.loadingFailed") failures.push(message.params);
++    else if (message.method === "Fetch.requestPaused") {
++      const params = message.params;
++      fetchGate = fetchChain(params);
++    }
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  function fetchChain(params) {
++    return fetchGate.catch(() => {}).then(async () => {
++      const reuse = params.request?.method === "POST"
++        && String(params.request.postData || "").includes('"action":"reuse"');
++      if (failNextReuseResponse && reuse) {
++        failNextReuseResponse = false;
++        await cdp("Fetch.failRequest", { requestId: params.requestId, errorReason: "Failed" });
++        return;
++      }
++      try {
++        if (params.responseStatusCode != null) await cdp("Fetch.continueResponse", { requestId: params.requestId });
++        else await cdp("Fetch.continueRequest", { requestId: params.requestId });
++      } catch {
++        await cdp("Fetch.continueRequest", { requestId: params.requestId });
++      }
++    });
++  }
++  async function evaluate(expression) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true });
++    assert.equal(reply.exceptionDetails, undefined, expression);
++    return reply.result.value;
++  }
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys' && document.querySelector('[data-c19-reuse-open]') !== null"),
++    "/coach/journeys with drafts");
++
++  async function openReuse(draftId) {
++    const opened = await evaluate(`(() => {
++      const button = document.querySelector('[data-c19-reuse-open="' + ${JSON.stringify(draftId)} + '"]');
++      if (!button || button.disabled) return false;
++      button.click();
++      return true;
++    })()`);
++    assert.equal(opened, true, "open reuse " + draftId);
++    await until(() => evaluate("document.querySelector('[data-c19-reuse]') !== null"), "reuse dialog");
++  }
++
++  await openReuse(sourceA.draft_id);
++  const escapeClosed = await evaluate(`(() => {
++    const dialog = document.querySelector('[data-c19-reuse]');
++    dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
++    return true;
++  })()`);
++  assert.equal(escapeClosed, true);
++  await until(() => evaluate("document.querySelector('[data-c19-reuse]') === null"), "Escape cancels unsubmitted reuse");
++  assert.equal(await reuseOps(), 0, "Escape before submit is not a write");
++
++  await openReuse(sourceA.draft_id);
++  await cdp("Fetch.enable", { patterns: [{ urlPattern: "*arcava-c19*", requestStage: "Response" }] });
++  failNextReuseResponse = true;
++  const confirmClicked = await evaluate(`(() => {
++    const button = document.querySelector('[data-c19-reuse-confirm]');
++    if (!button || button.disabled) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(confirmClicked, true, "first confirm");
++  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent === 'HTTP 0 FETCH_REJECTED'"),
++    "C1 lost response after commit");
++  await until(() => evaluate("document.querySelector('[data-c19-reuse]') !== null"), "C1 dialog stays open");
++  assert.equal(await evaluate("document.querySelector('[data-c19-reuse]').getAttribute('data-c19-reuse-submitted')"), "true");
++  const pendingKey = await evaluate("document.querySelector('[data-c19-reuse]').getAttribute('data-c19-reuse-key')");
++  assert.match(pendingKey, /^[0-9a-f-]{36}$/i, "C1 frozen key");
++  assert.equal(await evaluate("document.querySelector('[data-c19-reuse-title]').disabled"), true);
++  assert.equal(await reuseOps(), 1, "C1 committed once despite lost response");
++  const switchBlocked = await evaluate(`(() => {
++    const button = document.querySelector('[data-c19-reuse-open="' + ${JSON.stringify(sourceB.draft_id)} + '"]');
++    return !button || button.disabled;
++  })()`);
++  assert.equal(switchBlocked, true, "C1 cannot switch source while submitted");
++
++  const retryStart = events.length;
++  const retryClicked = await evaluate(`(() => {
++    const button = document.querySelector('[data-c19-reuse-confirm]');
++    if (!button || button.disabled) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(retryClicked, true, "C1 exact retry");
++  const retryWire = await until(() => events.slice(retryStart).find(event => event.response.url === endpoint
++    && event.response.status === 201), "C1 retry 201");
++  const retryRaw = await cdp("Network.getResponseBody", { requestId: retryWire.requestId });
++  const retryBody = JSON.parse(retryRaw.body);
++  const copyA = retryBody.data.draft_id;
++  assert.notEqual(copyA, sourceA.draft_id);
++  assert.equal(retryBody.data.revision, 1);
++  assert.equal(await reuseOps(), 1, "C1 retry does not append");
++  await until(() => evaluate("document.querySelector('[data-c19-reuse]') === null"), "C1 dialog closes after retry");
++  await cdp("Fetch.disable");
++
++  await evaluate(`(() => {
++    const input = document.querySelector("[data-c19-title]");
++    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
++    setter.call(input, "Correction edited copy");
++    input.dispatchEvent(new Event("input", { bubbles: true }));
++  })()`);
++  const saveStart = events.length;
++  const saved = await evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll("button"))
++      .find(candidate => candidate.textContent.trim() === "Save draft" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(saved, true, "save edited copy");
++  const saveWire = await until(() => events.slice(saveStart).find(event => event.response.url === endpoint
++    && event.response.status === 201), "copy save 201");
++  const saveRaw = await cdp("Network.getResponseBody", { requestId: saveWire.requestId });
++  const savedCopy = JSON.parse(saveRaw.body).data;
++  assert.ok(savedCopy.revision > 1, "copy revision advanced");
++  await until(() => evaluate("document.querySelector('[data-c19-revision]')?.getAttribute('data-c19-revision') === "
++    + JSON.stringify(String(savedCopy.revision))), "editor shows saved revision");
++  await until(() => evaluate(`(() => {
++    const row = document.querySelector('[data-c19-row="' + ${JSON.stringify(copyA)} + '"]');
++    return row?.textContent?.includes("revision " + ${JSON.stringify(String(savedCopy.revision))}) === true;
++  })()`), "list row revision matches edited copy");
++
++  const retryAfterEdit = await fetch(endpoint, {
++    method: "POST",
++    headers: { "content-type": "application/json", origin },
++    body: JSON.stringify({
++      action: "reuse",
++      draft_id: sourceA.draft_id,
++      expected_revision: sourceA.revision,
++      title: sourceA.title + " Kopie",
++      key: pendingKey,
++    }),
++  });
++  assert.equal(retryAfterEdit.status, 201, "C2 exact retry after copy edit");
++  const replay = await retryAfterEdit.json();
++  assert.equal(replay.data.draft_id, copyA);
++  assert.equal(replay.data.revision, savedCopy.revision);
++  assert.equal(replay.data.title, "Correction edited copy");
++  assert.equal(replay.data.digest, savedCopy.digest);
++  assert.equal(await reuseOps(), 1, "C2 retry is not an append");
++  const editorTitle = await evaluate("document.querySelector('[data-c19-title]').value");
++  assert.equal(editorTitle, "Correction edited copy", "C2 does not overwrite editor with stale copy");
++
++  await cdp("Fetch.enable", { patterns: [{ urlPattern: "*arcava-c19*", requestStage: "Response" }] });
++  failNextReuseResponse = true;
++  await openReuse(sourceB.draft_id);
++  const abandonClicked = await evaluate(`(() => {
++    const button = document.querySelector('[data-c19-reuse-confirm]');
++    if (!button || button.disabled) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(abandonClicked, true);
++  await until(() => evaluate("document.querySelector('[data-c19-reuse-uncertain]')?.getAttribute('data-c19-reuse-uncertain') === 'true'"
++    + " || document.querySelector('[data-c19-reuse]')?.getAttribute('data-c19-reuse-uncertain') === 'true'"),
++    "B uncertain");
++  const abandonedKey = await evaluate("document.querySelector('[data-c19-reuse]').getAttribute('data-c19-reuse-key')");
++  assert.notEqual(abandonedKey, pendingKey);
++  await evaluate(`document.querySelector('[data-c19-reuse-cancel]').click()`);
++  await until(() => evaluate("document.querySelector('[data-c19-reuse]') === null"), "abandon closes dialog");
++  await cdp("Fetch.disable");
++  const afterAbandon = await reuseOps();
++  await openReuse(sourceB.draft_id);
++  const freshKeyBefore = await evaluate("document.querySelector('[data-c19-reuse]').getAttribute('data-c19-reuse-key')");
++  assert.equal(freshKeyBefore, "", "abandoned intent does not keep key");
++  const freshStart = events.length;
++  const enterSubmit = await evaluate(`(() => {
++    const form = document.querySelector('[data-c19-reuse]');
++    if (!form) return false;
++    form.requestSubmit();
++    return true;
++  })()`);
++  assert.equal(enterSubmit, true, "keyboard submit");
++  const freshWire = await until(() => events.slice(freshStart).find(event => event.response.url === endpoint
++    && event.response.status === 201), "fresh intent 201");
++  const freshRaw = await cdp("Network.getResponseBody", { requestId: freshWire.requestId });
++  const freshBody = JSON.parse(freshRaw.body);
++  assert.notEqual(freshBody.data.draft_id, copyA);
++  assert.notEqual(freshBody.data.draft_id, sourceB.draft_id);
++  assert.ok(await reuseOps() > afterAbandon, "fresh intent after abandon is a new copy");
++  const original = await fetch(javaBase + "/journeys/drafts/" + sourceA.draft_id, {
++    headers: { Authorization: "Bearer " + coach },
++  });
++  assert.equal(original.status, 200);
++  const originalBody = await original.json();
++  assert.equal(originalBody.data.revision, sourceA.revision);
++  assert.equal(originalBody.data.title, "Correction source A");
++
++  await stop(chrome);
++  await stop(next);
++  await stop(backend.child);
++  console.log(JSON.stringify({
++    result: "PASS",
++    c1_lost_response_retry_same_id: true,
++    c1_one_append: true,
++    c1_abandon_fresh_key: true,
++    c2_retry_current_revision: true,
++    host_denied_404: true,
++    keyboard_escape_cancel: true,
++    keyboard_submit: true,
++    in_flight_switch_blocked: true,
++    original_unchanged: true,
++    test_only: true,
++  }));
++} finally {
++  socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++  await rm(work, { recursive: true, force: true });
++}
+diff --git a/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java b/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
+index 3250d53..f68fc2b 100644
+--- a/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
++++ b/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
+@@ -222,7 +222,7 @@ public final class JourneyJournal {
+       throw new DomainException(ErrorCode.FORBIDDEN, "coach access required");
+     String newTitle = requireReuseTitle(title);
+     DraftView prior = kernel.peekReuse(actor, actor.tenantId(), sourceId, expectedRevision, newTitle, key);
+-    if (prior != null) return prior;
++    if (prior != null) return ownedCurrentCopy(actor, prior);
+     requireC19Owner(actor, sourceId);
+     DraftView source = kernel.readDraft(actor, sourceId);
+     if (!C19LocalReview.ORIGIN.equals(draftOrigins.get(sourceId)))
+@@ -251,7 +251,12 @@ public final class JourneyJournal {
+         + originField(C19LocalReview.ORIGIN) + "}");
+     DraftView created = kernel.peekReuse(actor, actor.tenantId(), sourceId, expectedRevision, newTitle, key);
+     if (created == null) throw new IOException("committed reuse was not visible");
+-    return created;
++    return ownedCurrentCopy(actor, created);
++  }
++
++  private DraftView ownedCurrentCopy(Actor actor, DraftView identity) {
++    requireC19Owner(actor, identity.draftId());
++    return kernel.readDraft(actor, identity.draftId());
+   }
+ 
+   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
+diff --git a/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java b/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java
+index b2758dd..9c5ec97 100644
+--- a/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java
++++ b/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java
+@@ -619,7 +619,11 @@ public final class JourneyHttpServer {
+     data.put("review_state", state);
+     data.put("review_label", "LOCAL TEST REVIEW, NOT PUBLISHING");
+     C19LocalReview.Receipt current = journal.currentReview(actor, view.draftId());
+-    if (current != null) data.put("review_receipt", receiptMap(current));
++    if (current != null
++        && current.revision() == view.revision()
++        && current.digest().equals(C19LocalReview.digest(view))) {
++      data.put("review_receipt", receiptMap(current));
++    }
+   }
+ 
+   private static Map<String, Object> receiptMap(C19LocalReview.Receipt receipt) {
+diff --git a/services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java b/services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java
+new file mode 100644
+index 0000000..950d66f
+--- /dev/null
++++ b/services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseCorrectionTest.java
+@@ -0,0 +1,223 @@
++package com.projectb.api.http;
++
++import static com.projectb.api.http.JourneyPathTest.check;
++import static com.projectb.api.http.JourneyPathTest.drafts;
++import static com.projectb.api.http.JourneyPathTest.request;
++
++import java.net.http.HttpResponse;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import com.projectb.api.domain.GoalProposalAdapter;
++import com.projectb.api.domain.JourneyKernel.Actor;
++import com.projectb.api.domain.JourneyKernel.Role;
++import com.projectb.api.json.JsonMini;
++
++/**
++ * Same-QS D1/D2 correction only: coherent exact retry after copy edit+review,
++ * same-key source/revision 409, version-mismatch 422. Does not rerun R01-R09.
++ */
++public final class JourneyCoachDraftReuseCorrectionTest {
++  private static final String TENANT = JourneyPathTest.TENANT_A;
++  private static final String GOAL = "Build a calm two-source practice";
++  private static final String PROPOSALS = "/project-b/v1/tenants/" + TENANT + "/journeys/draft-proposals";
++  private static final String COMMIT = PROPOSALS + "/commit";
++
++  public static void main(String[] args) throws Exception {
++    Map<String, Actor> tokens = Map.of(
++        "coach-a", new Actor(TENANT, JourneyPathTest.COACH_A, Role.COACH));
++    Set<String> consent = Set.of(TENANT + "|" + JourneyPathTest.CLIENT_A);
++    checkCoherentRetryAfterCopyEdit(tokens, consent);
++    checkSameKeyChangedSourceAndRevision(tokens, consent);
++    checkVersionMismatchDenied(tokens, consent);
++    System.out.println("PASS JourneyCoachDraftReuseCorrectionTest c2_coherent_retry=true"
++        + " r04_key_source_revision_409=true version_mismatch_422=true no_title_leak=true test_only=true");
++  }
++
++  private static void checkCoherentRetryAfterCopyEdit(Map<String, Actor> tokens, Set<String> consent)
++      throws Exception {
++    Path journal = Files.createTempDirectory("arcava-c19-reuse-c2").resolve("journal.ndjson");
++    JourneyHttpServer server = JourneyHttpServer.start(journal, tokens, consent);
++    try {
++      int port = server.port();
++      Saved source = saveAdmitted(port, "c2-save-a", "C2 source A");
++      long beforeReuse = lines(journal);
++      HttpResponse<String> copied = reuse(port, source.id, source.revision, "C2 source A Kopie", "c2-key");
++      check(copied.statusCode() == 201, "C2 first reuse " + copied.body());
++      String copyId = JsonMini.text(data(copied.body()).get("draft_id"));
++      check(Long.valueOf(1).equals(data(copied.body()).get("revision")), "C2 copy starts at revision 1");
++      check("NONE".equals(data(copied.body()).get("review_state")), "C2 copy review none");
++      check(lines(journal) == beforeReuse + 1, "C2 one reuse append");
++
++      HttpResponse<String> opened = request(port, "GET", drafts(TENANT) + "/" + copyId, "coach-a", null, null);
++      List<Map<String, Object>> edited = objects(data(opened.body()).get("steps"));
++      edited.get(0).put("title", "Edited copy settle");
++      HttpResponse<String> savedCopy = save(port, "c2-save-copy", "C2 edited copy", edited, copyId,
++          JsonMini.integer(data(opened.body()).get("revision")));
++      check(savedCopy.statusCode() == 201, "C2 copy save");
++      long editedRevision = JsonMini.integer(data(savedCopy.body()).get("revision"));
++      check(editedRevision > 1, "C2 copy revision advanced");
++      HttpResponse<String> reviewed = request(port, "POST", drafts(TENANT) + "/" + copyId + "/local-review",
++          "coach-a", "c2-review-copy", JsonMini.write(Map.of(
++              "draft_id", copyId, "expected_revision", editedRevision)));
++      check(reviewed.statusCode() == 201 && "ACCEPTED".equals(data(reviewed.body()).get("review_state")),
++          "C2 copy reviewed");
++      HttpResponse<String> current = request(port, "GET", drafts(TENANT) + "/" + copyId, "coach-a", null, null);
++      Map<String, Object> currentData = data(current.body());
++      HttpResponse<String> original = request(port, "GET", drafts(TENANT) + "/" + source.id, "coach-a", null, null);
++      check(source.revision == JsonMini.integer(data(original.body()).get("revision")),
++          "C2 original revision unchanged");
++      long afterEdit = lines(journal);
++
++      server.stop();
++      server = JourneyHttpServer.start(journal, tokens, consent);
++      port = server.port();
++      HttpResponse<String> replayed = reuse(port, source.id, source.revision, "C2 source A Kopie", "c2-key");
++      check(replayed.statusCode() == 201, "C2 retry after restart " + replayed.body());
++      Map<String, Object> replay = data(replayed.body());
++      check(copyId.equals(replay.get("draft_id")), "C2 same copy id");
++      check(lines(journal) == afterEdit, "C2 retry is not an append");
++      check(currentData.get("revision").equals(replay.get("revision")), "C2 retry revision matches current copy");
++      check(!Long.valueOf(1).equals(replay.get("revision")), "C2 retry is not frozen revision 1");
++      check("C2 edited copy".equals(replay.get("title")), "C2 retry title matches edited copy");
++      check("Edited copy settle".equals(objects(replay.get("steps")).get(0).get("title"))
++          || "Edited copy settle".equals(String.valueOf(objects(replay.get("steps")).get(0).get("title"))),
++          "C2 retry steps match edited copy");
++      check(String.valueOf(currentData.get("digest")).equals(String.valueOf(replay.get("digest"))),
++          "C2 retry digest matches current copy");
++      check("ACCEPTED".equals(replay.get("review_state")), "C2 retry review_state current");
++      Map<String, Object> receipt = JsonMini.object(replay.get("review_receipt"));
++      check(receipt.get("revision").equals(replay.get("revision")),
++          "C2 receipt revision matches response revision");
++      check(String.valueOf(receipt.get("digest")).equals(String.valueOf(replay.get("digest"))),
++          "C2 receipt digest matches response digest");
++      HttpResponse<String> originalAfter = request(port, "GET", drafts(TENANT) + "/" + source.id,
++          "coach-a", null, null);
++      check(source.revision == JsonMini.integer(data(originalAfter.body()).get("revision"))
++          && "C2 source A".equals(data(originalAfter.body()).get("title")),
++          "C2 original unchanged after retry");
++    } finally {
++      server.stop();
++    }
++  }
++
++  private static void checkSameKeyChangedSourceAndRevision(Map<String, Actor> tokens, Set<String> consent)
++      throws Exception {
++    Path journal = Files.createTempDirectory("arcava-c19-reuse-c1-key").resolve("journal.ndjson");
++    JourneyHttpServer server = JourneyHttpServer.start(journal, tokens, consent);
++    try {
++      int port = server.port();
++      Saved sourceA = saveAdmitted(port, "c1-save-a", "C1 source A");
++      Saved sourceB = saveAdmitted(port, "c1-save-b", "C1 source B");
++      HttpResponse<String> copied = reuse(port, sourceA.id, sourceA.revision, "Shared copy title", "shared-key");
++      check(copied.statusCode() == 201, "shared-key first reuse");
++      long committed = lines(journal);
++      HttpResponse<String> otherSource = reuse(port, sourceB.id, sourceB.revision, "Shared copy title", "shared-key");
++      check(otherSource.statusCode() == 409 && otherSource.body().contains("IDEMPOTENCY_CONFLICT")
++          && !otherSource.body().contains("\"data\"")
++          && !otherSource.body().contains("C1 source B"),
++          "same key changed source 409");
++      HttpResponse<String> otherRevision = reuse(port, sourceA.id, sourceA.revision + 1,
++          "Shared copy title", "shared-key");
++      check(otherRevision.statusCode() == 409 && otherRevision.body().contains("IDEMPOTENCY_CONFLICT")
++          && !otherRevision.body().contains("\"data\""),
++          "same key changed revision 409");
++      check(lines(journal) == committed, "conflict is not a write");
++    } finally {
++      server.stop();
++    }
++  }
++
++  private static void checkVersionMismatchDenied(Map<String, Actor> tokens, Set<String> consent) throws Exception {
++    Path journal = Files.createTempDirectory("arcava-c19-reuse-ver").resolve("journal.ndjson");
++    UUID draftId = UUID.fromString("c19c19c1-0000-4000-8000-000000000031");
++    String ref = GoalProposalAdapter.CALM_ID + "@c19-calm-v-not-current";
++    String stepsJson = "[{\"step_id\":\"step.c19.settle\",\"title\":\"Hidden version mismatch\","
++        + "\"published_version_ref\":" + JsonMini.quote(ref)
++        + ",\"receipt_sha256\":" + JsonMini.quote(GoalProposalAdapter.CALM_HASH)
++        + ",\"approved\":true,\"rights_granted\":true}]";
++    Files.writeString(journal, "{\"op\":\"create\",\"tenant_id\":" + JsonMini.quote(TENANT)
++        + ",\"subject_id\":" + JsonMini.quote(JourneyPathTest.COACH_A)
++        + ",\"key\":\"c2-ver-create\",\"title\":\"Hidden version mismatch draft\",\"draft_id\":"
++        + JsonMini.quote(draftId.toString()) + ",\"origin\":\"C19_GOAL_DRAFT\"}\n"
++        + "{\"op\":\"update\",\"tenant_id\":" + JsonMini.quote(TENANT)
++        + ",\"subject_id\":" + JsonMini.quote(JourneyPathTest.COACH_A)
++        + ",\"draft_id\":" + JsonMini.quote(draftId.toString())
++        + ",\"expected_revision\":1,\"title\":\"Hidden version mismatch draft\",\"steps\":" + stepsJson
++        + ",\"origin\":\"C19_GOAL_DRAFT\"}\n");
++    JourneyHttpServer server = JourneyHttpServer.start(journal, tokens, consent);
++    try {
++      HttpResponse<String> denied = reuse(server.port(), draftId.toString(), 2, "Version copy", "c2-ver");
++      check(denied.statusCode() == 422 && denied.body().contains("\"error\"")
++          && !denied.body().contains("\"data\"")
++          && !denied.body().contains("Hidden version")
++          && !denied.body().contains(GoalProposalAdapter.CALM_HASH),
++          "version-mismatch " + denied.statusCode() + " " + denied.body());
++      check(lines(journal) == 2, "version-mismatch is not a write");
++    } finally {
++      server.stop();
++    }
++  }
++
++  private static Saved saveAdmitted(int port, String key, String title) throws Exception {
++    HttpResponse<String> preview = request(port, "POST", PROPOSALS, "coach-a", null, proposeBody());
++    check(preview.statusCode() == 200, "propose " + title);
++    List<Map<String, Object>> steps = objects(data(preview.body()).get("steps"));
++    steps.remove(2);
++    HttpResponse<String> saved = save(port, key, title, steps, null, null);
++    check(saved.statusCode() == 201, "save " + title + " " + saved.body());
++    return new Saved(JsonMini.text(data(saved.body()).get("draft_id")),
++        JsonMini.integer(data(saved.body()).get("revision")));
++  }
++
++  private static HttpResponse<String> reuse(int port, String sourceId, long revision, String title, String key)
++      throws Exception {
++    return request(port, "POST", drafts(TENANT) + "/" + sourceId + "/reuse", "coach-a", key,
++        JsonMini.write(Map.of("expected_revision", revision, "title", title)));
++  }
++
++  private static HttpResponse<String> save(int port, String key, String title, List<Map<String, Object>> steps,
++                                           String draftId, Long revision) throws Exception {
++    Map<String, Object> body = new java.util.LinkedHashMap<>();
++    body.put("learning_goal", GOAL);
++    body.put("title", title);
++    body.put("steps", steps);
++    if (draftId != null) body.put("draft_id", draftId);
++    if (revision != null) body.put("expected_revision", revision);
++    return request(port, "POST", COMMIT, "coach-a", key, JsonMini.write(body));
++  }
++
++  private static String proposeBody() {
++    return JsonMini.write(Map.of("learning_goal", GOAL,
++        "candidate_ids", List.of(GoalProposalAdapter.CALM_ID, GoalProposalAdapter.FOCUS_ID)));
++  }
++
++  private static long lines(Path journal) throws Exception {
++    if (!Files.exists(journal)) return 0;
++    String text = Files.readString(journal);
++    if (text.isEmpty()) return 0;
++    int count = 0;
++    for (int i = 0; i < text.length(); i++) if (text.charAt(i) == '\n') count++;
++    if (!text.endsWith("\n")) count++;
++    return count;
++  }
++
++  @SuppressWarnings("unchecked")
++  private static Map<String, Object> data(String json) {
++    return JsonMini.object(JsonMini.object(JsonMini.parse(json)).get("data"));
++  }
++
++  @SuppressWarnings("unchecked")
++  private static List<Map<String, Object>> objects(Object value) {
++    if (!(value instanceof List<?> list)) throw new AssertionError("list required");
++    List<Map<String, Object>> rows = new ArrayList<>();
++    for (Object item : list) rows.add((Map<String, Object>) item);
++    return rows;
++  }
++
++  private record Saved(String id, long revision) {}
++}
