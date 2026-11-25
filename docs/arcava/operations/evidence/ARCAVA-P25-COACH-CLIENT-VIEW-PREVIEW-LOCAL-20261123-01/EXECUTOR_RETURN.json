@@ -1,0 +1,151 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-LOCAL-20261123-01",
+  "PACKET_ID": "ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-FOUNDER-GRANT-20261125-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "CONTROLLER_RETURN": "ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-FOUNDER-GRANT-20261125-01",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "LOCAL_CLIENT_VIEW_PREVIEW_PASS_OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE; ARC10-T050 LOCAL_PREPARATION_ONLY / NOT_FORMALLY_ADMITTED",
+  "GATE": "TEST_LOOPBACK_ONLY / LOCAL_PRODUCT / OWNER_QS_PENDING / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "MANDATE": "LOCAL_COACH_CLIENT_VIEW_PREVIEW_P01_P10_ONLY",
+  "SKILLS_USED": [
+    {
+      "skill": "implement",
+      "purpose": "Execute founder-admitted P01-P10 coach client-view preview on existing C19 Java/Next seams",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Red-green at the packet public seams: GET client-preview, Next action preview, C19 UI",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "skill": "google-drive",
+      "purpose": "Upload original integration return and test outputs to a Drive10 sibling evidence folder",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7"
+    }
+  ],
+  "ERGEBNIS": "Coach can open a read-only client-like preview of an owned saved C19 draft (exact ID/revision, ordered step titles, TEST_ONLY / NOT_ASSIGNED / NOT_PUBLISHED). Dirty/stale/peer/client/foreign/originless/wrong-pin cases fail closed. Real PA05 client path, ARCAVA08, C19, review and workspace remain PASS. Next 16.4.6 lock bytes unchanged. No push, merge or deployment.",
+  "DRIVE10_CHECKPOINT": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+  "BASE_SHA": "bf0864a95fa5757bc16d59689b9b2fb4ef30eaff",
+  "SECURITY_SOURCE_SHA": "930693cb0c796e9b029ee82fc9a1d58983478b6e",
+  "TESTED_SOURCE_SHA": "4c43b9e897e1851c16f19026c256a231de1e8b56",
+  "SOURCE_SHA": "4c43b9e897e1851c16f19026c256a231de1e8b56",
+  "EVIDENCE_COMMIT_PARENT_SHA": "4c43b9e897e1851c16f19026c256a231de1e8b56",
+  "EVIDENCE_HEAD": "Local evidence commit on feat/arc36p25-journey-service-integration, resolved after the evidence-only commit. Not pushed.",
+  "FULL_HEAD_AT_SOURCE": "4c43b9e897e1851c16f19026c256a231de1e8b56",
+  "REPO": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "UPSTREAM": "origin/feat/arc36p25-journey-service-integration still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; local branch ahead by security integration plus this source and evidence. Not pushed.",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "GIT_DIR": "/Users/aydin/Documents/GitHub/souvereign-os-coaching-platform/.git/worktrees/arcava-journey-worktree",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "PR": "12 OPEN DRAFT; remote HEAD still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; local-only, no PR update",
+  "CHANGED_FILES": [
+    ".github/workflows/arcava-journey-kernel.yml",
+    "apps/web/app/api/arcava-c19/route.ts",
+    "apps/web/app/c19-fixture.tsx",
+    "apps/web/scripts/arcava-c19-smoke.mjs",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewTest.java"
+  ],
+  "SHA256": {
+    ".github/workflows/arcava-journey-kernel.yml": "6ff1a13ceb0f64a430e9c7a72d7b906a36e4f0daa5f23c523476f145e81314b4",
+    "apps/web/app/api/arcava-c19/route.ts": "36a2308d6820161bcfa46570ed714d3e61a59123f6df22c1b5325f375311430f",
+    "apps/web/app/c19-fixture.tsx": "8345bdfe8011cbcb66c92561b49d4c3f03bf2fe17aeeeb12125ee933b930d8d8",
+    "apps/web/scripts/arcava-c19-smoke.mjs": "fe1a6a8b80badb5f2dcb5a4c3d52de2a541feb7acfc6389e3721e982266695b9",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "8246ed01be28c518d813409a262f2638bbac70cdb419dc804dd2c14c354fcee6",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "f3105ac13d04788b3fceae20ee59ece8cdd96c41ee7d4579fbd062f86d4abde5",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewTest.java": "dcfb28e5d21808c28161b9c8013033a263483547d1953bcb9661c33bd458ec67"
+  },
+  "BLOB_SHA": {
+    ".github/workflows/arcava-journey-kernel.yml": "edccf1f4a7446b6f24b7c774fc9e84a7c7950112",
+    "apps/web/app/api/arcava-c19/route.ts": "a0b6e756134159454a53842e53605f091ac63801",
+    "apps/web/app/c19-fixture.tsx": "31f86f5429065e37e666b631355d080386348bef",
+    "apps/web/scripts/arcava-c19-smoke.mjs": "eb37b0337fd426ba503079decd9ef4e364eb796a",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "98ccb6d30b033d68ef35cec9ccc9258d90f33faa",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "cb49f91b94d78c2b7e244be55022c1aa414ff619",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewTest.java": "a182ae5ae3aa82b17eaa051d6a821817dfe7c498"
+  },
+  "LOCKFILE_PRESERVED": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6",
+    "byte_identity": "MATCH accepted product security integration"
+  },
+  "INSTALLED": {
+    "node": "v26.8.2",
+    "next_cli": "Next.js 16.4.6",
+    "javac": "25.0.3"
+  },
+  "UNTOUCHED_WORKTREES": {
+    "isolated_security": {
+      "path": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava-sec-next1646",
+      "HEAD": "00a955f4c603e3ff8136856a8bca76e0eb400e6a"
+    },
+    "kdb": {
+      "path": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+      "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34"
+    }
+  },
+  "PORCELAIN": "?? AGENTS.md only; not committed",
+  "ACCEPTANCE": {
+    "p01": "PASS — three owned drafts selectable; exact saved ID/revision/ordered steps",
+    "p02": "PASS — expected revision checked; stale 409; missing revision 422",
+    "p03": "PASS — banner TEST_ONLY / NOT_ASSIGNED / NOT_PUBLISHED; step nav; no hashes/receipts/actors; GET read-only",
+    "p04": "PASS — dirty UI denies preview; peer/foreign/client Java 403 without data",
+    "p05": "PASS — unknown draft 404; originless C19 422 without title leak",
+    "p06": "PASS — wrong pin/hash fail closed without metadata",
+    "p07": "PASS — origin/invalid Next deny; backend loss clears preview; Java/Next restart new verified preview, journal unchanged by reads",
+    "p08": "PASS — no preview write/publish/assign route; POST client-preview 404",
+    "p09": "PASS — restart reopens same draft with a new verified preview",
+    "p10": "PASS — PA05/ARCAVA08, C19 a1–a7/r01–r03, workspace W01–W10, Java/renderer regressions green"
+  },
+  "TESTS_CI": {
+    "github_ci": "NOT_RUN — remote push is out of grant. No PR #12 update.",
+    "maven_local": "NOT_RUN — Maven absent locally; Java coverage via javac -Xlint:all -Werror",
+    "commands": [
+      {
+        "command": "javac -Xlint:all -Werror && java JourneyKernelTest, JourneyCoachWorkspaceTest, JourneyCoachPreviewTest, JourneyGoalDraftTest, JourneyPathTest, JourneyProducerTest, JournalAtomicityTest, AuthorityBoundaryTest",
+        "exit": 0,
+        "result": "ALL_JAVA_PASS including P01–P07 preview HTTP seam and predecessor regressions"
+      },
+      {
+        "command": "apps/web/scripts/renderer-smoke.sh",
+        "exit": 0,
+        "result": "Next.js 16.4.6 four HTTP 200 routes; STOP_EXIT 143"
+      },
+      {
+        "command": "node apps/web/scripts/arcava-c19-smoke.mjs",
+        "exit": 0,
+        "result": "PASS; p01_three_owned p03_nav_banner p04_dirty_deny p07_error_clears p09_restart_preview p10_workspace_regressed true; prior a/r/w flags true"
+      },
+      {
+        "command": "node apps/web/scripts/arcava-ui01-smoke.mjs",
+        "exit": 0,
+        "result": "ARCAVA08 / PA05 client regression PASS"
+      }
+    ]
+  },
+  "GATE_RECORD": "ARCAVA_P25_COACH_CLIENT_VIEW_PREVIEW_LOCAL_20261123_01 IMPLEMENTED_LOCAL_BY_EXECUTOR / OWNER_QS_PENDING / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "OPEN_GATES": [
+    "T000 OPEN",
+    "G00 NOT_COMPLETE",
+    "T150 PARTIAL",
+    "T050 LOCAL_PREPARATION_ONLY / NOT_FORMALLY_ADMITTED",
+    "A09-FX-v1 NOT_APPROVED",
+    "PIAC, Hosted, Merge, Deployment, Push and Release NOT_ADMITTED"
+  ],
+  "BLOCKER": "NONE for this local P01-P10 delivery. Isolated security Owner-QS and product 16.4.6 integration remain closed. No push was performed.",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "Perform one scoped Owner-QS of ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-LOCAL-20261123-01: confirm P01-P10, hashes, Next 16.4.6 lock identity, no push. Do not start A09 or remote action.",
+  "RETURN_TO": "CROSS_LANE_CONTROLLER after preview Owner-QS. No merge or release.",
+  "USER_ACTION": "NONE",
+  "CI": []
+}
