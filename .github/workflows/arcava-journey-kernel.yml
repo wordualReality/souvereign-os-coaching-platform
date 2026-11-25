@@ -91,6 +91,7 @@ jobs:
             services/api/src/test/java/com/projectb/api/http/JourneyGoalDraftTest.java \
             services/api/src/test/java/com/projectb/api/http/JourneyCoachWorkspaceTest.java \
             services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewTest.java \
+            services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewSourceGapTest.java \
             services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java \
             services/api/src/test/java/com/projectb/api/http/JournalAtomicityTest.java \
             services/api/src/test/java/com/projectb/api/http/AuthorityBoundaryTest.java
@@ -166,6 +167,7 @@ jobs:
           java -cp "$classes_dir" com.projectb.api.http.JourneyGoalDraftTest
           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachWorkspaceTest
           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachPreviewTest
+          java -cp "$classes_dir" com.projectb.api.http.JourneyCoachPreviewSourceGapTest
           producer_log="${RUNNER_TEMP}/producer.out"
           java -cp "$classes_dir" com.projectb.api.http.JourneyProducerTest | tee "$producer_log"
           bodies="$(awk '/^BODIES / { print $2 }' "$producer_log")"

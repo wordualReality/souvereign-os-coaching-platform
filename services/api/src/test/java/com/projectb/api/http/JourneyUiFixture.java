@@ -29,6 +29,9 @@ public final class JourneyUiFixture {
     String otherClient = System.getenv("ARCAVA_UI02_OTHER_CLIENT");
     if (otherCoach != null) tokens.put(otherCoach, new Actor(TENANT_A, "other-coach", Role.COACH));
     if (otherClient != null) tokens.put(otherClient, new Actor(TENANT_A, "other-client", Role.CLIENT));
+    String foreignCoach = System.getenv("ARCAVA_C19_FOREIGN_COACH");
+    if (foreignCoach != null && !foreignCoach.isBlank())
+      tokens.put(foreignCoach, new Actor("22222222-2222-4222-8222-222222222222", COACH_A, Role.COACH));
     var server = JourneyHttpServer.start(journal, tokens,
         "no-consent".equals(args[1]) ? Set.of() : Set.of(TENANT_A + "|" + CLIENT_A));
     try {
