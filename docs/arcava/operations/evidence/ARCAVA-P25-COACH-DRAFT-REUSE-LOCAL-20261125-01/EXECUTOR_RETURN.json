@@ -1,0 +1,122 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-DRAFT-REUSE-LOCAL-20261125-01",
+  "PACKET_ID": "ARCAVA-P25-COACH-DRAFT-REUSE-LOCAL-20261125-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "LOCAL_DRAFT_REUSE_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "GATE": "TEST_LOOPBACK_ONLY / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "MANDATE": "FOUNDER_STANDING_MANDATE / LOCAL_BUILD_ADMITTED",
+  "SKILLS_USED": [
+    {
+      "skill": "implement",
+      "purpose": "Implement admitted C19 draft-reuse packet R01-R09 on existing Java/Next seams",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Red-green at POST /drafts/{id}/reuse, Next action reuse, and C19 confirm UI",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "skill": "google-drive",
+      "purpose": "Canonical original upload of source delta, logs, and return into the existing lane evidence folder",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7"
+    }
+  ],
+  "ERGEBNIS": "Coach can reuse an owned saved C19 draft as a new independent unpublished draft (exact source revision and admitted pins, new UUID, review NONE, original unchanged). Cancel/dirty/stale/peer/client/foreign/originless/wrong-pin/withdrawn/append-failure fail closed. Preview/review/workspace/ARCAVA08 Java regressions remain PASS. Next 16.4.6 lock bytes unchanged. No push, merge, publish or assignment.",
+  "DRIVE10_CHECKPOINT": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+  "BASE_SHA": "5c5d968cf33f541534d3d21b9f110576e6bf5b9b",
+  "TESTED_SOURCE_SHA": "ef6f6077e2c0af295fab08c95fdfc4290258dbf2",
+  "SOURCE_SHA": "ef6f6077e2c0af295fab08c95fdfc4290258dbf2",
+  "EVIDENCE_COMMIT_PARENT_SHA": "ef6f6077e2c0af295fab08c95fdfc4290258dbf2",
+  "EVIDENCE_HEAD": "Local evidence commit on feat/arc36p25-journey-service-integration after this JSON. Not pushed.",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "PR": "12 OPEN DRAFT; remote still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; no push",
+  "CHANGED_FILES": [
+    ".github/workflows/arcava-journey-kernel.yml",
+    "apps/web/app/api/arcava-c19/route.ts",
+    "apps/web/app/c19-fixture.tsx",
+    "apps/web/scripts/arcava-c19-reuse-proxy.mjs",
+    "apps/web/scripts/arcava-c19-smoke.mjs",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyKernel.java",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseTest.java"
+  ],
+  "SHA256": {
+    ".github/workflows/arcava-journey-kernel.yml": "94049159795f518ad724fee51e3e699a492df30a4ab11ea5ef5620dc50386c0f",
+    "apps/web/app/api/arcava-c19/route.ts": "11ed0fa79699b7da54a4eff78fa85ab3bc1986dae75798b28d9fb1402c5940a7",
+    "apps/web/app/c19-fixture.tsx": "edb0e1737b3aa799d96a7c4369a27b7b02d0534a4f03ec972b3de07f5755e541",
+    "apps/web/scripts/arcava-c19-smoke.mjs": "576de141feccb3c7ec62c39befec108bffd20b6b62944efaf0cdb7242ac7b60c",
+    "apps/web/scripts/arcava-c19-reuse-proxy.mjs": "f18bbc06d6cbe4d0ec5915fe30f081fb7b0fcf3980cc2c91cd02cca20d108f8a",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "bff16363700ed66addaf132675914aeace55726090c8012885cb49a4a0c7da13",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyKernel.java": "e7ab11e529fa3bbec76e51933b9c9042f47e442ae1995e787b9f5411b1864e86",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "bc44b9402d921b67e411ac8d62844757cee7e1ce34b9592064f505b20b623dc0",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseTest.java": "5d823847da60da379aae9c16bfccee5f2fbd118df0afbf924d7448f24063bee4"
+  },
+  "BLOB_SHA": {
+    ".github/workflows/arcava-journey-kernel.yml": "ae4e6142a3ef42210c0be5bcd265091c180a5ae9",
+    "apps/web/app/api/arcava-c19/route.ts": "224e00c91a4ba12ca308e0d8292eb721ae9224d4",
+    "apps/web/app/c19-fixture.tsx": "3c02a8afbcaf9acbd3c42ede3e1ebf1079b0c27a",
+    "apps/web/scripts/arcava-c19-smoke.mjs": "d6a5353efd058bb445068fd8212c41d8fcb0407d",
+    "apps/web/scripts/arcava-c19-reuse-proxy.mjs": "f7dc090ae8999a4b51799bc9cfcab57b1d977541",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "3250d53202ecb083b8d6600126540e48312cfc01",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyKernel.java": "7fd9e1ce059bb111f2d24b53b860d9129d31437e",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "b2758dd558fee69164a70391f989526c131337fb",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftReuseTest.java": "897beb6fc810f163ba0cfa80a2bc3016adee842b"
+  },
+  "SOURCE_DELTA": {
+    "command": "git diff --binary 5c5d968cf33f541534d3d21b9f110576e6bf5b9b ef6f6077e2c0af295fab08c95fdfc4290258dbf2",
+    "bytes": 57491,
+    "sha256": "8b33411c1d3dccdefc916d4beae90241dc8f5363bcf2566af52d70915cd56473"
+  },
+  "LOCKFILE_PRESERVED": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6"
+  },
+  "ACCEPTANCE_MAP": {
+    "R01": "JourneyCoachDraftReuseTest new UUID, ordered steps/pins, review NONE, original unchanged; c19-smoke ru01_copy",
+    "R02": "copy listed/opened/edited/saved/reviewed/previewed independently; original intact",
+    "R03": "c19-smoke cancel no write; dirty 422; restart restores both",
+    "R04": "Java and Next same key same title same ID no extra event; changed title 409",
+    "R05": "stale 409; empty/originless/wrong pin/withdrawn 422 no leak; unknown 404",
+    "R06": "Java and Next peer/foreign/client 403; origin/extra/Authorization denied; no body-supplied steps",
+    "R07": "injected append 503 no ghost, retry succeeds; Next timeout 503",
+    "R08": "GET reuse 404; C19 publish 403 on source and copy; PA05 Java path unchanged",
+    "R09": "javac -Werror eight HTTP suites PASS; Next 16.4.6 build+c19-smoke+reuse-proxy PASS"
+  },
+  "TESTS": {
+    "javac": "javac -Xlint:all -Werror exit 0",
+    "JourneyCoachDraftReuseTest": "PASS r01-r08",
+    "JourneyPathTest": "PASS including ARCAVA08",
+    "JourneyGoalDraftTest": "PASS",
+    "JourneyCoachWorkspaceTest": "PASS",
+    "JourneyCoachPreviewTest": "PASS",
+    "JourneyCoachPreviewSourceGapTest": "PASS",
+    "JournalAtomicityTest": "PASS",
+    "AuthorityBoundaryTest": "PASS",
+    "next_build": "Next.js 16.4.6 Turbopack TypeScript PASS",
+    "arcava-c19-smoke.mjs": "PASS ru01_copy ru03_cancel_dirty ru06_origin_extra ru07_timeout plus prior a/r/w/p flags",
+    "arcava-c19-reuse-proxy.mjs": "PASS next_auth_header_denied next_stale_409 next_idempotent next_peer_403 next_client_403 next_foreign_403"
+  },
+  "UNTOUCHED_WORKTREES": {
+    "isolated_security": "00a955f4c603e3ff8136856a8bca76e0eb400e6a",
+    "kdb": "e58f25ca609b4c5d56f6e0a11499ded904638e34"
+  },
+  "PORCELAIN": "?? AGENTS.md only",
+  "BLOCKER": "NONE for this local packet. Scoped Owner-QS pending.",
+  "OPEN_GATES": "A09 T150 PARTIAL, T000 OPEN, G00 NOT_COMPLETE, A09-FX-v1 NOT_APPROVED; no push/merge/Hosted/PIAC/release",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "One scoped R01-R09 Owner-QS on original Drive artifacts. No push.",
+  "USER_ACTION": "NONE",
+  "CI": []
+}
