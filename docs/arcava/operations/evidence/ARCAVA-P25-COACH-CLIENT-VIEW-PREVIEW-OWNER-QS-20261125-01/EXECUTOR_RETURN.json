@@ -1,0 +1,129 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-OWNER-QS-EVIDENCE-DELTA-20261125-01",
+  "PACKET_ID": "ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-OWNER-QS-20261125-01",
+  "PARENT_RETURN": "ARCAVA-P25-COACH-CLIENT-VIEW-PREVIEW-LOCAL-20261123-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "OWNER_QS_EVIDENCE_DELTA_PASS / SAME_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "GATE": "TEST_LOOPBACK_ONLY / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "MANDATE": "SAME_QS_MISSING_ORIGINALS_AND_NARROW_GAP_ONLY",
+  "SKILLS_USED": [
+    {
+      "skill": "implement",
+      "purpose": "Deliver missing originals and only the untested Next-proxy/withdrawn gaps",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Add only the missing public Next preview and withdrawn/version seams; do not rerun accepted suites",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "skill": "google-drive",
+      "purpose": "Canonical upload of tested source delta, seven source files, hashes and gap logs into the existing evidence folder",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7"
+    }
+  ],
+  "ERGEBNIS": "Missing originals supplied: git diff bf0864a..4c43b9e, seven committed source files with SHA256, producer hashes for the seven existing logs/reports (no duplicate log upload). Narrow gaps only: Next action=preview peer/client/foreign 403, no browser Authorization override, Next stale 409, preview timeout 503; Java withdrawn and version-mismatch 422 without title leak. Accepted P01-P10 runs were not repeated.",
+  "TESTED_SOURCE_SHA": "4c43b9e897e1851c16f19026c256a231de1e8b56",
+  "TESTED_SOURCE_PARENT": "bf0864a95fa5757bc16d59689b9b2fb4ef30eaff",
+  "TESTED_EVIDENCE_HEAD": "7901156d8fcb8242521b2a0c84d24121c629172f",
+  "GAP_SOURCE_SHA": "77404cf58fc9debba43343d2393d71fd9b5fbbeb",
+  "GAP_SOURCE_PARENT": "7901156d8fcb8242521b2a0c84d24121c629172f",
+  "EVIDENCE_COMMIT_PARENT_SHA": "77404cf58fc9debba43343d2393d71fd9b5fbbeb",
+  "EVIDENCE_HEAD": "Local evidence commit on feat/arc36p25-journey-service-integration after this JSON. Not pushed.",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "PR": "12 OPEN DRAFT; remote still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; no push",
+  "LOCKFILE_PRESERVED": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6"
+  },
+  "NO_DUPLICATE_LOG_UPLOAD": true,
+  "EXISTING_FOLDER": "https://drive.google.com/drive/folders/1fJgRy--QsGKU1P4_0YMfFwkdYlAa0UTc",
+  "RETAINED_ORIGINAL_HASHES": {
+    "java-tests.log": {"bytes": 2388, "sha256": "4ebe46a96f5efa6df28ad6cf547b5761db8f2f0e6b976cbf9bb083fe83f5ebb8", "drive_id": "1uDU5bgfW0fK58PhoxPmbJNGg8A67PM77", "note": "retained original MATCH owner readback; not reuploaded"},
+    "c19-smoke.log": {"bytes": 1506, "sha256": "fbd48fbb65e4e2b2bc79cf5b21913dfd1ac10f97b8307cc0d4b01d5ce069e7fb", "drive_id": "1TsmM72NeiNj52Rugc96KJvfh8S5El6rO"},
+    "ui01-smoke.log": {"bytes": 4556, "sha256": "e951d09a31357be2ec914a34ec09594572fc06818d1bae42a211b4e33a63ea5c", "drive_id": "1yWa3upWHAVmyQ1WTnJuImozG5zqe9wVc"},
+    "source-commit-raw.txt": {"bytes": 829, "sha256": "fa8fa5943482650c1afa8ddb8d80c96a938dbf8d3fd099c5566fff9c1b4ca277", "drive_id": "1iEOAied6QvCRM4mmz2LKGlv_s9HF3K4f"},
+    "evidence-commit-raw.txt": {"bytes": 547, "sha256": "58cdbb5c289f7d049229eafe4ef75b163dfb41d33313d97a7738b16b7bbc867c", "drive_id": "18Evr8SxLbNIQ4tvq4Qq-5gMatK-cHyk0"},
+    "worktree-readback.txt": {"bytes": 508, "sha256": "47f35ba533271799a78a353edb0d6cc57c70626354befe10bb69c25cd4d10134", "drive_id": "1isEnUnvj1a6lgfZyltxmJ-_xf0xWF2VD", "local_name": "readback.txt"},
+    "renderer-smoke.log": {
+      "bytes_local_retained": 1340,
+      "sha256_local_retained": "7b4ccd4bb33ca5b2121530b7e0473fd085f703df1d50a0758d80f25efcfdfdd4",
+      "bytes_lf_normalized": 1337,
+      "sha256_lf_normalized": "fd24888d710dbff3fb64f02ed7df460f5faa044952bf935063bca25e4ada7bc8",
+      "drive_id": "1_aIazotC9Kvee42KXEM7iQQuPvhF3FGT",
+      "note": "CRLF on static-page progress lines; LF-normalized hash MATCH owner Drive 1337 B. Original 1340 B retained locally. Not rerun."
+    }
+  },
+  "TESTED_SOURCE_FILES_SHA256": {
+    ".github/workflows/arcava-journey-kernel.yml": "6ff1a13ceb0f64a430e9c7a72d7b906a36e4f0daa5f23c523476f145e81314b4",
+    "apps/web/app/api/arcava-c19/route.ts": "36a2308d6820161bcfa46570ed714d3e61a59123f6df22c1b5325f375311430f",
+    "apps/web/app/c19-fixture.tsx": "8345bdfe8011cbcb66c92561b49d4c3f03bf2fe17aeeeb12125ee933b930d8d8",
+    "apps/web/scripts/arcava-c19-smoke.mjs": "fe1a6a8b80badb5f2dcb5a4c3d52de2a541feb7acfc6389e3721e982266695b9",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "8246ed01be28c518d813409a262f2638bbac70cdb419dc804dd2c14c354fcee6",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "f3105ac13d04788b3fceae20ee59ece8cdd96c41ee7d4579fbd062f86d4abde5",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachPreviewTest.java": "dcfb28e5d21808c28161b9c8013033a263483547d1953bcb9661c33bd458ec67"
+  },
+  "SOURCE_DELTA": {
+    "command": "git diff --binary bf0864a95fa5757bc16d59689b9b2fb4ef30eaff 4c43b9e897e1851c16f19026c256a231de1e8b56",
+    "bytes": 40294,
+    "sha256": "7338a4155c87cdf5637b81f6728dc0e99c95fca1c7d083ce97a21be054c50171"
+  },
+  "COVERAGE_MAP_EXISTING_NOT_RERUN": {
+    "P01": "JourneyCoachPreviewTest.java:54-69 three owned exact ID/revision/order; arcava-c19-smoke.mjs previewItems loop. ACCEPTED.",
+    "P02_revision": "JourneyCoachPreviewTest.java:82-88 stale 409 and missing revision 422. ACCEPTED.",
+    "P02_keyboard": "c19-fixture.tsx:437-445 ArrowRight/Left; arcava-c19-smoke.mjs:453-462 KeyboardEvent ArrowRight. ACCEPTED, not rerun.",
+    "P03": "JourneyCoachPreviewTest.java:70-80 readonly DTO; smoke banner/title/no hash. ACCEPTED.",
+    "P04_dirty": "c19-fixture.tsx:133-136,216-223 and smoke:484-490. ACCEPTED.",
+    "P04_java_role": "JourneyCoachPreviewTest.java:92-96 peer/foreign/client Java 403. ACCEPTED.",
+    "P05": "JourneyCoachPreviewTest.java:99-101 unknown 404. ACCEPTED.",
+    "P06_originless_hash": "JourneyCoachPreviewTest.java:121-147 originless; 152-176 wrong hash. ACCEPTED.",
+    "P07_origin_invalid_backend": "arcava-c19-smoke.mjs:465-483 origin 403 and extra-field 422; 522-533 preview fetch blocked clears view. ACCEPTED.",
+    "P07_java_restart": "JourneyCoachPreviewTest.java:103-109. ACCEPTED.",
+    "P08": "JourneyCoachPreviewTest.java:89-90 POST 404. ACCEPTED.",
+    "P09": "arcava-c19-smoke.mjs restart preview. ACCEPTED.",
+    "P10": "java eight suites, renderer, ui01 ARCAVA08. ACCEPTED.",
+    "stale_ui_clear": "c19-fixture.tsx:251-257 any non-OK preview response including 409 calls clearPreview(); not separately browser-rerun."
+  },
+  "COVERAGE_MAP_NEW_GAP_ONLY": {
+    "P04_P06_Next_proxy": "apps/web/scripts/arcava-c19-preview-proxy-gap.mjs: Next action=preview with server-configured bearer only; Authorization header 422; peer/client/foreign 403 without data.",
+    "P02_Next_stale": "same script Next expected_revision-1 -> 409 STALE_REVISION.",
+    "P07_preview_timeout": "same script force_fetch_timeout -> 503 FIXTURE_UNAVAILABLE.",
+    "P06_withdrawn_version": "JourneyCoachPreviewSourceGapTest.java withdrawn candidate and version mismatch 422, no title/hash leak. Hash denial remains the accepted JourneyCoachPreviewTest case and was not rerun."
+  },
+  "GAP_TESTS": {
+    "commands": [
+      {
+        "command": "java com.projectb.api.http.JourneyCoachPreviewSourceGapTest",
+        "exit": 0,
+        "result": "PASS withdrawn=true version_mismatch=true no_title_leak=true"
+      },
+      {
+        "command": "node apps/web/scripts/arcava-c19-preview-proxy-gap.mjs",
+        "exit": 0,
+        "result": "PASS next_auth_header_denied next_stale_409 next_preview_timeout next_peer_403 next_client_403 next_foreign_403"
+      }
+    ],
+    "not_run": ["JourneyCoachPreviewTest", "arcava-c19-smoke.mjs", "arcava-ui01-smoke.mjs", "renderer-smoke.sh", "full Java suite"]
+  },
+  "UNTOUCHED_WORKTREES": {
+    "isolated_security": "00a955f4c603e3ff8136856a8bca76e0eb400e6a",
+    "kdb": "e58f25ca609b4c5d56f6e0a11499ded904638e34"
+  },
+  "PORCELAIN": "?? AGENTS.md only",
+  "BLOCKER": "NONE for this evidence delta. Same Owner-QS remains to consume these originals.",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "Consume this delta, close same P01-P10 Owner-QS if supported. No push. No downstream implementation on unaccepted scope.",
+  "USER_ACTION": "NONE",
+  "CI": []
+}
