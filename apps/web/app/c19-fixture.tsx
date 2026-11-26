@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const endpoint = "/api/arcava-c19";
 
@@ -97,6 +97,10 @@ export function C19GoalDraftFixture() {
   const [addSources, setAddSources] = useState<SourceCard[]>([]);
   const [addCandidate, setAddCandidate] = useState<string | null>(null);
   const [addTitle, setAddTitle] = useState("");
+  const [addLoading, setAddLoading] = useState(false);
+  const addGeneration = useRef(0);
+  const addAbort = useRef<AbortController | null>(null);
+  const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
   const dirty = snapshot(title, steps) !== persisted;
   const reuseInFlight = reuseSubmitted;
   const editorLocked = pending || reuseSubmitted;
@@ -158,11 +162,16 @@ export function C19GoalDraftFixture() {
   }, [dirty]);
 
   async function run(action: "propose" | "save" | "load" | "review", extra: Record<string, unknown> = {}) {
+    if (editorLocked && !pending) return;
+    if (pending) return;
+    if (reuseSubmitted) return;
+    abortAddStep();
     if (action === "review" && dirty) {
       setStatus("HTTP 422 UNSAVED_CHANGES");
       setNotice("Save or reload the persisted draft before review.");
       return;
     }
+    if (action === "review" && addOpen) return;
     setPending(true);
     setStatus(null);
     setNotice(null);
@@ -234,6 +243,7 @@ export function C19GoalDraftFixture() {
   }
 
   function resetEditor() {
+    abortAddStep();
     setGoal("Build a calm two-source practice");
     setTitle("Calm practice draft");
     setSteps([]);
@@ -247,6 +257,8 @@ export function C19GoalDraftFixture() {
   }
 
   async function openPreview(draftId: string, revision: number) {
+    if (editorLocked) return;
+    abortAddStep();
     if (dirty) {
       setStatus("HTTP 422 UNSAVED_CHANGES");
       setNotice("Save or discard edits before opening the client view.");
@@ -293,19 +305,28 @@ export function C19GoalDraftFixture() {
   }
 
   function backToEditor() {
+    if (editorLocked) {
+      clearPreview();
+      return;
+    }
+    abortAddStep();
     const previewId = preview?.draft_id;
     clearPreview();
     if (previewId && previewId !== draft?.draft_id) void load(previewId);
   }
 
-  async function load(draftId?: string) { await run("load", draftId ? { draft_id: draftId } : {}); }
+  async function load(draftId?: string) {
+    abortAddStep();
+    await run("load", draftId ? { draft_id: draftId } : {});
+  }
 
   async function openDraft(draftId: string) {
-    if (reuseInFlight) {
+    if (editorLocked) {
       setStatus("HTTP 409 REUSE_IN_FLIGHT");
       setNotice("Finish or abandon the pending reuse before starting another.");
       return;
     }
+    abortAddStep();
     if (dirty) {
       setPendingSwitch(draftId);
       return;
@@ -314,11 +335,12 @@ export function C19GoalDraftFixture() {
   }
 
   function startNewDraft() {
-    if (reuseInFlight) {
+    if (editorLocked) {
       setStatus("HTTP 409 REUSE_IN_FLIGHT");
       setNotice("Finish or abandon the pending reuse before starting another.");
       return;
     }
+    abortAddStep();
     if (dirty) {
       setPendingSwitch("new");
       return;
@@ -327,11 +349,12 @@ export function C19GoalDraftFixture() {
   }
 
   function requestReuse(row: DraftRow) {
-    if (reuseInFlight) {
+    if (editorLocked) {
       setStatus("HTTP 409 REUSE_IN_FLIGHT");
       setNotice("Finish or abandon the pending reuse before starting another.");
       return;
     }
+    abortAddStep();
     if (dirty) {
       setStatus("HTTP 422 UNSAVED_CHANGES");
       setNotice("Save or discard edits before reusing a saved draft.");
@@ -357,6 +380,7 @@ export function C19GoalDraftFixture() {
   }
 
   async function confirmReuse() {
+    if (addOpen) abortAddStep();
     if (!reuseTarget) return;
     if (!reuseSubmitted && dirty) {
       setStatus("HTTP 422 UNSAVED_CHANGES");
@@ -439,47 +463,86 @@ export function C19GoalDraftFixture() {
     }
   }
 
-  function closeAddStep() {
+  function abortAddStep() {
+    addGeneration.current += 1;
+    addAbort.current?.abort();
+    addAbort.current = null;
+    addContext.current = null;
     setAddOpen(false);
+    setAddSources([]);
     setAddCandidate(null);
     setAddTitle("");
+    setAddLoading(false);
+  }
+
+  function closeAddStep() {
+    abortAddStep();
   }
 
   async function openAddStep() {
     if (editorLocked) return;
+    addGeneration.current += 1;
+    const generation = addGeneration.current;
+    addAbort.current?.abort();
+    const controller = new AbortController();
+    addAbort.current = controller;
+    addContext.current = { draftId: draft?.draft_id, revision: draft?.revision };
     setAddOpen(true);
     setAddCandidate(null);
     setAddTitle("");
+    setAddSources([]);
+    setAddLoading(true);
     setNotice(null);
     setStatus(null);
+    const timeout = window.setTimeout(() => {
+      if (addAbort.current === controller) controller.abort();
+    }, 4000);
     try {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        signal: AbortSignal.timeout(4000),
+        signal: controller.signal,
         body: JSON.stringify({ action: "sources" }),
       });
+      if (generation !== addGeneration.current) return;
       const payload = await response.json();
+      if (generation !== addGeneration.current) return;
       setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
       if (response.ok && Array.isArray(payload.data?.items) && payload.data.items.length === 2) {
         setAddSources(payload.data.items);
         setNotice(null);
       } else {
         setAddSources([]);
+        setAddCandidate(null);
         setNotice("Admitted sources are not available. Existing steps were not changed.");
       }
-    } catch {
+    } catch (error) {
+      if (generation !== addGeneration.current) return;
       setAddSources([]);
+      setAddCandidate(null);
       setStatus("HTTP 0 FETCH_REJECTED");
       setNotice("Admitted sources are not available. Existing steps were not changed.");
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    } finally {
+      window.clearTimeout(timeout);
+      if (generation === addGeneration.current) setAddLoading(false);
     }
   }
 
   function confirmAddStep() {
-    if (editorLocked || !addCandidate) return;
+    if (editorLocked || addLoading) return;
+    const context = addContext.current;
+    if ((context?.draftId ?? undefined) !== draft?.draft_id
+      || (context?.revision ?? undefined) !== draft?.revision) {
+      abortAddStep();
+      setStatus("HTTP 409 STALE_CONTEXT");
+      setNotice("The source chooser no longer matches this draft.");
+      return;
+    }
+    if (!addCandidate) return;
     const card = addSources.find(item => item.candidate_id === addCandidate);
     const nextTitle = addTitle.trim();
-    if (!card || !nextTitle || nextTitle.length > 200) {
+    if (!card || addSources.length !== 2 || !nextTitle || nextTitle.length > 200) {
       setStatus("HTTP 422 INVALID");
       setNotice("Enter a valid title and choose an admitted source.");
       return;
@@ -575,7 +638,9 @@ export function C19GoalDraftFixture() {
         {pendingSwitch ? (
           <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true">
             <p>Unsaved changes. Discard them to open another draft?</p>
-            <button type="button" onClick={() => {
+            <button type="button" data-c19-switch-discard="true" onClick={() => {
+              if (editorLocked) return;
+              abortAddStep();
               const target = pendingSwitch;
               setPendingSwitch(null);
               if (target === "new") resetEditor();
@@ -680,6 +745,7 @@ export function C19GoalDraftFixture() {
       </p>
       {addOpen ? (
         <form role="alertdialog" aria-label="Schritt hinzufügen" data-c19-add="true"
+          data-c19-add-loading={addLoading ? "true" : "false"}
           onSubmit={event => { event.preventDefault(); confirmAddStep(); }}
           onKeyDown={event => {
             if (event.key === "Escape") {
@@ -695,6 +761,7 @@ export function C19GoalDraftFixture() {
                 <label>
                   <input type="radio" name="c19-add-source" data-c19-add-source={card.candidate_id}
                     checked={addCandidate === card.candidate_id}
+                    disabled={addLoading}
                     onChange={() => setAddCandidate(card.candidate_id)} />
                   {card.title} · {card.candidate_id}@{card.version} · {card.rights_state ?? "SYNTHETIC_TEST_ONLY"}
                 </label>
@@ -703,9 +770,11 @@ export function C19GoalDraftFixture() {
           </ul>
           <p>
             <label>New step title <input data-c19-add-title value={addTitle} maxLength={200}
+              disabled={addLoading}
               onChange={event => setAddTitle(event.target.value)} /></label>
           </p>
-          <button type="submit" data-c19-add-confirm="true" disabled={!addCandidate}>Add step</button>
+          <button type="submit" data-c19-add-confirm="true"
+            disabled={!addCandidate || addLoading || addSources.length !== 2}>Add step</button>
           <button type="button" data-c19-add-cancel="true" onClick={closeAddStep}>Cancel</button>
         </form>
       ) : null}

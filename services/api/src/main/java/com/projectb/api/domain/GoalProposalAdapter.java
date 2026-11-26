@@ -2,9 +2,11 @@ package com.projectb.api.domain;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import com.projectb.api.domain.JourneyKernel.CanonicalPin;
 import com.projectb.api.domain.JourneyKernel.DomainException;
 import com.projectb.api.domain.JourneyKernel.ErrorCode;
@@ -107,10 +109,12 @@ public final class GoalProposalAdapter {
     if (!(rawSteps instanceof List<?> list) || list.isEmpty())
       throw new DomainException(ErrorCode.INVALID, "edited steps required");
     List<ProposedStep> steps = new ArrayList<>();
+    Set<String> stepIds = new LinkedHashSet<>();
     int ordinal = 1;
     for (Object item : list) {
       if (!(item instanceof Map<?, ?> fields)) throw new DomainException(ErrorCode.INVALID, "step object required");
       String stepId = text(fields.get("step_id"));
+      if (!stepIds.add(stepId)) throw new DomainException(ErrorCode.INVALID, "duplicate step identifier");
       String title = text(fields.get("title"));
       Object sourceValue = fields.get("source");
       if (!(sourceValue instanceof Map<?, ?> sourceFields))
