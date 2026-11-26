@@ -34,6 +34,16 @@ type DraftRow = {
   step_count: number;
   review_state: string;
 };
+type SourceCard = {
+  title: string;
+  candidate_id: string;
+  version: string;
+  content_hash: string;
+  purpose?: string;
+  rights_state?: string;
+  lifecycle?: string;
+  test_only?: boolean;
+};
 type PreviewStep = { step_id: string; title: string; ordinal: number };
 type Preview = {
   draft_id: string;
@@ -83,8 +93,13 @@ export function C19GoalDraftFixture() {
   const [reuseKey, setReuseKey] = useState<string | null>(null);
   const [reuseSubmitted, setReuseSubmitted] = useState(false);
   const [reuseUncertain, setReuseUncertain] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addSources, setAddSources] = useState<SourceCard[]>([]);
+  const [addCandidate, setAddCandidate] = useState<string | null>(null);
+  const [addTitle, setAddTitle] = useState("");
   const dirty = snapshot(title, steps) !== persisted;
   const reuseInFlight = reuseSubmitted;
+  const editorLocked = pending || reuseSubmitted;
 
   function clearPreview() {
     setPreview(null);
@@ -386,18 +401,24 @@ export function C19GoalDraftFixture() {
       const payload = await response.json();
       setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
       if (response.ok && payload.data?.draft_id) {
-        const nextSteps = payload.data.steps ?? [];
-        const nextSavedTitle = typeof payload.data.title === "string" ? payload.data.title : nextTitle;
-        setDraft(payload.data);
-        setTitle(nextSavedTitle);
-        setSteps(nextSteps);
-        setPersisted(snapshot(nextSavedTitle, nextSteps));
-        setSaveKey(null);
-        setReviewKey(null);
-        clearPreview();
-        clearReuseIntent();
-        setNotice(null);
-        void listDrafts(undefined, true);
+        if (dirty) {
+          clearReuseIntent();
+          setNotice("Reuse completed. Unsaved editor changes were kept.");
+          void listDrafts(undefined, true);
+        } else {
+          const nextSteps = payload.data.steps ?? [];
+          const nextSavedTitle = typeof payload.data.title === "string" ? payload.data.title : nextTitle;
+          setDraft(payload.data);
+          setTitle(nextSavedTitle);
+          setSteps(nextSteps);
+          setPersisted(snapshot(nextSavedTitle, nextSteps));
+          setSaveKey(null);
+          setReviewKey(null);
+          clearPreview();
+          clearReuseIntent();
+          setNotice(null);
+          void listDrafts(undefined, true);
+        }
       } else if (payload.error?.retryable || response.status === 503) {
         setReuseUncertain(true);
         setNotice("Reuse may already have created a copy. Confirm retries the same request. Cancel abandons it; check the list if a copy already exists.");
@@ -416,6 +437,67 @@ export function C19GoalDraftFixture() {
     } finally {
       setPending(false);
     }
+  }
+
+  function closeAddStep() {
+    setAddOpen(false);
+    setAddCandidate(null);
+    setAddTitle("");
+  }
+
+  async function openAddStep() {
+    if (editorLocked) return;
+    setAddOpen(true);
+    setAddCandidate(null);
+    setAddTitle("");
+    setNotice(null);
+    setStatus(null);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(4000),
+        body: JSON.stringify({ action: "sources" }),
+      });
+      const payload = await response.json();
+      setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
+      if (response.ok && Array.isArray(payload.data?.items) && payload.data.items.length === 2) {
+        setAddSources(payload.data.items);
+        setNotice(null);
+      } else {
+        setAddSources([]);
+        setNotice("Admitted sources are not available. Existing steps were not changed.");
+      }
+    } catch {
+      setAddSources([]);
+      setStatus("HTTP 0 FETCH_REJECTED");
+      setNotice("Admitted sources are not available. Existing steps were not changed.");
+    }
+  }
+
+  function confirmAddStep() {
+    if (editorLocked || !addCandidate) return;
+    const card = addSources.find(item => item.candidate_id === addCandidate);
+    const nextTitle = addTitle.trim();
+    if (!card || !nextTitle || nextTitle.length > 200) {
+      setStatus("HTTP 422 INVALID");
+      setNotice("Enter a valid title and choose an admitted source.");
+      return;
+    }
+    setSaveKey(null);
+    setSteps(current => current.concat([{
+      step_id: crypto.randomUUID(),
+      title: nextTitle,
+      source: {
+        candidate_id: card.candidate_id,
+        version: card.version,
+        content_hash: card.content_hash,
+        purpose: card.purpose,
+        rights_state: card.rights_state,
+        lifecycle: card.lifecycle,
+      },
+    }]));
+    closeAddStep();
   }
 
   return (
@@ -440,20 +522,20 @@ export function C19GoalDraftFixture() {
           </p>
           <p>
             <button type="submit" disabled={listing}>Apply filters</button>
-            <button type="button" data-c19-new disabled={pending || reuseInFlight} onClick={startNewDraft}>New draft</button>
+            <button type="button" data-c19-new disabled={editorLocked} onClick={startNewDraft}>New draft</button>
           </p>
         </form>
         <ul data-c19-drafts={String(rows.length)}>
           {rows.map(row => (
             <li key={row.draft_id} data-c19-row={row.draft_id} data-c19-row-state={row.review_state}>
-              <button type="button" disabled={pending || reuseInFlight} onClick={() => void openDraft(row.draft_id)}>
+              <button type="button" disabled={editorLocked} onClick={() => void openDraft(row.draft_id)}>
                 Open {row.title}
               </button>
-              <button type="button" data-c19-preview-open={row.draft_id} disabled={pending || reuseInFlight}
+              <button type="button" data-c19-preview-open={row.draft_id} disabled={editorLocked}
                 onClick={() => void openPreview(row.draft_id, row.revision)}>
                 Klientensicht prüfen
               </button>
-              <button type="button" data-c19-reuse-open={row.draft_id} disabled={pending || reuseInFlight}
+              <button type="button" data-c19-reuse-open={row.draft_id} disabled={editorLocked}
                 onClick={() => requestReuse(row)}>
                 Als neuen Entwurf verwenden
               </button>
@@ -504,29 +586,29 @@ export function C19GoalDraftFixture() {
         ) : null}
       </section>
       <p>
-        <label>Learning goal <input data-c19-goal value={goal} maxLength={200}
+        <label>Learning goal <input data-c19-goal value={goal} maxLength={200} disabled={editorLocked}
           onChange={event => setGoal(event.target.value)} /></label>
       </p>
       <p>
-        <label>Draft title <input data-c19-title value={title} maxLength={200}
+        <label>Draft title <input data-c19-title value={title} maxLength={200} disabled={editorLocked}
           onChange={event => { setTitle(event.target.value); setSaveKey(null); }} /></label>
       </p>
       <p>
-        <button type="button" disabled={pending || reuseInFlight} onClick={() => run("propose")}>Propose sourced outline</button>
-        <button type="button" disabled={pending || reuseInFlight || steps.length === 0} onClick={() => run("save")}>Save draft</button>
-        <button type="button" disabled={pending || reuseInFlight} onClick={() => void load()}>Reload saved draft</button>
-        <button type="button" disabled={pending || reuseInFlight || !draft?.draft_id}
+        <button type="button" disabled={editorLocked} onClick={() => run("propose")}>Propose sourced outline</button>
+        <button type="button" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
+        <button type="button" disabled={editorLocked} onClick={() => void load()}>Reload saved draft</button>
+        <button type="button" disabled={editorLocked || !draft?.draft_id}
           onClick={() => run("review")}>Confirm local review</button>
         <button type="button" data-c19-preview-editor="true"
-          disabled={pending || reuseInFlight || !draft?.draft_id || typeof draft.revision !== "number"}
+          disabled={editorLocked || !draft?.draft_id || typeof draft.revision !== "number"}
           onClick={() => {
             if (!draft?.draft_id || typeof draft.revision !== "number") return;
             void openPreview(draft.draft_id, draft.revision);
           }}>Klientensicht prüfen</button>
-        <button type="button" disabled={pending} onClick={() => run("propose", { force_adapter_error: true })}>
+        <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_adapter_error: true })}>
           Simulate adapter failure
         </button>
-        <button type="button" disabled={pending} onClick={() => run("propose", { force_fetch_timeout: true })}>
+        <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_fetch_timeout: true })}>
           Simulate fetch timeout
         </button>
       </p>
@@ -559,6 +641,7 @@ export function C19GoalDraftFixture() {
             <input
               aria-label={"Step title " + (index + 1)}
               value={step.title}
+              disabled={editorLocked}
               onChange={event => {
                 setSaveKey(null);
                 setSteps(current => current.map((row, rowIndex) =>
@@ -567,7 +650,7 @@ export function C19GoalDraftFixture() {
             />
             <span data-c19-source={step.source.candidate_id}>{step.source.candidate_id}@{step.source.version}</span>
             <span data-c19-hash={step.source.content_hash}>{step.source.content_hash}</span>
-            <button type="button" disabled={pending || index === 0} onClick={() => {
+            <button type="button" disabled={editorLocked || index === 0} onClick={() => {
               setSaveKey(null);
               setSteps(current => {
                 const next = current.slice();
@@ -575,7 +658,7 @@ export function C19GoalDraftFixture() {
                 return next;
               });
             }}>Move up</button>
-            <button type="button" disabled={pending || index === steps.length - 1} onClick={() => {
+            <button type="button" disabled={editorLocked || index === steps.length - 1} onClick={() => {
               setSaveKey(null);
               setSteps(current => {
                 const next = current.slice();
@@ -583,13 +666,49 @@ export function C19GoalDraftFixture() {
                 return next;
               });
             }}>Move down</button>
-            <button type="button" disabled={pending || steps.length < 2} onClick={() => {
+            <button type="button" disabled={editorLocked || steps.length < 2} onClick={() => {
               setSaveKey(null);
               setSteps(current => current.filter((_, rowIndex) => rowIndex !== index));
             }}>Remove step</button>
           </li>
         ))}
       </ol>
+      <p>
+        <button type="button" data-c19-add-step="true" disabled={editorLocked} onClick={() => void openAddStep()}>
+          Schritt hinzufügen
+        </button>
+      </p>
+      {addOpen ? (
+        <form role="alertdialog" aria-label="Schritt hinzufügen" data-c19-add="true"
+          onSubmit={event => { event.preventDefault(); confirmAddStep(); }}
+          onKeyDown={event => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeAddStep();
+            }
+          }}>
+          <p data-c19-add-banner="true">TEST_ONLY · SYNTHETIC · NOT_ASSIGNED · NOT_PUBLISHED</p>
+          <p>Choose one admitted synthetic course source.</p>
+          <ul data-c19-add-sources={String(addSources.length)}>
+            {addSources.map(card => (
+              <li key={card.candidate_id}>
+                <label>
+                  <input type="radio" name="c19-add-source" data-c19-add-source={card.candidate_id}
+                    checked={addCandidate === card.candidate_id}
+                    onChange={() => setAddCandidate(card.candidate_id)} />
+                  {card.title} · {card.candidate_id}@{card.version} · {card.rights_state ?? "SYNTHETIC_TEST_ONLY"}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <label>New step title <input data-c19-add-title value={addTitle} maxLength={200}
+              onChange={event => setAddTitle(event.target.value)} /></label>
+          </p>
+          <button type="submit" data-c19-add-confirm="true" disabled={!addCandidate}>Add step</button>
+          <button type="button" data-c19-add-cancel="true" onClick={closeAddStep}>Cancel</button>
+        </form>
+      ) : null}
       {preview ? (
         <section
           aria-label="Klientensicht-Vorschau"
@@ -634,7 +753,7 @@ export function C19GoalDraftFixture() {
               onClick={() => setPreviewIndex(current => Math.min(preview.steps.length - 1, current + 1))}>
               Next step
             </button>
-            <button type="button" data-c19-preview-back="true" onClick={backToEditor}>
+            <button type="button" data-c19-preview-back="true" disabled={editorLocked} onClick={backToEditor}>
               Back to editor
             </button>
           </p>

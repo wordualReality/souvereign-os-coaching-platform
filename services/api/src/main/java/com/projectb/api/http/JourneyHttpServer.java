@@ -166,6 +166,12 @@ public final class JourneyHttpServer {
       send(exchange, 201, reuseDraft(actor, UUID.fromString(path[7]), body(exchange), idempotency(exchange)));
       return;
     }
+    if (path.length == 7 && "journeys".equals(path[5]) && "draft-sources".equals(path[6]) && "GET".equals(method)) {
+      requireCoach(actor);
+      if (!query(exchange).isEmpty()) throw new IllegalArgumentException("query override denied");
+      send(exchange, 200, draftSourcesJson());
+      return;
+    }
     if (path.length == 7 && "journeys".equals(path[5]) && "draft-proposals".equals(path[6]) && "POST".equals(method)) {
       requireCoach(actor);
       send(exchange, 200, JsonMini.write(Map.of("data", propose(body(exchange)))));
@@ -551,9 +557,47 @@ public final class JourneyHttpServer {
   private String reuseDraft(Actor actor, UUID sourceId, Map<String, Object> body, String key) throws IOException {
     if (!body.keySet().equals(Set.of("expected_revision", "title")))
       throw new IllegalArgumentException("unknown reuse field");
-    DraftView view = journal.reuseDraft(actor, sourceId, JsonMini.integer(body.get("expected_revision")),
-        JsonMini.text(body.get("title")), key);
-    return draftDetailJson(actor, view);
+    JourneyJournal.C19OwnedSnapshot snapshot = journal.reuseDraftSnapshot(actor, sourceId,
+        JsonMini.integer(body.get("expected_revision")), JsonMini.text(body.get("title")), key);
+    return ownedDraftJson(snapshot);
+  }
+
+  private static String draftSourcesJson() {
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("items", new GoalProposalAdapter().admittedSourceCards());
+    data.put("test_only", true);
+    data.put("profile", LOOPBACK_PROFILE);
+    data.put("no_live_kdb", true);
+    return JsonMini.write(Map.of("data", data));
+  }
+
+  private String ownedDraftJson(JourneyJournal.C19OwnedSnapshot snapshot) {
+    DraftView view = snapshot.view();
+    GoalProposalAdapter adapter = new GoalProposalAdapter();
+    List<Map<String, Object>> steps = new ArrayList<>();
+    for (Step step : view.steps()) steps.add(adapter.sourcedKernelStep(step));
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("draft_id", view.draftId().toString());
+    data.put("title", view.title());
+    data.put("status", view.status());
+    data.put("revision", view.revision());
+    data.put("kdb_adapter", "not_connected");
+    data.put("profile", LOOPBACK_PROFILE);
+    data.put("proposal_kind", GoalProposalAdapter.PROPOSAL_KIND);
+    data.put("publication_state", "DRAFT");
+    data.put("test_only", true);
+    data.put("no_live_kdb", true);
+    data.put("steps", steps);
+    if (snapshot.origin() != null) data.put("origin", snapshot.origin());
+    if (!C19LocalReview.ORIGIN.equals(snapshot.origin()) || view.steps().isEmpty()) {
+      data.put("review_state", C19LocalReview.STATE_NONE);
+      return JsonMini.write(Map.of("data", data));
+    }
+    if (snapshot.digest() != null) data.put("digest", snapshot.digest());
+    data.put("review_state", snapshot.reviewState());
+    data.put("review_label", "LOCAL TEST REVIEW, NOT PUBLISHING");
+    if (snapshot.receipt() != null) data.put("review_receipt", receiptMap(snapshot.receipt()));
+    return JsonMini.write(Map.of("data", data));
   }
 
   private String clientPreviewJson(Actor actor, UUID draftId, HttpExchange exchange) {

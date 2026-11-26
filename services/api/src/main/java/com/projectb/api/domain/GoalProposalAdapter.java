@@ -119,6 +119,7 @@ public final class GoalProposalAdapter {
           text(sourceFields.get("content_hash")), stringOrEmpty(sourceFields.get("purpose")),
           stringOrEmpty(sourceFields.get("rights_state")), Boolean.TRUE.equals(sourceFields.get("rights_granted")),
           stringOrEmpty(sourceFields.get("lifecycle")), "");
+      if (title.length() > 200) throw new DomainException(ErrorCode.INVALID, "step title too long");
       Candidate trusted = requireUsable(claimed.candidateId(), claimed.version(), claimed.contentHash());
       steps.add(new ProposedStep(stepId, title, ordinal++, trusted));
     }
@@ -235,6 +236,24 @@ public final class GoalProposalAdapter {
     Map<String, Object> json = candidateJson(candidate);
     json.remove("title");
     return json;
+  }
+
+  public List<Map<String, Object>> admittedSourceCards() {
+    List<Map<String, Object>> cards = new ArrayList<>();
+    for (String id : admittedIds()) {
+      Candidate candidate = requireUsable(id, null, null);
+      Map<String, Object> json = new LinkedHashMap<>();
+      json.put("title", candidate.title());
+      json.put("candidate_id", candidate.candidateId());
+      json.put("version", candidate.version());
+      json.put("content_hash", candidate.contentHash());
+      json.put("purpose", candidate.purpose());
+      json.put("rights_state", candidate.rightsState());
+      json.put("lifecycle", candidate.lifecycle());
+      json.put("test_only", true);
+      cards.add(json);
+    }
+    return List.copyOf(cards);
   }
 
   public static List<String> admittedIds() {

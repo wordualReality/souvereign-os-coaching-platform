@@ -211,6 +211,18 @@ export async function POST(request: NextRequest) {
       if (!upstream.ok) return NextResponse.json({ error: body.error }, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
       return NextResponse.json({ data: sourcedDraft(body.data) }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
+    if (action === "sources") {
+      const allowed = new Set(["action", "force_fetch_timeout"]);
+      if (Object.keys(input).some(field => !allowed.has(field))) return deny(422, "INVALID");
+      const upstream = await fetch(context.service + "/journeys/draft-sources", {
+        ...options, headers: { Authorization: "Bearer " + context.coach },
+      });
+      const body = await upstream.json();
+      if (!upstream.ok) return NextResponse.json({ error: body.error }, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+      if (!Array.isArray(body.data?.items) || body.data.items.length !== 2)
+        return deny(503, "FIXTURE_UNAVAILABLE", true);
+      return NextResponse.json({ data: body.data }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (action === "preview") {
       const allowed = new Set(["action", "draft_id", "expected_revision", "force_fetch_timeout"]);
       if (Object.keys(input).some(field => !allowed.has(field))) return deny(422, "INVALID");

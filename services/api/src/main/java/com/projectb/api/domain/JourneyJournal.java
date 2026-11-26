@@ -85,6 +85,8 @@ public final class JourneyJournal {
   public record ClientPreview(UUID draftId, String title, long revision, List<ClientPreviewStep> steps) {
     public ClientPreview { steps = List.copyOf(steps); }
   }
+  public record C19OwnedSnapshot(DraftView view, String origin, String reviewState, String digest,
+                                 C19LocalReview.Receipt receipt) {}
 
   private final Map<UUID, MediaLink> mediaLinks = new LinkedHashMap<>();
   private final Map<MessageScope, UUID> activeMedia = new LinkedHashMap<>();
@@ -254,9 +256,31 @@ public final class JourneyJournal {
     return ownedCurrentCopy(actor, created);
   }
 
+  public synchronized C19OwnedSnapshot reuseDraftSnapshot(Actor actor, UUID sourceId, long expectedRevision,
+                                                          String title, String key) throws IOException {
+    DraftView view = reuseDraft(actor, sourceId, expectedRevision, title, key);
+    return ownedSnapshot(actor, view);
+  }
+
   private DraftView ownedCurrentCopy(Actor actor, DraftView identity) {
     requireC19Owner(actor, identity.draftId());
     return kernel.readDraft(actor, identity.draftId());
+  }
+
+  private C19OwnedSnapshot ownedSnapshot(Actor actor, DraftView view) {
+    requireC19Owner(actor, view.draftId());
+    DraftView current = kernel.readDraft(actor, view.draftId());
+    String origin = draftOrigins.get(current.draftId());
+    if (!C19LocalReview.ORIGIN.equals(origin) || current.steps().isEmpty()) {
+      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null);
+    }
+    String digest = C19LocalReview.digest(current);
+    String state = reviewState(actor, current.draftId());
+    C19LocalReview.Receipt receipt = currentReview(actor, current.draftId());
+    if (receipt != null && (receipt.revision() != current.revision() || !receipt.digest().equals(digest))) {
+      receipt = null;
+    }
+    return new C19OwnedSnapshot(current, origin, state, digest, receipt);
   }
 
   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
