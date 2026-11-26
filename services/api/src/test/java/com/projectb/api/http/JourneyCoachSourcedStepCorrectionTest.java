@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -36,6 +37,12 @@ public final class JourneyCoachSourcedStepCorrectionTest {
     Map<String, Actor> tokens = Map.of(
         "coach-a", new Actor(TENANT, JourneyPathTest.COACH_A, Role.COACH));
     Set<String> consent = Set.of(TENANT + "|" + JourneyPathTest.CLIENT_A);
+    if (args.length > 0 && "c4".equals(args[0])) {
+      checkConcurrentReuseSnapshot(tokens, consent);
+      System.out.println("PASS JourneyCoachSourcedStepCorrectionTest"
+          + " c4_concurrent_snapshot=true no_title_leak=true test_only=true");
+      return;
+    }
     checkNewDraftDuplicateBeforeAppend(tokens, consent);
     checkInsertOnCopyOriginalUnchanged(tokens, consent);
     checkConcurrentReuseSnapshot(tokens, consent);
@@ -148,14 +155,16 @@ public final class JourneyCoachSourcedStepCorrectionTest {
       HttpResponse<String> copied = request(port, "POST", drafts(TENANT) + "/" + sourceId + "/reuse",
           "coach-a", "c4-copy", JsonMini.write(Map.of("expected_revision", sourceRev, "title", "Concurrent copy")));
       String copyId = JsonMini.text(data(copied.body()).get("draft_id"));
-      CountDownLatch start = new CountDownLatch(1);
+      Map<String, Object> preEdit = data(copied.body());
+      CyclicBarrier overlap = new CyclicBarrier(2);
       CountDownLatch done = new CountDownLatch(2);
       AtomicReference<HttpResponse<String>> reuseRef = new AtomicReference<>();
       AtomicReference<HttpResponse<String>> editRef = new AtomicReference<>();
+      AtomicReference<HttpResponse<String>> reviewRef = new AtomicReference<>();
       AtomicReference<Exception> failure = new AtomicReference<>();
       pool.submit(() -> {
         try {
-          start.await();
+          overlap.await(8, TimeUnit.SECONDS);
           reuseRef.set(request(port, "POST", drafts(TENANT) + "/" + sourceId + "/reuse",
               "coach-a", "c4-copy", JsonMini.write(Map.of("expected_revision", sourceRev, "title", "Concurrent copy"))));
         } catch (Exception error) {
@@ -166,16 +175,16 @@ public final class JourneyCoachSourcedStepCorrectionTest {
       });
       pool.submit(() -> {
         try {
-          start.await();
+          overlap.await(8, TimeUnit.SECONDS);
           List<Map<String, Object>> edited = objects(data(copied.body()).get("steps"));
           edited.get(0).put("title", "Concurrent edited");
           HttpResponse<String> savedCopy = save(port, "c4-edit", "Concurrent edited copy", edited, copyId, 1L);
           editRef.set(savedCopy);
           if (savedCopy.statusCode() == 201) {
-            request(port, "POST", drafts(TENANT) + "/" + copyId + "/local-review",
+            reviewRef.set(request(port, "POST", drafts(TENANT) + "/" + copyId + "/local-review",
                 "coach-a", "c4-review", JsonMini.write(Map.of(
                     "draft_id", copyId,
-                    "expected_revision", JsonMini.integer(data(savedCopy.body()).get("revision")))));
+                    "expected_revision", JsonMini.integer(data(savedCopy.body()).get("revision"))))));
           }
         } catch (Exception error) {
           failure.compareAndSet(null, error);
@@ -183,34 +192,104 @@ public final class JourneyCoachSourcedStepCorrectionTest {
           done.countDown();
         }
       });
-      start.countDown();
       check(done.await(8, TimeUnit.SECONDS), "C4 joined");
       check(failure.get() == null, "C4 no thread error " + failure.get());
       HttpResponse<String> replayed = reuseRef.get();
-      check(replayed != null && replayed.statusCode() == 201, "C4 reuse " + (replayed == null ? "null" : replayed.body()));
+      HttpResponse<String> edited = editRef.get();
+      HttpResponse<String> reviewed = reviewRef.get();
+      check(replayed != null && replayed.statusCode() == 201,
+          "C4 reuse " + (replayed == null ? "null" : replayed.body()));
+      check(edited != null && edited.statusCode() == 201,
+          "C4 edit 201 " + (edited == null ? "null" : edited.body()));
+      check(reviewed != null && reviewed.statusCode() == 201,
+          "C4 review captured " + (reviewed == null ? "null" : reviewed.body()));
       Map<String, Object> replay = data(replayed.body());
+      Map<String, Object> postEdit = data(edited.body());
+      Map<String, Object> postReview = overlayReview(postEdit, data(reviewed.body()));
       check(copyId.equals(replay.get("draft_id")), "C4 same copy");
-      Object receiptValue = replay.get("review_receipt");
-      if (receiptValue != null) {
-        Map<String, Object> receipt = JsonMini.object(receiptValue);
-        check(String.valueOf(replay.get("digest")).equals(String.valueOf(receipt.get("digest"))),
-            "C4 digest matches receipt");
-        check(replay.get("revision").equals(receipt.get("revision")), "C4 receipt revision matches view");
-        if ("ACCEPTED".equals(replay.get("review_state"))) {
-          check(receipt.get("digest") != null, "C4 accepted has digest");
-        }
-      } else {
-        check(!"ACCEPTED".equals(replay.get("review_state")), "C4 accepted requires receipt");
-      }
-      HttpResponse<String> current = request(port, "GET", drafts(TENANT) + "/" + copyId, "coach-a", null, null);
-      if (replay.get("revision").equals(data(current.body()).get("revision"))) {
-        check(String.valueOf(replay.get("title")).equals(String.valueOf(data(current.body()).get("title"))),
-            "C4 title matches owned current");
-      }
+      checkInternallyCoherent(replay, "C4 replay");
+      checkInternallyCoherent(preEdit, "C4 pre-edit");
+      checkInternallyCoherent(postEdit, "C4 post-edit");
+      checkInternallyCoherent(postReview, "C4 post-review");
+      boolean matchPre = sameObservedSnapshot(replay, preEdit);
+      boolean matchPostEdit = sameObservedSnapshot(replay, postEdit);
+      boolean matchPostReview = sameObservedSnapshot(replay, postReview);
+      int hits = (matchPre ? 1 : 0) + (matchPostEdit ? 1 : 0) + (matchPostReview ? 1 : 0);
+      check(hits == 1, "C4 replay matches one complete snapshot pre=" + matchPre
+          + " postEdit=" + matchPostEdit + " postReview=" + matchPostReview
+          + " replay=" + snapshotFingerprint(replay));
     } finally {
       pool.shutdownNow();
       server.stop();
     }
+  }
+
+  private static Map<String, Object> overlayReview(Map<String, Object> postEdit, Map<String, Object> reviewed) {
+    Map<String, Object> snapshot = new LinkedHashMap<>(postEdit);
+    snapshot.put("title", reviewed.get("title"));
+    snapshot.put("revision", reviewed.get("revision"));
+    snapshot.put("digest", reviewed.get("digest"));
+    snapshot.put("review_state", reviewed.get("review_state"));
+    snapshot.put("review_receipt", reviewed.get("review_receipt"));
+    if (reviewed.get("steps") != null) snapshot.put("steps", reviewed.get("steps"));
+    return snapshot;
+  }
+
+  private static void checkInternallyCoherent(Map<String, Object> view, String label) {
+    check(view.get("revision") != null && view.get("title") != null, label + " revision/title");
+    List<String> pins = stepFingerprint(view);
+    check(!pins.isEmpty(), label + " ordered steps");
+    Object receiptValue = view.get("review_receipt");
+    String state = String.valueOf(view.get("review_state"));
+    if ("ACCEPTED".equals(state)) {
+      check(receiptValue != null && view.get("digest") != null, label + " accepted has receipt/digest");
+    }
+    if (receiptValue != null) {
+      Map<String, Object> receipt = JsonMini.object(receiptValue);
+      check(String.valueOf(view.get("digest")).equals(String.valueOf(receipt.get("digest"))),
+          label + " digest matches receipt");
+      check(view.get("revision").equals(receipt.get("revision")), label + " receipt revision matches view");
+    } else {
+      check(!"ACCEPTED".equals(state), label + " accepted requires receipt");
+    }
+  }
+
+  private static boolean sameObservedSnapshot(Map<String, Object> left, Map<String, Object> right) {
+    return String.valueOf(left.get("revision")).equals(String.valueOf(right.get("revision")))
+        && String.valueOf(left.get("title")).equals(String.valueOf(right.get("title")))
+        && stepFingerprint(left).equals(stepFingerprint(right))
+        && String.valueOf(left.get("digest")).equals(String.valueOf(right.get("digest")))
+        && String.valueOf(left.get("review_state")).equals(String.valueOf(right.get("review_state")))
+        && receiptFingerprint(left.get("review_receipt")).equals(receiptFingerprint(right.get("review_receipt")));
+  }
+
+  private static List<String> stepFingerprint(Map<String, Object> view) {
+    List<String> rows = new ArrayList<>();
+    for (Map<String, Object> step : objects(view.get("steps"))) {
+      String version = nestedSource(step, "version");
+      String hash = nestedSource(step, "content_hash");
+      if (version.isEmpty() && step.get("published_version_ref") != null) {
+        String ref = String.valueOf(step.get("published_version_ref"));
+        int at = ref.lastIndexOf('@');
+        version = at > 0 ? ref.substring(at + 1) : ref;
+        hash = step.get("receipt_sha256") == null ? "" : String.valueOf(step.get("receipt_sha256"));
+      }
+      rows.add(JsonMini.text(step.get("step_id")) + "|" + String.valueOf(step.get("title"))
+          + "|" + version + "|" + hash);
+    }
+    return rows;
+  }
+
+  private static String receiptFingerprint(Object receiptValue) {
+    if (receiptValue == null) return "none";
+    Map<String, Object> receipt = JsonMini.object(receiptValue);
+    return String.valueOf(receipt.get("revision")) + "|" + String.valueOf(receipt.get("digest"))
+        + "|" + String.valueOf(receipt.get("review_state"));
+  }
+
+  private static String snapshotFingerprint(Map<String, Object> view) {
+    return String.valueOf(view.get("revision")) + "/" + view.get("title") + "/" + view.get("review_state")
+        + "/" + stepFingerprint(view);
   }
 
   private static Map<String, Object> stepFrom(Map<String, Object> card, String title, String stepId) {
