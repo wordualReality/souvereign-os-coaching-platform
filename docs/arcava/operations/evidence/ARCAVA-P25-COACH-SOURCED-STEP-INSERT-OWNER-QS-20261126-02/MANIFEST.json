@@ -1,0 +1,67 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-SOURCED-STEP-INSERT-OWNER-QS-20261126-02",
+  "FOLDER_ID": "124fvtfzcZjABxQ8t2T7o5uPCXd1c7ujr",
+  "FOLDER_URL": "https://drive.google.com/drive/folders/124fvtfzcZjABxQ8t2T7o5uPCXd1c7ujr",
+  "PARENT_FOLDER_ID": "16axfLmKqBlPzIEs8NaaWcQE0St09Mox7",
+  "NO_PRIOR_ORIGINAL_REUPLOAD": true,
+  "READBACK": "Drive download SHA256 MATCH for every new correction original listed below",
+  "REUSED_01_EXECUTOR_RETURN": {
+    "name": "EXECUTOR_RETURN.json",
+    "drive_id": "1YPjNu0ZK21JvJrHQf5SCwZnyhiTH8A0r",
+    "bytes": 8390,
+    "sha256": "3d8678014c440edae43bc31c31fda830c9fc9d5a5792ff96ee2104e2a963cd76",
+    "readback": "MATCH",
+    "reuploaded": false
+  },
+  "FILES": [
+    {
+      "name": "EXECUTOR_RETURN-20261126-02.json",
+      "bytes": 6000,
+      "sha256": "1687c47186fab575c048e85ca2fc50c9d074db80784b95ca8268727fbca1dcf3",
+      "drive_id": "1VYsB7LgX8rGMhR2n9ll0n5B1l30v5OQf",
+      "readback": "MATCH"
+    },
+    {
+      "name": "FILE_SHA256-20261126-02.json",
+      "bytes": 1105,
+      "sha256": "6e6c5cae353ab6e294c7becce58d23d93f9c78bdf74cb7ff763c077c01ee4c78",
+      "drive_id": "1jfAQyCeSgJJoKcmgqYyU5coBLQC-sK4C",
+      "readback": "MATCH"
+    },
+    {
+      "name": "8305060__JourneyCoachSourcedStepCorrectionTest.java",
+      "bytes": 18778,
+      "sha256": "01e9fb4c0c196cadcd33cd6888647f2e36eead73c5c560f1b0532cda2ef76c11",
+      "drive_id": "1a9-m_Detu0kRgEIJP9FHnxiH2-9B01sV",
+      "readback": "MATCH"
+    },
+    {
+      "name": "8305060__source-delta.diff",
+      "bytes": 10895,
+      "sha256": "df49149f4ece56761d7a87407a8d9861a7a69d06298d28fc95446d7f96c62172",
+      "drive_id": "1BqWWji_YHdwLiIdFTxzKlcg2iFQA2yJc",
+      "readback": "MATCH"
+    },
+    {
+      "name": "8305060__java-c4.log",
+      "bytes": 114,
+      "sha256": "06b265d15b9eb59ca4b727bdf6e8f7a2ee9a0b449abf76c13154e7190c180e0d",
+      "drive_id": "15jFpeXPzt62b_Q0TqJnxerjKj9IpdT7S",
+      "readback": "MATCH"
+    },
+    {
+      "name": "8305060__source-commit-raw.txt",
+      "bytes": 562,
+      "sha256": "c4e11f4720e2365e81e813eaddac865b087d214659099112b5955125c0615bc9",
+      "drive_id": "11cy7DBC31k-3c-iW5kwAM66cYzITa3Wi",
+      "readback": "MATCH"
+    },
+    {
+      "name": "8305060__worktree-readback.txt",
+      "bytes": 663,
+      "sha256": "3c63d25e7d026d5d6313fa3a4b40db6fad38b9860354569834bbef719e3a5668",
+      "drive_id": "1dk3Y9Zbs0Lh646QJtOycF0NNbjOf8Rds",
+      "readback": "MATCH"
+    }
+  ]
+}

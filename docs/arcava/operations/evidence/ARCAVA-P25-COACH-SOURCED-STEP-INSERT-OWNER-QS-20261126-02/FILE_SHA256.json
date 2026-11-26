@@ -1,0 +1,32 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-SOURCED-STEP-INSERT-OWNER-QS-20261126-02",
+  "DRIVE10_CHILD": "124fvtfzcZjABxQ8t2T7o5uPCXd1c7ujr",
+  "NO_PRIOR_ORIGINAL_REUPLOAD": true,
+  "FILES": {
+    "JourneyCoachSourcedStepCorrectionTest.java": {
+      "bytes": 18778,
+      "sha256": "01e9fb4c0c196cadcd33cd6888647f2e36eead73c5c560f1b0532cda2ef76c11",
+      "blob": "326061eee67b3b234117590a3ac201bde4098e0d"
+    },
+    "source-delta.diff": {
+      "bytes": 10895,
+      "sha256": "df49149f4ece56761d7a87407a8d9861a7a69d06298d28fc95446d7f96c62172"
+    },
+    "source-commit-raw.txt": {
+      "bytes": 562,
+      "sha256": "c4e11f4720e2365e81e813eaddac865b087d214659099112b5955125c0615bc9"
+    },
+    "java-c4.log": {
+      "bytes": 114,
+      "sha256": "06b265d15b9eb59ca4b727bdf6e8f7a2ee9a0b449abf76c13154e7190c180e0d"
+    },
+    "worktree-readback.txt": {
+      "bytes": 663,
+      "sha256": "3c63d25e7d026d5d6313fa3a4b40db6fad38b9860354569834bbef719e3a5668"
+    },
+    "EXECUTOR_RETURN.json": {
+      "bytes": 6000,
+      "sha256": "1687c47186fab575c048e85ca2fc50c9d074db80784b95ca8268727fbca1dcf3"
+    }
+  }
+}
