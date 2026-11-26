@@ -1,0 +1,117 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-SOURCED-STEP-INSERT-OWNER-QS-20261126-01",
+  "PACKET_ID": "ARCAVA-P25-COACH-SOURCED-STEP-INSERT-OWNER-QS-20261126-01",
+  "PARENT_RETURN": "ARCAVA-P25-COACH-SOURCED-STEP-INSERT-LOCAL-20261126-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "SAME_QS_CORRECTION_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "GATE": "TEST_LOOPBACK_ONLY / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "MANDATE": "FOUNDER_STANDING_MANDATE / SAME_QS_BOUNDED_CORRECTIVE_DELTA",
+  "SKILLS_USED": [
+    {
+      "skill": "diagnosing-bugs",
+      "purpose": "Red-capable D1 stale chooser generation and D2 locked preview Escape/switch handlers",
+      "path": "/Users/aydin/.agents/skills/diagnosing-bugs/SKILL.md",
+      "sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Red-green C3 parseEdited duplicate-before-append and C4 concurrent coherent snapshot",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "skill": "implement",
+      "purpose": "Apply D1-D3 on admitted c19-fixture and GoalProposalAdapter seams",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "google-drive",
+      "purpose": "Canonical originals into same-QS child of existing sourced-step evidence, no prior reupload",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7"
+    }
+  ],
+  "ERGEBNIS": "D1: source chooser clears cards on open/close/failure, binds request generation to the current dialog/draft, ignores superseded fetches, and blocks confirm while loading or stale. D2: backToEditor, pendingSwitch, run/load/reuse/preview handlers abort or refuse while editorLocked; preview Escape no longer loads another draft during reuse. D3: parseEdited rejects duplicate step IDs before any C19 create append; new-draft duplicate leaves no journal bytes or list row. C4 concurrent reuse snapshot is self-coherent. Missing S03 review/preview on the copy and dirty preview/reuse, S02 blank/overlong, and S07 keyboard confirm covered. Accepted S01-S07/P01-P10/R01-R09/C1-C2 were not rerun as QS. Next 16.4.6 lock bytes unchanged. No push, merge, publish or assignment.",
+  "DEFECTS": {
+    "D1": "closeAddStep left selectable source cards; overlapping fetch could confirm a stale chooser. Fixed by generation-bound abort, cleared cards, loading/confirm guard.",
+    "D2": "preview Escape and pendingSwitch/load/reuse handlers were not locked. Fixed by handler guards and aborting the chooser before context switch.",
+    "D3": "new-draft commit created then 422 on duplicate step IDs. Fixed by unique step_id check in parseEdited before createDraft."
+  },
+  "DRIVE10_CHECKPOINT": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+  "BASE_SHA": "cfa6b32313aca950b3eae3097da2bb5587739e4e",
+  "TESTED_SOURCE_SHA": "5a69d639dbb8166d8326197a033ab3afda295190",
+  "SOURCE_SHA": "5a69d639dbb8166d8326197a033ab3afda295190",
+  "SOURCE_PARENT": "cfa6b32313aca950b3eae3097da2bb5587739e4e",
+  "SOURCE_TREE": "2251d8226216d7ac2362db1ded107ffc6f3fea21",
+  "EVIDENCE_COMMIT_PARENT_SHA": "5a69d639dbb8166d8326197a033ab3afda295190",
+  "EVIDENCE_HEAD": "Local evidence commit on feat/arc36p25-journey-service-integration after this JSON. Not pushed.",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "PR": "12 OPEN DRAFT; remote still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; no push",
+  "CHANGED_FILES": [
+    ".github/workflows/arcava-journey-kernel.yml",
+    "apps/web/app/c19-fixture.tsx",
+    "apps/web/scripts/arcava-c19-sourced-step-correction.mjs",
+    "services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachSourcedStepCorrectionTest.java"
+  ],
+  "SHA256": {
+    ".github/workflows/arcava-journey-kernel.yml": "42265651d04ae596c3c3995254ce7c9117176fb084b9b447a654c7b79b2c9a40",
+    "apps/web/app/c19-fixture.tsx": "c319d91a514d1551b6b823cc68d6e0a0e9d993149c308336c26fdd708e090eb3",
+    "apps/web/scripts/arcava-c19-sourced-step-correction.mjs": "742dd06b5e502d037f7cf97645e903295c08e362fd5909b3a22cb73b00d39bef",
+    "services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java": "b889e93704f2c62e55308ed7ac8a8a1db12121cf80106f2153e9f646384fa211",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachSourcedStepCorrectionTest.java": "56b191e396eae751220b28d75cb4d18328582fd4d71094cfcf2cdea252813b07"
+  },
+  "BLOB_SHA": {
+    ".github/workflows/arcava-journey-kernel.yml": "72a0f7afe3fbe8e8f486d42fdb27645dcede19af",
+    "apps/web/app/c19-fixture.tsx": "150741b8f4da7b655393dc462a35c89c8f350fea",
+    "apps/web/scripts/arcava-c19-sourced-step-correction.mjs": "4a76b03a06534404ea92b1aa8b7ec17a55663731",
+    "services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java": "53860ff3e00b43e1f938cc2380ea1f20d4989b84",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachSourcedStepCorrectionTest.java": "dbc4be494a45f33b6f315ea02c9b52bb6985970a"
+  },
+  "SOURCE_DELTA": {
+    "command": "git diff --binary cfa6b32313aca950b3eae3097da2bb5587739e4e 5a69d639dbb8166d8326197a033ab3afda295190",
+    "bytes": 43930,
+    "sha256": "19b75c41fa1278ec9fb5f6ec19e33ee81120697501f4f3cdaa669b67ab904814"
+  },
+  "LOCKFILE_PRESERVED": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6"
+  },
+  "NEXT_BUILD_ID": "rtZ-SnpuV_Ge2fKXfpzNq",
+  "ACCEPTANCE_MAP": {
+    "D1": "chooser generation abort, cleared cards, loading/confirm guard; browser delayed/failed/cancel-over-fetch",
+    "D2": "locked backToEditor/pendingSwitch/run/load/reuse/preview; browser Escape during reuseSubmitted does not load another draft",
+    "D3": "parseEdited unique step_id before createDraft; new-draft duplicate 422 no journal/list row; existing path still 422 no write",
+    "C4": "concurrent reuse replay vs copy edit/review returns self-coherent revision/digest/receipt",
+    "S02": "blank and 201-char title stay on two steps with HTTP 422 INVALID",
+    "S03_GAP": "insert on reused copy leaves original unchanged; added-step review/preview; dirty preview/reuse denied",
+    "S07": "form.requestSubmit keyboard confirm appends the step"
+  },
+  "TESTS": {
+    "javac": "javac -Xlint:all -Werror exit 0",
+    "JourneyCoachSourcedStepCorrectionTest": "PASS c3_new_draft_duplicate s03_copy_original_unchanged c4_concurrent_snapshot",
+    "JourneyCoachSourcedStepTest": "PASS s01-s06 (affected regression only, not QS rerun)",
+    "JourneyGoalDraftTest": "PASS (parseEdited regression only, not QS rerun)",
+    "next_build": "Next.js 16.4.6 Turbopack TypeScript PASS BUILD_ID=rtZ-SnpuV_Ge2fKXfpzNq",
+    "arcava-c19-sourced-step-correction.mjs": "PASS d1_stale_chooser s02_blank_overlong s07_keyboard_confirm s03_dirty_preview_reuse d2_locked_preview_escape"
+  },
+  "UNTOUCHED_WORKTREES": {
+    "isolated_security": "00a955f4c603e3ff8136856a8bca76e0eb400e6a",
+    "kdb": "e58f25ca609b4c5d56f6e0a11499ded904638e34"
+  },
+  "PORCELAIN": "?? AGENTS.md and leftover historical evidence-commit-raw.txt (preserved, not this packet)",
+  "BLOCKER": "NONE for this local same-QS correction. Scoped Owner-QS pending on C1-C4 originals.",
+  "OPEN_GATES": "A09 T150 PARTIAL, T000 OPEN, G00 NOT_COMPLETE, A09-FX-v1 NOT_APPROVED; no push/merge/Hosted/PIAC/release",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "Consume same-QS correction originals and close S01-S07 only if supported. No push.",
+  "USER_ACTION": "NONE",
+  "CI": []
+}
