@@ -1,0 +1,10 @@
+tree 71164059cbd4c1877227f3ec8e303a970d0aa6fd
+parent 0fd93d2c8885903812f5e0820e0d716c86f097be
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795788135 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795788135 +0100
+
+fix(arcava): keep C19 timing snapshots atomic and PATCH-safe
+
+Capture plan with revision under the journal lock, reject generic timed PATCH, and show remaining or overrun instead of mixed or silent drops.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

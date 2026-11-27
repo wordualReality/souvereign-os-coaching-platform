@@ -1,0 +1,11 @@
+tree 84632494537e4e9a0efd96f0e76dabc389dc2539
+parent b25386267a928b85ad7d5541c5eae1cd23a861af
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795772819 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795772819 +0100
+
+docs(arcava): record C19 draft time-plan evidence
+
+Store the local T01-T06 return, hashes, and Drive10 child ids
+without pushing the unpublished draft timing milestone.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

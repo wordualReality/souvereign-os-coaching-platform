@@ -1,0 +1,123 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-DRAFT-TIME-PLAN-OWNER-QS-20261127-01",
+  "FOLDER_ID": "1VJ0iiupKoYv8A_Bpy-DqI_2M5DDzr9bW",
+  "FOLDER_URL": "https://drive.google.com/drive/folders/1VJ0iiupKoYv8A_Bpy-DqI_2M5DDzr9bW",
+  "PARENT_FOLDER_ID": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "ADD_ONLY": true,
+  "NO_REUPLOAD_OF_VERIFIED_PRODUCER_FILES": true,
+  "READBACK": "Drive download SHA256 MATCH for sampled originals 0fd93d2__evidence-commit-raw.txt and e363659__source-delta.diff",
+  "FILES": [
+    {
+      "name": "0fd93d2__evidence-commit-raw.txt",
+      "bytes": 490,
+      "sha256": "6575299dde723829b2ec58d49778723633624313f200e8fec8a71cb0c16c6ebe",
+      "drive_id": "10uacLl_G_oVm-GlIbtQw8odUIHYPzwur",
+      "readback": "MATCH"
+    },
+    {
+      "name": "e363659__source-delta.diff",
+      "bytes": 65239,
+      "sha256": "749853669357d0e9d8d47e09dec585bff391e71f929d8495303afe019637373d",
+      "drive_id": "15qDEbAgub30eBIvgwTeFnfHLest4CXvC",
+      "readback": "MATCH"
+    },
+    {
+      "name": "e363659__JourneyJournal.java",
+      "bytes": 58440,
+      "sha256": "0b27db43cd11218080b3163891ab8b783f5e32132974c4558b916071de93b5cf",
+      "drive_id": "1GldJPj13hJavGln_SuZvX-QQKw6wAEmp",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__JourneyHttpServer.java",
+      "bytes": 36352,
+      "sha256": "c92212b613d8df0562e8ae4f4cf196804748e9bbf7c249abcf2055e3fcdeabd5",
+      "drive_id": "13_aMQ3GHPWoJHzyZmzfm4d7YXBB1o_22",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__c19-fixture.tsx",
+      "bytes": 40547,
+      "sha256": "123d35fdc8bd60fb1d17507eda188251bffff23b36d9b61c609f139c96099d92",
+      "drive_id": "1SxduENXQQCymCTE0xQFcKuHSn7Qr_rn6",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__JourneyCoachDraftTimePlanCorrectionTest.java",
+      "bytes": 25268,
+      "sha256": "5b9b93f90e0f4f7d807f77448119120f44f6297a30ffaa52a89faafe95104604",
+      "drive_id": "18QGNdUKqSkbARJ3ocy9U0Ic16j2B1v5e",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__C19TimePlan.java",
+      "bytes": 10645,
+      "sha256": "cb991f81e14eed5742446e9cadb1104700db4177e971a80f3b62a80994c654e2",
+      "drive_id": "1G5IxEEh977L17EO8ZgmwPa-NMW2_KPh9",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__GoalProposalAdapter.java",
+      "bytes": 14934,
+      "sha256": "b731c7720f894038eda632ac9dff4f6541a6ad6bce9fd10b8dfb195887240e0b",
+      "drive_id": "1pO1retrExCzdrVXfB7ZBA_TIlQwuGXzC",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__arcava-c19-time-plan-correction.mjs",
+      "bytes": 15553,
+      "sha256": "3b7f470417f4119a5177d2ec66b9bf8b11154d06c6ae02e82382653a90dcc4ca",
+      "drive_id": "1sK8YqLqILkjLmFxTuHnQqOlX2-YfpW4N",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__arcava-journey-kernel.yml",
+      "bytes": 11852,
+      "sha256": "9963d0abfd02a6c6d4328180323792eb5405f2e567704389f59063b2ce7ce06d",
+      "drive_id": "1VOsUDACHa5ghwIx1XBqoNuktrP-giCtZ",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__source-commit-raw.txt",
+      "bytes": 526,
+      "sha256": "fac5ed3eddd9499abd8ba7b9e24dadb7ea5e4756299e75c2f269192d14162e59",
+      "drive_id": "11DwvYD221RekvgCEP3GNzh8bIuwYxbz3",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__java-correction.log",
+      "bytes": 596,
+      "sha256": "1c8d5434f11e6fafe09a586d189698de91565f25028ecdacf5275c0c59ecdfa7",
+      "drive_id": "1Cu0Aw5IGkMtOD6uGXLHj-A6-9JqJFsLq",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__browser-correction.log",
+      "bytes": 132,
+      "sha256": "ba40b5b93026e81626ec8915cc316d8b748167953b3cff95eaabf23a9c3cbdb2",
+      "drive_id": "18QAb5wJ2coZCfu7A5p1Fsn90gvUO_UU-",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__next-build.log",
+      "bytes": 74,
+      "sha256": "259cdbd49621bbb5efe48fd152bfc9b706b497c0fe62b2870ea73bff0bc42918",
+      "drive_id": "1iq4tBRu5ucHsdkykI0dmVJEFD1AcX1Op",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__EXECUTOR_RETURN.json",
+      "bytes": 4897,
+      "sha256": "51e5566d8d6ffbc737c57d2e96ac7fa1a24c4481ef30eaf78b7ea9c8d3753574",
+      "drive_id": "13mSSfdY8wNdqv8Vgm00EtPmGcqhv40Y6",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "e363659__FILE_SHA256.json",
+      "bytes": 3378,
+      "sha256": "7f57f0407e3203621c86c443d77b7da74927b6c8bd300a090bf72114781aaedb",
+      "drive_id": "1UlEjO6aCCzjuV4B4vo55KNWymuQCWY3s",
+      "readback": "UPLOADED_ORIGINAL"
+    }
+  ]
+}

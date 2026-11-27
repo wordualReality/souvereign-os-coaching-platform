@@ -1,0 +1,3 @@
+PASS JourneyCoachDraftTimePlanCorrectionTest d1_create_replay_persisted=true d1_concurrent_timing_snapshot=true d2_patch_and_typed_omit=true no_title_leak=true test_only=true
+PASS JourneyCoachDraftTimePlanTest t01_propose_budget=true t02_edit_totals=true t03_persist_review_preview=true t04_reuse_timing=true t05_invalid_no_write=true t06_legacy_v1=true no_title_leak=true test_only=true
+PASS JourneyCoachWorkspaceTest w01_list=true w02_search_page=true w03_open=true w04_invalidate=true w05_owner_deny=true w06_historical_publish_denied=true w07_fail_closed=true w09_restart=true test_only=true

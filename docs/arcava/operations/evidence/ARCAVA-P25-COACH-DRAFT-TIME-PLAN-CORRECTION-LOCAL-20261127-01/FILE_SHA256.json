@@ -1,0 +1,48 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-DRAFT-TIME-PLAN-OWNER-QS-20261127-01",
+  "SOURCE_SHA": "e363659fb970ea4ae9a8e000814cdc0f66128bc1",
+  "SOURCE_PARENT": "0fd93d2c8885903812f5e0820e0d716c86f097be",
+  "SOURCE_TREE": "71164059cbd4c1877227f3ec8e303a970d0aa6fd",
+  "SOURCE_FILES": {
+    ".github/workflows/arcava-journey-kernel.yml": "9963d0abfd02a6c6d4328180323792eb5405f2e567704389f59063b2ce7ce06d",
+    "apps/web/app/c19-fixture.tsx": "123d35fdc8bd60fb1d17507eda188251bffff23b36d9b61c609f139c96099d92",
+    "apps/web/scripts/arcava-c19-time-plan-correction.mjs": "3b7f470417f4119a5177d2ec66b9bf8b11154d06c6ae02e82382653a90dcc4ca",
+    "services/api/src/main/java/com/projectb/api/domain/C19TimePlan.java": "cb991f81e14eed5742446e9cadb1104700db4177e971a80f3b62a80994c654e2",
+    "services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java": "b731c7720f894038eda632ac9dff4f6541a6ad6bce9fd10b8dfb195887240e0b",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "0b27db43cd11218080b3163891ab8b783f5e32132974c4558b916071de93b5cf",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "c92212b613d8df0562e8ae4f4cf196804748e9bbf7c249abcf2055e3fcdeabd5",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftTimePlanCorrectionTest.java": "5b9b93f90e0f4f7d807f77448119120f44f6297a30ffaa52a89faafe95104604"
+  },
+  "BLOB_SHA": {
+    ".github/workflows/arcava-journey-kernel.yml": "f0baebb530acbe9bdd9f3681fcf77f166e4e3b09",
+    "apps/web/app/c19-fixture.tsx": "d56771389e7bdbb9faff33eba0edd8354bc060c3",
+    "apps/web/scripts/arcava-c19-time-plan-correction.mjs": "ce08db04fa904fa12eca562d2ba1574188163898",
+    "services/api/src/main/java/com/projectb/api/domain/C19TimePlan.java": "1db1d9daf3ab2b44bb0bb5b3ff8a420b99c98a72",
+    "services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java": "847c420d4ecc9d76fcec5b2387cd7980ee01f68d",
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "b694b7a6ddeae609a760cba1049d33dff4f9a8b0",
+    "services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java": "09ed1f27355daf230922da0421812d43f006307c",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftTimePlanCorrectionTest.java": "4c5cd4fd99453958725132059f5b9b23c3b1688a"
+  },
+  "SOURCE_DELTA": {
+    "command": "git diff --binary 0fd93d2c8885903812f5e0820e0d716c86f097be e363659fb970ea4ae9a8e000814cdc0f66128bc1",
+    "bytes": 65239,
+    "sha256": "749853669357d0e9d8d47e09dec585bff391e71f929d8495303afe019637373d"
+  },
+  "LOCKFILE_PRESERVED": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6",
+    "match": true
+  },
+  "NEXT_BUILD_ID": "wJpTI3sZoNE-730V-UX1q",
+  "JAVA": {
+    "correction": "PASS d1_create_replay_persisted d1_concurrent_timing_snapshot d2_patch_and_typed_omit",
+    "time_plan_regression": "PASS t01-t06 (not QS rerun)",
+    "workspace_w06": "PASS historical unmarked PATCH 200 preserved"
+  },
+  "BROWSER": {
+    "script": "apps/web/scripts/arcava-c19-time-plan-correction.mjs",
+    "result": "PASS d3_remaining d3_overrun d3_incomplete_no_remaining d3_legacy_unknown"
+  },
+  "MISSING_PRODUCER_RAW_ADDED": "0fd93d2__evidence-commit-raw.txt"
+}
