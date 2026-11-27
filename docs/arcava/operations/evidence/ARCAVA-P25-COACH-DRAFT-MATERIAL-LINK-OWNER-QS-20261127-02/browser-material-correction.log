@@ -1,0 +1,5 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:63962
+✓ Ready in 29ms
+{"result":"PASS","md1_incomplete_no_write":true,"md1_cancel_keeps_other_edits":true,"md1_stable_id_reorder":true,"md1_malformed_retry":true,"md1_explicit_remove":true,"no_external_fetch":true,"test_only":true}
+EXIT:0

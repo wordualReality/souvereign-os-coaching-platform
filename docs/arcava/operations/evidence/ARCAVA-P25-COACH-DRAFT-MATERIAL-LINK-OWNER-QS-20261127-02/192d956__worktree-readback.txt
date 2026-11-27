@@ -1,0 +1,17 @@
+WORKTREE=/Users/aydin/Documents/GitHub/CoachingStudios/Arcava
+BRANCH=feat/arc36p25-journey-service-integration
+ORIGIN=https://github.com/wordualReality/souvereign-os-coaching-platform.git
+HEAD=192d9560be9038162ad5312e619f88f524b0b137
+PARENT=c57fb99a53c74ce7c0022d46fdefbeb9f28b8763
+TREE=48f53265cb3490b19681f3256dc4cb0083685866
+BUILD_ID=6v2DAamILUFlJhzHyWfqo
+NEXT=16.4.6
+LOCK_SHA256=9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5
+PKG_SHA256=7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74
+PORCELAIN<<
+?? AGENTS.md
+?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-LOCAL-20261127-01/c57fb99__evidence-commit-raw.txt
+?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02/
+?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-REUSE-OWNER-QS-20261125-01/evidence-commit-raw.txt
+>>
+NO_PUSH=true

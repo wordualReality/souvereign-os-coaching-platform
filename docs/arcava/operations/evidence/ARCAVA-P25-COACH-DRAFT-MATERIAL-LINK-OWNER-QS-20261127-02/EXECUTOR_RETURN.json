@@ -1,0 +1,73 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02",
+  "PACKET_ID": "ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02",
+  "PARENT_RETURN": "ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-LOCAL-20261127-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CURSOR_WORK_CHAT",
+  "POLICY_ID": "CL-UNIFIED-EXECUTOR-RETURN-CURSOR-CODEX-20261115-01",
+  "CHAT_RETURN_POLICY": "Kurzreturn ab 2026-11-17; Volltext nur in dieser Ablage",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "GATE": "TEST_LOOPBACK_ONLY / NO_PUSH / NO_MERGE / NO_HOSTED",
+  "MANDATE": "FOUNDER_STANDING_MANDATE / LOCAL_BUILD_ADMITTED",
+  "SKILLS_USED": [
+    {
+      "skill": "implement",
+      "purpose": "Editor-only M-D1 correction: keep incomplete private material refs until cancel or remove",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d"
+    },
+    {
+      "skill": "tdd",
+      "purpose": "Focused browser M-D1 incomplete/cancel/reorder/malformed-retry/explicit-remove path",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0"
+    },
+    {
+      "skill": "google-drive",
+      "purpose": "Add-only uniquely named correction originals into existing Drive child",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7"
+    }
+  ],
+  "ERGEBNIS": "M-D1: opened incomplete private material (empty, title-only, URL-only, both cleared without Remove) is HTTP 422 INCOMPLETE_MATERIAL with no save request and unchanged revision/digest; Cancel restores saved refs and keeps unrelated step edits; valid save after reorder/time edit keeps stable step IDs; malformed complete URL is server 422 with local edit retained then retry 201; explicit Remove persists only the intended row. Java unchanged. Next 16.4.6 lock MATCH BUILD_ID 6v2DAamILUFlJhzHyWfqo EXIT 0. Closed M01-M06/T01-T06/D1-D3/C4/S01-S07 not rerun. No push.",
+  "DRIVE10_CHECKPOINT": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+  "DRIVE10_CHILD": "https://drive.google.com/drive/folders/1oFmNjY_nbQfriA9iZ9BoEuQnPrPlAtCJ",
+  "DRIVE10_PARENT_FOLDER_ID": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "DRIVE10_CHILD_FOLDER_ID": "1oFmNjY_nbQfriA9iZ9BoEuQnPrPlAtCJ",
+  "BASE_SHA": "c57fb99a53c74ce7c0022d46fdefbeb9f28b8763",
+  "TESTED_SOURCE_SHA": "192d9560be9038162ad5312e619f88f524b0b137",
+  "SOURCE_SHA": "192d9560be9038162ad5312e619f88f524b0b137",
+  "SOURCE_PARENT": "c57fb99a53c74ce7c0022d46fdefbeb9f28b8763",
+  "SOURCE_TREE": "48f53265cb3490b19681f3256dc4cb0083685866",
+  "EVIDENCE_COMMIT_PARENT_SHA": "192d9560be9038162ad5312e619f88f524b0b137",
+  "EVIDENCE_HEAD": "Local evidence commit on feat/arc36p25-journey-service-integration after this JSON. Not pushed.",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "PR": "12 OPEN DRAFT; remote still 42377381e58ab6a6f7dd1fc06df67d39ed42c7da; no push",
+  "CHANGED_FILES": [
+    "apps/web/app/c19-fixture.tsx",
+    "apps/web/scripts/arcava-c19-material-link-correction.mjs"
+  ],
+  "NEXT_BUILD_ID": "6v2DAamILUFlJhzHyWfqo",
+  "LOCKFILE": {
+    "package.json_sha256": "7b05cd5c06482e256a0c2857406b9309cb2b2af535d3a2f119132b7a60737d74",
+    "package-lock.json_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5",
+    "next": "16.4.6 MATCH"
+  },
+  "PROOF": {
+    "md1_incomplete_no_write": true,
+    "md1_cancel_keeps_other_edits": true,
+    "md1_stable_id_reorder": true,
+    "md1_malformed_retry": true,
+    "md1_explicit_remove": true,
+    "no_external_fetch": true,
+    "java_unchanged": true,
+    "m01_m06_not_qs_rerun": true,
+    "t01_t06_not_qs_rerun": true,
+    "d1_d3_not_qs_rerun": true,
+    "c4_not_qs_rerun": true,
+    "no_push": true
+  }
+}

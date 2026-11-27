@@ -1,0 +1,10 @@
+tree 48f53265cb3490b19681f3256dc4cb0083685866
+parent c57fb99a53c74ce7c0022d46fdefbeb9f28b8763
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795811767 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795811767 +0100
+
+fix(arcava): keep incomplete C19 material refs until cancel or remove
+
+Block save before the request when an opened private material editor is missing a title or HTTPS URL, so incomplete rows are no longer silently dropped.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

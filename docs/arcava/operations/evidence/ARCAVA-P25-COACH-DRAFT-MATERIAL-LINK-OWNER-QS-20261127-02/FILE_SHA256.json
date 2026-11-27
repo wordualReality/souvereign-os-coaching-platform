@@ -1,0 +1,34 @@
+{
+  "192d956__source-commit-raw.txt": {
+    "bytes": 545,
+    "sha256": "9078460fc0862d3e42c518312c35ab2c69c9034e1d06a0e2e336a13eeec29e12"
+  },
+  "192d956__source-delta.diff": {
+    "bytes": 22134,
+    "sha256": "8974ff5cd681ac4d9ad93892e89a5fcdc6b16333c34274bff140845126b3cd4f"
+  },
+  "192d956__c19-fixture.tsx": {
+    "bytes": 47051,
+    "sha256": "201897e062dd98d619768ecea04d7d99f585a07c3b8256112a01dc5dde3f8830"
+  },
+  "192d956__arcava-c19-material-link-correction.mjs": {
+    "bytes": 15799,
+    "sha256": "0acffee8407c1fb3ceaa14dde0ff60a1d936311b75c19d0758e7dabee27d8ff8"
+  },
+  "192d956__worktree-readback.txt": {
+    "bytes": 891,
+    "sha256": "6613a7d6d70a431119b6ffccf0f1f7abba15a59b372ba126f09a42fd84d42a4f"
+  },
+  "next-build-correction.log": {
+    "bytes": 212,
+    "sha256": "72dde4174405b4a8051e68d7768699cb03955dd476e91c087434a4e957a14313"
+  },
+  "browser-material-correction.log": {
+    "bytes": 294,
+    "sha256": "d2578e01ab6e716c0c6e5c98b3359df14923c612241d436804f14ec9c0e61201"
+  },
+  "EXECUTOR_RETURN.json": {
+    "bytes": 4195,
+    "sha256": "f4fbb2cd29dbfe702ab9a1d255bff1762d9eeb967c2279faed512ce22bcc25e2"
+  }
+}
