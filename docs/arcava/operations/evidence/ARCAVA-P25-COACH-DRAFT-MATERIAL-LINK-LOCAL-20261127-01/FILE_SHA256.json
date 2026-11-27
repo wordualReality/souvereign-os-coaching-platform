@@ -1,0 +1,114 @@
+{
+  "files": [
+    {
+      "name": "36678e4__C19LocalReview.java",
+      "bytes": 6084,
+      "sha256": "cec74cab64e0c2f14a07d4c6357e9ae54ac25e3ddbd886904c36b3d2dc91f8b4",
+      "drive_id": "1EDuIWfUY5tlSuWG3bBjCwRtte7zfFRft",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__C19MaterialRefs.java",
+      "bytes": 8836,
+      "sha256": "2080cc6e013b90b2e0936401cd0d8b5ca7c524c8c2d7e2c577aeb6b276eb144b",
+      "drive_id": "1EKAGTxwIaSgZAZCdM3HSi-PlIDuGBBaB",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__GoalProposalAdapter.java",
+      "bytes": 15189,
+      "sha256": "abd2e91239434a23ada43538a55f7a6f15cadd4209a85aad969e9c7392ce7a6a",
+      "drive_id": "1TuF3OFYN9R5G8r7gtSnkaFXQ_6JoFRRq",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__JourneyCoachDraftMaterialLinkTest.java",
+      "bytes": 34165,
+      "sha256": "74d843bee72991d017c0f162e000425029994cf4264a7afd4ceaa80514b02a91",
+      "drive_id": "1NtXf5c8r9DowU1JB8ykZGOOkmZcQcaRo",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__JourneyHttpServer.java",
+      "bytes": 37240,
+      "sha256": "1ad316dff2365c3af8fd81023edff017e342352aade1a6c20be9de94e67d0983",
+      "drive_id": "1zqJhNu2un6GQCLQ0EAMsJW8gH2VbxdsJ",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__JourneyJournal.java",
+      "bytes": 59791,
+      "sha256": "f576782c9595bf5a469d0060e016a70e89ee1851bc20cb53eb631a6a78452975",
+      "drive_id": "1yhilLEupp-BJqaQhyyt9AHbJyhop3E0r",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__arcava-c19-material-link.mjs",
+      "bytes": 15563,
+      "sha256": "f4bf0a0e43d1d8011655ec9af272b13662e3687ff062fbce6f48b329e680714c",
+      "drive_id": "1idYMkLmo11sqWwTf5m4jp3KQpRrIUT5P",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__arcava-journey-kernel.yml",
+      "bytes": 12130,
+      "sha256": "e3fa5c3325fdebbdbd8cd633d74ae032d6a502b34ae19f06e0760d712941316f",
+      "drive_id": "1W1-GQH6slnk4bQ2XAJqrBfsS_Mex37zD",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__c19-fixture.tsx",
+      "bytes": 45701,
+      "sha256": "f05c2686f8e839e079e17de6d4970b058eba8b20028909b8cd5929a26eb432d0",
+      "drive_id": "1XRNf1ehBTLbbWHJ2pNYC-jiTCJk1zwJ1",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__route.ts",
+      "bytes": 14244,
+      "sha256": "9909914d588bf2de3f6a88a9cdf8fa885b79597d9eb2bc54606dbef69a4ea1be",
+      "drive_id": "1h_jeVGbQBpwH0PCoprp0CPJKf-XcUaBA",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "36678e4__source-commit-raw.txt",
+      "bytes": 478,
+      "sha256": "d9a309f1ff2159353b9b7e9169dba202995f4c122e9133ed5d4e0556268d4ba1",
+      "drive_id": "17LUDgwdeWVDjfDexAv0lP5BBuSTdmf7X",
+      "readback": "MATCH"
+    },
+    {
+      "name": "36678e4__source-delta.diff",
+      "bytes": 96277,
+      "sha256": "fef5fa6dafbb38b8c9d66a9e51ba0491064f0c5c7dcd128dc344df2ff640e9c9",
+      "drive_id": "1nH3XcnCXt-sTOXkjnEtSMojkq_EdmL-n",
+      "readback": "MATCH"
+    },
+    {
+      "name": "EXECUTOR_RETURN.json",
+      "bytes": 5811,
+      "sha256": "890a4649417f8286554e7e0bad5e1943c6723c3f15cc026eaf6956df724de987"
+    },
+    {
+      "name": "browser-material.log",
+      "bytes": 188,
+      "sha256": "112f0746a3976cc814b29cda7f7875758ea8ebb71e89adae918c4ae246620a27",
+      "drive_id": "1A2_ej9BqqccWK7BNN0hTTKxt0CNNXYBp",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "java-material.log",
+      "bytes": 257,
+      "sha256": "1de1009e64b71b76d261a87aae017be267cca5fbb581d7be89eb6a660ab598a1",
+      "drive_id": "13MmnCgI4t47A8yCJVBrzOo-Gp_tFBNfw",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "next-build.log",
+      "bytes": 233,
+      "sha256": "68171e7784959748f21fcfc0c907f9e73cc0bfaa03ba348c2e0ec834f87f79cf",
+      "drive_id": "13emdG6Vj3U0XBMtmhGqM4ABx_jouzvO8",
+      "readback": "UPLOADED_ORIGINAL"
+    }
+  ]
+}

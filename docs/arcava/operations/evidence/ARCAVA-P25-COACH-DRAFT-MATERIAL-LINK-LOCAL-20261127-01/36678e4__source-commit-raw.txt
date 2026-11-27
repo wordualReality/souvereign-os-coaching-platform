@@ -1,0 +1,10 @@
+tree d3ab5d37e61a8474b484734e398d54f31274214b
+parent f421c5d824e03f6edfc9388c87daf9cea93250ac
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795810320 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795810320 +0100
+
+feat(arcava): persist private coach material refs on C19 drafts
+
+Allow optional YouTube/Skool references on sourced steps without KDB intake or publication.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

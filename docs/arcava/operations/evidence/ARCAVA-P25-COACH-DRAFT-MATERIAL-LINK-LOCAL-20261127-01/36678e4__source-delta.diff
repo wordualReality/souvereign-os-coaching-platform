@@ -1,0 +1,1788 @@
+diff --git a/.github/workflows/arcava-journey-kernel.yml b/.github/workflows/arcava-journey-kernel.yml
+index f0baebb..bec77d6 100644
+--- a/.github/workflows/arcava-journey-kernel.yml
++++ b/.github/workflows/arcava-journey-kernel.yml
+@@ -82,6 +82,7 @@ jobs:
+             services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java \
+             services/api/src/main/java/com/projectb/api/domain/C19LocalReview.java \
+             services/api/src/main/java/com/projectb/api/domain/C19TimePlan.java \
++            services/api/src/main/java/com/projectb/api/domain/C19MaterialRefs.java \
+             services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java \
+             services/api/src/main/java/com/projectb/api/json/JsonMini.java \
+             services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java \
+@@ -99,6 +100,7 @@ jobs:
+             services/api/src/test/java/com/projectb/api/http/JourneyCoachSourcedStepCorrectionTest.java \
+             services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftTimePlanTest.java \
+             services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftTimePlanCorrectionTest.java \
++            services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftMaterialLinkTest.java \
+             services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java \
+             services/api/src/test/java/com/projectb/api/http/JournalAtomicityTest.java \
+             services/api/src/test/java/com/projectb/api/http/AuthorityBoundaryTest.java
+@@ -181,6 +183,7 @@ jobs:
+           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachSourcedStepCorrectionTest
+           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftTimePlanTest
+           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftTimePlanCorrectionTest
++          java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftMaterialLinkTest
+           producer_log="${RUNNER_TEMP}/producer.out"
+           java -cp "$classes_dir" com.projectb.api.http.JourneyProducerTest | tee "$producer_log"
+           bodies="$(awk '/^BODIES / { print $2 }' "$producer_log")"
+diff --git a/apps/web/app/api/arcava-c19/route.ts b/apps/web/app/api/arcava-c19/route.ts
+index 4efe10f..510429a 100644
+--- a/apps/web/app/api/arcava-c19/route.ts
++++ b/apps/web/app/api/arcava-c19/route.ts
+@@ -90,6 +90,7 @@ export async function POST(request: NextRequest) {
+     title?: string;
+     steps?: unknown;
+     time_plan?: unknown;
++    material_refs?: unknown;
+     draft_id?: string;
+     expected_revision?: number;
+     force_adapter_error?: boolean;
+@@ -178,6 +179,7 @@ export async function POST(request: NextRequest) {
+           title: input.title,
+           steps: input.steps,
+           ...(input.time_plan ? { time_plan: input.time_plan } : {}),
++          ...(input.material_refs !== undefined ? { material_refs: input.material_refs } : {}),
+           ...(input.draft_id ? { draft_id: input.draft_id, expected_revision: input.expected_revision } : {}),
+         }),
+       });
+@@ -254,14 +256,22 @@ export async function POST(request: NextRequest) {
+           revision: data.revision,
+           steps: data.steps.map((step: {
+             step_id?: string; title?: string; ordinal?: number; minutes?: number; provenance?: string;
++            material_title?: string; material_host?: string; material_label?: string;
++            material_rights?: string; material_kdb?: string;
+           }) => ({
+             step_id: step.step_id,
+             title: step.title,
+             ordinal: step.ordinal,
+             ...(step.minutes != null ? { minutes: step.minutes } : {}),
+             ...(step.provenance ? { provenance: step.provenance } : {}),
++            ...(step.material_title ? { material_title: step.material_title } : {}),
++            ...(step.material_host ? { material_host: step.material_host } : {}),
++            ...(step.material_label ? { material_label: step.material_label } : {}),
++            ...(step.material_rights ? { material_rights: step.material_rights } : {}),
++            ...(step.material_kdb ? { material_kdb: step.material_kdb } : {}),
+           })),
+           ...(data.time_plan ? { time_plan: data.time_plan } : {}),
++          ...(data.material_refs ? { material_refs: data.material_refs } : {}),
+           test_only: true,
+           preview_only: true,
+           assignable: false,
+diff --git a/apps/web/app/c19-fixture.tsx b/apps/web/app/c19-fixture.tsx
+index d567713..3abec60 100644
+--- a/apps/web/app/c19-fixture.tsx
++++ b/apps/web/app/c19-fixture.tsx
+@@ -20,6 +20,10 @@ type Step = {
+   source: Source;
+   minutes?: number;
+   provenance?: Provenance;
++  material_title?: string;
++  material_url?: string;
++  material_host?: string;
++  material_label?: string;
+ };
+ type TimeSummary = {
+   known_minutes?: number;
+@@ -45,6 +49,7 @@ type Draft = {
+   steps?: Step[];
+   learning_goal?: string;
+   time_plan?: { budget_minutes?: number; summary?: TimeSummary };
++  material_refs?: { steps?: Array<{ step_id?: string; title?: string; url?: string }> };
+ };
+ type DraftRow = {
+   draft_id: string;
+@@ -63,13 +68,25 @@ type SourceCard = {
+   lifecycle?: string;
+   test_only?: boolean;
+ };
+-type PreviewStep = { step_id: string; title: string; ordinal: number; minutes?: number; provenance?: Provenance };
++type PreviewStep = {
++  step_id: string;
++  title: string;
++  ordinal: number;
++  minutes?: number;
++  provenance?: Provenance;
++  material_title?: string;
++  material_host?: string;
++  material_label?: string;
++  material_rights?: string;
++  material_kdb?: string;
++};
+ type Preview = {
+   draft_id: string;
+   title: string;
+   revision: number;
+   steps: PreviewStep[];
+   time_plan?: { summary?: TimeSummary; budget_minutes?: number };
++  material_refs?: unknown;
+   test_only: boolean;
+   preview_only: boolean;
+   assignable: boolean;
+@@ -94,10 +111,29 @@ function snapshot(title: string, steps: Step[], budget: string) {
+       hash: step.source.content_hash,
+       minutes: step.minutes ?? null,
+       provenance: step.provenance ?? "UNKNOWN",
++      material_title: step.material_title ?? "",
++      material_url: step.material_url ?? "",
+     })),
+   });
+ }
+ 
++function materialRefsPayload(steps: Step[]) {
++  return {
++    schema: "c19-material-refs-v1",
++    steps: steps
++      .filter(step => step.material_title && step.material_url)
++      .map(step => ({
++        step_id: step.step_id,
++        title: step.material_title,
++        url: step.material_url,
++      })),
++  };
++}
++
++function hasMaterial(steps: Step[]) {
++  return steps.some(step => Boolean(step.material_title && step.material_url));
++}
++
+ function timePlanPayload(steps: Step[], budget: string) {
+   const payload: {
+     schema: string;
+@@ -306,6 +342,8 @@ export function C19GoalDraftFixture() {
+           title,
+           steps,
+           ...(action === "save" && steps.length > 0 ? { time_plan: timePlanPayload(steps, budget) } : {}),
++          ...(action === "save" && steps.length > 0 && (hasMaterial(steps) || draft?.material_refs)
++            ? { material_refs: materialRefsPayload(steps) } : {}),
+           draft_id: draft?.draft_id,
+           expected_revision: draft?.revision,
+           key,
+@@ -408,6 +446,7 @@ export function C19GoalDraftFixture() {
+           revision: payload.data.revision,
+           steps: payload.data.steps ?? [],
+           time_plan: payload.data.time_plan,
++          material_refs: payload.data.material_refs,
+           test_only: true,
+           preview_only: true,
+           assignable: false,
+@@ -884,6 +923,68 @@ export function C19GoalDraftFixture() {
+               }}
+             />
+             <span data-c19-provenance={step.provenance ?? "UNKNOWN"}>{step.provenance ?? "UNKNOWN"}</span>
++            <p data-c19-material={step.step_id}
++              data-c19-material-present={step.material_url ? "true" : "false"}
++              data-c19-material-label="PRIVATE COACH MATERIAL">
++              PRIVATE COACH MATERIAL / SYNTHETIC TEST ONLY / NOT A KDB SOURCE
++            </p>
++            {step.material_url !== undefined || step.material_title !== undefined ? (
++              <>
++                <input
++                  data-c19-material-title={step.step_id}
++                  aria-label={"Private material title " + (index + 1)}
++                  value={step.material_title ?? ""}
++                  maxLength={120}
++                  disabled={editorLocked}
++                  onChange={event => {
++                    setSaveKey(null);
++                    setSteps(current => current.map((row, rowIndex) =>
++                      rowIndex === index ? { ...row, material_title: event.target.value } : row));
++                  }}
++                />
++                <input
++                  data-c19-material-url={step.step_id}
++                  aria-label={"Private material url " + (index + 1)}
++                  value={step.material_url ?? ""}
++                  maxLength={2048}
++                  disabled={editorLocked}
++                  onChange={event => {
++                    setSaveKey(null);
++                    setSteps(current => current.map((row, rowIndex) =>
++                      rowIndex === index ? { ...row, material_url: event.target.value } : row));
++                  }}
++                />
++                <span data-c19-material-host={step.step_id}>{step.material_host ?? ""}</span>
++                <button type="button" data-c19-material-remove={step.step_id} disabled={editorLocked} onClick={() => {
++                  setSaveKey(null);
++                  setSteps(current => current.map((row, rowIndex) =>
++                    rowIndex === index
++                      ? { ...row, material_title: undefined, material_url: undefined, material_host: undefined, material_label: undefined }
++                      : row));
++                }}>Remove private material</button>
++                <button type="button" data-c19-material-cancel={step.step_id} disabled={editorLocked} onClick={() => {
++                  const persistedStep = draft?.steps?.find(item => item.step_id === step.step_id);
++                  setSteps(current => current.map((row, rowIndex) =>
++                    rowIndex === index
++                      ? {
++                        ...row,
++                        material_title: persistedStep?.material_title,
++                        material_url: persistedStep?.material_url,
++                        material_host: persistedStep?.material_host,
++                        material_label: persistedStep?.material_label,
++                      }
++                      : row));
++                }}>Cancel material edit</button>
++              </>
++            ) : (
++              <button type="button" data-c19-material-add={step.step_id} disabled={editorLocked} onClick={() => {
++                setSaveKey(null);
++                setSteps(current => current.map((row, rowIndex) =>
++                  rowIndex === index
++                    ? { ...row, material_title: "", material_url: "", material_label: "PRIVATE COACH MATERIAL" }
++                    : row));
++              }}>Add private material</button>
++            )}
+             <button type="button" data-c19-clear-minutes={step.step_id} disabled={editorLocked} onClick={() => {
+               setSaveKey(null);
+               setSteps(current => current.map((row, rowIndex) =>
+@@ -993,10 +1094,21 @@ export function C19GoalDraftFixture() {
+                 data-c19-preview-step={step.step_id}
+                 data-c19-preview-current={index === previewIndex ? "true" : "false"}
+                 data-c19-preview-minutes={step.minutes == null ? "" : String(step.minutes)}
+-                data-c19-preview-provenance={step.provenance ?? "UNKNOWN"}>
++                data-c19-preview-provenance={step.provenance ?? "UNKNOWN"}
++                data-c19-preview-material={step.material_title ? "true" : "false"}
++                data-c19-preview-material-title={step.material_title ?? ""}
++                data-c19-preview-material-host={step.material_host ?? ""}
++                data-c19-preview-material-label={step.material_label ?? ""}>
+                 {step.ordinal}. {step.title}
+                 {step.minutes != null ? " · " + step.minutes + " min" : " · duration unknown"}
+                 · {step.provenance ?? "UNKNOWN"}
++                {step.material_title ? (
++                  <span data-c19-preview-material-indicator="true">
++                    {" · "}PRIVATE COACH MATERIAL / SYNTHETIC TEST ONLY / NOT A KDB SOURCE
++                    {" · "}{step.material_title}
++                    {step.material_host ? " · " + step.material_host : ""}
++                  </span>
++                ) : null}
+               </li>
+             ))}
+           </ol>
+diff --git a/apps/web/scripts/arcava-c19-material-link.mjs b/apps/web/scripts/arcava-c19-material-link.mjs
+new file mode 100644
+index 0000000..62ce56c
+--- /dev/null
++++ b/apps/web/scripts/arcava-c19-material-link.mjs
+@@ -0,0 +1,317 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { createServer } from "node:http";
++import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++
++/**
++ * Targeted M01-M03 private material reference smoke.
++ * Does not rerun T01-T06, D1-D3, C4 or S01-S07.
++ */
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-c19-material-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const coach = randomUUID();
++const client = randomUUID();
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++  NODE_COMPILE_CACHE: "/tmp/arcava-node-compile-cache",
++};
++delete env.NODE_DISABLE_COMPILE_CACHE;
++delete env.NODE_OPTIONS;
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const YT = "https://www.youtube.com/watch?v=arcavaLocal";
++const SKOOL = "https://www.skool.com/arcava-synthetic-classroom";
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 300; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++const endpoint = origin + "/api/arcava-c19";
++
++let socket;
++try {
++  await mkdir(classes);
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan",
++      "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const java = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, "seed"]);
++  let log = "";
++  java.stdout.on("data", chunk => { log += chunk; });
++  java.stderr.pipe(process.stderr);
++  const servicePort = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  const version = log.match(/^VERSION (\S+)$/m)?.[1];
++  const startJs = join(work, "next-start.js");
++  await writeFile(startJs, [
++    "const { nextStart } = require(" + JSON.stringify(fileURLToPath(new URL("node_modules/next/dist/cli/next-start.js", root))) + ");",
++    "nextStart({ hostname: '127.0.0.1', port: " + port + " }, " + JSON.stringify(fileURLToPath(new URL("apps/web", root))) + ");",
++    "",
++  ].join("\n"));
++  const next = launch(process.execPath, [startJs], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  next.stdout.pipe(process.stdout);
++  next.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const debugPort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]; }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  socket = new WebSocket(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(socket, "open");
++  const commands = new Map();
++  const events = [];
++  const requests = [];
++  let sequence = 0;
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    } else if (message.method === "Network.responseReceived") events.push(message.params);
++    else if (message.method === "Network.requestWillBeSent") requests.push(message.params.request?.url ?? "");
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async function evaluate(expression, awaitPromise = false) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true, awaitPromise });
++    assert.equal(reply.exceptionDetails, undefined, expression);
++    return reply.result.value;
++  }
++  async function fill(selector, value) {
++    const done = await evaluate(`(() => {
++      const input = document.querySelector(${JSON.stringify(selector)});
++      if (!input) return false;
++      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
++      setter.call(input, ${JSON.stringify(String(value))});
++      input.dispatchEvent(new Event("input", { bubbles: true }));
++      return true;
++    })()`);
++    assert.equal(done, true, "fill " + selector);
++  }
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys' && document.querySelector('[data-c19-budget]') !== null"),
++    "/coach/journeys");
++  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ')"),
++    "initial workspace list");
++
++  async function click(label, status) {
++    await until(() => evaluate(`Array.from(document.querySelectorAll("[aria-label='C19 local goal draft fixture'] button"))
++      .some(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled)`),
++      "enabled " + label);
++    const start = events.length;
++    const done = await evaluate(`(() => {
++      const button = Array.from(document.querySelectorAll("[aria-label='C19 local goal draft fixture'] button"))
++        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
++      if (!button) return false;
++      button.click();
++      return true;
++    })()`);
++    assert.equal(done, true, "click " + label);
++    const wire = await until(() => events.slice(start).find(event => event.response.url === endpoint
++      && event.response.status === status), label);
++    const raw = await cdp("Network.getResponseBody", { requestId: wire.requestId });
++    return JSON.parse(raw.body);
++  }
++  async function materialState() {
++    return evaluate(`(() => {
++      const titles = Array.from(document.querySelectorAll("[data-c19-material-title]")).map(node => node.value);
++      const urls = Array.from(document.querySelectorAll("[data-c19-material-url]")).map(node => node.value);
++      const present = Array.from(document.querySelectorAll("[data-c19-material]"))
++        .map(node => node.getAttribute("data-c19-material-present"));
++      return {
++        titles, urls, present,
++        dirty: document.querySelector("[data-c19-dirty]")?.getAttribute("data-c19-dirty"),
++        review: document.querySelector("[data-c19-review-state]")?.getAttribute("data-c19-review-state"),
++        revision: document.querySelector("[data-c19-revision]")?.getAttribute("data-c19-revision"),
++        hrefs: Array.from(document.querySelectorAll("a[href]")).map(node => node.getAttribute("href")),
++      };
++    })()`);
++  }
++
++  const proposed = await click("Propose sourced outline", 200);
++  assert.equal(proposed.data.steps.length, 3);
++  await evaluate(`(() => {
++    const buttons = Array.from(document.querySelectorAll("button"))
++      .filter(candidate => candidate.textContent.trim() === "Remove step" && !candidate.disabled);
++    buttons[buttons.length - 1]?.click();
++  })()`);
++  await until(() => evaluate("document.querySelector('[data-c19-steps]')?.getAttribute('data-c19-steps') === '2'"),
++    "two steps");
++  const baseline = await click("Save draft", 201);
++  assert.equal(baseline.data.material_refs, undefined);
++  const firstId = baseline.data.steps[0].step_id;
++  const secondId = baseline.data.steps[1].step_id;
++  const baselineRevision = String(baseline.data.revision);
++
++  assert.equal(await evaluate(`document.querySelector('[data-c19-material-add="${firstId}"]').click() || true`), true);
++  await fill(`[data-c19-material-title="${firstId}"]`, "Synthetic calm clip");
++  await fill(`[data-c19-material-url="${firstId}"]`, YT);
++  await until(async () => (await materialState()).dirty === "true", "dirty after add");
++  assert.equal(await evaluate(`document.querySelector('[data-c19-material-cancel="${firstId}"]').click() || true`), true);
++  await until(async () => {
++    const state = await materialState();
++    return state.dirty === "false" && state.urls.length === 0;
++  }, "cancel restores no write");
++  assert.equal(await evaluate("document.querySelector('[data-c19-revision]')?.getAttribute('data-c19-revision')"),
++    baselineRevision);
++
++  assert.equal(await evaluate(`document.querySelector('[data-c19-material-add="${firstId}"]').click() || true`), true);
++  await fill(`[data-c19-material-title="${firstId}"]`, "Synthetic calm clip");
++  await fill(`[data-c19-material-url="${firstId}"]`, YT);
++  assert.equal(await evaluate(`document.querySelector('[data-c19-material-add="${secondId}"]').click() || true`), true);
++  await fill(`[data-c19-material-title="${secondId}"]`, "Synthetic classroom");
++  await fill(`[data-c19-material-url="${secondId}"]`, SKOOL);
++  await until(async () => {
++    const state = await materialState();
++    return state.urls[0] === YT && state.urls[1] === SKOOL && state.dirty === "true";
++  }, "two hosts pending");
++
++  const saved = await click("Save draft", 201);
++  assert.equal(saved.data.material_refs.steps.length, 2);
++  assert.equal(saved.data.steps[0].material_url, YT);
++  assert.equal(saved.data.steps[1].material_url, SKOOL);
++  assert.equal(saved.data.steps[0].material_title, "Synthetic calm clip");
++  assert.equal(saved.data.time_plan.budget_minutes, undefined);
++  const draftId = saved.data.draft_id;
++  const firstDigest = saved.data.digest;
++  await until(async () => (await materialState()).dirty === "false", "saved clean");
++
++  const reviewed = await click("Confirm local review", 201);
++  assert.equal(reviewed.data.review_state, "ACCEPTED");
++  assert.equal(reviewed.data.digest, firstDigest);
++
++  await fill(`[data-c19-material-title="${firstId}"]`, "Edited calm clip");
++  await until(async () => (await materialState()).dirty === "true", "material-only dirty");
++  const edited = await click("Save draft", 201);
++  assert.equal(edited.data.review_state, "INEFFECTIVE");
++  assert.notEqual(edited.data.digest, firstDigest);
++  assert.equal(edited.data.steps[0].material_title, "Edited calm clip");
++  assert.equal(edited.data.steps[0].material_url, YT);
++  const reReviewed = await click("Confirm local review", 201);
++  assert.equal(reReviewed.data.review_state, "ACCEPTED");
++
++  const previewStart = events.length;
++  assert.equal(await evaluate(`document.querySelector("[data-c19-preview-editor]").click() || true`), true);
++  await until(() => events.slice(previewStart).find(event => event.response.url === endpoint), "preview");
++  await until(() => evaluate("document.querySelector('[data-c19-preview]') !== null"), "preview open");
++  const preview = await evaluate(`(() => {
++    const step = document.querySelector("[data-c19-preview-step]");
++    return {
++      title: step?.getAttribute("data-c19-preview-material-title"),
++      host: step?.getAttribute("data-c19-preview-material-host"),
++      label: step?.getAttribute("data-c19-preview-material-label"),
++      hrefs: Array.from(document.querySelectorAll("[data-c19-preview] a[href]")).map(node => node.getAttribute("href")),
++      text: document.querySelector("[data-c19-preview]")?.textContent ?? "",
++    };
++  })()`);
++  assert.equal(preview.title, "Edited calm clip");
++  assert.equal(preview.host, "www.youtube.com");
++  assert.equal(preview.label, "PRIVATE COACH MATERIAL");
++  assert.deepEqual(preview.hrefs, []);
++  assert.equal(preview.text.includes(YT), false);
++  await evaluate(`document.querySelector('[data-c19-preview]').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
++  await until(() => evaluate("document.querySelector('[data-c19-preview]') === null"), "close preview");
++
++  await click("Reload saved draft", 200);
++  await until(async () => (await materialState()).urls[0] === YT, "reload urls");
++
++  await click("Apply filters", 200);
++  assert.equal(await evaluate(`(() => {
++    const row = document.querySelector('[data-c19-row="' + ${JSON.stringify(draftId)} + '"]');
++    const button = row && Array.from(row.querySelectorAll("button"))
++      .find(candidate => candidate.textContent.includes("Als neuen Entwurf verwenden"));
++    if (!button || button.disabled) return false;
++    button.click();
++    return true;
++  })()`), true);
++  await fill("[data-c19-reuse-title]", "Material copy");
++  const reused = await click("Confirm reuse", 201);
++  assert.notEqual(reused.data.draft_id, draftId);
++  assert.equal(reused.data.review_state, "NONE");
++  assert.equal(reused.data.review_receipt, undefined);
++  assert.equal(reused.data.steps[0].material_title, "Edited calm clip");
++  assert.equal(reused.data.steps[1].material_url, SKOOL);
++
++  assert.equal(await evaluate(`document.querySelector('[data-c19-material-remove="${firstId}"]').click() || true`), true);
++  const cleared = await click("Save draft", 201);
++  assert.equal(cleared.data.steps[0].material_url, undefined);
++  assert.equal(cleared.data.steps[1].material_url, SKOOL);
++
++  const leaked = requests.filter(url => /youtube\.com|skool\.com|youtu\.be/i.test(url));
++  assert.deepEqual(leaked, [], "no external material fetch " + leaked.join(","));
++
++  await stop(chrome);
++  await stop(next);
++  await stop(java);
++  console.log(JSON.stringify({
++    result: "PASS",
++    m01_add_cancel_two_hosts: true,
++    m02_review_preview: true,
++    m03_reuse_remove: true,
++    no_external_fetch: true,
++    test_only: true,
++  }));
++} finally {
++  socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++  await rm(work, { recursive: true, force: true });
++}
+diff --git a/apps/web/scripts/arcava-c19-preview-proxy-gap.mjs b/apps/web/scripts/arcava-c19-preview-proxy-gap.mjs
+index dce6003..15f5c94 100644
+--- a/apps/web/scripts/arcava-c19-preview-proxy-gap.mjs
++++ b/apps/web/scripts/arcava-c19-preview-proxy-gap.mjs
+@@ -85,7 +85,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-reuse-correction.mjs b/apps/web/scripts/arcava-c19-reuse-correction.mjs
+index 9c12dc1..9fb6452 100644
+--- a/apps/web/scripts/arcava-c19-reuse-correction.mjs
++++ b/apps/web/scripts/arcava-c19-reuse-correction.mjs
+@@ -119,7 +119,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-reuse-proxy.mjs b/apps/web/scripts/arcava-c19-reuse-proxy.mjs
+index de0992a..0d72395 100644
+--- a/apps/web/scripts/arcava-c19-reuse-proxy.mjs
++++ b/apps/web/scripts/arcava-c19-reuse-proxy.mjs
+@@ -92,7 +92,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-smoke.mjs b/apps/web/scripts/arcava-c19-smoke.mjs
+index ee88e18..a7d774d 100644
+--- a/apps/web/scripts/arcava-c19-smoke.mjs
++++ b/apps/web/scripts/arcava-c19-smoke.mjs
+@@ -80,7 +80,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-sourced-step-correction.mjs b/apps/web/scripts/arcava-c19-sourced-step-correction.mjs
+index 35297e4..d32a519 100644
+--- a/apps/web/scripts/arcava-c19-sourced-step-correction.mjs
++++ b/apps/web/scripts/arcava-c19-sourced-step-correction.mjs
+@@ -62,7 +62,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-sourced-step.mjs b/apps/web/scripts/arcava-c19-sourced-step.mjs
+index 3c9f372..a2f996f 100644
+--- a/apps/web/scripts/arcava-c19-sourced-step.mjs
++++ b/apps/web/scripts/arcava-c19-sourced-step.mjs
+@@ -84,7 +84,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-time-plan-correction.mjs b/apps/web/scripts/arcava-c19-time-plan-correction.mjs
+index ce08db0..2fcebf8 100644
+--- a/apps/web/scripts/arcava-c19-time-plan-correction.mjs
++++ b/apps/web/scripts/arcava-c19-time-plan-correction.mjs
+@@ -65,7 +65,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs",
+       "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+diff --git a/apps/web/scripts/arcava-c19-time-plan.mjs b/apps/web/scripts/arcava-c19-time-plan.mjs
+index 39f3e53..84a1c1a 100644
+--- a/apps/web/scripts/arcava-c19-time-plan.mjs
++++ b/apps/web/scripts/arcava-c19-time-plan.mjs
+@@ -84,7 +84,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs",
+       "domain/GoalProposalAdapter", "json/JsonMini",
+       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+diff --git a/apps/web/scripts/arcava-ui01-smoke.mjs b/apps/web/scripts/arcava-ui01-smoke.mjs
+index cb69f0f..75a0882 100644
+--- a/apps/web/scripts/arcava-ui01-smoke.mjs
++++ b/apps/web/scripts/arcava-ui01-smoke.mjs
+@@ -95,7 +95,7 @@ try {
+   const src = "services/api/src/";
+   const pkg = "/java/com/projectb/api/";
+   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
+-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/GoalProposalAdapter", "json/JsonMini", "http/JourneyHttpServer",
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/GoalProposalAdapter", "json/JsonMini", "http/JourneyHttpServer",
+       "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
+       .map(name => src + "main" + pkg + name + ".java"),
+     ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
+diff --git a/services/api/src/main/java/com/projectb/api/domain/C19LocalReview.java b/services/api/src/main/java/com/projectb/api/domain/C19LocalReview.java
+index 026cfbf..1a6ffb6 100644
+--- a/services/api/src/main/java/com/projectb/api/domain/C19LocalReview.java
++++ b/services/api/src/main/java/com/projectb/api/domain/C19LocalReview.java
+@@ -24,6 +24,7 @@ public final class C19LocalReview {
+   public static final String ORIGIN = "C19_GOAL_DRAFT";
+   public static final String DOMAIN = "c19-local-review-v1";
+   public static final String DOMAIN_V2 = "c19-local-review-v2-time-plan";
++  public static final String DOMAIN_V3 = "c19-local-review-v3-material-refs";
+   public static final String STATE_NONE = "NONE";
+   public static final String STATE_ACCEPTED = "ACCEPTED";
+   public static final String STATE_INEFFECTIVE = "INEFFECTIVE";
+@@ -38,13 +39,23 @@ public final class C19LocalReview {
+   }
+ 
+   public static String canonical(DraftView draft, C19TimePlan.Plan plan) {
++    return canonical(draft, plan, null);
++  }
++
++  public static String canonical(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
++    if (material != null && material.hasReferences())
++      return canonicalMaterial(draft, plan, material);
+     if (plan == null)
+       return canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps());
+     return canonicalTimed(draft, plan);
+   }
+ 
+   public static String digest(DraftView draft, C19TimePlan.Plan plan) {
+-    return sha256(canonical(draft, plan));
++    return digest(draft, plan, null);
++  }
++
++  public static String digest(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
++    return sha256(canonical(draft, plan, material));
+   }
+ 
+   public static String canonical(UUID draftId, long revision, String title, List<Step> steps) {
+@@ -88,6 +99,22 @@ public final class C19LocalReview {
+     return timed.toString();
+   }
+ 
++  private static String canonicalMaterial(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
++    String base = plan == null
++        ? canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps())
++        : canonicalTimed(draft, plan);
++    String domain = plan == null ? DOMAIN : DOMAIN_V2;
++    StringBuilder out = new StringBuilder(DOMAIN_V3);
++    out.append(base.substring(domain.length()));
++    for (int i = 0; i < draft.steps().size(); i++) {
++      C19MaterialRefs.StepRef ref = material.forStep(draft.steps().get(i).stepId());
++      if (ref == null) continue;
++      out.append('\n').append("step.").append(i).append(".material_title=").append(JsonMini.quote(ref.title()));
++      out.append('\n').append("step.").append(i).append(".material_url=").append(JsonMini.quote(ref.url()));
++    }
++    return out.toString();
++  }
++
+   public static String digest(DraftView draft) {
+     return sha256(canonical(draft));
+   }
+diff --git a/services/api/src/main/java/com/projectb/api/domain/C19MaterialRefs.java b/services/api/src/main/java/com/projectb/api/domain/C19MaterialRefs.java
+new file mode 100644
+index 0000000..9c92398
+--- /dev/null
++++ b/services/api/src/main/java/com/projectb/api/domain/C19MaterialRefs.java
+@@ -0,0 +1,233 @@
++package com.projectb.api.domain;
++
++import java.net.URI;
++import java.util.ArrayList;
++import java.util.LinkedHashMap;
++import java.util.LinkedHashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import com.projectb.api.domain.GoalProposalAdapter.ProposedStep;
++import com.projectb.api.domain.JourneyKernel.DomainException;
++import com.projectb.api.domain.JourneyKernel.ErrorCode;
++import com.projectb.api.json.JsonMini;
++
++/**
++ * Optional C19-only private coach material references stored in the existing
++ * phases_json envelope. Not a PA05 assigned media link and not a KDB source.
++ */
++public final class C19MaterialRefs {
++  public static final String SCHEMA = "c19-material-refs-v1";
++  public static final String ENVELOPE = "c19_material_refs";
++  public static final String LABEL = "PRIVATE COACH MATERIAL";
++  public static final String RIGHTS = "SYNTHETIC TEST ONLY";
++  public static final String NOT_KDB = "NOT A KDB SOURCE";
++  public static final String USE = "EXTERNAL_NAVIGATION_ONLY";
++
++  public record StepRef(String stepId, String title, String url) {}
++
++  public record Refs(List<StepRef> steps) {
++    public Refs {
++      steps = List.copyOf(steps);
++    }
++
++    public StepRef forStep(String stepId) {
++      for (StepRef step : steps) if (step.stepId().equals(stepId)) return step;
++      return null;
++    }
++
++    public boolean hasReferences() {
++      return !steps.isEmpty();
++    }
++  }
++
++  private C19MaterialRefs() {}
++
++  public static Refs parse(Object raw, List<ProposedStep> steps) {
++    if (raw == null) return null;
++    if (!(raw instanceof Map<?, ?> fields))
++      throw new DomainException(ErrorCode.INVALID, "material refs object required");
++    Set<String> allowed = Set.of("schema", "steps");
++    for (Object key : fields.keySet()) {
++      if (!allowed.contains(String.valueOf(key)))
++        throw new DomainException(ErrorCode.INVALID, "unknown material refs field");
++    }
++    if (fields.containsKey("schema") && !SCHEMA.equals(fields.get("schema")))
++      throw new DomainException(ErrorCode.INVALID, "unsupported material refs schema");
++    Object rawSteps = fields.get("steps");
++    if (!(rawSteps instanceof List<?> list))
++      throw new DomainException(ErrorCode.INVALID, "material ref steps required");
++    Map<String, ProposedStep> byId = new LinkedHashMap<>();
++    for (ProposedStep step : steps) byId.put(step.stepId(), step);
++    Set<String> seen = new LinkedHashSet<>();
++    List<StepRef> refs = new ArrayList<>();
++    for (Object item : list) {
++      if (!(item instanceof Map<?, ?> row))
++        throw new DomainException(ErrorCode.INVALID, "material ref step object required");
++      Set<String> stepAllowed = Set.of("step_id", "title", "url");
++      for (Object key : row.keySet()) {
++        if (!stepAllowed.contains(String.valueOf(key)))
++          throw new DomainException(ErrorCode.INVALID, "unknown material ref step field");
++      }
++      String stepId = JsonMini.text(row.get("step_id"));
++      if (!seen.add(stepId)) throw new DomainException(ErrorCode.INVALID, "duplicate material ref step");
++      if (!byId.containsKey(stepId))
++        throw new DomainException(ErrorCode.INVALID, "foreign material ref step");
++      String title;
++      String url;
++      try {
++        title = JsonMini.text(row.get("title"));
++        JourneyJournal.requireMediaTitle(title);
++        url = JourneyJournal.requireMediaUrl(JsonMini.text(row.get("url")));
++      } catch (IllegalArgumentException ex) {
++        throw new DomainException(ErrorCode.INVALID, ex.getMessage());
++      }
++      refs.add(new StepRef(stepId, title, url));
++    }
++    List<StepRef> ordered = new ArrayList<>();
++    for (ProposedStep step : steps) {
++      for (StepRef ref : refs) {
++        if (ref.stepId().equals(step.stepId())) ordered.add(ref);
++      }
++    }
++    return new Refs(ordered);
++  }
++
++  public static boolean containsEnvelope(String phasesJson) {
++    if (phasesJson == null || phasesJson.isBlank()) return false;
++    try { return findEnvelope(JsonMini.parse(phasesJson)); }
++    catch (IllegalArgumentException ex) { return false; }
++  }
++
++  private static boolean findEnvelope(Object value) {
++    if (value instanceof Map<?, ?> map) {
++      if (map.containsKey(ENVELOPE)) return true;
++      for (Object nested : map.values()) {
++        if (findEnvelope(nested)) return true;
++      }
++    } else if (value instanceof List<?> list) {
++      for (Object nested : list) {
++        if (findEnvelope(nested)) return true;
++      }
++    }
++    return false;
++  }
++
++  public static Object envelopeOf(String phasesJson) {
++    if (phasesJson == null || phasesJson.isBlank()) return null;
++    Object parsed;
++    try { parsed = JsonMini.parse(phasesJson); }
++    catch (IllegalArgumentException ex) { return null; }
++    if (!(parsed instanceof List<?> list) || list.isEmpty()) return null;
++    Object first = list.get(0);
++    if (!(first instanceof Map<?, ?> phase)) return null;
++    return phase.get(ENVELOPE);
++  }
++
++  public static Refs parseForSteps(String phasesJson, List<ProposedStep> steps) {
++    Object envelope = envelopeOf(phasesJson);
++    if (envelope == null) return null;
++    return parse(envelope, steps);
++  }
++
++  public static Refs fromPhases(String phasesJson) {
++    if (phasesJson == null || phasesJson.isBlank()) return null;
++    Object parsed;
++    try { parsed = JsonMini.parse(phasesJson); }
++    catch (IllegalArgumentException ex) { return null; }
++    if (!(parsed instanceof List<?> list) || list.isEmpty()) return null;
++    Object first = list.get(0);
++    if (!(first instanceof Map<?, ?> phase)) return null;
++    Object envelope = phase.get(ENVELOPE);
++    if (envelope == null) return null;
++    List<ProposedStep> reconstructed = new ArrayList<>();
++    Object rawSteps = phase.get("steps");
++    if (rawSteps instanceof List<?> steps) {
++      for (Object item : steps) {
++        if (!(item instanceof Map<?, ?> row)) continue;
++        Object sourceValue = row.get("source_ref");
++        if (!(sourceValue instanceof Map<?, ?> source)) continue;
++        GoalProposalAdapter.Candidate candidate = new GoalProposalAdapter.Candidate(
++            String.valueOf(source.get("candidate_id")),
++            String.valueOf(source.get("version")),
++            String.valueOf(source.get("content_hash")),
++            "", "", true, "", "");
++        reconstructed.add(new ProposedStep(String.valueOf(row.get("step_id")),
++            String.valueOf(row.get("title")), reconstructed.size() + 1, candidate));
++      }
++    }
++    if (reconstructed.isEmpty()) {
++      if (envelope instanceof Map<?, ?> fields && fields.get("steps") instanceof List<?> empty && empty.isEmpty())
++        return new Refs(List.of());
++      return null;
++    }
++    return parse(envelope, reconstructed);
++  }
++
++  public static Map<String, Object> envelope(Refs refs) {
++    Map<String, Object> json = new LinkedHashMap<>();
++    json.put("schema", SCHEMA);
++    List<Map<String, Object>> steps = new ArrayList<>();
++    for (StepRef step : refs.steps()) {
++      Map<String, Object> row = new LinkedHashMap<>();
++      row.put("step_id", step.stepId());
++      row.put("title", step.title());
++      row.put("url", step.url());
++      steps.add(row);
++    }
++    json.put("steps", steps);
++    return json;
++  }
++
++  public static Map<String, Object> view(Refs refs) {
++    Map<String, Object> json = envelope(refs);
++    json.put("label", LABEL);
++    json.put("rights_state", RIGHTS);
++    json.put("kdb", NOT_KDB);
++    json.put("use", USE);
++    json.put("test_only", true);
++    return json;
++  }
++
++  public static Map<String, Object> previewView(Refs refs) {
++    Map<String, Object> json = new LinkedHashMap<>();
++    json.put("schema", SCHEMA);
++    json.put("label", LABEL);
++    json.put("rights_state", RIGHTS);
++    json.put("kdb", NOT_KDB);
++    json.put("use", USE);
++    json.put("test_only", true);
++    List<Map<String, Object>> steps = new ArrayList<>();
++    for (StepRef step : refs.steps()) {
++      Map<String, Object> row = new LinkedHashMap<>();
++      row.put("step_id", step.stepId());
++      row.put("title", step.title());
++      row.put("host", hostOf(step.url()));
++      steps.add(row);
++    }
++    json.put("steps", steps);
++    return json;
++  }
++
++  public static void attachOwnedStep(Map<String, Object> json, StepRef ref) {
++    if (ref == null) return;
++    json.put("material_title", ref.title());
++    json.put("material_url", ref.url());
++    json.put("material_host", hostOf(ref.url()));
++    json.put("material_label", LABEL);
++  }
++
++  public static void attachPreviewStep(Map<String, Object> json, StepRef ref) {
++    if (ref == null) return;
++    json.put("material_title", ref.title());
++    json.put("material_host", hostOf(ref.url()));
++    json.put("material_label", LABEL);
++    json.put("material_rights", RIGHTS);
++    json.put("material_kdb", NOT_KDB);
++  }
++
++  public static String hostOf(String url) {
++    URI uri = URI.create(url);
++    return uri.getHost();
++  }
++}
+diff --git a/services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java b/services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java
+index 847c420..2f663c4 100644
+--- a/services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java
++++ b/services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java
+@@ -192,6 +192,10 @@ public final class GoalProposalAdapter {
+   }
+ 
+   public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan) {
++    return phasesJson(steps, plan, null);
++  }
++
++  public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+     List<Map<String, Object>> phaseSteps = new ArrayList<>();
+     for (ProposedStep step : steps) {
+       Map<String, Object> row = new LinkedHashMap<>();
+@@ -204,6 +208,7 @@ public final class GoalProposalAdapter {
+     phase.put("title", "C19 outline");
+     phase.put("steps", phaseSteps);
+     if (plan != null) phase.put(C19TimePlan.ENVELOPE, C19TimePlan.envelope(plan));
++    if (material != null) phase.put(C19MaterialRefs.ENVELOPE, C19MaterialRefs.envelope(material));
+     return com.projectb.api.json.JsonMini.write(List.of(phase));
+   }
+ 
+diff --git a/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java b/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
+index b694b7a..f82546a 100644
+--- a/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
++++ b/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
+@@ -83,11 +83,12 @@ public final class JourneyJournal {
+   public record DraftPage(List<DraftSummary> items, String nextCursor, boolean testOnly) {}
+   public record ClientPreviewStep(String stepId, String title, long ordinal) {}
+   public record ClientPreview(UUID draftId, String title, long revision, List<ClientPreviewStep> steps,
+-                              C19TimePlan.Plan plan) {
++                              C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+     public ClientPreview { steps = List.copyOf(steps); }
+   }
+   public record C19OwnedSnapshot(DraftView view, String origin, String reviewState, String digest,
+-                                 C19LocalReview.Receipt receipt, C19TimePlan.Plan plan) {}
++                                 C19LocalReview.Receipt receipt, C19TimePlan.Plan plan,
++                                 C19MaterialRefs.Refs material) {}
+ 
+   private final Map<UUID, MediaLink> mediaLinks = new LinkedHashMap<>();
+   private final Map<MessageScope, UUID> activeMedia = new LinkedHashMap<>();
+@@ -162,6 +163,7 @@ public final class JourneyJournal {
+     requireC19Owner(actor, draftId);
+     kernel.validateUpdateDraft(actor, actor.tenantId(), draftId, expectedRevision, title, steps);
+     guardTimedC19Mutation(draftId, steps, phasesJson, origin);
++    guardMaterialC19Mutation(draftId, steps, phasesJson, origin);
+     commit(command("update", actor, null)
+         + ",\"draft_id\":" + JsonMini.quote(draftId.toString())
+         + ",\"expected_revision\":" + expectedRevision
+@@ -218,7 +220,8 @@ public final class JourneyJournal {
+   }
+ 
+   private String digestOf(DraftView draft) {
+-    return C19LocalReview.digest(draft, C19TimePlan.fromPhases(draftPhases.get(draft.draftId())));
++    String phases = draftPhases.get(draft.draftId());
++    return C19LocalReview.digest(draft, C19TimePlan.fromPhases(phases), C19MaterialRefs.fromPhases(phases));
+   }
+ 
+   public synchronized C19LocalReview.Receipt currentReview(Actor actor, UUID draftId) {
+@@ -294,9 +297,11 @@ public final class JourneyJournal {
+     requireC19Owner(actor, view.draftId());
+     DraftView current = kernel.readDraft(actor, view.draftId());
+     String origin = draftOrigins.get(current.draftId());
+-    C19TimePlan.Plan plan = C19TimePlan.fromPhases(draftPhases.get(current.draftId()));
++    String phases = draftPhases.get(current.draftId());
++    C19TimePlan.Plan plan = C19TimePlan.fromPhases(phases);
++    C19MaterialRefs.Refs material = C19MaterialRefs.fromPhases(phases);
+     if (!C19LocalReview.ORIGIN.equals(origin) || current.steps().isEmpty()) {
+-      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null, plan);
++      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null, plan, material);
+     }
+     String digest = digestOf(current);
+     String state = reviewState(actor, current.draftId());
+@@ -304,7 +309,7 @@ public final class JourneyJournal {
+     if (receipt != null && (receipt.revision() != current.revision() || !receipt.digest().equals(digest))) {
+       receipt = null;
+     }
+-    return new C19OwnedSnapshot(current, origin, state, digest, receipt, plan);
++    return new C19OwnedSnapshot(current, origin, state, digest, receipt, plan, material);
+   }
+ 
+   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
+@@ -329,8 +334,9 @@ public final class JourneyJournal {
+       adapter.requireCurrentPin(step.canonicalPin());
+       steps.add(new ClientPreviewStep(step.stepId(), step.title(), ordinal++));
+     }
++    String phases = draftPhases.get(draftId);
+     return new ClientPreview(draft.draftId(), draft.title(), draft.revision(), steps,
+-        C19TimePlan.fromPhases(draftPhases.get(draftId)));
++        C19TimePlan.fromPhases(phases), C19MaterialRefs.fromPhases(phases));
+   }
+ 
+   public synchronized DraftPage listC19Drafts(Actor actor, String query, String reviewFilter,
+@@ -690,7 +696,7 @@ public final class JourneyJournal {
+     return raw;
+   }
+ 
+-  private static void requireMediaTitle(String title) {
++  static void requireMediaTitle(String title) {
+     if (title == null || title.isBlank() || title.length() > 120)
+       throw new IllegalArgumentException("invalid media title");
+     for (int i = 0; i < title.length(); i++) {
+@@ -1003,6 +1009,25 @@ public final class JourneyJournal {
+     }
+   }
+ 
++  private void guardMaterialC19Mutation(UUID draftId, List<Step> steps, String phasesJson, String origin) {
++    C19MaterialRefs.Refs existing = C19MaterialRefs.fromPhases(draftPhases.get(draftId));
++    boolean generic = origin == null || origin.isBlank();
++    boolean envelopePresent = C19MaterialRefs.containsEnvelope(phasesJson);
++    boolean hasRefs = existing != null && existing.hasReferences();
++    if (generic) {
++      if (hasRefs)
++        throw new DomainException(ErrorCode.INVALID, "C19 material refs require typed save");
++      if (envelopePresent)
++        throw new DomainException(ErrorCode.INVALID, "C19 material refs are not accepted on generic PATCH");
++      return;
++    }
++    if (hasRefs && !envelopePresent)
++      throw new DomainException(ErrorCode.INVALID, "C19 cannot drop material refs");
++    if (envelopePresent) {
++      C19MaterialRefs.parseForSteps(phasesJson, new GoalProposalAdapter().proposedFromKernel(steps));
++    }
++  }
++
+   private DraftView requireC19Draft(Actor actor, UUID draftId, long expectedRevision) {
+     DraftView draft = kernel.readDraft(actor, draftId);
+     if (!C19LocalReview.ORIGIN.equals(draftOrigins.get(draftId)))
+diff --git a/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java b/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java
+index 09ed1f2..55094ab 100644
+--- a/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java
++++ b/services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java
+@@ -16,6 +16,7 @@ import java.util.UUID;
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+ import com.projectb.api.domain.C19LocalReview;
++import com.projectb.api.domain.C19MaterialRefs;
+ import com.projectb.api.domain.C19TimePlan;
+ import com.projectb.api.domain.GoalProposalAdapter;
+ import com.projectb.api.domain.GoalProposalAdapter.AdapterFailure;
+@@ -487,8 +488,9 @@ public final class JourneyHttpServer {
+     List<ProposedStep> edited = adapter.parseEdited(body.get("steps"));
+     List<Step> kernelSteps = adapter.kernelSteps(edited);
+     C19TimePlan.Plan plan = C19TimePlan.parse(body.get("time_plan"), edited);
++    C19MaterialRefs.Refs material = C19MaterialRefs.parse(body.get("material_refs"), edited);
+     String title = JsonMini.text(body.get("title"));
+-    String phases = adapter.phasesJson(edited, plan);
++    String phases = adapter.phasesJson(edited, plan, material);
+     DraftView view;
+     Object draftIdValue = body.get("draft_id");
+     if (draftIdValue == null) {
+@@ -567,10 +569,15 @@ public final class JourneyHttpServer {
+     data.put("test_only", true);
+     data.put("no_live_kdb", true);
+     C19TimePlan.Plan plan = snapshot.plan();
+-    for (Map<String, Object> step : steps)
+-      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id"))));
++    C19MaterialRefs.Refs material = snapshot.material();
++    for (Map<String, Object> step : steps) {
++      String stepId = JsonMini.text(step.get("step_id"));
++      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(stepId));
++      C19MaterialRefs.attachOwnedStep(step, material == null ? null : material.forStep(stepId));
++    }
+     data.put("steps", steps);
+     attachTimePlan(plan, data);
++    attachMaterial(material, data, false);
+     if (snapshot.origin() != null) data.put("origin", snapshot.origin());
+     if (!C19LocalReview.ORIGIN.equals(snapshot.origin()) || view.steps().isEmpty()) {
+       data.put("review_state", C19LocalReview.STATE_NONE);
+@@ -604,12 +611,16 @@ public final class JourneyHttpServer {
+     data.put("title", preview.title());
+     data.put("revision", preview.revision());
+     C19TimePlan.Plan plan = preview.plan();
++    C19MaterialRefs.Refs material = preview.material();
+     for (Map<String, Object> step : steps) {
+-      C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id")));
++      String stepId = JsonMini.text(step.get("step_id"));
++      C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(stepId);
+       C19TimePlan.attachStep(step, planned);
++      C19MaterialRefs.attachPreviewStep(step, material == null ? null : material.forStep(stepId));
+     }
+     data.put("steps", steps);
+     attachTimePlan(plan, data);
++    attachMaterial(material, data, true);
+     data.put("test_only", true);
+     data.put("preview_only", true);
+     data.put("assignable", false);
+@@ -624,6 +635,11 @@ public final class JourneyHttpServer {
+     if (plan != null) data.put("time_plan", C19TimePlan.view(plan));
+   }
+ 
++  private static void attachMaterial(C19MaterialRefs.Refs refs, Map<String, Object> data, boolean preview) {
++    if (refs == null || !refs.hasReferences()) return;
++    data.put("material_refs", preview ? C19MaterialRefs.previewView(refs) : C19MaterialRefs.view(refs));
++  }
++
+   private static Map<String, Object> receiptMap(C19LocalReview.Receipt receipt) {
+     Map<String, Object> json = new LinkedHashMap<>();
+     json.put("draft_id", receipt.draftId().toString());
+diff --git a/services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftMaterialLinkTest.java b/services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftMaterialLinkTest.java
+new file mode 100644
+index 0000000..0ddb9d7
+--- /dev/null
++++ b/services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftMaterialLinkTest.java
+@@ -0,0 +1,583 @@
++package com.projectb.api.http;
++
++import static com.projectb.api.http.JourneyPathTest.check;
++import static com.projectb.api.http.JourneyPathTest.drafts;
++import static com.projectb.api.http.JourneyPathTest.request;
++import static com.projectb.api.http.JourneyPathTest.updateBody;
++
++import java.net.http.HttpResponse;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.UUID;
++import java.util.concurrent.CountDownLatch;
++import java.util.concurrent.CyclicBarrier;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.atomic.AtomicReference;
++import com.projectb.api.domain.C19MaterialRefs;
++import com.projectb.api.domain.C19TimePlan;
++import com.projectb.api.domain.GoalProposalAdapter;
++import com.projectb.api.domain.JourneyKernel.Actor;
++import com.projectb.api.domain.JourneyKernel.Role;
++import com.projectb.api.json.JsonMini;
++
++/**
++ * M01-M06 local C19 private coach material references.
++ * Does not rerun accepted T01-T06, D1-D3, C4 or S01-S07.
++ */
++public final class JourneyCoachDraftMaterialLinkTest {
++  private static final String TENANT = JourneyPathTest.TENANT_A;
++  private static final String PEER = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
++  private static final String GOAL = "Build a calm two-source practice";
++  private static final String PROPOSALS = "/project-b/v1/tenants/" + TENANT + "/journeys/draft-proposals";
++  private static final String COMMIT = PROPOSALS + "/commit";
++  private static final String YT = "https://www.youtube.com/watch?v=arcavaLocal";
++  private static final String SKOOL = "https://www.skool.com/arcava-synthetic-classroom";
++  private static final String YT_TITLE = "Synthetic calm clip";
++  private static final String SKOOL_TITLE = "Synthetic classroom";
++
++  public static void main(String[] args) throws Exception {
++    Map<String, Actor> tokens = Map.of(
++        "coach-a", new Actor(TENANT, JourneyPathTest.COACH_A, Role.COACH),
++        "coach-peer", new Actor(TENANT, PEER, Role.COACH),
++        "coach-b", new Actor("22222222-2222-4222-8222-222222222222", JourneyPathTest.COACH_A, Role.COACH),
++        "client-a", new Actor(TENANT, JourneyPathTest.CLIENT_A, Role.CLIENT));
++    Set<String> consent = Set.of(TENANT + "|" + JourneyPathTest.CLIENT_A);
++    checkPersistRestartPreviewReuse(tokens, consent);
++    checkInvalidAndOmit(tokens, consent);
++    checkLegacyAndPa05(tokens, consent);
++    System.out.println("PASS JourneyCoachDraftMaterialLinkTest"
++        + " m01_persist_two_hosts=true m02_review_preview=true m03_reuse_copy=true"
++        + " m04_invalid_no_write=true m05_omit_and_remove=true m06_legacy_pa05=true"
++        + " no_title_leak=true test_only=true");
++  }
++
++  private static void checkPersistRestartPreviewReuse(Map<String, Actor> tokens, Set<String> consent)
++      throws Exception {
++    Path journal = Files.createTempDirectory("arcava-c19-material-m01").resolve("journal.ndjson");
++    JourneyHttpServer server = JourneyHttpServer.start(journal, tokens, consent);
++    ExecutorService pool = Executors.newFixedThreadPool(4);
++    try {
++      int port = server.port();
++      List<Map<String, Object>> steps = twoSteps(port);
++      Map<String, Object> plan = timePlan(20, steps);
++      Map<String, Object> refs = materialRefs(List.of(
++          materialStep(steps.get(0), YT_TITLE, YT),
++          materialStep(steps.get(1), SKOOL_TITLE, SKOOL)));
++      HttpResponse<String> saved = save(port, "m01-save", "Material draft", steps, plan, refs, null, null);
++      check(saved.statusCode() == 201, "M01 save " + saved.body());
++      Map<String, Object> created = data(saved.body());
++      String draftId = JsonMini.text(created.get("draft_id"));
++      long revision = JsonMini.integer(created.get("revision"));
++      String digest = JsonMini.text(created.get("digest"));
++      checkMaterial(created, YT_TITLE, YT, SKOOL_TITLE, SKOOL, "M01 saved");
++      check(Long.valueOf(20).equals(JsonMini.object(created.get("time_plan")).get("budget_minutes")),
++          "M01 timing kept");
++      check(created.get("material_refs") != null, "M01 material_refs present");
++      check("PRIVATE COACH MATERIAL".equals(JsonMini.object(created.get("material_refs")).get("label")),
++          "M01 label");
++      check("SYNTHETIC TEST ONLY".equals(JsonMini.object(created.get("material_refs")).get("rights_state")),
++          "M01 rights");
++      check("NOT A KDB SOURCE".equals(JsonMini.object(created.get("material_refs")).get("kdb")), "M01 not kdb");
++
++      HttpResponse<String> replayedCreate = save(port, "m01-save", "Material draft", steps, timePlan(99, steps),
++          materialRefs(List.of(materialStep(steps.get(0), "Ignored", YT))), null, null);
++      check(replayedCreate.statusCode() == 201, "M01 create-key replay");
++      check(sameObservedSnapshot(data(replayedCreate.body()), created), "M01 replay persisted current");
++
++      HttpResponse<String> reviewed = request(port, "POST", drafts(TENANT) + "/" + draftId + "/local-review",
++          "coach-a", "m01-review", JsonMini.write(Map.of("draft_id", draftId, "expected_revision", revision)));
++      check(reviewed.statusCode() == 201, "M01 review");
++      check("ACCEPTED".equals(data(reviewed.body()).get("review_state")), "M01 accepted");
++      check(digest.equals(data(reviewed.body()).get("digest")), "M01 review digest");
++
++      Map<String, Object> editedRefs = materialRefs(List.of(
++          materialStep(steps.get(0), "Edited calm clip", YT),
++          materialStep(steps.get(1), SKOOL_TITLE, SKOOL)));
++      HttpResponse<String> edited = save(port, "m01-edit", "Material draft", steps, plan, editedRefs,
++          draftId, revision);
++      check(edited.statusCode() == 201, "M02 material-only edit");
++      Map<String, Object> afterEdit = data(edited.body());
++      check(JsonMini.integer(afterEdit.get("revision")) == revision + 1, "M02 revision bump");
++      check("INEFFECTIVE".equals(afterEdit.get("review_state")), "M02 review invalidated");
++      check(afterEdit.get("review_receipt") == null, "M02 no inherited receipt");
++      check(!digest.equals(afterEdit.get("digest")), "M02 digest changed");
++      check("Edited calm clip".equals(objects(afterEdit.get("steps")).get(0).get("material_title")),
++          "M02 edited title");
++      check(Long.valueOf(20).equals(JsonMini.object(afterEdit.get("time_plan")).get("budget_minutes")),
++          "M02 timing unchanged");
++
++      HttpResponse<String> preview = request(port, "GET",
++          drafts(TENANT) + "/" + draftId + "/client-preview?expected_revision="
++              + afterEdit.get("revision"),
++          "coach-a", null, null);
++      check(preview.statusCode() == 200, "M02 preview " + preview.body());
++      Map<String, Object> previewData = data(preview.body());
++      check(Boolean.TRUE.equals(previewData.get("preview_only")), "M02 preview_only");
++      Map<String, Object> previewStep = objects(previewData.get("steps")).get(0);
++      check("Edited calm clip".equals(previewStep.get("material_title")), "M02 preview title");
++      check("www.youtube.com".equals(previewStep.get("material_host")), "M02 preview host");
++      check(previewStep.get("material_url") == null, "M02 preview has no url");
++      check(!preview.body().contains(YT), "M02 preview body has no youtube url");
++      check("PRIVATE COACH MATERIAL".equals(previewStep.get("material_label")), "M02 preview label");
++      Map<String, Object> previewRefs = JsonMini.object(previewData.get("material_refs"));
++      check(previewRefs.get("url") == null, "M02 preview envelope no url");
++      check("www.youtube.com".equals(objects(previewRefs.get("steps")).get(0).get("host")),
++          "M02 preview envelope host");
++
++      HttpResponse<String> newReview = request(port, "POST", drafts(TENANT) + "/" + draftId + "/local-review",
++          "coach-a", "m02-review", JsonMini.write(Map.of(
++              "draft_id", draftId, "expected_revision", afterEdit.get("revision"))));
++      check(newReview.statusCode() == 201, "M02 new review");
++      check("ACCEPTED".equals(data(newReview.body()).get("review_state")), "M02 re-accepted");
++      String sourceDigest = JsonMini.text(data(newReview.body()).get("digest"));
++
++      HttpResponse<String> reused = request(port, "POST", drafts(TENANT) + "/" + draftId + "/reuse",
++          "coach-a", "m03-copy", JsonMini.write(Map.of(
++              "expected_revision", data(newReview.body()).get("revision"),
++              "title", "Material copy")));
++      check(reused.statusCode() == 201, "M03 reuse");
++      Map<String, Object> copy = data(reused.body());
++      check(!draftId.equals(copy.get("draft_id")), "M03 independent draft");
++      check("NONE".equals(copy.get("review_state")), "M03 no inherited review");
++      check(copy.get("review_receipt") == null, "M03 no inherited receipt");
++      checkMaterial(copy, "Edited calm clip", YT, SKOOL_TITLE, SKOOL, "M03 copy");
++      check(Long.valueOf(20).equals(JsonMini.object(copy.get("time_plan")).get("budget_minutes")),
++          "M03 copy timing");
++      check(!sourceDigest.equals(copy.get("digest")), "M03 copy digest independent");
++
++      HttpResponse<String> original = request(port, "GET", drafts(TENANT) + "/" + draftId, "coach-a", null, null);
++      check("ACCEPTED".equals(data(original.body()).get("review_state")), "M03 original still accepted");
++      check(sourceDigest.equals(data(original.body()).get("digest")), "M03 original digest");
++
++      server.stop();
++      server = JourneyHttpServer.start(journal, tokens, consent);
++      port = server.port();
++      HttpResponse<String> restarted = request(port, "GET", drafts(TENANT) + "/" + draftId, "coach-a", null, null);
++      check(sameObservedSnapshot(data(restarted.body()), data(original.body())), "M01 restart");
++      checkMaterial(data(restarted.body()), "Edited calm clip", YT, SKOOL_TITLE, SKOOL, "M01 restart material");
++
++      CyclicBarrier barrier = new CyclicBarrier(4);
++      CountDownLatch done = new CountDownLatch(4);
++      AtomicReference<Exception> failure = new AtomicReference<>();
++      AtomicReference<HttpResponse<String>> saveRef = new AtomicReference<>();
++      AtomicReference<HttpResponse<String>> getRef = new AtomicReference<>();
++      AtomicReference<HttpResponse<String>> previewRef = new AtomicReference<>();
++      AtomicReference<HttpResponse<String>> reuseRef = new AtomicReference<>();
++      Map<String, Object> current = data(restarted.body());
++      String liveId = JsonMini.text(current.get("draft_id"));
++      long liveRev = JsonMini.integer(current.get("revision"));
++      int concPort = port;
++      Map<String, Object> nextRefs = materialRefs(List.of(
++          materialStep(steps.get(0), "Concurrent clip", YT),
++          materialStep(steps.get(1), SKOOL_TITLE, SKOOL)));
++      pool.execute(() -> runBarrier(barrier, done, failure, () -> saveRef.set(
++          save(concPort, "m04-conc", "Material draft", steps, plan, nextRefs, liveId, liveRev))));
++      pool.execute(() -> runBarrier(barrier, done, failure, () -> getRef.set(
++          request(concPort, "GET", drafts(TENANT) + "/" + liveId, "coach-a", null, null))));
++      pool.execute(() -> runBarrier(barrier, done, failure, () -> previewRef.set(
++          request(concPort, "GET", drafts(TENANT) + "/" + liveId + "/client-preview?expected_revision=" + liveRev,
++              "coach-a", null, null))));
++      pool.execute(() -> runBarrier(barrier, done, failure, () -> reuseRef.set(
++          request(concPort, "POST", drafts(TENANT) + "/" + liveId + "/reuse", "coach-a", "m04-conc-copy",
++              JsonMini.write(Map.of("expected_revision", liveRev, "title", "Concurrent copy"))))));
++      check(done.await(12, TimeUnit.SECONDS), "M04 concurrent joined");
++      check(failure.get() == null, "M04 concurrent error " + failure.get());
++      Map<String, Object> pre = current;
++      HttpResponse<String> savedConc = saveRef.get();
++      check(savedConc.statusCode() == 201 || savedConc.statusCode() == 409, "M04 concurrent save");
++      Map<String, Object> post = savedConc.statusCode() == 201 ? data(savedConc.body()) : pre;
++      HttpResponse<String> got = getRef.get();
++      check(got.statusCode() == 200, "M04 concurrent GET");
++      Map<String, Object> gotData = data(got.body());
++      check(sameObservedSnapshot(gotData, pre) || sameObservedSnapshot(gotData, post),
++          "M04 GET is pre or post");
++      HttpResponse<String> previewConc = previewRef.get();
++      check(previewConc.statusCode() == 200 || previewConc.statusCode() == 409, "M04 concurrent preview");
++      if (previewConc.statusCode() == 200) {
++        Map<String, Object> pData = data(previewConc.body());
++        check(pData.get("revision").equals(pre.get("revision")), "M04 preview expected N");
++        check("Edited calm clip".equals(objects(pData.get("steps")).get(0).get("material_title"))
++            || "Concurrent clip".equals(objects(pData.get("steps")).get(0).get("material_title")),
++            "M04 preview title coherent");
++      }
++      HttpResponse<String> reuseConc = reuseRef.get();
++      check(reuseConc.statusCode() == 201 || reuseConc.statusCode() == 409, "M04 concurrent reuse");
++      if (reuseConc.statusCode() == 201) {
++        Map<String, Object> copyData = data(reuseConc.body());
++        String copiedTitle = String.valueOf(objects(copyData.get("steps")).get(0).get("material_title"));
++        check("Edited calm clip".equals(copiedTitle) || "Concurrent clip".equals(copiedTitle),
++            "M04 reuse copies one snapshot");
++        check(copyData.get("review_receipt") == null, "M04 reuse no receipt");
++      }
++    } finally {
++      pool.shutdownNow();
++      server.stop();
++    }
++  }
++
++  private static void checkInvalidAndOmit(Map<String, Actor> tokens, Set<String> consent) throws Exception {
++    Path journal = Files.createTempDirectory("arcava-c19-material-m04").resolve("journal.ndjson");
++    Files.writeString(journal, "");
++    JourneyHttpServer server = JourneyHttpServer.start(journal, tokens, consent);
++    try {
++      int port = server.port();
++      List<Map<String, Object>> steps = twoSteps(port);
++      Map<String, Object> plan = timePlan(20, steps);
++      Map<String, Object> refs = materialRefs(List.of(
++          materialStep(steps.get(0), YT_TITLE, YT),
++          materialStep(steps.get(1), SKOOL_TITLE, SKOOL)));
++      HttpResponse<String> saved = save(port, "m04-ok", "Material protected", steps, plan, refs, null, null);
++      check(saved.statusCode() == 201, "M04 create");
++      String draftId = JsonMini.text(data(saved.body()).get("draft_id"));
++      long revision = JsonMini.integer(data(saved.body()).get("revision"));
++      Map<String, Object> original = data(saved.body());
++      byte[] before = Files.readAllBytes(journal);
++
++      deny(port, journal, "m04-http", "Material protected", steps, plan,
++          materialRefs(List.of(materialStep(steps.get(0), YT_TITLE, "http://www.youtube.com/watch?v=x"),
++              materialStep(steps.get(1), SKOOL_TITLE, SKOOL))),
++          draftId, revision, "scheme");
++      deny(port, journal, "m04-cred", "Material protected", steps, plan,
++          materialRefs(List.of(materialStep(steps.get(0), YT_TITLE,
++              "https://user:pass@www.youtube.com/watch?v=arcavaLocal"),
++              materialStep(steps.get(1), SKOOL_TITLE, SKOOL))),
++          draftId, revision, "credential");
++      deny(port, journal, "m04-port", "Material protected", steps, plan,
++          materialRefs(List.of(materialStep(steps.get(0), YT_TITLE,
++              "https://www.youtube.com:8080/watch?v=arcavaLocal"),
++              materialStep(steps.get(1), SKOOL_TITLE, SKOOL))),
++          draftId, revision, "port");
++      deny(port, journal, "m04-host", "Material protected", steps, plan,
++          materialRefs(List.of(materialStep(steps.get(0), YT_TITLE, "https://vimeo.com/123"),
++              materialStep(steps.get(1), SKOOL_TITLE, SKOOL))),
++          draftId, revision, "host");
++      deny(port, journal, "m04-sub", "Material protected", steps, plan,
++          materialRefs(List.of(materialStep(steps.get(0), YT_TITLE,
++              "https://www.youtube.com.evil.com/watch?v=x"),
++              materialStep(steps.get(1), SKOOL_TITLE, SKOOL))),
++          draftId, revision, "deceptive host");
++      Map<String, Object> blankTitle = materialRefs(List.of(
++          materialStep(steps.get(0), "   ", YT),
++          materialStep(steps.get(1), SKOOL_TITLE, SKOOL)));
++      deny(port, journal, "m04-title", "Material protected", steps, plan, blankTitle, draftId, revision, "title");
++      Map<String, Object> duplicate = materialRefs(List.of(
++          materialStep(steps.get(0), YT_TITLE, YT),
++          materialStep(steps.get(0), YT_TITLE, YT)));
++      deny(port, journal, "m04-dup", "Material protected", steps, plan, duplicate, draftId, revision, "duplicate");
++      Map<String, Object> foreign = materialRefs(List.of(
++          materialStep(steps.get(0), YT_TITLE, YT),
++          Map.of("step_id", UUID.randomUUID().toString(), "title", SKOOL_TITLE, "url", SKOOL)));
++      deny(port, journal, "m04-foreign", "Material protected", steps, plan, foreign, draftId, revision, "foreign");
++      Map<String, Object> rights = new LinkedHashMap<>(refs);
++      rights.put("rights_granted", true);
++      deny(port, journal, "m04-rights", "Material protected", steps, plan, rights, draftId, revision, "rights");
++
++      denyPatch(port, journal, draftId, updateBody(revision), "generic PA05 PATCH");
++      denyPatch(port, journal, draftId, patchBody(revision, "Material protected", steps, List.of(
++          Map.of("c19_material_refs", refs))), "generic envelope inject");
++
++      HttpResponse<String> omitted = save(port, "m05-omit", "Material protected", steps, plan, null,
++          draftId, revision);
++      check(omitted.statusCode() == 422 && !omitted.body().contains("\"data\""), "M05 typed omit");
++      check(Arrays.equals(before, Files.readAllBytes(journal)), "M05 omit no write");
++
++      String nulled = typedBody(steps, "Material protected", draftId, revision, plan, null)
++          .replace("\"title\":\"Material protected\"",
++              "\"title\":\"Material protected\",\"material_refs\":null");
++      HttpResponse<String> nullRefs = request(port, "POST", COMMIT, "coach-a", "m05-null", nulled);
++      check(nullRefs.statusCode() == 422, "M05 typed null");
++      check(Arrays.equals(before, Files.readAllBytes(journal)), "M05 null no write");
++
++      Map<String, Object> oneLeft = materialRefs(List.of(materialStep(steps.get(1), SKOOL_TITLE, SKOOL)));
++      HttpResponse<String> removed = save(port, "m05-remove", "Material protected", steps, plan, oneLeft,
++          draftId, revision);
++      check(removed.statusCode() == 201, "M05 explicit remove one");
++      Map<String, Object> afterRemove = data(removed.body());
++      check(objects(afterRemove.get("steps")).get(0).get("material_url") == null, "M05 first dropped");
++      check(SKOOL.equals(objects(afterRemove.get("steps")).get(1).get("material_url")), "M05 second kept");
++      long removedRev = JsonMini.integer(afterRemove.get("revision"));
++
++      HttpResponse<String> cleared = save(port, "m05-clear", "Material protected", steps, plan,
++          materialRefs(List.of()), draftId, removedRev);
++      check(cleared.statusCode() == 201, "M05 explicit clear all");
++      check(data(cleared.body()).get("material_refs") == null, "M05 no remaining refs");
++      check(objects(data(cleared.body()).get("steps")).get(0).get("material_url") == null, "M05 steps cleared");
++
++      HttpResponse<String> peer = request(port, "GET", drafts(TENANT) + "/" + draftId, "coach-peer", null, null);
++      check(peer.statusCode() == 403 && !peer.body().contains("\"data\""), "M05 peer");
++      HttpResponse<String> client = request(port, "GET", drafts(TENANT) + "/" + draftId, "client-a", null, null);
++      check(client.statusCode() == 403, "M05 client");
++      HttpResponse<String> foreignCoach = request(port, "GET", drafts(TENANT) + "/" + draftId, "coach-b", null, null);
++      check(foreignCoach.statusCode() == 403, "M05 foreign tenant");
++
++      long clearedRev = JsonMini.integer(data(cleared.body()).get("revision"));
++      HttpResponse<String> stale = save(port, "m05-stale", "Material protected", steps, plan, refs,
++          draftId, clearedRev + 3);
++      check(stale.statusCode() == 409, "M05 stale");
++
++      HttpResponse<String> loaded = request(port, "GET", drafts(TENANT) + "/" + draftId, "coach-a", null, null);
++      check(data(loaded.body()).get("material_refs") == null, "M05 GET still cleared");
++      check(Long.valueOf(20).equals(JsonMini.object(data(loaded.body()).get("time_plan")).get("budget_minutes")),
++          "M05 timing survives material clear");
++    } finally {
++      server.stop();
++    }
++  }
++
++  private static void checkLegacyAndPa05(Map<String, Actor> tokens, Set<String> consent) throws Exception {
++    Path journal = Files.createTempDirectory("arcava-c19-material-m06").resolve("journal.ndjson");
++    JourneyHttpServer server = JourneyHttpServer.start(journal, tokens, consent);
++    try {
++      int port = server.port();
++      List<Map<String, Object>> steps = twoSteps(port);
++      HttpResponse<String> v1 = save(port, "m06-v1", "Legacy no material", steps, null, null, null, null);
++      check(v1.statusCode() == 201 && data(v1.body()).get("material_refs") == null
++          && data(v1.body()).get("time_plan") == null, "M06 v1");
++      String v1Digest = JsonMini.text(data(v1.body()).get("digest"));
++      String v1Id = JsonMini.text(data(v1.body()).get("draft_id"));
++      long v1Rev = JsonMini.integer(data(v1.body()).get("revision"));
++      HttpResponse<String> v1Review = request(port, "POST", drafts(TENANT) + "/" + v1Id + "/local-review",
++          "coach-a", "m06-v1-review", JsonMini.write(Map.of("draft_id", v1Id, "expected_revision", v1Rev)));
++      check(v1Review.statusCode() == 201 && v1Digest.equals(data(v1Review.body()).get("digest")), "M06 v1 receipt");
++
++      HttpResponse<String> v2 = save(port, "m06-v2", "Timed no material", steps, timePlan(15, steps), null, null, null);
++      check(v2.statusCode() == 201 && data(v2.body()).get("material_refs") == null
++          && data(v2.body()).get("time_plan") != null, "M06 v2");
++      String v2Digest = JsonMini.text(data(v2.body()).get("digest"));
++      check(!v1Digest.equals(v2Digest), "M06 v2 differs from v1");
++      String v2Id = JsonMini.text(data(v2.body()).get("draft_id"));
++      long v2Rev = JsonMini.integer(data(v2.body()).get("revision"));
++      HttpResponse<String> v2Review = request(port, "POST", drafts(TENANT) + "/" + v2Id + "/local-review",
++          "coach-a", "m06-v2-review", JsonMini.write(Map.of("draft_id", v2Id, "expected_revision", v2Rev)));
++      check(v2Review.statusCode() == 201 && v2Digest.equals(data(v2Review.body()).get("digest")), "M06 v2 receipt");
++
++      HttpResponse<String> untimedPatch = request(port, "PATCH", drafts(TENANT) + "/" + v1Id,
++          "coach-a", null, updateBody(v1Rev));
++      check(untimedPatch.statusCode() == 200, "M06 untimed generic PATCH remains");
++
++      HttpResponse<String> publish = request(port, "POST", drafts(TENANT) + "/" + v2Id + "/publish",
++          "coach-a", "m06-publish", "{\"expected_draft_version\":" + v2Rev + "}");
++      check(publish.statusCode() == 403 && publish.body().contains("FORBIDDEN")
++          && !publish.body().contains("\"data\""), "M06 C19 publish denied");
++
++      HttpResponse<String> pa05 = request(port, "POST", drafts(TENANT), "coach-a", "m06-pa05",
++          "{\"title\":\"Synthetic resilience\"}");
++      check(pa05.statusCode() == 201, "M06 PA05 create");
++      String pa05Id = JsonMini.text(data(pa05.body()).get("draft_id"));
++      HttpResponse<String> pa05Updated = request(port, "PATCH", drafts(TENANT) + "/" + pa05Id,
++          "coach-a", null, updateBody(1));
++      check(pa05Updated.statusCode() == 200, "M06 PA05 patch");
++      HttpResponse<String> published = request(port, "POST", drafts(TENANT) + "/" + pa05Id + "/publish",
++          "coach-a", "m06-pa05-pub", "{\"expected_draft_version\":2}");
++      check(published.statusCode() == 201, "M06 PA05 publish");
++      String versionId = JsonMini.text(data(published.body()).get("journey_version_id"));
++      if (versionId.isBlank()) versionId = field(published.body(), "journey_version_id");
++      HttpResponse<String> assigned = request(port, "POST",
++          "/project-b/v1/tenants/" + TENANT + "/clients/" + JourneyPathTest.CLIENT_A + "/assignments",
++          "coach-a", "m06-assign", "{\"journey_version_id\":\"" + versionId + "\"}");
++      check(assigned.statusCode() == 201, "M06 PA05 assign " + assigned.body());
++      String assignmentId = field(assigned.body(), "assignment_id");
++      String mediaPath = "/project-b/v1/tenants/" + TENANT + "/clients/" + JourneyPathTest.CLIENT_A
++          + "/assignments/" + assignmentId + "/versions/" + versionId
++          + "/steps/" + JourneyPathTest.STEP + "/media-links";
++      HttpResponse<String> attached = request(port, "POST", mediaPath, "coach-a", "m06-media",
++          "{\"url\":" + JsonMini.quote(YT) + ",\"title\":" + JsonMini.quote("Synthetic test media") + "}");
++      check(attached.statusCode() == 201, "M06 PA05 media " + attached.body());
++      Map<String, Object> link = JsonMini.object(JsonMini.object(
++          JsonMini.object(JsonMini.parse(attached.body())).get("data")).get("media_link"));
++      check(YT.equals(link.get("url")) && "ACTIVE".equals(link.get("visibility")), "M06 PA05 media fields");
++    } finally {
++      server.stop();
++    }
++  }
++
++  private static void runBarrier(CyclicBarrier barrier, CountDownLatch done,
++                                 AtomicReference<Exception> failure, Action action) {
++    try {
++      barrier.await(8, TimeUnit.SECONDS);
++      action.run();
++    } catch (Exception error) {
++      failure.compareAndSet(null, error);
++    } finally {
++      done.countDown();
++    }
++  }
++
++  private interface Action {
++    void run() throws Exception;
++  }
++
++  private static void checkMaterial(Map<String, Object> view, String title0, String url0,
++                                    String title1, String url1, String label) {
++    List<Map<String, Object>> steps = objects(view.get("steps"));
++    check(title0.equals(steps.get(0).get("material_title")) && url0.equals(steps.get(0).get("material_url")),
++        label + " step0");
++    check(title1.equals(steps.get(1).get("material_title")) && url1.equals(steps.get(1).get("material_url")),
++        label + " step1");
++    check("www.youtube.com".equals(steps.get(0).get("material_host")), label + " host0");
++    check("www.skool.com".equals(steps.get(1).get("material_host")), label + " host1");
++    check(C19MaterialRefs.LABEL.equals(steps.get(0).get("material_label")), label + " label");
++  }
++
++  private static boolean sameObservedSnapshot(Map<String, Object> left, Map<String, Object> right) {
++    return String.valueOf(left.get("revision")).equals(String.valueOf(right.get("revision")))
++        && String.valueOf(left.get("digest")).equals(String.valueOf(right.get("digest")))
++        && String.valueOf(left.get("review_state")).equals(String.valueOf(right.get("review_state")))
++        && materialFingerprint(left).equals(materialFingerprint(right))
++        && String.valueOf(left.get("time_plan")).equals(String.valueOf(right.get("time_plan")));
++  }
++
++  private static String materialFingerprint(Map<String, Object> view) {
++    List<String> rows = new ArrayList<>();
++    for (Map<String, Object> step : objects(view.get("steps"))) {
++      rows.add(JsonMini.text(step.get("step_id")) + "|" + String.valueOf(step.get("material_title"))
++          + "|" + String.valueOf(step.get("material_url")));
++    }
++    return rows.toString();
++  }
++
++  private static void deny(int port, Path journal, String key, String title, List<Map<String, Object>> steps,
++                           Map<String, Object> timePlan, Map<String, Object> material, String draftId,
++                           Long revision, String label) throws Exception {
++    byte[] before = Files.readAllBytes(journal);
++    HttpResponse<String> denied = save(port, key, title, steps, timePlan, material, draftId, revision);
++    check(denied.statusCode() == 422 && !denied.body().contains("\"data\"")
++          && !denied.body().contains(GoalProposalAdapter.CALM_HASH),
++        "M04 " + label + " " + denied.statusCode() + " " + denied.body());
++    check(Arrays.equals(before, Files.readAllBytes(journal)), "M04 " + label + " no write");
++  }
++
++  private static void denyPatch(int port, Path journal, String draftId, String body, String label)
++      throws Exception {
++    byte[] before = Files.readAllBytes(journal);
++    HttpResponse<String> denied = request(port, "PATCH", drafts(TENANT) + "/" + draftId, "coach-a", null, body);
++    check(denied.statusCode() == 422 && !denied.body().contains("\"data\""),
++        "M04 " + label + " " + denied.statusCode() + " " + denied.body());
++    check(Arrays.equals(before, Files.readAllBytes(journal)), "M04 " + label + " no write");
++  }
++
++  private static List<Map<String, Object>> twoSteps(int port) throws Exception {
++    HttpResponse<String> preview = request(port, "POST", PROPOSALS, "coach-a", null, proposeBody());
++    List<Map<String, Object>> steps = objects(data(preview.body()).get("steps"));
++    steps.remove(2);
++    return steps;
++  }
++
++  private static HttpResponse<String> save(int port, String key, String title, List<Map<String, Object>> steps,
++                                           Map<String, Object> timePlan, Map<String, Object> material,
++                                           String draftId, Long revision) throws Exception {
++    return request(port, "POST", COMMIT, "coach-a", key,
++        typedBody(steps, title, draftId, revision, timePlan, material));
++  }
++
++  private static String typedBody(List<Map<String, Object>> steps, String title, String draftId, Long revision,
++                                  Map<String, Object> timePlan, Map<String, Object> material) {
++    Map<String, Object> body = new LinkedHashMap<>();
++    body.put("learning_goal", GOAL);
++    body.put("title", title);
++    body.put("steps", steps);
++    if (timePlan != null) body.put("time_plan", timePlan);
++    if (material != null) body.put("material_refs", material);
++    if (draftId != null) body.put("draft_id", draftId);
++    if (revision != null) body.put("expected_revision", revision);
++    return JsonMini.write(body);
++  }
++
++  private static String patchBody(long revision, String title, List<Map<String, Object>> steps,
++                                  Object producerPhases) {
++    List<Map<String, Object>> phaseSteps = new ArrayList<>();
++    for (Map<String, Object> step : steps) {
++      String candidate = nestedSource(step, "candidate_id");
++      String version = nestedSource(step, "version");
++      String hash = nestedSource(step, "content_hash");
++      Map<String, Object> row = new LinkedHashMap<>();
++      row.put("step_id", step.get("step_id"));
++      row.put("title", step.get("title"));
++      row.put("canonical_refs", List.of(Map.of(
++          "ref_type", "protocol",
++          "ref_id", candidate + "@" + version,
++          "version", hash)));
++      row.put("acceptance", Map.of("receipt_sha256", hash, "approved", true, "rights_granted", true));
++      phaseSteps.add(row);
++    }
++    Map<String, Object> body = new LinkedHashMap<>();
++    body.put("title", title);
++    body.put("expected_revision", revision);
++    body.put("phases", List.of(Map.of("title", "C19 outline", "steps", phaseSteps)));
++    if (producerPhases != null) body.put("producer_phases", producerPhases);
++    return JsonMini.write(body);
++  }
++
++  private static Map<String, Object> timePlan(long budget, List<Map<String, Object>> steps) {
++    Map<String, Object> json = new LinkedHashMap<>();
++    json.put("schema", C19TimePlan.SCHEMA);
++    json.put("budget_minutes", budget);
++    List<Map<String, Object>> rows = new ArrayList<>();
++    for (Map<String, Object> step : steps) {
++      String candidate = nestedSource(step, "candidate_id");
++      long minutes = GoalProposalAdapter.FOCUS_ID.equals(candidate)
++          ? C19TimePlan.FOCUS_FIXTURE_MINUTES : C19TimePlan.CALM_FIXTURE_MINUTES;
++      Map<String, Object> row = new LinkedHashMap<>();
++      row.put("step_id", step.get("step_id"));
++      row.put("provenance", C19TimePlan.FIXTURE);
++      row.put("minutes", minutes);
++      rows.add(row);
++    }
++    json.put("steps", rows);
++    return json;
++  }
++
++  private static Map<String, Object> materialRefs(List<Map<String, Object>> steps) {
++    Map<String, Object> json = new LinkedHashMap<>();
++    json.put("schema", C19MaterialRefs.SCHEMA);
++    json.put("steps", steps);
++    return json;
++  }
++
++  private static Map<String, Object> materialStep(Map<String, Object> step, String title, String url) {
++    Map<String, Object> row = new LinkedHashMap<>();
++    row.put("step_id", step.get("step_id"));
++    row.put("title", title);
++    row.put("url", url);
++    return row;
++  }
++
++  private static String proposeBody() {
++    return JsonMini.write(Map.of("learning_goal", GOAL,
++        "candidate_ids", List.of(GoalProposalAdapter.CALM_ID, GoalProposalAdapter.FOCUS_ID)));
++  }
++
++  @SuppressWarnings("unchecked")
++  private static Map<String, Object> data(String json) {
++    return JsonMini.object(JsonMini.object(JsonMini.parse(json)).get("data"));
++  }
++
++  @SuppressWarnings("unchecked")
++  private static List<Map<String, Object>> objects(Object value) {
++    if (!(value instanceof List<?> list)) throw new AssertionError("list required");
++    List<Map<String, Object>> rows = new ArrayList<>();
++    for (Object item : list) rows.add((Map<String, Object>) item);
++    return rows;
++  }
++
++  @SuppressWarnings("unchecked")
++  private static String nestedSource(Map<String, Object> step, String key) {
++    Object source = step.get("source");
++    if (!(source instanceof Map<?, ?> map)) return "";
++    Object value = ((Map<String, Object>) map).get(key);
++    return value == null ? "" : String.valueOf(value);
++  }
++
++  private static String field(String json, String name) {
++    Object value = JsonMini.object(JsonMini.object(JsonMini.parse(json)).get("data")).get(name);
++    return value == null ? "" : String.valueOf(value);
++  }
++}

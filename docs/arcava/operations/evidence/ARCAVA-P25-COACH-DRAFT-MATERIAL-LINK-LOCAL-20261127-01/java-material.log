@@ -1,0 +1,4 @@
+JAVA_MATERIAL
+COMPILE_EXIT:0
+PASS JourneyCoachDraftMaterialLinkTest m01_persist_two_hosts=true m02_review_preview=true m03_reuse_copy=true m04_invalid_no_write=true m05_omit_and_remove=true m06_legacy_pa05=true no_title_leak=true test_only=true
+TEST_EXIT:0
