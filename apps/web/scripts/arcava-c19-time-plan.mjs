@@ -84,7 +84,7 @@ try {
   const src = "services/api/src/";
   const pkg = "/java/com/projectb/api/";
   execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
-    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan",
+    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs",
       "domain/GoalProposalAdapter", "json/JsonMini",
       "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
       .map(name => src + "main" + pkg + name + ".java"),

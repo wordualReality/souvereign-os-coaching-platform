@@ -192,6 +192,10 @@ public final class GoalProposalAdapter {
   }
 
   public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan) {
+    return phasesJson(steps, plan, null);
+  }
+
+  public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
     List<Map<String, Object>> phaseSteps = new ArrayList<>();
     for (ProposedStep step : steps) {
       Map<String, Object> row = new LinkedHashMap<>();
@@ -204,6 +208,7 @@ public final class GoalProposalAdapter {
     phase.put("title", "C19 outline");
     phase.put("steps", phaseSteps);
     if (plan != null) phase.put(C19TimePlan.ENVELOPE, C19TimePlan.envelope(plan));
+    if (material != null) phase.put(C19MaterialRefs.ENVELOPE, C19MaterialRefs.envelope(material));
     return com.projectb.api.json.JsonMini.write(List.of(phase));
   }
 

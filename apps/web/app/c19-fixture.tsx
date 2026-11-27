@@ -20,6 +20,10 @@ type Step = {
   source: Source;
   minutes?: number;
   provenance?: Provenance;
+  material_title?: string;
+  material_url?: string;
+  material_host?: string;
+  material_label?: string;
 };
 type TimeSummary = {
   known_minutes?: number;
@@ -45,6 +49,7 @@ type Draft = {
   steps?: Step[];
   learning_goal?: string;
   time_plan?: { budget_minutes?: number; summary?: TimeSummary };
+  material_refs?: { steps?: Array<{ step_id?: string; title?: string; url?: string }> };
 };
 type DraftRow = {
   draft_id: string;
@@ -63,13 +68,25 @@ type SourceCard = {
   lifecycle?: string;
   test_only?: boolean;
 };
-type PreviewStep = { step_id: string; title: string; ordinal: number; minutes?: number; provenance?: Provenance };
+type PreviewStep = {
+  step_id: string;
+  title: string;
+  ordinal: number;
+  minutes?: number;
+  provenance?: Provenance;
+  material_title?: string;
+  material_host?: string;
+  material_label?: string;
+  material_rights?: string;
+  material_kdb?: string;
+};
 type Preview = {
   draft_id: string;
   title: string;
   revision: number;
   steps: PreviewStep[];
   time_plan?: { summary?: TimeSummary; budget_minutes?: number };
+  material_refs?: unknown;
   test_only: boolean;
   preview_only: boolean;
   assignable: boolean;
@@ -94,8 +111,27 @@ function snapshot(title: string, steps: Step[], budget: string) {
       hash: step.source.content_hash,
       minutes: step.minutes ?? null,
       provenance: step.provenance ?? "UNKNOWN",
+      material_title: step.material_title ?? "",
+      material_url: step.material_url ?? "",
     })),
   });
+}
+
+function materialRefsPayload(steps: Step[]) {
+  return {
+    schema: "c19-material-refs-v1",
+    steps: steps
+      .filter(step => step.material_title && step.material_url)
+      .map(step => ({
+        step_id: step.step_id,
+        title: step.material_title,
+        url: step.material_url,
+      })),
+  };
+}
+
+function hasMaterial(steps: Step[]) {
+  return steps.some(step => Boolean(step.material_title && step.material_url));
 }
 
 function timePlanPayload(steps: Step[], budget: string) {
@@ -306,6 +342,8 @@ export function C19GoalDraftFixture() {
           title,
           steps,
           ...(action === "save" && steps.length > 0 ? { time_plan: timePlanPayload(steps, budget) } : {}),
+          ...(action === "save" && steps.length > 0 && (hasMaterial(steps) || draft?.material_refs)
+            ? { material_refs: materialRefsPayload(steps) } : {}),
           draft_id: draft?.draft_id,
           expected_revision: draft?.revision,
           key,
@@ -408,6 +446,7 @@ export function C19GoalDraftFixture() {
           revision: payload.data.revision,
           steps: payload.data.steps ?? [],
           time_plan: payload.data.time_plan,
+          material_refs: payload.data.material_refs,
           test_only: true,
           preview_only: true,
           assignable: false,
@@ -884,6 +923,68 @@ export function C19GoalDraftFixture() {
               }}
             />
             <span data-c19-provenance={step.provenance ?? "UNKNOWN"}>{step.provenance ?? "UNKNOWN"}</span>
+            <p data-c19-material={step.step_id}
+              data-c19-material-present={step.material_url ? "true" : "false"}
+              data-c19-material-label="PRIVATE COACH MATERIAL">
+              PRIVATE COACH MATERIAL / SYNTHETIC TEST ONLY / NOT A KDB SOURCE
+            </p>
+            {step.material_url !== undefined || step.material_title !== undefined ? (
+              <>
+                <input
+                  data-c19-material-title={step.step_id}
+                  aria-label={"Private material title " + (index + 1)}
+                  value={step.material_title ?? ""}
+                  maxLength={120}
+                  disabled={editorLocked}
+                  onChange={event => {
+                    setSaveKey(null);
+                    setSteps(current => current.map((row, rowIndex) =>
+                      rowIndex === index ? { ...row, material_title: event.target.value } : row));
+                  }}
+                />
+                <input
+                  data-c19-material-url={step.step_id}
+                  aria-label={"Private material url " + (index + 1)}
+                  value={step.material_url ?? ""}
+                  maxLength={2048}
+                  disabled={editorLocked}
+                  onChange={event => {
+                    setSaveKey(null);
+                    setSteps(current => current.map((row, rowIndex) =>
+                      rowIndex === index ? { ...row, material_url: event.target.value } : row));
+                  }}
+                />
+                <span data-c19-material-host={step.step_id}>{step.material_host ?? ""}</span>
+                <button type="button" data-c19-material-remove={step.step_id} disabled={editorLocked} onClick={() => {
+                  setSaveKey(null);
+                  setSteps(current => current.map((row, rowIndex) =>
+                    rowIndex === index
+                      ? { ...row, material_title: undefined, material_url: undefined, material_host: undefined, material_label: undefined }
+                      : row));
+                }}>Remove private material</button>
+                <button type="button" data-c19-material-cancel={step.step_id} disabled={editorLocked} onClick={() => {
+                  const persistedStep = draft?.steps?.find(item => item.step_id === step.step_id);
+                  setSteps(current => current.map((row, rowIndex) =>
+                    rowIndex === index
+                      ? {
+                        ...row,
+                        material_title: persistedStep?.material_title,
+                        material_url: persistedStep?.material_url,
+                        material_host: persistedStep?.material_host,
+                        material_label: persistedStep?.material_label,
+                      }
+                      : row));
+                }}>Cancel material edit</button>
+              </>
+            ) : (
+              <button type="button" data-c19-material-add={step.step_id} disabled={editorLocked} onClick={() => {
+                setSaveKey(null);
+                setSteps(current => current.map((row, rowIndex) =>
+                  rowIndex === index
+                    ? { ...row, material_title: "", material_url: "", material_label: "PRIVATE COACH MATERIAL" }
+                    : row));
+              }}>Add private material</button>
+            )}
             <button type="button" data-c19-clear-minutes={step.step_id} disabled={editorLocked} onClick={() => {
               setSaveKey(null);
               setSteps(current => current.map((row, rowIndex) =>
@@ -993,10 +1094,21 @@ export function C19GoalDraftFixture() {
                 data-c19-preview-step={step.step_id}
                 data-c19-preview-current={index === previewIndex ? "true" : "false"}
                 data-c19-preview-minutes={step.minutes == null ? "" : String(step.minutes)}
-                data-c19-preview-provenance={step.provenance ?? "UNKNOWN"}>
+                data-c19-preview-provenance={step.provenance ?? "UNKNOWN"}
+                data-c19-preview-material={step.material_title ? "true" : "false"}
+                data-c19-preview-material-title={step.material_title ?? ""}
+                data-c19-preview-material-host={step.material_host ?? ""}
+                data-c19-preview-material-label={step.material_label ?? ""}>
                 {step.ordinal}. {step.title}
                 {step.minutes != null ? " · " + step.minutes + " min" : " · duration unknown"}
                 · {step.provenance ?? "UNKNOWN"}
+                {step.material_title ? (
+                  <span data-c19-preview-material-indicator="true">
+                    {" · "}PRIVATE COACH MATERIAL / SYNTHETIC TEST ONLY / NOT A KDB SOURCE
+                    {" · "}{step.material_title}
+                    {step.material_host ? " · " + step.material_host : ""}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ol>

@@ -90,6 +90,7 @@ export async function POST(request: NextRequest) {
     title?: string;
     steps?: unknown;
     time_plan?: unknown;
+    material_refs?: unknown;
     draft_id?: string;
     expected_revision?: number;
     force_adapter_error?: boolean;
@@ -178,6 +179,7 @@ export async function POST(request: NextRequest) {
           title: input.title,
           steps: input.steps,
           ...(input.time_plan ? { time_plan: input.time_plan } : {}),
+          ...(input.material_refs !== undefined ? { material_refs: input.material_refs } : {}),
           ...(input.draft_id ? { draft_id: input.draft_id, expected_revision: input.expected_revision } : {}),
         }),
       });
@@ -254,14 +256,22 @@ export async function POST(request: NextRequest) {
           revision: data.revision,
           steps: data.steps.map((step: {
             step_id?: string; title?: string; ordinal?: number; minutes?: number; provenance?: string;
+            material_title?: string; material_host?: string; material_label?: string;
+            material_rights?: string; material_kdb?: string;
           }) => ({
             step_id: step.step_id,
             title: step.title,
             ordinal: step.ordinal,
             ...(step.minutes != null ? { minutes: step.minutes } : {}),
             ...(step.provenance ? { provenance: step.provenance } : {}),
+            ...(step.material_title ? { material_title: step.material_title } : {}),
+            ...(step.material_host ? { material_host: step.material_host } : {}),
+            ...(step.material_label ? { material_label: step.material_label } : {}),
+            ...(step.material_rights ? { material_rights: step.material_rights } : {}),
+            ...(step.material_kdb ? { material_kdb: step.material_kdb } : {}),
           })),
           ...(data.time_plan ? { time_plan: data.time_plan } : {}),
+          ...(data.material_refs ? { material_refs: data.material_refs } : {}),
           test_only: true,
           preview_only: true,
           assignable: false,

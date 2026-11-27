@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import com.projectb.api.domain.C19LocalReview;
+import com.projectb.api.domain.C19MaterialRefs;
 import com.projectb.api.domain.C19TimePlan;
 import com.projectb.api.domain.GoalProposalAdapter;
 import com.projectb.api.domain.GoalProposalAdapter.AdapterFailure;
@@ -487,8 +488,9 @@ public final class JourneyHttpServer {
     List<ProposedStep> edited = adapter.parseEdited(body.get("steps"));
     List<Step> kernelSteps = adapter.kernelSteps(edited);
     C19TimePlan.Plan plan = C19TimePlan.parse(body.get("time_plan"), edited);
+    C19MaterialRefs.Refs material = C19MaterialRefs.parse(body.get("material_refs"), edited);
     String title = JsonMini.text(body.get("title"));
-    String phases = adapter.phasesJson(edited, plan);
+    String phases = adapter.phasesJson(edited, plan, material);
     DraftView view;
     Object draftIdValue = body.get("draft_id");
     if (draftIdValue == null) {
@@ -567,10 +569,15 @@ public final class JourneyHttpServer {
     data.put("test_only", true);
     data.put("no_live_kdb", true);
     C19TimePlan.Plan plan = snapshot.plan();
-    for (Map<String, Object> step : steps)
-      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id"))));
+    C19MaterialRefs.Refs material = snapshot.material();
+    for (Map<String, Object> step : steps) {
+      String stepId = JsonMini.text(step.get("step_id"));
+      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(stepId));
+      C19MaterialRefs.attachOwnedStep(step, material == null ? null : material.forStep(stepId));
+    }
     data.put("steps", steps);
     attachTimePlan(plan, data);
+    attachMaterial(material, data, false);
     if (snapshot.origin() != null) data.put("origin", snapshot.origin());
     if (!C19LocalReview.ORIGIN.equals(snapshot.origin()) || view.steps().isEmpty()) {
       data.put("review_state", C19LocalReview.STATE_NONE);
@@ -604,12 +611,16 @@ public final class JourneyHttpServer {
     data.put("title", preview.title());
     data.put("revision", preview.revision());
     C19TimePlan.Plan plan = preview.plan();
+    C19MaterialRefs.Refs material = preview.material();
     for (Map<String, Object> step : steps) {
-      C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id")));
+      String stepId = JsonMini.text(step.get("step_id"));
+      C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(stepId);
       C19TimePlan.attachStep(step, planned);
+      C19MaterialRefs.attachPreviewStep(step, material == null ? null : material.forStep(stepId));
     }
     data.put("steps", steps);
     attachTimePlan(plan, data);
+    attachMaterial(material, data, true);
     data.put("test_only", true);
     data.put("preview_only", true);
     data.put("assignable", false);
@@ -622,6 +633,11 @@ public final class JourneyHttpServer {
 
   private static void attachTimePlan(C19TimePlan.Plan plan, Map<String, Object> data) {
     if (plan != null) data.put("time_plan", C19TimePlan.view(plan));
+  }
+
+  private static void attachMaterial(C19MaterialRefs.Refs refs, Map<String, Object> data, boolean preview) {
+    if (refs == null || !refs.hasReferences()) return;
+    data.put("material_refs", preview ? C19MaterialRefs.previewView(refs) : C19MaterialRefs.view(refs));
   }
 
   private static Map<String, Object> receiptMap(C19LocalReview.Receipt receipt) {

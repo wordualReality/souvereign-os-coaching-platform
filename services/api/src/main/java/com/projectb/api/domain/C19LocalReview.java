@@ -24,6 +24,7 @@ public final class C19LocalReview {
   public static final String ORIGIN = "C19_GOAL_DRAFT";
   public static final String DOMAIN = "c19-local-review-v1";
   public static final String DOMAIN_V2 = "c19-local-review-v2-time-plan";
+  public static final String DOMAIN_V3 = "c19-local-review-v3-material-refs";
   public static final String STATE_NONE = "NONE";
   public static final String STATE_ACCEPTED = "ACCEPTED";
   public static final String STATE_INEFFECTIVE = "INEFFECTIVE";
@@ -38,13 +39,23 @@ public final class C19LocalReview {
   }
 
   public static String canonical(DraftView draft, C19TimePlan.Plan plan) {
+    return canonical(draft, plan, null);
+  }
+
+  public static String canonical(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+    if (material != null && material.hasReferences())
+      return canonicalMaterial(draft, plan, material);
     if (plan == null)
       return canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps());
     return canonicalTimed(draft, plan);
   }
 
   public static String digest(DraftView draft, C19TimePlan.Plan plan) {
-    return sha256(canonical(draft, plan));
+    return digest(draft, plan, null);
+  }
+
+  public static String digest(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+    return sha256(canonical(draft, plan, material));
   }
 
   public static String canonical(UUID draftId, long revision, String title, List<Step> steps) {
@@ -86,6 +97,22 @@ public final class C19LocalReview {
           .append(planned == null ? C19TimePlan.UNKNOWN : planned.provenance());
     }
     return timed.toString();
+  }
+
+  private static String canonicalMaterial(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+    String base = plan == null
+        ? canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps())
+        : canonicalTimed(draft, plan);
+    String domain = plan == null ? DOMAIN : DOMAIN_V2;
+    StringBuilder out = new StringBuilder(DOMAIN_V3);
+    out.append(base.substring(domain.length()));
+    for (int i = 0; i < draft.steps().size(); i++) {
+      C19MaterialRefs.StepRef ref = material.forStep(draft.steps().get(i).stepId());
+      if (ref == null) continue;
+      out.append('\n').append("step.").append(i).append(".material_title=").append(JsonMini.quote(ref.title()));
+      out.append('\n').append("step.").append(i).append(".material_url=").append(JsonMini.quote(ref.url()));
+    }
+    return out.toString();
   }
 
   public static String digest(DraftView draft) {
