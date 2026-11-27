@@ -12,7 +12,25 @@ type Source = {
   rights_state?: string;
   lifecycle?: string;
 };
-type Step = { step_id: string; title: string; ordinal?: number; source: Source };
+type Provenance = "FIXTURE_ESTIMATE" | "COACH_ESTIMATE" | "UNKNOWN";
+type Step = {
+  step_id: string;
+  title: string;
+  ordinal?: number;
+  source: Source;
+  minutes?: number;
+  provenance?: Provenance;
+};
+type TimeSummary = {
+  known_minutes?: number;
+  unknown_count?: number;
+  complete?: boolean;
+  exceeds?: boolean;
+  status?: string;
+  budget_minutes?: number;
+  remaining_minutes?: number;
+  overrun_minutes?: number;
+};
 type Draft = {
   draft_id?: string;
   title?: string;
@@ -26,6 +44,7 @@ type Draft = {
   review_receipt?: { reviewer_id?: string; digest?: string; revision?: number; test_only?: boolean };
   steps?: Step[];
   learning_goal?: string;
+  time_plan?: { budget_minutes?: number; summary?: TimeSummary };
 };
 type DraftRow = {
   draft_id: string;
@@ -44,35 +63,87 @@ type SourceCard = {
   lifecycle?: string;
   test_only?: boolean;
 };
-type PreviewStep = { step_id: string; title: string; ordinal: number };
+type PreviewStep = { step_id: string; title: string; ordinal: number; minutes?: number; provenance?: Provenance };
 type Preview = {
   draft_id: string;
   title: string;
   revision: number;
   steps: PreviewStep[];
+  time_plan?: { summary?: TimeSummary; budget_minutes?: number };
   test_only: boolean;
   preview_only: boolean;
   assignable: boolean;
   published: boolean;
 };
 
-function snapshot(title: string, steps: Step[]) {
+const FOCUS_ID = "c19.synthetic.course.focus-reset";
+
+function fixtureMinutes(candidateId: string) {
+  return candidateId === FOCUS_ID ? 10 : 5;
+}
+
+function snapshot(title: string, steps: Step[], budget: string) {
   return JSON.stringify({
     title,
+    budget,
     steps: steps.map(step => ({
       id: step.step_id,
       title: step.title,
       candidate: step.source.candidate_id,
       version: step.source.version,
       hash: step.source.content_hash,
+      minutes: step.minutes ?? null,
+      provenance: step.provenance ?? "UNKNOWN",
     })),
   });
+}
+
+function timePlanPayload(steps: Step[], budget: string) {
+  const payload: {
+    schema: string;
+    budget_minutes?: number | string;
+    steps: Array<{ step_id: string; provenance: string; minutes?: number }>;
+  } = {
+    schema: "c19-time-plan-v1",
+    steps: steps.map(step => {
+      const provenance = step.provenance ?? "UNKNOWN";
+      return provenance === "UNKNOWN"
+        ? { step_id: step.step_id, provenance }
+        : { step_id: step.step_id, provenance, minutes: step.minutes };
+    }),
+  };
+  if (budget !== "") {
+    const n = Number(budget);
+    payload.budget_minutes = Number.isInteger(n) ? n : budget;
+  }
+  return payload;
+}
+
+function liveSummary(steps: Step[], budget: string) {
+  let known = 0;
+  let unknown = 0;
+  for (const step of steps) {
+    if (!step.provenance || step.provenance === "UNKNOWN" || step.minutes == null) unknown += 1;
+    else known += step.minutes;
+  }
+  const complete = unknown === 0;
+  const budgetMinutes = budget === "" ? null : Number(budget);
+  const exceeds = budgetMinutes != null && Number.isInteger(budgetMinutes) && known > budgetMinutes;
+  let status = "UNSET";
+  if (budgetMinutes != null && Number.isInteger(budgetMinutes)) {
+    if (exceeds) status = "EXCEEDS";
+    else if (!complete) status = "INCOMPLETE";
+    else if (known === budgetMinutes) status = "EXACT";
+    else status = "REMAINING";
+  }
+  return { known, unknown, complete, exceeds, status, budgetMinutes };
 }
 
 export function C19GoalDraftFixture() {
   const [goal, setGoal] = useState("Build a calm two-source practice");
   const [title, setTitle] = useState("Calm practice draft");
   const [steps, setSteps] = useState<Step[]>([]);
+  const [budget, setBudget] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [pending, setPending] = useState(false);
   const [listing, setListing] = useState(false);
@@ -80,7 +151,7 @@ export function C19GoalDraftFixture() {
   const [notice, setNotice] = useState<string | null>(null);
   const [saveKey, setSaveKey] = useState<string | null>(null);
   const [reviewKey, setReviewKey] = useState<string | null>(null);
-  const [persisted, setPersisted] = useState<string>(snapshot("Calm practice draft", []));
+  const [persisted, setPersisted] = useState<string>(snapshot("Calm practice draft", [], ""));
   const [rows, setRows] = useState<DraftRow[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
@@ -101,7 +172,8 @@ export function C19GoalDraftFixture() {
   const addGeneration = useRef(0);
   const addAbort = useRef<AbortController | null>(null);
   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
-  const dirty = snapshot(title, steps) !== persisted;
+  const dirty = snapshot(title, steps, budget) !== persisted;
+  const summary = liveSummary(steps, budget);
   const reuseInFlight = reuseSubmitted;
   const editorLocked = pending || reuseSubmitted;
 
@@ -188,6 +260,7 @@ export function C19GoalDraftFixture() {
           learning_goal: goal,
           title,
           steps,
+          ...(action === "save" && steps.length > 0 ? { time_plan: timePlanPayload(steps, budget) } : {}),
           draft_id: draft?.draft_id,
           expected_revision: draft?.revision,
           key,
@@ -202,14 +275,20 @@ export function C19GoalDraftFixture() {
       const payload = await response.json();
       setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
       if (response.ok && payload.data) {
-        if (payload.data.steps) setSteps(payload.data.steps);
+        if (Array.isArray(payload.data.steps)) setSteps(payload.data.steps);
         if (payload.data.draft_id) setDraft(payload.data);
         if (typeof payload.data.title === "string") setTitle(payload.data.title);
         if (typeof payload.data.learning_goal === "string") setGoal(payload.data.learning_goal);
+        const hasPlan = payload.data.time_plan !== undefined;
+        const nextBudget = hasPlan
+          ? (typeof payload.data.time_plan?.budget_minutes === "number"
+            ? String(payload.data.time_plan.budget_minutes) : "")
+          : (action === "propose" || action === "load" ? "" : budget);
+        if (hasPlan || action === "propose" || action === "load") setBudget(nextBudget);
         if (payload.data.draft_id) {
           const nextTitle = typeof payload.data.title === "string" ? payload.data.title : title;
-          const nextSteps = payload.data.steps ?? steps;
-          setPersisted(snapshot(nextTitle, nextSteps));
+          const nextSteps = Array.isArray(payload.data.steps) ? payload.data.steps : steps;
+          setPersisted(snapshot(nextTitle, nextSteps, nextBudget));
         }
         if (action === "load") {
           setPreview(null);
@@ -247,10 +326,11 @@ export function C19GoalDraftFixture() {
     setGoal("Build a calm two-source practice");
     setTitle("Calm practice draft");
     setSteps([]);
+    setBudget("");
     setDraft(null);
     setSaveKey(null);
     setReviewKey(null);
-    setPersisted(snapshot("Calm practice draft", []));
+    setPersisted(snapshot("Calm practice draft", [], ""));
     setPendingSwitch(null);
     clearReuseIntent();
     clearPreview();
@@ -282,6 +362,7 @@ export function C19GoalDraftFixture() {
           title: payload.data.title,
           revision: payload.data.revision,
           steps: payload.data.steps ?? [],
+          time_plan: payload.data.time_plan,
           test_only: true,
           preview_only: true,
           assignable: false,
@@ -432,10 +513,13 @@ export function C19GoalDraftFixture() {
         } else {
           const nextSteps = payload.data.steps ?? [];
           const nextSavedTitle = typeof payload.data.title === "string" ? payload.data.title : nextTitle;
+          const nextBudget = typeof payload.data.time_plan?.budget_minutes === "number"
+            ? String(payload.data.time_plan.budget_minutes) : "";
           setDraft(payload.data);
           setTitle(nextSavedTitle);
           setSteps(nextSteps);
-          setPersisted(snapshot(nextSavedTitle, nextSteps));
+          setBudget(nextBudget);
+          setPersisted(snapshot(nextSavedTitle, nextSteps, nextBudget));
           setSaveKey(null);
           setReviewKey(null);
           clearPreview();
@@ -559,6 +643,8 @@ export function C19GoalDraftFixture() {
         rights_state: card.rights_state,
         lifecycle: card.lifecycle,
       },
+      minutes: fixtureMinutes(card.candidate_id),
+      provenance: "FIXTURE_ESTIMATE",
     }]));
     closeAddStep();
   }
@@ -659,6 +745,20 @@ export function C19GoalDraftFixture() {
           onChange={event => { setTitle(event.target.value); setSaveKey(null); }} /></label>
       </p>
       <p>
+        <label>Available minutes <input data-c19-budget type="number" min={1} max={10080} step={1}
+          value={budget} disabled={editorLocked}
+          onChange={event => { setBudget(event.target.value); setSaveKey(null); }} /></label>
+      </p>
+      <p data-c19-time="true"
+        data-c19-time-status={summary.status}
+        data-c19-time-known={String(summary.known)}
+        data-c19-time-unknown={String(summary.unknown)}
+        data-c19-time-complete={summary.complete ? "true" : "false"}
+        data-c19-time-exceeds={summary.exceeds ? "true" : "false"}>
+        Known {summary.known} min · unknown {summary.unknown} · {summary.status}
+        {summary.budgetMinutes != null ? " · budget " + summary.budgetMinutes : ""}
+      </p>
+      <p>
         <button type="button" disabled={editorLocked} onClick={() => run("propose")}>Propose sourced outline</button>
         <button type="button" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
         <button type="button" disabled={editorLocked} onClick={() => void load()}>Reload saved draft</button>
@@ -715,6 +815,31 @@ export function C19GoalDraftFixture() {
             />
             <span data-c19-source={step.source.candidate_id}>{step.source.candidate_id}@{step.source.version}</span>
             <span data-c19-hash={step.source.content_hash}>{step.source.content_hash}</span>
+            <input
+              data-c19-minutes={step.step_id}
+              aria-label={"Step minutes " + (index + 1)}
+              type="number"
+              min={1}
+              max={10080}
+              step={1}
+              value={step.minutes ?? ""}
+              disabled={editorLocked}
+              onChange={event => {
+                setSaveKey(null);
+                const raw = event.target.value;
+                setSteps(current => current.map((row, rowIndex) => {
+                  if (rowIndex !== index) return row;
+                  if (raw === "") return { ...row, minutes: undefined, provenance: "UNKNOWN" };
+                  return { ...row, minutes: Number(raw), provenance: "COACH_ESTIMATE" };
+                }));
+              }}
+            />
+            <span data-c19-provenance={step.provenance ?? "UNKNOWN"}>{step.provenance ?? "UNKNOWN"}</span>
+            <button type="button" data-c19-clear-minutes={step.step_id} disabled={editorLocked} onClick={() => {
+              setSaveKey(null);
+              setSteps(current => current.map((row, rowIndex) =>
+                rowIndex === index ? { ...row, minutes: undefined, provenance: "UNKNOWN" } : row));
+            }}>Clear duration</button>
             <button type="button" disabled={editorLocked || index === 0} onClick={() => {
               setSaveKey(null);
               setSteps(current => {
@@ -802,12 +927,23 @@ export function C19GoalDraftFixture() {
           <p data-c19-preview-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
           <h3 data-c19-preview-title="true">{preview.title}</h3>
           <p data-c19-preview-revision={String(preview.revision)}>Saved revision {preview.revision}</p>
+          <p data-c19-preview-time={preview.time_plan?.summary?.status ?? "UNSET"}
+            data-c19-preview-known={String(preview.time_plan?.summary?.known_minutes ?? 0)}
+            data-c19-preview-unknown={String(preview.time_plan?.summary?.unknown_count ?? 0)}>
+            Known {preview.time_plan?.summary?.known_minutes ?? 0} min
+            · unknown {preview.time_plan?.summary?.unknown_count ?? 0}
+            · {preview.time_plan?.summary?.status ?? "UNSET"}
+          </p>
           <ol data-c19-preview-steps={String(preview.steps.length)}>
             {preview.steps.map((step, index) => (
               <li key={step.step_id}
                 data-c19-preview-step={step.step_id}
-                data-c19-preview-current={index === previewIndex ? "true" : "false"}>
+                data-c19-preview-current={index === previewIndex ? "true" : "false"}
+                data-c19-preview-minutes={step.minutes == null ? "" : String(step.minutes)}
+                data-c19-preview-provenance={step.provenance ?? "UNKNOWN"}>
                 {step.ordinal}. {step.title}
+                {step.minutes != null ? " · " + step.minutes + " min" : " · duration unknown"}
+                · {step.provenance ?? "UNKNOWN"}
               </li>
             ))}
           </ol>

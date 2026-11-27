@@ -23,6 +23,7 @@ import com.projectb.api.json.JsonMini;
 public final class C19LocalReview {
   public static final String ORIGIN = "C19_GOAL_DRAFT";
   public static final String DOMAIN = "c19-local-review-v1";
+  public static final String DOMAIN_V2 = "c19-local-review-v2-time-plan";
   public static final String STATE_NONE = "NONE";
   public static final String STATE_ACCEPTED = "ACCEPTED";
   public static final String STATE_INEFFECTIVE = "INEFFECTIVE";
@@ -33,7 +34,17 @@ public final class C19LocalReview {
   private C19LocalReview() {}
 
   public static String canonical(DraftView draft) {
-    return canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps());
+    return canonical(draft, null);
+  }
+
+  public static String canonical(DraftView draft, C19TimePlan.Plan plan) {
+    if (plan == null)
+      return canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps());
+    return canonicalTimed(draft, plan);
+  }
+
+  public static String digest(DraftView draft, C19TimePlan.Plan plan) {
+    return sha256(canonical(draft, plan));
   }
 
   public static String canonical(UUID draftId, long revision, String title, List<Step> steps) {
@@ -58,6 +69,23 @@ public final class C19LocalReview {
           .append(pin.receiptSha256().toLowerCase(Locale.ROOT));
     }
     return out.toString();
+  }
+
+  private static String canonicalTimed(DraftView draft, C19TimePlan.Plan plan) {
+    String v1 = canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps());
+    StringBuilder timed = new StringBuilder(DOMAIN_V2);
+    timed.append(v1.substring(DOMAIN.length()));
+    timed.append('\n').append("budget_minutes=")
+        .append(plan.budgetMinutes() == null ? "" : plan.budgetMinutes());
+    for (int i = 0; i < draft.steps().size(); i++) {
+      Step step = draft.steps().get(i);
+      C19TimePlan.StepPlan planned = plan.forStep(step.stepId());
+      timed.append('\n').append("step.").append(i).append(".minutes=")
+          .append(planned == null || planned.minutes() == null ? "" : planned.minutes());
+      timed.append('\n').append("step.").append(i).append(".provenance=")
+          .append(planned == null ? C19TimePlan.UNKNOWN : planned.provenance());
+    }
+    return timed.toString();
   }
 
   public static String digest(DraftView draft) {

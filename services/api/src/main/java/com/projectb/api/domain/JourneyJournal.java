@@ -180,12 +180,12 @@ public final class JourneyJournal {
         throw new DomainException(ErrorCode.IDEMPOTENCY_CONFLICT, "review key already bound");
       DraftView current = kernel.readDraft(actor, draftId);
       if (current.revision() != prior.revision()
-          || !prior.digest().equals(C19LocalReview.digest(current)))
+          || !prior.digest().equals(digestOf(current)))
         throw new DomainException(ErrorCode.STALE_REVISION, "review receipt is no longer current");
       return prior;
     }
     DraftView draft = requireC19Draft(actor, draftId, expectedRevision);
-    String digest = C19LocalReview.digest(draft);
+    String digest = digestOf(draft);
     commit(command("c19_local_review", actor, key)
         + ",\"draft_id\":" + JsonMini.quote(draftId.toString())
         + ",\"expected_revision\":" + expectedRevision
@@ -198,12 +198,22 @@ public final class JourneyJournal {
 
   public synchronized String originOf(UUID draftId) { return draftOrigins.get(draftId); }
 
+  public synchronized String phasesOf(UUID draftId) { return draftPhases.get(draftId); }
+
+  public synchronized String c19Digest(DraftView draft) {
+    return digestOf(draft);
+  }
+
+  private String digestOf(DraftView draft) {
+    return C19LocalReview.digest(draft, C19TimePlan.fromPhases(draftPhases.get(draft.draftId())));
+  }
+
   public synchronized C19LocalReview.Receipt currentReview(Actor actor, UUID draftId) {
     DraftView draft = kernel.readDraft(actor, draftId);
     C19LocalReview.Receipt receipt = reviews.get(draftId);
     if (receipt == null) return null;
     if (receipt.revision() != draft.revision()) return null;
-    if (!receipt.digest().equals(C19LocalReview.digest(draft))) return null;
+    if (!receipt.digest().equals(digestOf(draft))) return null;
     return receipt;
   }
 
@@ -274,7 +284,7 @@ public final class JourneyJournal {
     if (!C19LocalReview.ORIGIN.equals(origin) || current.steps().isEmpty()) {
       return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null);
     }
-    String digest = C19LocalReview.digest(current);
+    String digest = digestOf(current);
     String state = reviewState(actor, current.draftId());
     C19LocalReview.Receipt receipt = currentReview(actor, current.draftId());
     if (receipt != null && (receipt.revision() != current.revision() || !receipt.digest().equals(digest))) {
@@ -979,7 +989,7 @@ public final class JourneyJournal {
     String key = JsonMini.text(command.get("key"));
     String storedDigest = JsonMini.text(command.get("digest"));
     DraftView draft = requireC19Draft(actor, draftId, expectedRevision);
-    String digest = C19LocalReview.digest(draft);
+    String digest = digestOf(draft);
     if (!digest.equals(storedDigest))
       throw new IllegalArgumentException("local review digest does not match persisted draft");
     C19LocalReview.Receipt receipt = new C19LocalReview.Receipt(

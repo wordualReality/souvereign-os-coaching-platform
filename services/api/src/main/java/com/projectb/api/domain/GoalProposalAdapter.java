@@ -139,7 +139,15 @@ public final class GoalProposalAdapter {
     data.put("no_live_kdb", true);
     data.put("learning_goal", proposal.learningGoal());
     data.put("candidates", proposal.candidates().stream().map(GoalProposalAdapter::candidateJson).toList());
-    data.put("steps", proposal.steps().stream().map(GoalProposalAdapter::stepJson).toList());
+    C19TimePlan.Plan plan = C19TimePlan.fixturePlan(proposal.steps());
+    List<Map<String, Object>> steps = new ArrayList<>();
+    for (ProposedStep step : proposal.steps()) {
+      Map<String, Object> json = stepJson(step);
+      C19TimePlan.attachStep(json, plan.forStep(step.stepId()));
+      steps.add(json);
+    }
+    data.put("steps", steps);
+    data.put("time_plan", C19TimePlan.view(plan));
     if (proposal.gap() != null) data.put("gap", proposal.gap());
     return data;
   }
@@ -170,6 +178,10 @@ public final class GoalProposalAdapter {
   }
 
   public String phasesJson(List<ProposedStep> steps) {
+    return phasesJson(steps, null);
+  }
+
+  public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan) {
     List<Map<String, Object>> phaseSteps = new ArrayList<>();
     for (ProposedStep step : steps) {
       Map<String, Object> row = new LinkedHashMap<>();
@@ -178,7 +190,11 @@ public final class GoalProposalAdapter {
       row.put("source_ref", sourceRef(step.source()));
       phaseSteps.add(row);
     }
-    return com.projectb.api.json.JsonMini.write(List.of(Map.of("title", "C19 outline", "steps", phaseSteps)));
+    Map<String, Object> phase = new LinkedHashMap<>();
+    phase.put("title", "C19 outline");
+    phase.put("steps", phaseSteps);
+    if (plan != null) phase.put(C19TimePlan.ENVELOPE, C19TimePlan.envelope(plan));
+    return com.projectb.api.json.JsonMini.write(List.of(phase));
   }
 
   private Candidate requireUsable(String candidateId, String version, String hash) {

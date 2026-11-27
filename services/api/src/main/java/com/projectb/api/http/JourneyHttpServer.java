@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import com.projectb.api.domain.C19LocalReview;
+import com.projectb.api.domain.C19TimePlan;
 import com.projectb.api.domain.GoalProposalAdapter;
 import com.projectb.api.domain.GoalProposalAdapter.AdapterFailure;
 import com.projectb.api.domain.GoalProposalAdapter.ProposedStep;
@@ -486,8 +487,9 @@ public final class JourneyHttpServer {
       throw new AdapterFailure("synthetic proposal adapter unavailable");
     List<ProposedStep> edited = adapter.parseEdited(body.get("steps"));
     List<Step> kernelSteps = adapter.kernelSteps(edited);
+    C19TimePlan.Plan plan = C19TimePlan.parse(body.get("time_plan"), edited);
     String title = JsonMini.text(body.get("title"));
-    String phases = adapter.phasesJson(edited);
+    String phases = adapter.phasesJson(edited, plan);
     DraftView view;
     Object draftIdValue = body.get("draft_id");
     if (draftIdValue == null) {
@@ -512,7 +514,8 @@ public final class JourneyHttpServer {
     data.put("test_only", true);
     data.put("no_live_kdb", true);
     data.put("kdb_adapter", "not_connected");
-    data.put("steps", edited.stream().map(adapter::stepJsonMap).toList());
+    data.put("steps", timedSteps(edited, plan, adapter));
+    attachTimePlan(plan, data);
     attachReview(actor, view, data);
     return JsonMini.write(Map.of("data", data));
   }
@@ -587,7 +590,11 @@ public final class JourneyHttpServer {
     data.put("publication_state", "DRAFT");
     data.put("test_only", true);
     data.put("no_live_kdb", true);
+    C19TimePlan.Plan plan = C19TimePlan.fromPhases(journal.phasesOf(view.draftId()));
+    for (Map<String, Object> step : steps)
+      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id"))));
     data.put("steps", steps);
+    attachTimePlan(plan, data);
     if (snapshot.origin() != null) data.put("origin", snapshot.origin());
     if (!C19LocalReview.ORIGIN.equals(snapshot.origin()) || view.steps().isEmpty()) {
       data.put("review_state", C19LocalReview.STATE_NONE);
@@ -620,7 +627,13 @@ public final class JourneyHttpServer {
     data.put("draft_id", preview.draftId().toString());
     data.put("title", preview.title());
     data.put("revision", preview.revision());
+    C19TimePlan.Plan plan = C19TimePlan.fromPhases(journal.phasesOf(preview.draftId()));
+    for (Map<String, Object> step : steps) {
+      C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id")));
+      C19TimePlan.attachStep(step, planned);
+    }
     data.put("steps", steps);
+    attachTimePlan(plan, data);
     data.put("test_only", true);
     data.put("preview_only", true);
     data.put("assignable", false);
@@ -646,9 +659,28 @@ public final class JourneyHttpServer {
     data.put("publication_state", "DRAFT");
     data.put("test_only", true);
     data.put("no_live_kdb", true);
+    C19TimePlan.Plan plan = C19TimePlan.fromPhases(journal.phasesOf(view.draftId()));
+    for (Map<String, Object> step : steps)
+      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id"))));
     data.put("steps", steps);
+    attachTimePlan(plan, data);
     attachReview(actor, view, data);
     return JsonMini.write(Map.of("data", data));
+  }
+
+  private static List<Map<String, Object>> timedSteps(List<ProposedStep> edited, C19TimePlan.Plan plan,
+                                                      GoalProposalAdapter adapter) {
+    List<Map<String, Object>> steps = new ArrayList<>();
+    for (ProposedStep step : edited) {
+      Map<String, Object> json = adapter.stepJsonMap(step);
+      C19TimePlan.attachStep(json, plan == null ? null : plan.forStep(step.stepId()));
+      steps.add(json);
+    }
+    return steps;
+  }
+
+  private static void attachTimePlan(C19TimePlan.Plan plan, Map<String, Object> data) {
+    if (plan != null) data.put("time_plan", C19TimePlan.view(plan));
   }
 
   private void attachReview(Actor actor, DraftView view, Map<String, Object> data) {
@@ -658,14 +690,15 @@ public final class JourneyHttpServer {
       data.put("review_state", C19LocalReview.STATE_NONE);
       return;
     }
-    data.put("digest", C19LocalReview.digest(view));
+    String digest = journal.c19Digest(view);
+    data.put("digest", digest);
     String state = journal.reviewState(actor, view.draftId());
     data.put("review_state", state);
     data.put("review_label", "LOCAL TEST REVIEW, NOT PUBLISHING");
     C19LocalReview.Receipt current = journal.currentReview(actor, view.draftId());
     if (current != null
         && current.revision() == view.revision()
-        && current.digest().equals(C19LocalReview.digest(view))) {
+        && current.digest().equals(digest)) {
       data.put("review_receipt", receiptMap(current));
     }
   }

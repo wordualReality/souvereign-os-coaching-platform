@@ -39,10 +39,14 @@ function sourcedDraft(data: {
   publication_state?: string;
 } | undefined) {
   if (!data) return data;
-  return {
+  const mapped = {
     ...data,
     publication_state: data.publication_state ?? "DRAFT",
-    steps: (data.steps ?? []).map(step => {
+  };
+  if (!Array.isArray(data.steps)) return mapped;
+  return {
+    ...mapped,
+    steps: data.steps.map(step => {
       if (step.source?.candidate_id) return step;
       const ref = step.published_version_ref ?? "";
       const at = ref.lastIndexOf("@");
@@ -85,6 +89,7 @@ export async function POST(request: NextRequest) {
     learning_goal?: string;
     title?: string;
     steps?: unknown;
+    time_plan?: unknown;
     draft_id?: string;
     expected_revision?: number;
     force_adapter_error?: boolean;
@@ -172,6 +177,7 @@ export async function POST(request: NextRequest) {
           learning_goal: input.learning_goal,
           title: input.title,
           steps: input.steps,
+          ...(input.time_plan ? { time_plan: input.time_plan } : {}),
           ...(input.draft_id ? { draft_id: input.draft_id, expected_revision: input.expected_revision } : {}),
         }),
       });
@@ -246,11 +252,16 @@ export async function POST(request: NextRequest) {
           draft_id: data.draft_id,
           title: data.title,
           revision: data.revision,
-          steps: data.steps.map((step: { step_id?: string; title?: string; ordinal?: number }) => ({
+          steps: data.steps.map((step: {
+            step_id?: string; title?: string; ordinal?: number; minutes?: number; provenance?: string;
+          }) => ({
             step_id: step.step_id,
             title: step.title,
             ordinal: step.ordinal,
+            ...(step.minutes != null ? { minutes: step.minutes } : {}),
+            ...(step.provenance ? { provenance: step.provenance } : {}),
           })),
+          ...(data.time_plan ? { time_plan: data.time_plan } : {}),
           test_only: true,
           preview_only: true,
           assignable: false,
