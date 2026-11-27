@@ -111,27 +111,37 @@ function snapshot(title: string, steps: Step[], budget: string) {
       hash: step.source.content_hash,
       minutes: step.minutes ?? null,
       provenance: step.provenance ?? "UNKNOWN",
-      material_title: step.material_title ?? "",
-      material_url: step.material_url ?? "",
+      material_title: step.material_title === undefined ? null : step.material_title,
+      material_url: step.material_url === undefined ? null : step.material_url,
     })),
   });
+}
+
+function materialEditorOpen(step: Step) {
+  return step.material_title !== undefined || step.material_url !== undefined;
+}
+
+function materialComplete(step: Step) {
+  return Boolean((step.material_title ?? "").trim() && (step.material_url ?? "").trim());
+}
+
+function materialIncomplete(steps: Step[]) {
+  return steps.filter(step => materialEditorOpen(step) && !materialComplete(step));
 }
 
 function materialRefsPayload(steps: Step[]) {
   return {
     schema: "c19-material-refs-v1",
-    steps: steps
-      .filter(step => step.material_title && step.material_url)
-      .map(step => ({
-        step_id: step.step_id,
-        title: step.material_title,
-        url: step.material_url,
-      })),
+    steps: steps.filter(materialComplete).map(step => ({
+      step_id: step.step_id,
+      title: (step.material_title ?? "").trim(),
+      url: (step.material_url ?? "").trim(),
+    })),
   };
 }
 
 function hasMaterial(steps: Step[]) {
-  return steps.some(step => Boolean(step.material_title && step.material_url));
+  return steps.some(materialComplete);
 }
 
 function timePlanPayload(steps: Step[], budget: string) {
@@ -253,6 +263,7 @@ export function C19GoalDraftFixture() {
   const addAbort = useRef<AbortController | null>(null);
   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
   const dirty = snapshot(title, steps, budget) !== persisted;
+  const incompleteMaterial = materialIncomplete(steps);
   const summary = liveSummary(steps, budget);
   const previewSummary = preview ? previewTiming(preview) : null;
   const reuseInFlight = reuseSubmitted;
@@ -325,6 +336,14 @@ export function C19GoalDraftFixture() {
       return;
     }
     if (action === "review" && addOpen) return;
+    if (action === "save") {
+      const incomplete = materialIncomplete(steps);
+      if (incomplete.length > 0) {
+        setStatus("HTTP 422 INCOMPLETE_MATERIAL");
+        setNotice("Enter a title and HTTPS URL for each opened private material reference, or cancel or remove it. The persisted draft was not changed.");
+        return;
+      }
+    }
     setPending(true);
     setStatus(null);
     setNotice(null);
@@ -386,11 +405,15 @@ export function C19GoalDraftFixture() {
       } else {
         setNotice(payload.error?.retryable
           ? "Proposal adapter is temporarily unavailable. The saved draft was not changed."
-          : "This outline is not available.");
+          : action === "save"
+            ? "Private material was not saved. The persisted draft was not changed."
+            : "This outline is not available.");
       }
     } catch {
       setStatus("HTTP 0 FETCH_REJECTED");
-      setNotice("Proposal adapter is temporarily unavailable. The saved draft was not changed.");
+      setNotice(action === "save"
+        ? "Private material was not saved. The persisted draft was not changed."
+        : "Proposal adapter is temporarily unavailable. The saved draft was not changed.");
     } finally {
       setPending(false);
     }
@@ -924,11 +947,13 @@ export function C19GoalDraftFixture() {
             />
             <span data-c19-provenance={step.provenance ?? "UNKNOWN"}>{step.provenance ?? "UNKNOWN"}</span>
             <p data-c19-material={step.step_id}
-              data-c19-material-present={step.material_url ? "true" : "false"}
+              data-c19-material-present={materialEditorOpen(step)
+                ? (materialComplete(step) ? "true" : "incomplete")
+                : "false"}
               data-c19-material-label="PRIVATE COACH MATERIAL">
               PRIVATE COACH MATERIAL / SYNTHETIC TEST ONLY / NOT A KDB SOURCE
             </p>
-            {step.material_url !== undefined || step.material_title !== undefined ? (
+            {materialEditorOpen(step) ? (
               <>
                 <input
                   data-c19-material-title={step.step_id}
@@ -955,6 +980,11 @@ export function C19GoalDraftFixture() {
                   }}
                 />
                 <span data-c19-material-host={step.step_id}>{step.material_host ?? ""}</span>
+                {incompleteMaterial.some(row => row.step_id === step.step_id) ? (
+                  <span data-c19-material-error={step.step_id}>
+                    Enter a title and HTTPS URL, or cancel or remove this reference.
+                  </span>
+                ) : null}
                 <button type="button" data-c19-material-remove={step.step_id} disabled={editorLocked} onClick={() => {
                   setSaveKey(null);
                   setSteps(current => current.map((row, rowIndex) =>
