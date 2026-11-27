@@ -100,6 +100,43 @@ public final class C19TimePlan {
     return new Plan(budget, ordered);
   }
 
+  public static boolean containsEnvelope(String phasesJson) {
+    if (phasesJson == null || phasesJson.isBlank()) return false;
+    try { return findEnvelope(JsonMini.parse(phasesJson)); }
+    catch (IllegalArgumentException ex) { return false; }
+  }
+
+  private static boolean findEnvelope(Object value) {
+    if (value instanceof Map<?, ?> map) {
+      if (map.containsKey(ENVELOPE)) return true;
+      for (Object nested : map.values()) {
+        if (findEnvelope(nested)) return true;
+      }
+    } else if (value instanceof List<?> list) {
+      for (Object nested : list) {
+        if (findEnvelope(nested)) return true;
+      }
+    }
+    return false;
+  }
+
+  public static Object envelopeOf(String phasesJson) {
+    if (phasesJson == null || phasesJson.isBlank()) return null;
+    Object parsed;
+    try { parsed = JsonMini.parse(phasesJson); }
+    catch (IllegalArgumentException ex) { return null; }
+    if (!(parsed instanceof List<?> list) || list.isEmpty()) return null;
+    Object first = list.get(0);
+    if (!(first instanceof Map<?, ?> phase)) return null;
+    return phase.get(ENVELOPE);
+  }
+
+  public static Plan parseForSteps(String phasesJson, List<ProposedStep> steps) {
+    Object envelope = envelopeOf(phasesJson);
+    if (envelope == null) return null;
+    return parse(envelope, steps);
+  }
+
   public static Plan fromPhases(String phasesJson) {
     if (phasesJson == null || phasesJson.isBlank()) return null;
     Object parsed = JsonMini.parse(phasesJson);

@@ -151,8 +151,7 @@ public final class JourneyHttpServer {
     }
     if (path.length == 8 && "journeys".equals(path[5]) && "drafts".equals(path[6]) && "GET".equals(method)) {
       requireCoach(actor);
-      DraftView view = journal.readDraft(actor, UUID.fromString(path[7]));
-      send(exchange, 200, draftDetailJson(actor, view));
+      send(exchange, 200, ownedDraftJson(journal.readOwnedSnapshot(actor, UUID.fromString(path[7]))));
       return;
     }
     if (path.length == 9 && "journeys".equals(path[5]) && "drafts".equals(path[6])
@@ -503,21 +502,7 @@ public final class JourneyHttpServer {
       view = journal.updateDraft(actor, UUID.fromString(JsonMini.text(draftIdValue)),
           JsonMini.integer(body.get("expected_revision")), title, kernelSteps, phases, C19LocalReview.ORIGIN);
     }
-    Map<String, Object> data = new LinkedHashMap<>();
-    data.put("draft_id", view.draftId().toString());
-    data.put("title", view.title());
-    data.put("status", view.status());
-    data.put("revision", view.revision());
-    data.put("profile", GoalProposalAdapter.PROFILE);
-    data.put("proposal_kind", GoalProposalAdapter.PROPOSAL_KIND);
-    data.put("publication_state", "DRAFT");
-    data.put("test_only", true);
-    data.put("no_live_kdb", true);
-    data.put("kdb_adapter", "not_connected");
-    data.put("steps", timedSteps(edited, plan, adapter));
-    attachTimePlan(plan, data);
-    attachReview(actor, view, data);
-    return JsonMini.write(Map.of("data", data));
+    return ownedDraftJson(journal.readOwnedSnapshot(actor, view.draftId()));
   }
 
   private String localReview(Actor actor, UUID pathDraftId, Map<String, Object> body, String key)
@@ -533,20 +518,11 @@ public final class JourneyHttpServer {
     UUID draftId = UUID.fromString(JsonMini.text(body.get("draft_id")));
     if (!pathDraftId.equals(draftId))
       throw new DomainException(ErrorCode.INVALID, "draft id mismatch");
-    journal.localReview(actor, draftId, JsonMini.integer(body.get("expected_revision")), key);
-    DraftView view = journal.readDraft(actor, draftId);
-    if (journal.currentReview(actor, draftId) == null)
+    JourneyJournal.C19OwnedSnapshot snapshot = journal.localReviewSnapshot(
+        actor, draftId, JsonMini.integer(body.get("expected_revision")), key);
+    if (snapshot.receipt() == null)
       throw new DomainException(ErrorCode.STALE_REVISION, "review receipt is no longer current");
-    Map<String, Object> data = new LinkedHashMap<>();
-    data.put("draft_id", view.draftId().toString());
-    data.put("title", view.title());
-    data.put("status", view.status());
-    data.put("revision", view.revision());
-    data.put("publication_state", "DRAFT");
-    data.put("test_only", true);
-    data.put("no_live_kdb", true);
-    attachReview(actor, view, data);
-    return JsonMini.write(Map.of("data", data));
+    return ownedDraftJson(snapshot);
   }
 
   @SuppressWarnings("unchecked")
@@ -590,7 +566,7 @@ public final class JourneyHttpServer {
     data.put("publication_state", "DRAFT");
     data.put("test_only", true);
     data.put("no_live_kdb", true);
-    C19TimePlan.Plan plan = C19TimePlan.fromPhases(journal.phasesOf(view.draftId()));
+    C19TimePlan.Plan plan = snapshot.plan();
     for (Map<String, Object> step : steps)
       C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id"))));
     data.put("steps", steps);
@@ -627,7 +603,7 @@ public final class JourneyHttpServer {
     data.put("draft_id", preview.draftId().toString());
     data.put("title", preview.title());
     data.put("revision", preview.revision());
-    C19TimePlan.Plan plan = C19TimePlan.fromPhases(journal.phasesOf(preview.draftId()));
+    C19TimePlan.Plan plan = preview.plan();
     for (Map<String, Object> step : steps) {
       C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id")));
       C19TimePlan.attachStep(step, planned);
@@ -644,63 +620,8 @@ public final class JourneyHttpServer {
     return JsonMini.write(Map.of("data", data));
   }
 
-  private String draftDetailJson(Actor actor, DraftView view) {
-    GoalProposalAdapter adapter = new GoalProposalAdapter();
-    List<Map<String, Object>> steps = new ArrayList<>();
-    for (Step step : view.steps()) steps.add(adapter.sourcedKernelStep(step));
-    Map<String, Object> data = new LinkedHashMap<>();
-    data.put("draft_id", view.draftId().toString());
-    data.put("title", view.title());
-    data.put("status", view.status());
-    data.put("revision", view.revision());
-    data.put("kdb_adapter", "not_connected");
-    data.put("profile", LOOPBACK_PROFILE);
-    data.put("proposal_kind", GoalProposalAdapter.PROPOSAL_KIND);
-    data.put("publication_state", "DRAFT");
-    data.put("test_only", true);
-    data.put("no_live_kdb", true);
-    C19TimePlan.Plan plan = C19TimePlan.fromPhases(journal.phasesOf(view.draftId()));
-    for (Map<String, Object> step : steps)
-      C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(JsonMini.text(step.get("step_id"))));
-    data.put("steps", steps);
-    attachTimePlan(plan, data);
-    attachReview(actor, view, data);
-    return JsonMini.write(Map.of("data", data));
-  }
-
-  private static List<Map<String, Object>> timedSteps(List<ProposedStep> edited, C19TimePlan.Plan plan,
-                                                      GoalProposalAdapter adapter) {
-    List<Map<String, Object>> steps = new ArrayList<>();
-    for (ProposedStep step : edited) {
-      Map<String, Object> json = adapter.stepJsonMap(step);
-      C19TimePlan.attachStep(json, plan == null ? null : plan.forStep(step.stepId()));
-      steps.add(json);
-    }
-    return steps;
-  }
-
   private static void attachTimePlan(C19TimePlan.Plan plan, Map<String, Object> data) {
     if (plan != null) data.put("time_plan", C19TimePlan.view(plan));
-  }
-
-  private void attachReview(Actor actor, DraftView view, Map<String, Object> data) {
-    String origin = journal.originOf(view.draftId());
-    if (origin != null) data.put("origin", origin);
-    if (!C19LocalReview.ORIGIN.equals(origin) || view.steps().isEmpty()) {
-      data.put("review_state", C19LocalReview.STATE_NONE);
-      return;
-    }
-    String digest = journal.c19Digest(view);
-    data.put("digest", digest);
-    String state = journal.reviewState(actor, view.draftId());
-    data.put("review_state", state);
-    data.put("review_label", "LOCAL TEST REVIEW, NOT PUBLISHING");
-    C19LocalReview.Receipt current = journal.currentReview(actor, view.draftId());
-    if (current != null
-        && current.revision() == view.revision()
-        && current.digest().equals(digest)) {
-      data.put("review_receipt", receiptMap(current));
-    }
   }
 
   private static Map<String, Object> receiptMap(C19LocalReview.Receipt receipt) {

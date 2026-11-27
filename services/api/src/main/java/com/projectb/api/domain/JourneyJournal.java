@@ -82,11 +82,12 @@ public final class JourneyJournal {
                              String reviewState, boolean testOnly) {}
   public record DraftPage(List<DraftSummary> items, String nextCursor, boolean testOnly) {}
   public record ClientPreviewStep(String stepId, String title, long ordinal) {}
-  public record ClientPreview(UUID draftId, String title, long revision, List<ClientPreviewStep> steps) {
+  public record ClientPreview(UUID draftId, String title, long revision, List<ClientPreviewStep> steps,
+                              C19TimePlan.Plan plan) {
     public ClientPreview { steps = List.copyOf(steps); }
   }
   public record C19OwnedSnapshot(DraftView view, String origin, String reviewState, String digest,
-                                 C19LocalReview.Receipt receipt) {}
+                                 C19LocalReview.Receipt receipt, C19TimePlan.Plan plan) {}
 
   private final Map<UUID, MediaLink> mediaLinks = new LinkedHashMap<>();
   private final Map<MessageScope, UUID> activeMedia = new LinkedHashMap<>();
@@ -160,6 +161,7 @@ public final class JourneyJournal {
                                             String origin) throws IOException {
     requireC19Owner(actor, draftId);
     kernel.validateUpdateDraft(actor, actor.tenantId(), draftId, expectedRevision, title, steps);
+    guardTimedC19Mutation(draftId, steps, phasesJson, origin);
     commit(command("update", actor, null)
         + ",\"draft_id\":" + JsonMini.quote(draftId.toString())
         + ",\"expected_revision\":" + expectedRevision
@@ -194,6 +196,17 @@ public final class JourneyJournal {
     C19LocalReview.Receipt stored = reviewRetries.get(retry);
     if (stored == null) throw new IOException("committed local review was not visible");
     return stored;
+  }
+
+  public synchronized C19OwnedSnapshot localReviewSnapshot(Actor actor, UUID draftId, long expectedRevision,
+                                                           String key) throws IOException {
+    localReview(actor, draftId, expectedRevision, key);
+    return ownedSnapshot(actor, kernel.readDraft(actor, draftId));
+  }
+
+  public synchronized C19OwnedSnapshot readOwnedSnapshot(Actor actor, UUID draftId) {
+    requireC19Owner(actor, draftId);
+    return ownedSnapshot(actor, kernel.readDraft(actor, draftId));
   }
 
   public synchronized String originOf(UUID draftId) { return draftOrigins.get(draftId); }
@@ -281,8 +294,9 @@ public final class JourneyJournal {
     requireC19Owner(actor, view.draftId());
     DraftView current = kernel.readDraft(actor, view.draftId());
     String origin = draftOrigins.get(current.draftId());
+    C19TimePlan.Plan plan = C19TimePlan.fromPhases(draftPhases.get(current.draftId()));
     if (!C19LocalReview.ORIGIN.equals(origin) || current.steps().isEmpty()) {
-      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null);
+      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null, plan);
     }
     String digest = digestOf(current);
     String state = reviewState(actor, current.draftId());
@@ -290,7 +304,7 @@ public final class JourneyJournal {
     if (receipt != null && (receipt.revision() != current.revision() || !receipt.digest().equals(digest))) {
       receipt = null;
     }
-    return new C19OwnedSnapshot(current, origin, state, digest, receipt);
+    return new C19OwnedSnapshot(current, origin, state, digest, receipt, plan);
   }
 
   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
@@ -315,7 +329,8 @@ public final class JourneyJournal {
       adapter.requireCurrentPin(step.canonicalPin());
       steps.add(new ClientPreviewStep(step.stepId(), step.title(), ordinal++));
     }
-    return new ClientPreview(draft.draftId(), draft.title(), draft.revision(), steps);
+    return new ClientPreview(draft.draftId(), draft.title(), draft.revision(), steps,
+        C19TimePlan.fromPhases(draftPhases.get(draftId)));
   }
 
   public synchronized DraftPage listC19Drafts(Actor actor, String query, String reviewFilter,
@@ -967,6 +982,24 @@ public final class JourneyJournal {
         c19PinHistory.add(draftId);
         return;
       }
+    }
+  }
+
+  private void guardTimedC19Mutation(UUID draftId, List<Step> steps, String phasesJson, String origin) {
+    C19TimePlan.Plan existing = C19TimePlan.fromPhases(draftPhases.get(draftId));
+    boolean generic = origin == null || origin.isBlank();
+    boolean envelopePresent = C19TimePlan.containsEnvelope(phasesJson);
+    if (generic) {
+      if (existing != null)
+        throw new DomainException(ErrorCode.INVALID, "timed C19 requires typed save");
+      if (envelopePresent)
+        throw new DomainException(ErrorCode.INVALID, "C19 time plan is not accepted on generic PATCH");
+      return;
+    }
+    if (existing != null && !envelopePresent)
+      throw new DomainException(ErrorCode.INVALID, "timed C19 cannot drop time plan");
+    if (envelopePresent) {
+      C19TimePlan.parseForSteps(phasesJson, new GoalProposalAdapter().proposedFromKernel(steps));
     }
   }
 

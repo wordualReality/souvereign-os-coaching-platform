@@ -136,7 +136,51 @@ function liveSummary(steps: Step[], budget: string) {
     else if (known === budgetMinutes) status = "EXACT";
     else status = "REMAINING";
   }
-  return { known, unknown, complete, exceeds, status, budgetMinutes };
+  const remaining = complete && status === "REMAINING" && budgetMinutes != null
+    ? budgetMinutes - known : null;
+  const overrun = complete && status === "EXCEEDS" && budgetMinutes != null
+    ? known - budgetMinutes : null;
+  const atLeastOverrun = !complete && status === "EXCEEDS" && budgetMinutes != null
+    ? known - budgetMinutes : null;
+  return { known, unknown, complete, exceeds, status, budgetMinutes, remaining, overrun, atLeastOverrun };
+}
+
+function previewTiming(preview: Preview) {
+  const summary = preview.time_plan?.summary;
+  if (!preview.time_plan) {
+    return {
+      known: 0,
+      unknown: preview.steps.length,
+      status: "UNSET",
+      remaining: null as number | null,
+      overrun: null as number | null,
+      atLeastOverrun: null as number | null,
+    };
+  }
+  const known = summary?.known_minutes ?? 0;
+  const unknown = summary?.unknown_count ?? 0;
+  const status = summary?.status ?? "UNSET";
+  const complete = summary?.complete === true;
+  return {
+    known,
+    unknown,
+    status,
+    remaining: complete && status === "REMAINING" ? (summary?.remaining_minutes ?? null) : null,
+    overrun: complete && status === "EXCEEDS" ? (summary?.overrun_minutes ?? null) : null,
+    atLeastOverrun: !complete && status === "EXCEEDS" ? (summary?.overrun_minutes ?? null) : null,
+  };
+}
+
+function timeOutcomeText(timing: {
+  remaining: number | null;
+  overrun: number | null;
+  atLeastOverrun: number | null;
+}) {
+  const parts: string[] = [];
+  if (timing.remaining != null) parts.push("remaining " + timing.remaining + " min");
+  if (timing.overrun != null) parts.push("overrun " + timing.overrun + " min");
+  if (timing.atLeastOverrun != null) parts.push("at least overrun " + timing.atLeastOverrun + " min");
+  return parts.length ? " · " + parts.join(" · ") : "";
 }
 
 export function C19GoalDraftFixture() {
@@ -174,6 +218,7 @@ export function C19GoalDraftFixture() {
   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
   const dirty = snapshot(title, steps, budget) !== persisted;
   const summary = liveSummary(steps, budget);
+  const previewSummary = preview ? previewTiming(preview) : null;
   const reuseInFlight = reuseSubmitted;
   const editorLocked = pending || reuseSubmitted;
 
@@ -754,9 +799,13 @@ export function C19GoalDraftFixture() {
         data-c19-time-known={String(summary.known)}
         data-c19-time-unknown={String(summary.unknown)}
         data-c19-time-complete={summary.complete ? "true" : "false"}
-        data-c19-time-exceeds={summary.exceeds ? "true" : "false"}>
+        data-c19-time-exceeds={summary.exceeds ? "true" : "false"}
+        data-c19-time-remaining={summary.remaining == null ? "" : String(summary.remaining)}
+        data-c19-time-overrun={summary.overrun == null ? "" : String(summary.overrun)}
+        data-c19-time-overrun-at-least={summary.atLeastOverrun == null ? "" : String(summary.atLeastOverrun)}>
         Known {summary.known} min · unknown {summary.unknown} · {summary.status}
         {summary.budgetMinutes != null ? " · budget " + summary.budgetMinutes : ""}
+        {timeOutcomeText(summary)}
       </p>
       <p>
         <button type="button" disabled={editorLocked} onClick={() => run("propose")}>Propose sourced outline</button>
@@ -927,12 +976,16 @@ export function C19GoalDraftFixture() {
           <p data-c19-preview-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
           <h3 data-c19-preview-title="true">{preview.title}</h3>
           <p data-c19-preview-revision={String(preview.revision)}>Saved revision {preview.revision}</p>
-          <p data-c19-preview-time={preview.time_plan?.summary?.status ?? "UNSET"}
-            data-c19-preview-known={String(preview.time_plan?.summary?.known_minutes ?? 0)}
-            data-c19-preview-unknown={String(preview.time_plan?.summary?.unknown_count ?? 0)}>
-            Known {preview.time_plan?.summary?.known_minutes ?? 0} min
-            · unknown {preview.time_plan?.summary?.unknown_count ?? 0}
-            · {preview.time_plan?.summary?.status ?? "UNSET"}
+          <p data-c19-preview-time={previewSummary?.status ?? "UNSET"}
+            data-c19-preview-known={String(previewSummary?.known ?? 0)}
+            data-c19-preview-unknown={String(previewSummary?.unknown ?? 0)}
+            data-c19-preview-remaining={previewSummary?.remaining == null ? "" : String(previewSummary.remaining)}
+            data-c19-preview-overrun={previewSummary?.overrun == null ? "" : String(previewSummary.overrun)}
+            data-c19-preview-overrun-at-least={previewSummary?.atLeastOverrun == null ? "" : String(previewSummary.atLeastOverrun)}>
+            Known {previewSummary?.known ?? 0} min
+            · unknown {previewSummary?.unknown ?? 0}
+            · {previewSummary?.status ?? "UNSET"}
+            {previewSummary ? timeOutcomeText(previewSummary) : ""}
           </p>
           <ol data-c19-preview-steps={String(preview.steps.length)}>
             {preview.steps.map((step, index) => (

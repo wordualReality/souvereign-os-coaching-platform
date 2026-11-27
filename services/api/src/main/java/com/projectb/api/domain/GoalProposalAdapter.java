@@ -105,6 +105,16 @@ public final class GoalProposalAdapter {
     return List.copyOf(kernel);
   }
 
+  public List<ProposedStep> proposedFromKernel(List<Step> steps) {
+    List<ProposedStep> proposed = new ArrayList<>();
+    int ordinal = 1;
+    for (Step step : steps) {
+      Candidate candidate = requireCurrentPin(step.canonicalPin());
+      proposed.add(new ProposedStep(step.stepId(), step.title(), ordinal++, candidate));
+    }
+    return List.copyOf(proposed);
+  }
+
   public List<ProposedStep> parseEdited(Object rawSteps) {
     if (!(rawSteps instanceof List<?> list) || list.isEmpty())
       throw new DomainException(ErrorCode.INVALID, "edited steps required");
