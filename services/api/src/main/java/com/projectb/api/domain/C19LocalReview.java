@@ -25,6 +25,7 @@ public final class C19LocalReview {
   public static final String DOMAIN = "c19-local-review-v1";
   public static final String DOMAIN_V2 = "c19-local-review-v2-time-plan";
   public static final String DOMAIN_V3 = "c19-local-review-v3-material-refs";
+  public static final String DOMAIN_V4 = "c19-local-review-v4-goal-context";
   public static final String STATE_NONE = "NONE";
   public static final String STATE_ACCEPTED = "ACCEPTED";
   public static final String STATE_INEFFECTIVE = "INEFFECTIVE";
@@ -43,6 +44,12 @@ public final class C19LocalReview {
   }
 
   public static String canonical(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+    return canonical(draft, plan, material, null);
+  }
+
+  public static String canonical(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material,
+                                 C19GoalContext.Context context) {
+    if (context != null) return canonicalGoal(draft, plan, material, context);
     if (material != null && material.hasReferences())
       return canonicalMaterial(draft, plan, material);
     if (plan == null)
@@ -51,11 +58,16 @@ public final class C19LocalReview {
   }
 
   public static String digest(DraftView draft, C19TimePlan.Plan plan) {
-    return digest(draft, plan, null);
+    return digest(draft, plan, null, null);
   }
 
   public static String digest(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
-    return sha256(canonical(draft, plan, material));
+    return digest(draft, plan, material, null);
+  }
+
+  public static String digest(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material,
+                              C19GoalContext.Context context) {
+    return sha256(canonical(draft, plan, material, context));
   }
 
   public static String canonical(UUID draftId, long revision, String title, List<Step> steps) {
@@ -112,6 +124,29 @@ public final class C19LocalReview {
       out.append('\n').append("step.").append(i).append(".material_title=").append(JsonMini.quote(ref.title()));
       out.append('\n').append("step.").append(i).append(".material_url=").append(JsonMini.quote(ref.url()));
     }
+    return out.toString();
+  }
+
+  private static String canonicalGoal(DraftView draft, C19TimePlan.Plan plan, C19MaterialRefs.Refs material,
+                                      C19GoalContext.Context context) {
+    String base;
+    String domain;
+    if (material != null && material.hasReferences()) {
+      base = canonicalMaterial(draft, plan, material);
+      domain = DOMAIN_V3;
+    } else if (plan != null) {
+      base = canonicalTimed(draft, plan);
+      domain = DOMAIN_V2;
+    } else {
+      base = canonical(draft.draftId(), draft.revision(), draft.title(), draft.steps());
+      domain = DOMAIN;
+    }
+    StringBuilder out = new StringBuilder(DOMAIN_V4);
+    out.append(base.substring(domain.length()));
+    out.append('\n').append("learning_goal=").append(JsonMini.quote(context.learningGoal()));
+    out.append('\n').append("selected=").append(String.join(",", context.selectedIds()));
+    out.append('\n').append("fixture_template=").append(context.fixtureTemplate());
+    out.append('\n').append("classification=").append(context.classification());
     return out.toString();
   }
 

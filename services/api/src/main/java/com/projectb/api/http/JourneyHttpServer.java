@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import com.projectb.api.domain.C19GoalContext;
 import com.projectb.api.domain.C19LocalReview;
 import com.projectb.api.domain.C19MaterialRefs;
 import com.projectb.api.domain.C19TimePlan;
@@ -489,8 +490,9 @@ public final class JourneyHttpServer {
     List<Step> kernelSteps = adapter.kernelSteps(edited);
     C19TimePlan.Plan plan = C19TimePlan.parse(body.get("time_plan"), edited);
     C19MaterialRefs.Refs material = C19MaterialRefs.parse(body.get("material_refs"), edited);
+    C19GoalContext.Context context = C19GoalContext.parse(body.get("goal_context"), edited);
     String title = JsonMini.text(body.get("title"));
-    String phases = adapter.phasesJson(edited, plan, material);
+    String phases = adapter.phasesJson(edited, plan, material, context);
     DraftView view;
     Object draftIdValue = body.get("draft_id");
     if (draftIdValue == null) {
@@ -570,6 +572,7 @@ public final class JourneyHttpServer {
     data.put("no_live_kdb", true);
     C19TimePlan.Plan plan = snapshot.plan();
     C19MaterialRefs.Refs material = snapshot.material();
+    C19GoalContext.Context context = snapshot.context();
     for (Map<String, Object> step : steps) {
       String stepId = JsonMini.text(step.get("step_id"));
       C19TimePlan.attachStep(step, plan == null ? null : plan.forStep(stepId));
@@ -578,6 +581,7 @@ public final class JourneyHttpServer {
     data.put("steps", steps);
     attachTimePlan(plan, data);
     attachMaterial(material, data, false);
+    attachGoalContext(context, data, false);
     if (snapshot.origin() != null) data.put("origin", snapshot.origin());
     if (!C19LocalReview.ORIGIN.equals(snapshot.origin()) || view.steps().isEmpty()) {
       data.put("review_state", C19LocalReview.STATE_NONE);
@@ -612,6 +616,7 @@ public final class JourneyHttpServer {
     data.put("revision", preview.revision());
     C19TimePlan.Plan plan = preview.plan();
     C19MaterialRefs.Refs material = preview.material();
+    C19GoalContext.Context context = preview.context();
     for (Map<String, Object> step : steps) {
       String stepId = JsonMini.text(step.get("step_id"));
       C19TimePlan.StepPlan planned = plan == null ? null : plan.forStep(stepId);
@@ -621,6 +626,7 @@ public final class JourneyHttpServer {
     data.put("steps", steps);
     attachTimePlan(plan, data);
     attachMaterial(material, data, true);
+    attachGoalContext(context, data, true);
     data.put("test_only", true);
     data.put("preview_only", true);
     data.put("assignable", false);
@@ -638,6 +644,14 @@ public final class JourneyHttpServer {
   private static void attachMaterial(C19MaterialRefs.Refs refs, Map<String, Object> data, boolean preview) {
     if (refs == null || !refs.hasReferences()) return;
     data.put("material_refs", preview ? C19MaterialRefs.previewView(refs) : C19MaterialRefs.view(refs));
+  }
+
+  private static void attachGoalContext(C19GoalContext.Context context, Map<String, Object> data, boolean preview) {
+    if (context == null) return;
+    data.put("learning_goal", context.learningGoal());
+    data.put("goal_context", preview ? C19GoalContext.previewView(context) : C19GoalContext.view(context));
+    data.put("coverage_label", C19GoalContext.GAP);
+    data.put("coverage_state", context.classification());
   }
 
   private static Map<String, Object> receiptMap(C19LocalReview.Receipt receipt) {

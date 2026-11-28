@@ -50,6 +50,15 @@ type Draft = {
   learning_goal?: string;
   time_plan?: { budget_minutes?: number; summary?: TimeSummary };
   material_refs?: { steps?: Array<{ step_id?: string; title?: string; url?: string }> };
+  goal_context?: {
+    learning_goal?: string;
+    selected_candidate_ids?: string[];
+    fixture_template?: string;
+    classification?: string;
+    coverage_label?: string;
+  };
+  coverage_label?: string;
+  coverage_state?: string;
 };
 type DraftRow = {
   draft_id: string;
@@ -87,22 +96,47 @@ type Preview = {
   steps: PreviewStep[];
   time_plan?: { summary?: TimeSummary; budget_minutes?: number };
   material_refs?: unknown;
+  learning_goal?: string;
+  coverage_label?: string;
+  coverage_state?: string;
   test_only: boolean;
   preview_only: boolean;
   assignable: boolean;
   published: boolean;
 };
 
+const CALM_ID = "c19.synthetic.course.calm-foundation";
 const FOCUS_ID = "c19.synthetic.course.focus-reset";
+const GOAL_GAP = "COACH INTENT / UNASSESSED SEMANTIC COVERAGE / SYNTHETIC FIXTURE ONLY / GOAL COVERAGE NOT ESTABLISHED";
 
 function fixtureMinutes(candidateId: string) {
   return candidateId === FOCUS_ID ? 10 : 5;
 }
 
-function snapshot(title: string, steps: Step[], budget: string) {
+function selectedIds(calm: boolean, focus: boolean) {
+  const ids: string[] = [];
+  if (calm) ids.push(CALM_ID);
+  if (focus) ids.push(FOCUS_ID);
+  return ids;
+}
+
+function goalContextPayload(goal: string, calm: boolean, focus: boolean) {
+  const text = goal.trim();
+  const ids = selectedIds(calm, focus);
+  if (!text || ids.length === 0) return null;
+  return {
+    schema: "c19-goal-context-v1",
+    learning_goal: text,
+    selected_candidate_ids: ids,
+  };
+}
+
+function snapshot(title: string, steps: Step[], budget: string, goal = "", selected: string[] = []) {
   return JSON.stringify({
     title,
     budget,
+    goal,
+    selected,
     steps: steps.map(step => ({
       id: step.step_id,
       title: step.title,
@@ -241,7 +275,12 @@ export function C19GoalDraftFixture() {
   const [notice, setNotice] = useState<string | null>(null);
   const [saveKey, setSaveKey] = useState<string | null>(null);
   const [reviewKey, setReviewKey] = useState<string | null>(null);
-  const [persisted, setPersisted] = useState<string>(snapshot("Calm practice draft", [], ""));
+  const [selectedCalm, setSelectedCalm] = useState(true);
+  const [selectedFocus, setSelectedFocus] = useState(true);
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const [pendingAddSource, setPendingAddSource] = useState<string | null>(null);
+  const [persisted, setPersisted] = useState<string>(
+    snapshot("Calm practice draft", [], "", "Build a calm two-source practice", [CALM_ID, FOCUS_ID]));
   const [rows, setRows] = useState<DraftRow[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
@@ -262,7 +301,11 @@ export function C19GoalDraftFixture() {
   const addGeneration = useRef(0);
   const addAbort = useRef<AbortController | null>(null);
   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
-  const dirty = snapshot(title, steps, budget) !== persisted;
+  const availableIds = selectedIds(selectedCalm, selectedFocus);
+  const dirty = snapshot(title, steps, budget, goal, availableIds) !== persisted;
+  const coverageState = draft?.goal_context
+    ? (draft.coverage_state ?? "UNASSESSED_SYNTHETIC_FIXTURE")
+    : (goal.trim() && availableIds.length ? "UNASSESSED_SYNTHETIC_FIXTURE" : "UNSET");
   const incompleteMaterial = materialIncomplete(steps);
   const summary = liveSummary(steps, budget);
   const previewSummary = preview ? previewTiming(preview) : null;
@@ -336,11 +379,30 @@ export function C19GoalDraftFixture() {
       return;
     }
     if (action === "review" && addOpen) return;
+    if (action === "propose") {
+      if (!goal.trim()) {
+        setReplaceOpen(false);
+        setStatus("HTTP 422 INVALID_GOAL");
+        setNotice("Enter a learning goal. The persisted draft was not changed.");
+        return;
+      }
+      if (availableIds.length === 0) {
+        setReplaceOpen(false);
+        setStatus("HTTP 422 NO_SELECTED_SOURCE");
+        setNotice("Choose at least one admitted synthetic source. The persisted draft was not changed.");
+        return;
+      }
+    }
     if (action === "save") {
       const incomplete = materialIncomplete(steps);
       if (incomplete.length > 0) {
         setStatus("HTTP 422 INCOMPLETE_MATERIAL");
         setNotice("Enter a title and HTTPS URL for each opened private material reference, or cancel or remove it. The persisted draft was not changed.");
+        return;
+      }
+      if (draft?.goal_context && !goalContextPayload(goal, selectedCalm, selectedFocus)) {
+        setStatus("HTTP 422 INVALID_GOAL");
+        setNotice("Keep the stored learning goal and available sources, or cancel. The persisted draft was not changed.");
         return;
       }
     }
@@ -353,6 +415,7 @@ export function C19GoalDraftFixture() {
         : undefined;
       if (action === "save" && !saveKey) setSaveKey(key ?? null);
       if (action === "review" && !reviewKey) setReviewKey(key ?? null);
+      const context = goalContextPayload(goal, selectedCalm, selectedFocus);
       const body = action === "review"
         ? { action, draft_id: draft?.draft_id, expected_revision: draft?.revision, key, ...extra }
         : {
@@ -360,9 +423,12 @@ export function C19GoalDraftFixture() {
           learning_goal: goal,
           title,
           steps,
+          ...(action === "propose" ? { candidate_ids: availableIds } : {}),
           ...(action === "save" && steps.length > 0 ? { time_plan: timePlanPayload(steps, budget) } : {}),
           ...(action === "save" && steps.length > 0 && (hasMaterial(steps) || draft?.material_refs)
             ? { material_refs: materialRefsPayload(steps) } : {}),
+          ...(action === "save" && steps.length > 0 && (context || draft?.goal_context) && context
+            ? { goal_context: context } : {}),
           draft_id: draft?.draft_id,
           expected_revision: draft?.revision,
           key,
@@ -377,10 +443,37 @@ export function C19GoalDraftFixture() {
       const payload = await response.json();
       setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
       if (response.ok && payload.data) {
-        if (Array.isArray(payload.data.steps)) setSteps(payload.data.steps);
+        const incoming = Array.isArray(payload.data.steps) ? payload.data.steps as Step[] : null;
+        if (incoming) {
+          if (action === "propose") {
+            const prior = new Map(steps.map(step => [step.step_id, step]));
+            setSteps(incoming.map(step => {
+              const old = prior.get(step.step_id);
+              if (!old) return step;
+              return {
+                ...step,
+                minutes: old.minutes ?? step.minutes,
+                provenance: old.provenance ?? step.provenance,
+                material_title: old.material_title,
+                material_url: old.material_url,
+                material_host: old.material_host,
+                material_label: old.material_label,
+              };
+            }));
+          } else setSteps(incoming);
+        }
         if (payload.data.draft_id) setDraft(payload.data);
         if (typeof payload.data.title === "string") setTitle(payload.data.title);
+        const ids = payload.data.goal_context?.selected_candidate_ids;
+        if (Array.isArray(ids)) {
+          setSelectedCalm(ids.includes(CALM_ID));
+          setSelectedFocus(ids.includes(FOCUS_ID));
+        } else if (action === "load" && !payload.data.goal_context) {
+          setSelectedCalm(false);
+          setSelectedFocus(false);
+        }
         if (typeof payload.data.learning_goal === "string") setGoal(payload.data.learning_goal);
+        else if (action === "load" && !payload.data.goal_context) setGoal("");
         const hasPlan = payload.data.time_plan !== undefined;
         const nextBudget = hasPlan
           ? (typeof payload.data.time_plan?.budget_minutes === "number"
@@ -389,8 +482,12 @@ export function C19GoalDraftFixture() {
         if (hasPlan || action === "propose" || action === "load") setBudget(nextBudget);
         if (payload.data.draft_id) {
           const nextTitle = typeof payload.data.title === "string" ? payload.data.title : title;
-          const nextSteps = Array.isArray(payload.data.steps) ? payload.data.steps : steps;
-          setPersisted(snapshot(nextTitle, nextSteps, nextBudget));
+          const nextSteps = incoming ?? steps;
+          const nextGoal = typeof payload.data.learning_goal === "string" ? payload.data.learning_goal
+            : (action === "load" && !payload.data.goal_context ? "" : goal);
+          const nextSelected = Array.isArray(ids) ? ids.filter(id => id === CALM_ID || id === FOCUS_ID)
+            : (action === "load" && !payload.data.goal_context ? [] : availableIds);
+          setPersisted(snapshot(nextTitle, nextSteps, nextBudget, nextGoal, nextSelected));
         }
         if (action === "load") {
           setPreview(null);
@@ -434,9 +531,13 @@ export function C19GoalDraftFixture() {
     setSteps([]);
     setBudget("");
     setDraft(null);
+    setSelectedCalm(true);
+    setSelectedFocus(true);
+    setReplaceOpen(false);
+    setPendingAddSource(null);
     setSaveKey(null);
     setReviewKey(null);
-    setPersisted(snapshot("Calm practice draft", [], ""));
+    setPersisted(snapshot("Calm practice draft", [], "", "Build a calm two-source practice", [CALM_ID, FOCUS_ID]));
     setPendingSwitch(null);
     clearReuseIntent();
     clearPreview();
@@ -470,6 +571,9 @@ export function C19GoalDraftFixture() {
           steps: payload.data.steps ?? [],
           time_plan: payload.data.time_plan,
           material_refs: payload.data.material_refs,
+          learning_goal: payload.data.learning_goal,
+          coverage_label: payload.data.coverage_label,
+          coverage_state: payload.data.coverage_state,
           test_only: true,
           preview_only: true,
           assignable: false,
@@ -626,7 +730,18 @@ export function C19GoalDraftFixture() {
           setTitle(nextSavedTitle);
           setSteps(nextSteps);
           setBudget(nextBudget);
-          setPersisted(snapshot(nextSavedTitle, nextSteps, nextBudget));
+          const reuseIds = payload.data.goal_context?.selected_candidate_ids;
+          const nextGoal = typeof payload.data.learning_goal === "string" ? payload.data.learning_goal : "";
+          if (Array.isArray(reuseIds)) {
+            setSelectedCalm(reuseIds.includes(CALM_ID));
+            setSelectedFocus(reuseIds.includes(FOCUS_ID));
+          } else {
+            setSelectedCalm(false);
+            setSelectedFocus(false);
+          }
+          setGoal(nextGoal);
+          setPersisted(snapshot(nextSavedTitle, nextSteps, nextBudget, nextGoal,
+            Array.isArray(reuseIds) ? reuseIds.filter((id: string) => id === CALM_ID || id === FOCUS_ID) : []));
           setSaveKey(null);
           setReviewKey(null);
           clearPreview();
@@ -664,6 +779,7 @@ export function C19GoalDraftFixture() {
     setAddCandidate(null);
     setAddTitle("");
     setAddLoading(false);
+    setPendingAddSource(null);
   }
 
   function closeAddStep() {
@@ -738,6 +854,14 @@ export function C19GoalDraftFixture() {
       setNotice("Enter a valid title and choose an admitted source.");
       return;
     }
+    if (!availableIds.includes(card.candidate_id)) {
+      setPendingAddSource(card.candidate_id);
+      return;
+    }
+    commitAddedStep(card, nextTitle);
+  }
+
+  function commitAddedStep(card: SourceCard, nextTitle: string) {
     setSaveKey(null);
     setSteps(current => current.concat([{
       step_id: crypto.randomUUID(),
@@ -754,6 +878,7 @@ export function C19GoalDraftFixture() {
       provenance: "FIXTURE_ESTIMATE",
     }]));
     closeAddStep();
+    setPendingAddSource(null);
   }
 
   return (
@@ -845,7 +970,7 @@ export function C19GoalDraftFixture() {
       </section>
       <p>
         <label>Learning goal <input data-c19-goal value={goal} maxLength={200} disabled={editorLocked}
-          onChange={event => setGoal(event.target.value)} /></label>
+          onChange={event => { setGoal(event.target.value); setSaveKey(null); }} /></label>
       </p>
       <p>
         <label>Draft title <input data-c19-title value={title} maxLength={200} disabled={editorLocked}
@@ -869,8 +994,32 @@ export function C19GoalDraftFixture() {
         {summary.budgetMinutes != null ? " · budget " + summary.budgetMinutes : ""}
         {timeOutcomeText(summary)}
       </p>
+      <p data-c19-sources="true">
+        <label><input type="checkbox" data-c19-source-select={CALM_ID} checked={selectedCalm}
+          disabled={editorLocked}
+          onChange={event => { setSelectedCalm(event.target.checked); setSaveKey(null); }} />
+          Synthetic calm foundation</label>
+        <label><input type="checkbox" data-c19-source-select={FOCUS_ID} checked={selectedFocus}
+          disabled={editorLocked}
+          onChange={event => { setSelectedFocus(event.target.checked); setSaveKey(null); }} />
+          Synthetic focus reset</label>
+      </p>
+      <p data-c19-coverage={coverageState}
+        data-c19-coverage-label={coverageState === "UNSET" ? "UNSET" : GOAL_GAP}>
+        {coverageState === "UNSET" ? "UNSET · no stored learning-goal context" : GOAL_GAP}
+      </p>
       <p>
-        <button type="button" disabled={editorLocked} onClick={() => run("propose")}>Propose sourced outline</button>
+        <button type="button" disabled={editorLocked} onClick={() => {
+          if (!goal.trim() || availableIds.length === 0) {
+            void run("propose");
+            return;
+          }
+          if (steps.length > 0) {
+            setReplaceOpen(true);
+            return;
+          }
+          void run("propose");
+        }}>Propose sourced outline</button>
         <button type="button" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
         <button type="button" disabled={editorLocked} onClick={() => void load()}>Reload saved draft</button>
         <button type="button" disabled={editorLocked || !draft?.draft_id}
@@ -1105,6 +1254,12 @@ export function C19GoalDraftFixture() {
           }}
         >
           <p data-c19-preview-banner="true">TEST_ONLY · NOT_ASSIGNED · NOT_PUBLISHED</p>
+          <p data-c19-preview-goal={preview.learning_goal ?? "UNSET"}
+            data-c19-preview-coverage={preview.coverage_state ?? "UNSET"}>
+            {preview.learning_goal
+              ? preview.learning_goal + " · " + (preview.coverage_label ?? GOAL_GAP)
+              : "UNSET · no stored learning-goal context"}
+          </p>
           <h3 data-c19-preview-title="true">{preview.title}</h3>
           <p data-c19-preview-revision={String(preview.revision)}>Saved revision {preview.revision}</p>
           <p data-c19-preview-time={previewSummary?.status ?? "UNSET"}
@@ -1158,6 +1313,33 @@ export function C19GoalDraftFixture() {
             </button>
           </p>
         </section>
+      ) : null}
+      {replaceOpen ? (
+        <div role="alertdialog" aria-label="Replace current outline" data-c19-replace="true">
+          <p>Replace the current outline with a new synthetic proposal? Time and private material on matching step IDs are kept.</p>
+          <button type="button" data-c19-replace-confirm="true" onClick={() => {
+            setReplaceOpen(false);
+            void run("propose");
+          }}>Replace outline</button>
+          <button type="button" data-c19-replace-cancel="true" onClick={() => setReplaceOpen(false)}>Cancel</button>
+        </div>
+      ) : null}
+      {pendingAddSource ? (
+        <div role="alertdialog" aria-label="Add admitted source to selection" data-c19-add-select="true">
+          <p>This admitted source is not in the available selection. Add it before inserting the step?</p>
+          <button type="button" data-c19-add-select-confirm="true" onClick={() => {
+            const card = addSources.find(item => item.candidate_id === pendingAddSource);
+            const nextTitle = addTitle.trim();
+            if (!card || !nextTitle) {
+              setPendingAddSource(null);
+              return;
+            }
+            if (pendingAddSource === CALM_ID) setSelectedCalm(true);
+            if (pendingAddSource === FOCUS_ID) setSelectedFocus(true);
+            commitAddedStep(card, nextTitle);
+          }}>Add source and step</button>
+          <button type="button" data-c19-add-select-cancel="true" onClick={() => setPendingAddSource(null)}>Cancel</button>
+        </div>
       ) : null}
       {notice ? <p data-c19-notice="true">{notice}</p> : null}
       {status ? <p role="status" data-c19-status="true">{status}</p> : null}

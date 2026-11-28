@@ -83,6 +83,7 @@ jobs:
             services/api/src/main/java/com/projectb/api/domain/C19LocalReview.java \
             services/api/src/main/java/com/projectb/api/domain/C19TimePlan.java \
             services/api/src/main/java/com/projectb/api/domain/C19MaterialRefs.java \
+            services/api/src/main/java/com/projectb/api/domain/C19GoalContext.java \
             services/api/src/main/java/com/projectb/api/domain/GoalProposalAdapter.java \
             services/api/src/main/java/com/projectb/api/json/JsonMini.java \
             services/api/src/main/java/com/projectb/api/http/JourneyHttpServer.java \
@@ -101,6 +102,7 @@ jobs:
             services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftTimePlanTest.java \
             services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftTimePlanCorrectionTest.java \
             services/api/src/test/java/com/projectb/api/http/JourneyCoachDraftMaterialLinkTest.java \
+            services/api/src/test/java/com/projectb/api/http/JourneyCoachGoalSourcePlanTest.java \
             services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java \
             services/api/src/test/java/com/projectb/api/http/JournalAtomicityTest.java \
             services/api/src/test/java/com/projectb/api/http/AuthorityBoundaryTest.java
@@ -184,6 +186,7 @@ jobs:
           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftTimePlanTest
           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftTimePlanCorrectionTest
           java -cp "$classes_dir" com.projectb.api.http.JourneyCoachDraftMaterialLinkTest
+          java -cp "$classes_dir" com.projectb.api.http.JourneyCoachGoalSourcePlanTest
           producer_log="${RUNNER_TEMP}/producer.out"
           java -cp "$classes_dir" com.projectb.api.http.JourneyProducerTest | tee "$producer_log"
           bodies="$(awk '/^BODIES / { print $2 }' "$producer_log")"

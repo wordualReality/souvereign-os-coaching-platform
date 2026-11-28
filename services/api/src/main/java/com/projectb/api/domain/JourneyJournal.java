@@ -83,12 +83,13 @@ public final class JourneyJournal {
   public record DraftPage(List<DraftSummary> items, String nextCursor, boolean testOnly) {}
   public record ClientPreviewStep(String stepId, String title, long ordinal) {}
   public record ClientPreview(UUID draftId, String title, long revision, List<ClientPreviewStep> steps,
-                              C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+                              C19TimePlan.Plan plan, C19MaterialRefs.Refs material,
+                              C19GoalContext.Context context) {
     public ClientPreview { steps = List.copyOf(steps); }
   }
   public record C19OwnedSnapshot(DraftView view, String origin, String reviewState, String digest,
                                  C19LocalReview.Receipt receipt, C19TimePlan.Plan plan,
-                                 C19MaterialRefs.Refs material) {}
+                                 C19MaterialRefs.Refs material, C19GoalContext.Context context) {}
 
   private final Map<UUID, MediaLink> mediaLinks = new LinkedHashMap<>();
   private final Map<MessageScope, UUID> activeMedia = new LinkedHashMap<>();
@@ -164,6 +165,7 @@ public final class JourneyJournal {
     kernel.validateUpdateDraft(actor, actor.tenantId(), draftId, expectedRevision, title, steps);
     guardTimedC19Mutation(draftId, steps, phasesJson, origin);
     guardMaterialC19Mutation(draftId, steps, phasesJson, origin);
+    guardGoalContextC19Mutation(draftId, steps, phasesJson, origin);
     commit(command("update", actor, null)
         + ",\"draft_id\":" + JsonMini.quote(draftId.toString())
         + ",\"expected_revision\":" + expectedRevision
@@ -221,7 +223,8 @@ public final class JourneyJournal {
 
   private String digestOf(DraftView draft) {
     String phases = draftPhases.get(draft.draftId());
-    return C19LocalReview.digest(draft, C19TimePlan.fromPhases(phases), C19MaterialRefs.fromPhases(phases));
+    return C19LocalReview.digest(draft, C19TimePlan.fromPhases(phases), C19MaterialRefs.fromPhases(phases),
+        C19GoalContext.fromPhases(phases));
   }
 
   public synchronized C19LocalReview.Receipt currentReview(Actor actor, UUID draftId) {
@@ -300,8 +303,9 @@ public final class JourneyJournal {
     String phases = draftPhases.get(current.draftId());
     C19TimePlan.Plan plan = C19TimePlan.fromPhases(phases);
     C19MaterialRefs.Refs material = C19MaterialRefs.fromPhases(phases);
+    C19GoalContext.Context context = C19GoalContext.fromPhases(phases);
     if (!C19LocalReview.ORIGIN.equals(origin) || current.steps().isEmpty()) {
-      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null, plan, material);
+      return new C19OwnedSnapshot(current, origin, C19LocalReview.STATE_NONE, null, null, plan, material, context);
     }
     String digest = digestOf(current);
     String state = reviewState(actor, current.draftId());
@@ -309,7 +313,7 @@ public final class JourneyJournal {
     if (receipt != null && (receipt.revision() != current.revision() || !receipt.digest().equals(digest))) {
       receipt = null;
     }
-    return new C19OwnedSnapshot(current, origin, state, digest, receipt, plan, material);
+    return new C19OwnedSnapshot(current, origin, state, digest, receipt, plan, material, context);
   }
 
   public synchronized ClientPreview readC19ClientPreview(Actor actor, UUID draftId, long expectedRevision) {
@@ -336,7 +340,8 @@ public final class JourneyJournal {
     }
     String phases = draftPhases.get(draftId);
     return new ClientPreview(draft.draftId(), draft.title(), draft.revision(), steps,
-        C19TimePlan.fromPhases(phases), C19MaterialRefs.fromPhases(phases));
+        C19TimePlan.fromPhases(phases), C19MaterialRefs.fromPhases(phases),
+        C19GoalContext.fromPhases(phases));
   }
 
   public synchronized DraftPage listC19Drafts(Actor actor, String query, String reviewFilter,
@@ -1025,6 +1030,24 @@ public final class JourneyJournal {
       throw new DomainException(ErrorCode.INVALID, "C19 cannot drop material refs");
     if (envelopePresent) {
       C19MaterialRefs.parseForSteps(phasesJson, new GoalProposalAdapter().proposedFromKernel(steps));
+    }
+  }
+
+  private void guardGoalContextC19Mutation(UUID draftId, List<Step> steps, String phasesJson, String origin) {
+    C19GoalContext.Context existing = C19GoalContext.fromPhases(draftPhases.get(draftId));
+    boolean generic = origin == null || origin.isBlank();
+    boolean envelopePresent = C19GoalContext.containsEnvelope(phasesJson);
+    if (generic) {
+      if (existing != null)
+        throw new DomainException(ErrorCode.INVALID, "C19 goal context requires typed save");
+      if (envelopePresent)
+        throw new DomainException(ErrorCode.INVALID, "C19 goal context is not accepted on generic PATCH");
+      return;
+    }
+    if (existing != null && !envelopePresent)
+      throw new DomainException(ErrorCode.INVALID, "C19 cannot drop goal context");
+    if (envelopePresent) {
+      C19GoalContext.parseForSteps(phasesJson, new GoalProposalAdapter().proposedFromKernel(steps));
     }
   }
 

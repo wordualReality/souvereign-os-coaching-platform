@@ -47,7 +47,7 @@ public final class GoalProposalAdapter {
   public record ProposedStep(String stepId, String title, int ordinal, Candidate source) {}
 
   public record Proposal(String learningGoal, List<Candidate> candidates, List<ProposedStep> steps,
-                         String gap) {
+                         String gap, C19GoalContext.Context context) {
     public Proposal {
       candidates = List.copyOf(candidates);
       steps = List.copyOf(steps);
@@ -79,18 +79,40 @@ public final class GoalProposalAdapter {
     requireGoal(learningGoal);
     if (candidateIds == null || candidateIds.isEmpty())
       throw new DomainException(ErrorCode.INVALID, "candidate ids required");
+    Set<String> seen = new LinkedHashSet<>();
     List<Candidate> selected = new ArrayList<>();
-    for (String id : candidateIds) selected.add(requireUsable(id, null, null));
-    if (selected.size() != 2 || !CALM_ID.equals(selected.get(0).candidateId())
-        || !FOCUS_ID.equals(selected.get(1).candidateId()))
-      throw new DomainException(ErrorCode.INVALID, "exactly the two synthetic course candidates are required");
-    Candidate calm = selected.get(0);
-    Candidate focus = selected.get(1);
-    List<ProposedStep> steps = List.of(
-        new ProposedStep("step.c19.settle", "Settle the breath", 1, calm),
-        new ProposedStep("step.c19.focus", "Reset attention", 2, focus),
-        new ProposedStep("step.c19.close", "Close the practice", 3, calm));
-    return new Proposal(learningGoal, selected, steps, null);
+    for (String id : candidateIds) {
+      if (!seen.add(id)) throw new DomainException(ErrorCode.INVALID, "duplicate source candidate");
+      selected.add(requireUsable(id, null, null));
+    }
+    C19GoalContext.Context context = C19GoalContext.fromSelection(learningGoal, candidateIds);
+    return new Proposal(learningGoal, selected, fixtureSteps(selected), C19GoalContext.GAP, context);
+  }
+
+  private List<ProposedStep> fixtureSteps(List<Candidate> selected) {
+    Candidate calm = null;
+    Candidate focus = null;
+    for (Candidate candidate : selected) {
+      if (CALM_ID.equals(candidate.candidateId())) calm = candidate;
+      if (FOCUS_ID.equals(candidate.candidateId())) focus = candidate;
+    }
+    if (calm != null && focus != null) {
+      return List.of(
+          new ProposedStep("step.c19.settle", "Settle the breath", 1, calm),
+          new ProposedStep("step.c19.focus", "Reset attention", 2, focus),
+          new ProposedStep("step.c19.close", "Close the practice", 3, calm));
+    }
+    if (calm != null) {
+      return List.of(
+          new ProposedStep("step.c19.settle", "Settle the breath", 1, calm),
+          new ProposedStep("step.c19.close", "Close the practice", 2, calm));
+    }
+    if (focus != null) {
+      return List.of(
+          new ProposedStep("step.c19.focus", "Reset attention", 1, focus),
+          new ProposedStep("step.c19.focus-close", "Close the reset", 2, focus));
+    }
+    throw new DomainException(ErrorCode.INVALID, "admitted source selection required");
   }
 
   public List<Step> kernelSteps(List<ProposedStep> steps) {
@@ -158,6 +180,7 @@ public final class GoalProposalAdapter {
     }
     data.put("steps", steps);
     data.put("time_plan", C19TimePlan.view(plan));
+    if (proposal.context() != null) data.put("goal_context", C19GoalContext.view(proposal.context()));
     if (proposal.gap() != null) data.put("gap", proposal.gap());
     return data;
   }
@@ -196,6 +219,11 @@ public final class GoalProposalAdapter {
   }
 
   public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan, C19MaterialRefs.Refs material) {
+    return phasesJson(steps, plan, material, null);
+  }
+
+  public String phasesJson(List<ProposedStep> steps, C19TimePlan.Plan plan, C19MaterialRefs.Refs material,
+                           C19GoalContext.Context context) {
     List<Map<String, Object>> phaseSteps = new ArrayList<>();
     for (ProposedStep step : steps) {
       Map<String, Object> row = new LinkedHashMap<>();
@@ -209,6 +237,7 @@ public final class GoalProposalAdapter {
     phase.put("steps", phaseSteps);
     if (plan != null) phase.put(C19TimePlan.ENVELOPE, C19TimePlan.envelope(plan));
     if (material != null) phase.put(C19MaterialRefs.ENVELOPE, C19MaterialRefs.envelope(material));
+    if (context != null) phase.put(C19GoalContext.ENVELOPE, C19GoalContext.envelope(context));
     return com.projectb.api.json.JsonMini.write(List.of(phase));
   }
 

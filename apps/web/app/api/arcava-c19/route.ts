@@ -91,6 +91,8 @@ export async function POST(request: NextRequest) {
     steps?: unknown;
     time_plan?: unknown;
     material_refs?: unknown;
+    goal_context?: unknown;
+    candidate_ids?: unknown;
     draft_id?: string;
     expected_revision?: number;
     force_adapter_error?: boolean;
@@ -158,11 +160,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ data: sourcedDraft(body.data) }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
     if (action === "propose") {
+      const candidateIds = Array.isArray(input.candidate_ids) ? input.candidate_ids : [CALM, FOCUS];
       const upstream = await fetch(context.service + "/journeys/draft-proposals", {
         ...options, method: "POST", headers,
         body: JSON.stringify({
           learning_goal: input.learning_goal,
-          candidate_ids: [CALM, FOCUS],
+          candidate_ids: candidateIds,
           force_adapter_error: input.force_adapter_error === true,
         }),
       });
@@ -180,6 +183,7 @@ export async function POST(request: NextRequest) {
           steps: input.steps,
           ...(input.time_plan ? { time_plan: input.time_plan } : {}),
           ...(input.material_refs !== undefined ? { material_refs: input.material_refs } : {}),
+          ...(input.goal_context !== undefined ? { goal_context: input.goal_context } : {}),
           ...(input.draft_id ? { draft_id: input.draft_id, expected_revision: input.expected_revision } : {}),
         }),
       });
@@ -272,6 +276,10 @@ export async function POST(request: NextRequest) {
           })),
           ...(data.time_plan ? { time_plan: data.time_plan } : {}),
           ...(data.material_refs ? { material_refs: data.material_refs } : {}),
+          ...(data.learning_goal ? { learning_goal: data.learning_goal } : {}),
+          ...(data.goal_context ? { goal_context: data.goal_context } : {}),
+          ...(data.coverage_label ? { coverage_label: data.coverage_label } : {}),
+          ...(data.coverage_state ? { coverage_state: data.coverage_state } : {}),
           test_only: true,
           preview_only: true,
           assignable: false,
