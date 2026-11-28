@@ -1,0 +1,8 @@
+javac -Xlint:all -Werror
+JAVAC_EXIT:0
+PASS JourneyCoachGoalSourcePlanTest g01_templates=true g02_persist_review=true g03_preview_reuse=true g04_invalid_no_write=true g05_omit_patch=true g06_legacy_pa05=true test_only=true
+GSP_EXIT:0
+PASS JourneyGoalDraftTest a1_two_candidates=true a2_edit_save=true a3_restart=true a4_source_denials=true a5_revision=true a6_no_publish_assign=true a7_adapter_error=true r01_review=true r02_restart=true r03_invalidate=true r04_idempotency=true r05_auth=true r06_c19_publish_denied=true b1_legacy_c19_publish_denied=true b1_historical_patch_denied=true b2_stale_retry=true r04_parallel=true test_only=true
+GDT_EXIT:0
+PASS JourneyCoachDraftMaterialLinkTest m01_persist_two_hosts=true m02_review_preview=true m03_reuse_copy=true m04_invalid_no_write=true m05_omit_and_remove=true m06_legacy_pa05=true no_title_leak=true test_only=true
+MLT_EXIT:0

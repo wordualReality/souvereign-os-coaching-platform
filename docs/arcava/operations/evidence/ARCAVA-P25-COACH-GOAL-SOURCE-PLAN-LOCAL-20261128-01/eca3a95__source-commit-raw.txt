@@ -1,0 +1,10 @@
+tree 3eb94db3fad95de524e9253813542b99d3e2ee89
+parent d33e6e6d55dddfce344d87c25c0820206039dadc
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795825481 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795825481 +0100
+
+feat(arcava): persist C19 learning-goal and admitted source selection
+
+Keep goal context and selected synthetic sources distinct from pins, with honest unassessed fixture coverage and no live provider.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
