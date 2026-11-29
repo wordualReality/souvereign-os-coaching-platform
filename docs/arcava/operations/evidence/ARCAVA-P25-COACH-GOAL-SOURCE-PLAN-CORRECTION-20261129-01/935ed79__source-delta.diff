@@ -1,0 +1,244 @@
+diff --git a/apps/web/app/api/arcava-c19/route.ts b/apps/web/app/api/arcava-c19/route.ts
+index 37ed684..e29f022 100644
+--- a/apps/web/app/api/arcava-c19/route.ts
++++ b/apps/web/app/api/arcava-c19/route.ts
+@@ -160,7 +160,9 @@ export async function POST(request: NextRequest) {
+       return NextResponse.json({ data: sourcedDraft(body.data) }, { status: 201, headers: { "Cache-Control": "no-store" } });
+     }
+     if (action === "propose") {
+-      const candidateIds = Array.isArray(input.candidate_ids) ? input.candidate_ids : [CALM, FOCUS];
++      if (input.candidate_ids !== undefined && !Array.isArray(input.candidate_ids))
++        return deny(422, "INVALID");
++      const candidateIds = input.candidate_ids === undefined ? [CALM, FOCUS] : input.candidate_ids;
+       const upstream = await fetch(context.service + "/journeys/draft-proposals", {
+         ...options, method: "POST", headers,
+         body: JSON.stringify({
+diff --git a/apps/web/app/c19-fixture.tsx b/apps/web/app/c19-fixture.tsx
+index 334d791..599ab27 100644
+--- a/apps/web/app/c19-fixture.tsx
++++ b/apps/web/app/c19-fixture.tsx
+@@ -452,8 +452,8 @@ export function C19GoalDraftFixture() {
+               if (!old) return step;
+               return {
+                 ...step,
+-                minutes: old.minutes ?? step.minutes,
+-                provenance: old.provenance ?? step.provenance,
++                minutes: old.minutes,
++                provenance: old.provenance,
+                 material_title: old.material_title,
+                 material_url: old.material_url,
+                 material_host: old.material_host,
+@@ -475,11 +475,11 @@ export function C19GoalDraftFixture() {
+         if (typeof payload.data.learning_goal === "string") setGoal(payload.data.learning_goal);
+         else if (action === "load" && !payload.data.goal_context) setGoal("");
+         const hasPlan = payload.data.time_plan !== undefined;
+-        const nextBudget = hasPlan
++        const nextBudget = action === "propose" ? budget : hasPlan
+           ? (typeof payload.data.time_plan?.budget_minutes === "number"
+             ? String(payload.data.time_plan.budget_minutes) : "")
+-          : (action === "propose" || action === "load" ? "" : budget);
+-        if (hasPlan || action === "propose" || action === "load") setBudget(nextBudget);
++          : (action === "load" ? "" : budget);
++        if (action !== "propose" && (hasPlan || action === "load")) setBudget(nextBudget);
+         if (payload.data.draft_id) {
+           const nextTitle = typeof payload.data.title === "string" ? payload.data.title : title;
+           const nextSteps = incoming ?? steps;
+diff --git a/apps/web/scripts/arcava-c19-goal-source-plan.mjs b/apps/web/scripts/arcava-c19-goal-source-plan.mjs
+index 0591ed2..b95d384 100644
+--- a/apps/web/scripts/arcava-c19-goal-source-plan.mjs
++++ b/apps/web/scripts/arcava-c19-goal-source-plan.mjs
+@@ -221,6 +221,27 @@ try {
+     }))()`);
+   }
+ 
++  async function proposalSelection(selection, omitted = false) {
++    const before = await readFile(journal);
++    const reply = await evaluate(`fetch(${JSON.stringify(endpoint)}, { method: "POST",
++      headers: {"Content-Type":"application/json"}, body: JSON.stringify({
++        action:"propose", learning_goal:"Correction selection fixture",
++        ...${omitted ? "{}" : JSON.stringify({candidate_ids:selection})}
++      }) }).then(async r => ({status:r.status, body:await r.json()}))`, true);
++    assert.deepEqual(await readFile(journal), before, "selection proposal has no journal append");
++    return reply;
++  }
++  for (const selection of [null, "CALM", 1, {}, [CALM, 1], [], [CALM, CALM], ["foreign"], [FOCUS, CALM]]) {
++    const reply = await proposalSelection(selection);
++    assert.equal(reply.status, 422, "explicit selection " + JSON.stringify(selection));
++    assert.equal(reply.body.data, undefined);
++  }
++  assert.equal((await proposalSelection(undefined, true)).body.data.steps.length, 3);
++  const selected = await proposalSelection([CALM]);
++  assert.equal(selected.status, 200);
++  assert.ok(selected.body.data.steps.every(step => step.source.candidate_id === CALM));
++  console.log("PASS G-D1 proxy malformed/omitted/valid selection and no journal append");
++
+   assert.equal((await state()).coverage, "UNASSESSED_SYNTHETIC_FIXTURE");
+   await setChecked(CALM, false);
+   await setChecked(FOCUS, false);
+@@ -232,7 +253,10 @@ try {
+   await clickBlocked("Propose sourced outline", "HTTP 422 INVALID_GOAL");
+   await fill("[data-c19-goal]", "Build a calm two-source practice");
+ 
++  await fill("[data-c19-budget]", "30");
+   const calm = await click("Propose sourced outline", 200);
++  assert.equal(await evaluate("document.querySelector('[data-c19-budget]').value"), "30");
++  assert.equal(await evaluate("document.querySelector('[data-c19-time]').dataset.c19TimeRemaining"), "20");
+   assert.equal(calm.data.steps.length, 2);
+   assert.equal(calm.data.steps.every(step => step.source.candidate_id === CALM), true);
+   assert.equal(calm.data.goal_context.fixture_template, "CALM_ONLY");
+@@ -240,6 +264,7 @@ try {
+   assert.equal(calm.data.steps[0].minutes, 5);
+ 
+   const saved = await click("Save draft", 201);
++  assert.equal(saved.data.time_plan.budget_minutes, 30);
+   assert.equal(saved.data.learning_goal, "Build a calm two-source practice");
+   assert.equal(saved.data.goal_context.fixture_template, "CALM_ONLY");
+   const reviewed = await click("Confirm local review", 201);
+@@ -281,12 +306,69 @@ try {
+   assert.equal(bothBody.data.steps.length, 3);
+   assert.equal(bothBody.data.goal_context.fixture_template, "CALM_THEN_FOCUS");
+ 
++  const retained = bothBody.data.steps[0].step_id;
++  await fill("[data-c19-minutes='" + retained + "']", "");
++  await clickNamed("[data-c19-material-add='" + retained + "']");
++  await fill("[data-c19-material-title='" + retained + "']", "Private correction reference");
++  await fill("[data-c19-material-url='" + retained + "']", "https://www.youtube.com/watch?v=correctionLocal");
++  await evaluate(`Array.from(document.querySelectorAll("[aria-label='C19 local goal draft fixture'] button"))
++    .find(button => button.textContent.trim() === "Propose sourced outline").click()`);
++  await until(async () => (await state()).replace, "correction replace dialog");
++  const correctionStart = events.length;
++  await clickNamed("[data-c19-replace-confirm]");
++  await until(() => events.slice(correctionStart).find(event => event.response.url === endpoint && event.response.status === 200), "correction proposal");
++  await until(() => evaluate("document.querySelector('[data-c19-minutes=" + JSON.stringify(retained) + "]').value === ''"), "unknown duration retained");
++  assert.equal(await evaluate("document.querySelector('[data-c19-budget]').value"), "30");
++  assert.equal(await evaluate("document.querySelector('[data-c19-minutes=" + JSON.stringify(retained) + "]').closest('li').querySelector('[data-c19-provenance]').dataset.c19Provenance"), "UNKNOWN");
++  assert.equal(await evaluate("document.querySelector('[data-c19-material-title=" + JSON.stringify(retained) + "]').value"), "Private correction reference");
++  const preservedEditor = await evaluate(`({
++    budget:document.querySelector("[data-c19-budget]").value,
++    minutes:document.querySelector("[data-c19-minutes='${retained}']").value,
++    material:document.querySelector("[data-c19-material-title='${retained}']").value,
++    revision:document.querySelector("[data-c19-revision]").dataset.c19Revision,
++    digest:document.querySelector("[data-c19-digest]").dataset.c19Digest,
++    summary:{...document.querySelector("[data-c19-time]").dataset}
++  })`);
++  assert.equal(preservedEditor.summary.c19TimeStatus, "INCOMPLETE");
++  assert.equal(preservedEditor.summary.c19TimeUnknown, "1");
++  assert.equal(preservedEditor.summary.c19TimeKnown, "15");
++  assert.equal(preservedEditor.summary.c19TimeRemaining, "");
++  assert.equal(preservedEditor.summary.c19TimeOverrun, "");
++  await evaluate(`Array.from(document.querySelectorAll("[aria-label='C19 local goal draft fixture'] button"))
++    .find(button => button.textContent.trim() === "Propose sourced outline").click()`);
++  await until(async () => (await state()).replace, "edited cancellation");
++  await clickNamed("[data-c19-replace-cancel]");
++  await until(async () => !(await state()).replace, "edited cancellation finished");
++  const afterCancel = await evaluate(`({
++    budget:document.querySelector("[data-c19-budget]").value,
++    minutes:document.querySelector("[data-c19-minutes='${retained}']").value,
++    material:document.querySelector("[data-c19-material-title='${retained}']").value,
++    revision:document.querySelector("[data-c19-revision]").dataset.c19Revision,
++    digest:document.querySelector("[data-c19-digest]").dataset.c19Digest,
++    summary:{...document.querySelector("[data-c19-time]").dataset}
++  })`);
++  assert.deepEqual(afterCancel, preservedEditor);
+   const bothSaved = await click("Save draft", 201);
++  const unknownStep = bothSaved.data.steps.find(step => step.step_id === retained);
++  assert.equal(unknownStep.provenance, "UNKNOWN");
++  assert.equal(unknownStep.minutes, undefined);
++  assert.equal(unknownStep.material_title, "Private correction reference");
++  assert.equal(bothSaved.data.time_plan.budget_minutes, 30);
++  const loaded = await evaluate(`fetch(${JSON.stringify(endpoint)}, {method:"POST",headers:{"Content-Type":"application/json"},
++    body:JSON.stringify({action:"load",draft_id:${JSON.stringify(bothSaved.data.draft_id)}})})
++    .then(async r=>({status:r.status,body:await r.json()}))`, true);
++  assert.equal(loaded.status, 200);
++  assert.deepEqual(loaded.body.data.steps, bothSaved.data.steps);
++  assert.deepEqual(loaded.body.data.time_plan, bothSaved.data.time_plan);
++  const currentReview = await click("Confirm local review", 201);
++  assert.equal(currentReview.data.review_state, "ACCEPTED");
++  const currentDigest = currentReview.data.digest;
+   await fill("[data-c19-goal]", "Keep an unassessed coach intent");
+   const goalEdited = await click("Save draft", 201);
+   assert.equal(goalEdited.data.learning_goal, "Keep an unassessed coach intent");
+   assert.equal(goalEdited.data.review_state, "INEFFECTIVE");
+-  assert.notEqual(goalEdited.data.digest, keptDigest);
++  assert.notEqual(goalEdited.data.digest, currentDigest);
++  assert.equal(goalEdited.data.revision, currentReview.data.revision + 1);
+ 
+   const previewStart = events.length;
+   await clickNamed("[data-c19-preview-editor]");
+@@ -296,6 +378,11 @@ try {
+   assert.equal(preview.data.learning_goal, "Keep an unassessed coach intent");
+   assert.match(preview.data.coverage_label, /SYNTHETIC FIXTURE ONLY/);
+   assert.equal(preview.data.preview_only, true);
++  assert.deepEqual(preview.data.time_plan, goalEdited.data.time_plan);
++  const previewRetained = preview.data.steps.find(step => step.step_id === retained);
++  assert.equal(previewRetained.provenance, "UNKNOWN");
++  assert.equal(previewRetained.minutes, undefined);
++  assert.equal(previewRetained.step_id, unknownStep.step_id);
+   await clickNamed("[data-c19-preview-back]");
+ 
+   await until(() => evaluate(`document.querySelector("[data-c19-reuse-open='${bothSaved.data.draft_id}']") !== null`),
+@@ -315,6 +402,7 @@ try {
+   await stop(java);
+   console.log(JSON.stringify({
+     result: "PASS",
++    g_d1_proxy_selection: true, g_d2_budget_unknown_material: true, goal_only_current_review_invalidated: true,
+     g01_templates: true,
+     g01_no_source_no_write: true,
+     g02_goal_edit_invalidates: true,
+diff --git a/services/api/src/test/java/com/projectb/api/http/JourneyCoachGoalSourcePlanTest.java b/services/api/src/test/java/com/projectb/api/http/JourneyCoachGoalSourcePlanTest.java
+index 1562216..6403e8a 100644
+--- a/services/api/src/test/java/com/projectb/api/http/JourneyCoachGoalSourcePlanTest.java
++++ b/services/api/src/test/java/com/projectb/api/http/JourneyCoachGoalSourcePlanTest.java
+@@ -163,7 +163,22 @@ public final class JourneyCoachGoalSourcePlanTest {
+       check(sameObservedSnapshot(data(restarted.body()), afterEdit), "G03 restart");
+       check(GOAL_EDIT.equals(data(restarted.body()).get("learning_goal")), "G03 restart goal");
+ 
+-      Map<String, Object> pre = data(restarted.body());
++      Map<String, Object> current = data(restarted.body());
++      long currentRevision = JsonMini.integer(current.get("revision"));
++      var currentReview = request(port, "POST", drafts(TENANT) + "/" + draftId + "/local-review",
++          "coach-a", "g04-selection-review", JsonMini.write(Map.of("draft_id", draftId,
++              "expected_revision", currentRevision)));
++      check(currentReview.statusCode() == 201
++          && "ACCEPTED".equals(data(currentReview.body()).get("review_state")), "G04 selection review current");
++      var selectionEdit = save(port, "g04-selection-edit", "Goal draft", steps, plan, refs,
++          goalContext(GOAL_EDIT, List.of(GoalProposalAdapter.CALM_ID, GoalProposalAdapter.FOCUS_ID)),
++          draftId, currentRevision);
++      check(selectionEdit.statusCode() == 201, "G04 selection-only edit");
++      check("INEFFECTIVE".equals(data(selectionEdit.body()).get("review_state")), "G04 selection invalidates review");
++      check(!current.get("digest").equals(data(selectionEdit.body()).get("digest")), "G04 selection changes digest");
++      Map<String, Object> pre = data(selectionEdit.body());
++      var expectedPreview = data(request(port, "GET", drafts(TENANT) + "/" + draftId
++          + "/client-preview?expected_revision=" + pre.get("revision"), "coach-a", null, null).body());
+       CyclicBarrier barrier = new CyclicBarrier(4);
+       CountDownLatch done = new CountDownLatch(4);
+       AtomicReference<Exception> failure = new AtomicReference<>();
+@@ -199,16 +214,22 @@ public final class JourneyCoachGoalSourcePlanTest {
+       check(previewConc.statusCode() == 200 || previewConc.statusCode() == 409, "G04 concurrent preview");
+       if (previewConc.statusCode() == 200) {
+         check(data(previewConc.body()).get("revision").equals(pre.get("revision")), "G04 preview expected N");
+-        String previewGoal = String.valueOf(data(previewConc.body()).get("learning_goal"));
+-        check(GOAL_EDIT.equals(previewGoal) || "Concurrent unassessed intent".equals(previewGoal),
+-            "G04 preview goal coherent");
++        Map<String, Object> observed = data(previewConc.body());
++        check(pre.get("learning_goal").equals(observed.get("learning_goal")), "G04 preview exact pre goal");
++        check(expectedPreview.get("goal_context").equals(observed.get("goal_context")), "G04 preview exact pre context");
++        check(expectedPreview.get("steps").equals(observed.get("steps")), "G04 preview exact pre steps/pins");
++        check(expectedPreview.get("time_plan").equals(observed.get("time_plan")), "G04 preview exact pre timing");
++        check(expectedPreview.get("material_refs").equals(observed.get("material_refs")), "G04 preview exact pre material");
+       }
+       HttpResponse<String> reuseConc = reuseRef.get();
+       check(reuseConc.statusCode() == 201 || reuseConc.statusCode() == 409, "G04 concurrent reuse");
+       if (reuseConc.statusCode() == 201) {
+-        String copiedGoal = String.valueOf(data(reuseConc.body()).get("learning_goal"));
+-        check(GOAL_EDIT.equals(copiedGoal) || "Concurrent unassessed intent".equals(copiedGoal),
+-            "G04 reuse copies one snapshot");
++        Map<String, Object> observed = data(reuseConc.body());
++        check(pre.get("learning_goal").equals(observed.get("learning_goal")), "G04 reuse exact pre goal");
++        check(pre.get("goal_context").equals(observed.get("goal_context")), "G04 reuse exact pre context");
++        check(pre.get("steps").equals(observed.get("steps")), "G04 reuse exact pre steps/pins");
++        check(pre.get("time_plan").equals(observed.get("time_plan")), "G04 reuse exact pre timing");
++        check(pre.get("material_refs").equals(observed.get("material_refs")), "G04 reuse exact pre material");
+         check(data(reuseConc.body()).get("review_receipt") == null, "G04 reuse no receipt");
+       }
+     } finally {

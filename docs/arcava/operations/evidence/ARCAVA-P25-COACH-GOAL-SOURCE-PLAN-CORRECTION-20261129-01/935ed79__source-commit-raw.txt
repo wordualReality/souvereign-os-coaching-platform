@@ -1,0 +1,6 @@
+tree 91f251c21fb08f0a3d21c9356af1fac36cb0207e
+parent 3f1bd3005a35f238e070be27a9591384a33aa384
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795988389 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795988389 +0100
+
+fix(arcava): preserve goal proposal planning and reject malformed selection

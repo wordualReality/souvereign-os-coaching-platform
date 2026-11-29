@@ -1,0 +1,4 @@
+PASS JourneyCoachGoalSourcePlanTest g01_templates=true g02_persist_review=true g03_preview_reuse=true g04_invalid_no_write=true g05_omit_patch=true g06_legacy_pa05=true test_only=true
+PASS JourneyCoachDraftTimePlanTest t01_propose_budget=true t02_edit_totals=true t03_persist_review_preview=true t04_reuse_timing=true t05_invalid_no_write=true t06_legacy_v1=true no_title_leak=true test_only=true
+PASS JourneyCoachDraftMaterialLinkTest m01_persist_two_hosts=true m02_review_preview=true m03_reuse_copy=true m04_invalid_no_write=true m05_omit_and_remove=true m06_legacy_pa05=true no_title_leak=true test_only=true
+JAVA_EXIT 0

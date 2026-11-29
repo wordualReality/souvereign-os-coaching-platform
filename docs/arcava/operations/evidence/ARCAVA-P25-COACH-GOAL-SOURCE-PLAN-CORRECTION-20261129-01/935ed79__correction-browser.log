@@ -1,0 +1,7 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:64765
+- Network:       http://127.0.0.1:64765
+✓ Ready in 24ms
+✓ Running next.config.mjs took 9ms
+PASS G-D1 proxy malformed/omitted/valid selection and no journal append
+{"result":"PASS","g_d1_proxy_selection":true,"g_d2_budget_unknown_material":true,"goal_only_current_review_invalidated":true,"g01_templates":true,"g01_no_source_no_write":true,"g02_goal_edit_invalidates":true,"g03_preview_reuse":true,"no_external_fetch":true,"test_only":true}

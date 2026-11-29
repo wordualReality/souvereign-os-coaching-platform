@@ -1,0 +1,224 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-CORRECTION-20261129-01",
+  "PACKET_ID": "ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-OWNER-QS-20261129-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CODEX_WORK_CHAT",
+  "STATUS": "G_D1_G_D2_G_D3_CORRECTION_PASS / TERMINAL_SAME_OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "REPO": "wordualReality/souvereign-os-coaching-platform",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "BASE_SHA": "3f1bd3005a35f238e070be27a9591384a33aa384",
+  "TESTED_SOURCE_SHA": "935ed796998ed06a3e8cdb9807f7d49a26e2ca20",
+  "SOURCE_SHA": "935ed796998ed06a3e8cdb9807f7d49a26e2ca20",
+  "SOURCE_PARENT": "3f1bd3005a35f238e070be27a9591384a33aa384",
+  "EVIDENCE_COMMIT_PARENT_SHA": "935ed796998ed06a3e8cdb9807f7d49a26e2ca20",
+  "EVIDENCE_HEAD": null,
+  "EVIDENCE_HEAD_RESOLUTION": "Full evidence SHA and raw Git commit hash are provided by the separate final EVIDENCE_POINTER.json and the chat return. The evidence-only commit contains this receipt.",
+  "GATE": "TEST_LOOPBACK_ONLY / NO_PUSH",
+  "OPEN_GATES": [
+    "G-D1/G-D2/G-D3 terminal Owner-QS pending",
+    "A09 unchanged / T150 PARTIAL",
+    "T000 OPEN / G00 NOT_COMPLETE",
+    "Q2/R02 / PIAC / Hosted / live KDB / merge / release"
+  ],
+  "PREFLIGHT": {
+    "physical_root": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+    "origin": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+    "branch": "feat/arc36p25-journey-service-integration",
+    "start_sha": "3f1bd3005a35f238e070be27a9591384a33aa384",
+    "tracked_clean_before_write": true,
+    "no_active_competing_write_observed": true,
+    "original_untracked_files": "Seven files, including AGENTS.md and six prior evidence files, path/byte-preserved."
+  },
+  "CHANGED_FILES": [
+    "apps/web/app/api/arcava-c19/route.ts",
+    "apps/web/app/c19-fixture.tsx",
+    "apps/web/scripts/arcava-c19-goal-source-plan.mjs",
+    "services/api/src/test/java/com/projectb/api/http/JourneyCoachGoalSourcePlanTest.java"
+  ],
+  "DELTA": {
+    "G_D1": "Explicit null/string/number/object candidate_ids now deny 422; only omission defaults to both. Valid single source, mixed/empty/duplicate/foreign/out-of-order arrays tested via real Next proxy; journal unchanged.",
+    "G_D2": "Proposal retains existing available minutes even when returned fixture time_plan lacks budget. For matching step IDs preserves exact duration/provenance pair and material fields. First budget 30 yields CALM total10 and remaining20. Mixed outline with one UNKNOWN yields known15, unknown1, INCOMPLETE and no false remaining/overrun. Save, load and preview preserve exact time plan. Edited cancel preserves budget/material/revision/digest. Goal-only save invalidates actually current ACCEPTED review and bumps revision.",
+    "G_D3": "No Java runtime implementation change. Tightened requested-N success to exact pre-edit goal/context, steps/pins, time and material (preview uses redacted expected view); otherwise stale409. Selection-only change invalidates current review."
+  },
+  "TESTS_CI": {
+    "toolchain": {
+      "node": "26.8.2",
+      "next": "16.4.6",
+      "jdk": "javac strict existing installed JDK"
+    },
+    "commands": [
+      {
+        "command": "NEXT_TELEMETRY_DISABLED=1 npm run web:build",
+        "exit": 0,
+        "build_id": "anWQORMCFEGbP46fsLIAV",
+        "strict": true,
+        "lock_sha256": "9385a4366c1774e5232abe033563d0881e442af8a5ab7844d6b0c409d8c9f7a5"
+      },
+      {
+        "command": "node apps/web/scripts/arcava-c19-goal-source-plan.mjs",
+        "exit": 0,
+        "result": "PASS G-D1 proxy; PASS G-D2 budget/UNKNOWN/material/cancel/save/load/preview; goal-only currently reviewed revision invalidated; no external provider URL requests."
+      },
+      {
+        "command": "bash correction-java-command.sh",
+        "exit": 0,
+        "suites": [
+          "JourneyCoachGoalSourcePlanTest",
+          "JourneyCoachDraftTimePlanTest",
+          "JourneyCoachDraftMaterialLinkTest"
+        ],
+        "compile": "javac -Xlint:all -Werror"
+      },
+      {
+        "command": "git diff --cached --check",
+        "exit": 0
+      }
+    ],
+    "red_test": "Original product code: explicit selection null returned 200, expected422. Exit1 before correction. Original log included.",
+    "source_binding": "Four final source blobs byte-matched against the tested scratch tree. Build and browser ran locally. No new remote CI or push performed under this mandate."
+  },
+  "EVIDENCE": {
+    "canonical_folder": "https://drive.google.com/drive/folders/1AZKZSDUMyAR_HOxpTjA9zJGgwRzfHZ9_",
+    "new_originals": [
+      {
+        "name": "935ed79__JourneyCoachGoalSourcePlanTest.java",
+        "id": "12JUAXBDGAO7lZVlCe0FWGMTGcLW_B9jh",
+        "url": "https://drive.google.com/file/d/12JUAXBDGAO7lZVlCe0FWGMTGcLW_B9jh/view?usp=drivesdk",
+        "bytes": 34089,
+        "sha256": "d5c8e6c7d4c131c10c27d76c6de6e64dfba73b864a30b2c844de807abea0277a",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__arcava-c19-goal-source-plan.mjs",
+        "id": "11MiKsuyN7HXDqIS4VuIe3GBC25hPPRKx",
+        "url": "https://drive.google.com/file/d/11MiKsuyN7HXDqIS4VuIe3GBC25hPPRKx/view?usp=drivesdk",
+        "bytes": 22550,
+        "sha256": "c801d0ca00b4964c40b2a13ab29c1ddf1ec2f46da495735d09a12292f0d209cd",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__c19-fixture.tsx",
+        "id": "1wRfVYoTAtM-FZoHFFa-uApX4Wp5vRQM6",
+        "url": "https://drive.google.com/file/d/1wRfVYoTAtM-FZoHFFa-uApX4Wp5vRQM6/view?usp=drivesdk",
+        "bytes": 55423,
+        "sha256": "057a7c038006e84b5c28235caf5690533b7901376d7ee9b732774f7e7e7d5420",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__correction-browser.log",
+        "id": "1Pmi9tCYC0grk8gfEwuRBIfxNWTKHkmGJ",
+        "url": "https://drive.google.com/file/d/1Pmi9tCYC0grk8gfEwuRBIfxNWTKHkmGJ/view?usp=drivesdk",
+        "bytes": 503,
+        "sha256": "dd48e189546c7b46e44eda0cade14629dca4c26be0989127b0ac5bf30760d041",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__correction-java-command.sh",
+        "id": "1vOv2l2LFycTzDeW1Yvu10RZGTATioIaE",
+        "url": "https://drive.google.com/file/d/1vOv2l2LFycTzDeW1Yvu10RZGTATioIaE/view?usp=drivesdk",
+        "bytes": 800,
+        "sha256": "4a9b49d94c1c85d9ab06a011698aeec0eac6602e8d0ce2f7e5a3502d613916c7",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__correction-java.log",
+        "id": "1O7IaTNU0Sz4HCFn0beJuovMebdYPKqh_",
+        "url": "https://drive.google.com/file/d/1O7IaTNU0Sz4HCFn0beJuovMebdYPKqh_/view?usp=drivesdk",
+        "bytes": 625,
+        "sha256": "fd82220377ec70939900e18251c9e18b5b8433a22dbe69f466a24d11f6423a67",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__correction-next-build.log",
+        "id": "17aT2sxigGyi_yRKdZzafgm0bS9OwUE6C",
+        "url": "https://drive.google.com/file/d/17aT2sxigGyi_yRKdZzafgm0bS9OwUE6C/view?usp=drivesdk",
+        "bytes": 1090,
+        "sha256": "f571be9499469bde30ec7b7811d68b951ea5d2b78a70ccf414f4397cc4167776",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__correction-red-browser.log",
+        "id": "1EXPiW8yU9Dge2aLZ89dz6Tacu58O8jet",
+        "url": "https://drive.google.com/file/d/1EXPiW8yU9Dge2aLZ89dz6Tacu58O8jet/view?usp=drivesdk",
+        "bytes": 548,
+        "sha256": "b43877ec7c9f7428ac1da23cae287a3ec49c752fe10b6aeb79c982af785a6038",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__route.ts",
+        "id": "1EiVTvb3GKI-8I2DOXbtDBRpxDcrEH6GC",
+        "url": "https://drive.google.com/file/d/1EiVTvb3GKI-8I2DOXbtDBRpxDcrEH6GC/view?usp=drivesdk",
+        "bytes": 14937,
+        "sha256": "40632e07f6c479e5aa058bb2ac89cca28e1b8afa9642d1a175386b6f33949d93",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__source-commit-raw.txt",
+        "id": "1qM0SifEVq1nfkiN0m68P-l_bM-nJct6s",
+        "url": "https://drive.google.com/file/d/1qM0SifEVq1nfkiN0m68P-l_bM-nJct6s/view?usp=drivesdk",
+        "bytes": 348,
+        "sha256": "3b1d9b3df538f7bcdebc17f75afb8e3f4b3de3a870df287d99089109442e518c",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__source-delta.diff",
+        "id": "1AMJv7LZ1dLroS8fgbMXFXc-e3rVgyfGi",
+        "url": "https://drive.google.com/file/d/1AMJv7LZ1dLroS8fgbMXFXc-e3rVgyfGi/view?usp=drivesdk",
+        "bytes": 16170,
+        "sha256": "7825c02e9437cf699a85287f9cc00b865409e64d9b0eb6869bc33383eac25844",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "935ed79__worktree-readback.json",
+        "id": "1yWLCtfGFtoWbZuSlXVIK4D252iYP1y3z",
+        "url": "https://drive.google.com/file/d/1yWLCtfGFtoWbZuSlXVIK4D252iYP1y3z/view?usp=drivesdk",
+        "bytes": 2170,
+        "sha256": "aa9e08d7730daf1e4ef114789214f9dd5d65731e19dbcf22ece6eb09ace235c7",
+        "raw_readback": "MATCH"
+      }
+    ],
+    "raw_readback": "12/12 exact UTF-8/raw bytes and SHA256 MATCH",
+    "prior_evidence": "Existing verified originals were not reuploaded.",
+    "masterprompt": "Exact corrective masterprompt remains in canonical Drive10 under ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-OWNER-QS-20261129-01. https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit"
+  },
+  "INTERNAL_REVIEW": {
+    "spec": "Two browser evidence gaps fixed before final test: edited cancel full state, exact preview timing/UNKNOWN.",
+    "standards": "No material finding. Preview expected fields unified to current pre-N snapshot.",
+    "scope": "Executor review only, terminal Owner-QS remains with existing Builder."
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "Bounded approved delta"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "purpose": "Existing approved proxy/browser/HTTP seams; red malformed-selection proof"
+    },
+    {
+      "name": "code-review",
+      "path": "/Users/aydin/.agents/skills/code-review/SKILL.md",
+      "sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+      "purpose": "Internal read-only spec/standards delta check"
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.28/skills/google-drive/SKILL.md",
+      "sha256": "4ccaa253d8c698cb2126e1f96b506db2df222a00b88da29ae577c08524df1f86",
+      "purpose": "Unique originals to existing folder, raw readback"
+    }
+  ],
+  "RETURN_QUALITY": "9/10. Bounded corrections, source bytes, logs, raw commit/diff and verified Drive originals allow terminal same-QS; browser execution is local executor evidence.",
+  "PROGRESS": "ANGEMESSEN. G-D1/G-D2 product corrections and G-D3 exact assertions passed; terminal Owner decision is next.",
+  "BLOCKER": "NONE_FOR_LOCAL_CORRECTION_DELIVERY",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "Perform terminal same-QS on G-D1/G-D2/G-D3 using the new correction originals.",
+  "RETURN_TO": "Existing Arcava product plan after terminal Owner-QS; no automatic new build.",
+  "USER_ACTION": "NONE"
+}

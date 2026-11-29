@@ -1,0 +1,109 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-CORRECTION-20261129-01",
+  "entries": [
+    {
+      "name": "935ed79__JourneyCoachGoalSourcePlanTest.java",
+      "id": "12JUAXBDGAO7lZVlCe0FWGMTGcLW_B9jh",
+      "url": "https://drive.google.com/file/d/12JUAXBDGAO7lZVlCe0FWGMTGcLW_B9jh/view?usp=drivesdk",
+      "bytes": 34089,
+      "sha256": "d5c8e6c7d4c131c10c27d76c6de6e64dfba73b864a30b2c844de807abea0277a",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__arcava-c19-goal-source-plan.mjs",
+      "id": "11MiKsuyN7HXDqIS4VuIe3GBC25hPPRKx",
+      "url": "https://drive.google.com/file/d/11MiKsuyN7HXDqIS4VuIe3GBC25hPPRKx/view?usp=drivesdk",
+      "bytes": 22550,
+      "sha256": "c801d0ca00b4964c40b2a13ab29c1ddf1ec2f46da495735d09a12292f0d209cd",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__c19-fixture.tsx",
+      "id": "1wRfVYoTAtM-FZoHFFa-uApX4Wp5vRQM6",
+      "url": "https://drive.google.com/file/d/1wRfVYoTAtM-FZoHFFa-uApX4Wp5vRQM6/view?usp=drivesdk",
+      "bytes": 55423,
+      "sha256": "057a7c038006e84b5c28235caf5690533b7901376d7ee9b732774f7e7e7d5420",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__correction-browser.log",
+      "id": "1Pmi9tCYC0grk8gfEwuRBIfxNWTKHkmGJ",
+      "url": "https://drive.google.com/file/d/1Pmi9tCYC0grk8gfEwuRBIfxNWTKHkmGJ/view?usp=drivesdk",
+      "bytes": 503,
+      "sha256": "dd48e189546c7b46e44eda0cade14629dca4c26be0989127b0ac5bf30760d041",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__correction-java-command.sh",
+      "id": "1vOv2l2LFycTzDeW1Yvu10RZGTATioIaE",
+      "url": "https://drive.google.com/file/d/1vOv2l2LFycTzDeW1Yvu10RZGTATioIaE/view?usp=drivesdk",
+      "bytes": 800,
+      "sha256": "4a9b49d94c1c85d9ab06a011698aeec0eac6602e8d0ce2f7e5a3502d613916c7",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__correction-java.log",
+      "id": "1O7IaTNU0Sz4HCFn0beJuovMebdYPKqh_",
+      "url": "https://drive.google.com/file/d/1O7IaTNU0Sz4HCFn0beJuovMebdYPKqh_/view?usp=drivesdk",
+      "bytes": 625,
+      "sha256": "fd82220377ec70939900e18251c9e18b5b8433a22dbe69f466a24d11f6423a67",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__correction-next-build.log",
+      "id": "17aT2sxigGyi_yRKdZzafgm0bS9OwUE6C",
+      "url": "https://drive.google.com/file/d/17aT2sxigGyi_yRKdZzafgm0bS9OwUE6C/view?usp=drivesdk",
+      "bytes": 1090,
+      "sha256": "f571be9499469bde30ec7b7811d68b951ea5d2b78a70ccf414f4397cc4167776",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__correction-red-browser.log",
+      "id": "1EXPiW8yU9Dge2aLZ89dz6Tacu58O8jet",
+      "url": "https://drive.google.com/file/d/1EXPiW8yU9Dge2aLZ89dz6Tacu58O8jet/view?usp=drivesdk",
+      "bytes": 548,
+      "sha256": "b43877ec7c9f7428ac1da23cae287a3ec49c752fe10b6aeb79c982af785a6038",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__route.ts",
+      "id": "1EiVTvb3GKI-8I2DOXbtDBRpxDcrEH6GC",
+      "url": "https://drive.google.com/file/d/1EiVTvb3GKI-8I2DOXbtDBRpxDcrEH6GC/view?usp=drivesdk",
+      "bytes": 14937,
+      "sha256": "40632e07f6c479e5aa058bb2ac89cca28e1b8afa9642d1a175386b6f33949d93",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__source-commit-raw.txt",
+      "id": "1qM0SifEVq1nfkiN0m68P-l_bM-nJct6s",
+      "url": "https://drive.google.com/file/d/1qM0SifEVq1nfkiN0m68P-l_bM-nJct6s/view?usp=drivesdk",
+      "bytes": 348,
+      "sha256": "3b1d9b3df538f7bcdebc17f75afb8e3f4b3de3a870df287d99089109442e518c",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__source-delta.diff",
+      "id": "1AMJv7LZ1dLroS8fgbMXFXc-e3rVgyfGi",
+      "url": "https://drive.google.com/file/d/1AMJv7LZ1dLroS8fgbMXFXc-e3rVgyfGi/view?usp=drivesdk",
+      "bytes": 16170,
+      "sha256": "7825c02e9437cf699a85287f9cc00b865409e64d9b0eb6869bc33383eac25844",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__worktree-readback.json",
+      "id": "1yWLCtfGFtoWbZuSlXVIK4D252iYP1y3z",
+      "url": "https://drive.google.com/file/d/1yWLCtfGFtoWbZuSlXVIK4D252iYP1y3z/view?usp=drivesdk",
+      "bytes": 2170,
+      "sha256": "aa9e08d7730daf1e4ef114789214f9dd5d65731e19dbcf22ece6eb09ace235c7",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "935ed79__CORRECTION_EXECUTOR_RETURN.json",
+      "id": "1os5NVEBANFOl7VYAtxTiGP1TdlnknN9S",
+      "url": "https://drive.google.com/file/d/1os5NVEBANFOl7VYAtxTiGP1TdlnknN9S/view?usp=drivesdk",
+      "bytes": 11481,
+      "sha256": "817226be5d081199e729514fa913623b151ddbb7b9f631833d44db10b53164f9",
+      "raw_readback": "MATCH"
+    }
+  ]
+}

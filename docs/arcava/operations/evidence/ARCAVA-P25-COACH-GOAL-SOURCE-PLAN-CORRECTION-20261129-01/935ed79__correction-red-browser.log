@@ -1,0 +1,23 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:64199
+- Network:       http://127.0.0.1:64199
+✓ Ready in 30ms
+✓ Running next.config.mjs took 13ms
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: explicit selection null
+
+200 !== 422
+
+    at file:///private/tmp/arcava-gfix.8mdavC/apps/web/scripts/arcava-c19-goal-source-plan.mjs:236:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 200,
+  expected: 422,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.8.2

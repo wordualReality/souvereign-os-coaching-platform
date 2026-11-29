@@ -1,0 +1,15 @@
+{
+  "source_sha": "935ed796998ed06a3e8cdb9807f7d49a26e2ca20",
+  "branch": "feat/arc36p25-journey-service-integration",
+  "porcelain": "?? AGENTS.md\n?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-LOCAL-20261127-01/c57fb99__evidence-commit-raw.txt\n?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02/d33e6e6__EVIDENCE_POINTER.json\n?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02/d33e6e6__evidence-commit-raw.txt\n?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-REUSE-OWNER-QS-20261125-01/evidence-commit-raw.txt\n?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-LOCAL-20261128-01/3f1bd30__EVIDENCE_POINTER.json\n?? docs/arcava/operations/evidence/ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-LOCAL-20261128-01/3f1bd30__evidence-commit-raw.txt\n",
+  "preexisting_files": {
+    "AGENTS.md": "ca62cd4856c86eb3e5b6842774b6478c6e62017e7fe82f4903d787a30a4d3991",
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-LOCAL-20261127-01/c57fb99__evidence-commit-raw.txt": "d960148b3e32508414526fccb4fcce359430f65b76a5465f69ee1a19a0b6aed4",
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02/d33e6e6__EVIDENCE_POINTER.json": "dafc3ad9eee6aefcda127d724a92bd5e49d4f1be936e641ef597dafa5c3ee03b",
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-MATERIAL-LINK-OWNER-QS-20261127-02/d33e6e6__evidence-commit-raw.txt": "e114fa04b2a66c7d83c5c48d6949f31f495cab4d24b55f30a2e324ec6417c430",
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-DRAFT-REUSE-OWNER-QS-20261125-01/evidence-commit-raw.txt": "4f583d844714d73ea0bee0a05255ea81c609ef763cc5114db2efc7f7d7c9037f",
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-LOCAL-20261128-01/3f1bd30__EVIDENCE_POINTER.json": "a6f4330cf45d7c0663631db11ff00f8a5904618ae25813762c323f83ca2611e4",
+    "docs/arcava/operations/evidence/ARCAVA-P25-COACH-GOAL-SOURCE-PLAN-LOCAL-20261128-01/3f1bd30__evidence-commit-raw.txt": "64a67a147f9bed3e2ba255831dea16bec5b97d9fd100489bd8eade2efbe8b6da"
+  },
+  "tracked_clean": true
+}
