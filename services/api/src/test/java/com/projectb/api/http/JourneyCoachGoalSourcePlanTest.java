@@ -163,7 +163,22 @@ public final class JourneyCoachGoalSourcePlanTest {
       check(sameObservedSnapshot(data(restarted.body()), afterEdit), "G03 restart");
       check(GOAL_EDIT.equals(data(restarted.body()).get("learning_goal")), "G03 restart goal");
 
-      Map<String, Object> pre = data(restarted.body());
+      Map<String, Object> current = data(restarted.body());
+      long currentRevision = JsonMini.integer(current.get("revision"));
+      var currentReview = request(port, "POST", drafts(TENANT) + "/" + draftId + "/local-review",
+          "coach-a", "g04-selection-review", JsonMini.write(Map.of("draft_id", draftId,
+              "expected_revision", currentRevision)));
+      check(currentReview.statusCode() == 201
+          && "ACCEPTED".equals(data(currentReview.body()).get("review_state")), "G04 selection review current");
+      var selectionEdit = save(port, "g04-selection-edit", "Goal draft", steps, plan, refs,
+          goalContext(GOAL_EDIT, List.of(GoalProposalAdapter.CALM_ID, GoalProposalAdapter.FOCUS_ID)),
+          draftId, currentRevision);
+      check(selectionEdit.statusCode() == 201, "G04 selection-only edit");
+      check("INEFFECTIVE".equals(data(selectionEdit.body()).get("review_state")), "G04 selection invalidates review");
+      check(!current.get("digest").equals(data(selectionEdit.body()).get("digest")), "G04 selection changes digest");
+      Map<String, Object> pre = data(selectionEdit.body());
+      var expectedPreview = data(request(port, "GET", drafts(TENANT) + "/" + draftId
+          + "/client-preview?expected_revision=" + pre.get("revision"), "coach-a", null, null).body());
       CyclicBarrier barrier = new CyclicBarrier(4);
       CountDownLatch done = new CountDownLatch(4);
       AtomicReference<Exception> failure = new AtomicReference<>();
@@ -199,16 +214,22 @@ public final class JourneyCoachGoalSourcePlanTest {
       check(previewConc.statusCode() == 200 || previewConc.statusCode() == 409, "G04 concurrent preview");
       if (previewConc.statusCode() == 200) {
         check(data(previewConc.body()).get("revision").equals(pre.get("revision")), "G04 preview expected N");
-        String previewGoal = String.valueOf(data(previewConc.body()).get("learning_goal"));
-        check(GOAL_EDIT.equals(previewGoal) || "Concurrent unassessed intent".equals(previewGoal),
-            "G04 preview goal coherent");
+        Map<String, Object> observed = data(previewConc.body());
+        check(pre.get("learning_goal").equals(observed.get("learning_goal")), "G04 preview exact pre goal");
+        check(expectedPreview.get("goal_context").equals(observed.get("goal_context")), "G04 preview exact pre context");
+        check(expectedPreview.get("steps").equals(observed.get("steps")), "G04 preview exact pre steps/pins");
+        check(expectedPreview.get("time_plan").equals(observed.get("time_plan")), "G04 preview exact pre timing");
+        check(expectedPreview.get("material_refs").equals(observed.get("material_refs")), "G04 preview exact pre material");
       }
       HttpResponse<String> reuseConc = reuseRef.get();
       check(reuseConc.statusCode() == 201 || reuseConc.statusCode() == 409, "G04 concurrent reuse");
       if (reuseConc.statusCode() == 201) {
-        String copiedGoal = String.valueOf(data(reuseConc.body()).get("learning_goal"));
-        check(GOAL_EDIT.equals(copiedGoal) || "Concurrent unassessed intent".equals(copiedGoal),
-            "G04 reuse copies one snapshot");
+        Map<String, Object> observed = data(reuseConc.body());
+        check(pre.get("learning_goal").equals(observed.get("learning_goal")), "G04 reuse exact pre goal");
+        check(pre.get("goal_context").equals(observed.get("goal_context")), "G04 reuse exact pre context");
+        check(pre.get("steps").equals(observed.get("steps")), "G04 reuse exact pre steps/pins");
+        check(pre.get("time_plan").equals(observed.get("time_plan")), "G04 reuse exact pre timing");
+        check(pre.get("material_refs").equals(observed.get("material_refs")), "G04 reuse exact pre material");
         check(data(reuseConc.body()).get("review_receipt") == null, "G04 reuse no receipt");
       }
     } finally {

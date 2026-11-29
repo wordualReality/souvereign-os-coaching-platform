@@ -221,6 +221,27 @@ try {
     }))()`);
   }
 
+  async function proposalSelection(selection, omitted = false) {
+    const before = await readFile(journal);
+    const reply = await evaluate(`fetch(${JSON.stringify(endpoint)}, { method: "POST",
+      headers: {"Content-Type":"application/json"}, body: JSON.stringify({
+        action:"propose", learning_goal:"Correction selection fixture",
+        ...${omitted ? "{}" : JSON.stringify({candidate_ids:selection})}
+      }) }).then(async r => ({status:r.status, body:await r.json()}))`, true);
+    assert.deepEqual(await readFile(journal), before, "selection proposal has no journal append");
+    return reply;
+  }
+  for (const selection of [null, "CALM", 1, {}, [CALM, 1], [], [CALM, CALM], ["foreign"], [FOCUS, CALM]]) {
+    const reply = await proposalSelection(selection);
+    assert.equal(reply.status, 422, "explicit selection " + JSON.stringify(selection));
+    assert.equal(reply.body.data, undefined);
+  }
+  assert.equal((await proposalSelection(undefined, true)).body.data.steps.length, 3);
+  const selected = await proposalSelection([CALM]);
+  assert.equal(selected.status, 200);
+  assert.ok(selected.body.data.steps.every(step => step.source.candidate_id === CALM));
+  console.log("PASS G-D1 proxy malformed/omitted/valid selection and no journal append");
+
   assert.equal((await state()).coverage, "UNASSESSED_SYNTHETIC_FIXTURE");
   await setChecked(CALM, false);
   await setChecked(FOCUS, false);
@@ -232,7 +253,10 @@ try {
   await clickBlocked("Propose sourced outline", "HTTP 422 INVALID_GOAL");
   await fill("[data-c19-goal]", "Build a calm two-source practice");
 
+  await fill("[data-c19-budget]", "30");
   const calm = await click("Propose sourced outline", 200);
+  assert.equal(await evaluate("document.querySelector('[data-c19-budget]').value"), "30");
+  assert.equal(await evaluate("document.querySelector('[data-c19-time]').dataset.c19TimeRemaining"), "20");
   assert.equal(calm.data.steps.length, 2);
   assert.equal(calm.data.steps.every(step => step.source.candidate_id === CALM), true);
   assert.equal(calm.data.goal_context.fixture_template, "CALM_ONLY");
@@ -240,6 +264,7 @@ try {
   assert.equal(calm.data.steps[0].minutes, 5);
 
   const saved = await click("Save draft", 201);
+  assert.equal(saved.data.time_plan.budget_minutes, 30);
   assert.equal(saved.data.learning_goal, "Build a calm two-source practice");
   assert.equal(saved.data.goal_context.fixture_template, "CALM_ONLY");
   const reviewed = await click("Confirm local review", 201);
@@ -281,12 +306,69 @@ try {
   assert.equal(bothBody.data.steps.length, 3);
   assert.equal(bothBody.data.goal_context.fixture_template, "CALM_THEN_FOCUS");
 
+  const retained = bothBody.data.steps[0].step_id;
+  await fill("[data-c19-minutes='" + retained + "']", "");
+  await clickNamed("[data-c19-material-add='" + retained + "']");
+  await fill("[data-c19-material-title='" + retained + "']", "Private correction reference");
+  await fill("[data-c19-material-url='" + retained + "']", "https://www.youtube.com/watch?v=correctionLocal");
+  await evaluate(`Array.from(document.querySelectorAll("[aria-label='C19 local goal draft fixture'] button"))
+    .find(button => button.textContent.trim() === "Propose sourced outline").click()`);
+  await until(async () => (await state()).replace, "correction replace dialog");
+  const correctionStart = events.length;
+  await clickNamed("[data-c19-replace-confirm]");
+  await until(() => events.slice(correctionStart).find(event => event.response.url === endpoint && event.response.status === 200), "correction proposal");
+  await until(() => evaluate("document.querySelector('[data-c19-minutes=" + JSON.stringify(retained) + "]').value === ''"), "unknown duration retained");
+  assert.equal(await evaluate("document.querySelector('[data-c19-budget]').value"), "30");
+  assert.equal(await evaluate("document.querySelector('[data-c19-minutes=" + JSON.stringify(retained) + "]').closest('li').querySelector('[data-c19-provenance]').dataset.c19Provenance"), "UNKNOWN");
+  assert.equal(await evaluate("document.querySelector('[data-c19-material-title=" + JSON.stringify(retained) + "]').value"), "Private correction reference");
+  const preservedEditor = await evaluate(`({
+    budget:document.querySelector("[data-c19-budget]").value,
+    minutes:document.querySelector("[data-c19-minutes='${retained}']").value,
+    material:document.querySelector("[data-c19-material-title='${retained}']").value,
+    revision:document.querySelector("[data-c19-revision]").dataset.c19Revision,
+    digest:document.querySelector("[data-c19-digest]").dataset.c19Digest,
+    summary:{...document.querySelector("[data-c19-time]").dataset}
+  })`);
+  assert.equal(preservedEditor.summary.c19TimeStatus, "INCOMPLETE");
+  assert.equal(preservedEditor.summary.c19TimeUnknown, "1");
+  assert.equal(preservedEditor.summary.c19TimeKnown, "15");
+  assert.equal(preservedEditor.summary.c19TimeRemaining, "");
+  assert.equal(preservedEditor.summary.c19TimeOverrun, "");
+  await evaluate(`Array.from(document.querySelectorAll("[aria-label='C19 local goal draft fixture'] button"))
+    .find(button => button.textContent.trim() === "Propose sourced outline").click()`);
+  await until(async () => (await state()).replace, "edited cancellation");
+  await clickNamed("[data-c19-replace-cancel]");
+  await until(async () => !(await state()).replace, "edited cancellation finished");
+  const afterCancel = await evaluate(`({
+    budget:document.querySelector("[data-c19-budget]").value,
+    minutes:document.querySelector("[data-c19-minutes='${retained}']").value,
+    material:document.querySelector("[data-c19-material-title='${retained}']").value,
+    revision:document.querySelector("[data-c19-revision]").dataset.c19Revision,
+    digest:document.querySelector("[data-c19-digest]").dataset.c19Digest,
+    summary:{...document.querySelector("[data-c19-time]").dataset}
+  })`);
+  assert.deepEqual(afterCancel, preservedEditor);
   const bothSaved = await click("Save draft", 201);
+  const unknownStep = bothSaved.data.steps.find(step => step.step_id === retained);
+  assert.equal(unknownStep.provenance, "UNKNOWN");
+  assert.equal(unknownStep.minutes, undefined);
+  assert.equal(unknownStep.material_title, "Private correction reference");
+  assert.equal(bothSaved.data.time_plan.budget_minutes, 30);
+  const loaded = await evaluate(`fetch(${JSON.stringify(endpoint)}, {method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"load",draft_id:${JSON.stringify(bothSaved.data.draft_id)}})})
+    .then(async r=>({status:r.status,body:await r.json()}))`, true);
+  assert.equal(loaded.status, 200);
+  assert.deepEqual(loaded.body.data.steps, bothSaved.data.steps);
+  assert.deepEqual(loaded.body.data.time_plan, bothSaved.data.time_plan);
+  const currentReview = await click("Confirm local review", 201);
+  assert.equal(currentReview.data.review_state, "ACCEPTED");
+  const currentDigest = currentReview.data.digest;
   await fill("[data-c19-goal]", "Keep an unassessed coach intent");
   const goalEdited = await click("Save draft", 201);
   assert.equal(goalEdited.data.learning_goal, "Keep an unassessed coach intent");
   assert.equal(goalEdited.data.review_state, "INEFFECTIVE");
-  assert.notEqual(goalEdited.data.digest, keptDigest);
+  assert.notEqual(goalEdited.data.digest, currentDigest);
+  assert.equal(goalEdited.data.revision, currentReview.data.revision + 1);
 
   const previewStart = events.length;
   await clickNamed("[data-c19-preview-editor]");
@@ -296,6 +378,11 @@ try {
   assert.equal(preview.data.learning_goal, "Keep an unassessed coach intent");
   assert.match(preview.data.coverage_label, /SYNTHETIC FIXTURE ONLY/);
   assert.equal(preview.data.preview_only, true);
+  assert.deepEqual(preview.data.time_plan, goalEdited.data.time_plan);
+  const previewRetained = preview.data.steps.find(step => step.step_id === retained);
+  assert.equal(previewRetained.provenance, "UNKNOWN");
+  assert.equal(previewRetained.minutes, undefined);
+  assert.equal(previewRetained.step_id, unknownStep.step_id);
   await clickNamed("[data-c19-preview-back]");
 
   await until(() => evaluate(`document.querySelector("[data-c19-reuse-open='${bothSaved.data.draft_id}']") !== null`),
@@ -315,6 +402,7 @@ try {
   await stop(java);
   console.log(JSON.stringify({
     result: "PASS",
+    g_d1_proxy_selection: true, g_d2_budget_unknown_material: true, goal_only_current_review_invalidated: true,
     g01_templates: true,
     g01_no_source_no_write: true,
     g02_goal_edit_invalidates: true,

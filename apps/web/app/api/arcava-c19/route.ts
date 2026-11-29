@@ -160,7 +160,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ data: sourcedDraft(body.data) }, { status: 201, headers: { "Cache-Control": "no-store" } });
     }
     if (action === "propose") {
-      const candidateIds = Array.isArray(input.candidate_ids) ? input.candidate_ids : [CALM, FOCUS];
+      if (input.candidate_ids !== undefined && !Array.isArray(input.candidate_ids))
+        return deny(422, "INVALID");
+      const candidateIds = input.candidate_ids === undefined ? [CALM, FOCUS] : input.candidate_ids;
       const upstream = await fetch(context.service + "/journeys/draft-proposals", {
         ...options, method: "POST", headers,
         body: JSON.stringify({

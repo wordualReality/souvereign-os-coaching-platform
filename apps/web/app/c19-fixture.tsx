@@ -452,8 +452,8 @@ export function C19GoalDraftFixture() {
               if (!old) return step;
               return {
                 ...step,
-                minutes: old.minutes ?? step.minutes,
-                provenance: old.provenance ?? step.provenance,
+                minutes: old.minutes,
+                provenance: old.provenance,
                 material_title: old.material_title,
                 material_url: old.material_url,
                 material_host: old.material_host,
@@ -475,11 +475,11 @@ export function C19GoalDraftFixture() {
         if (typeof payload.data.learning_goal === "string") setGoal(payload.data.learning_goal);
         else if (action === "load" && !payload.data.goal_context) setGoal("");
         const hasPlan = payload.data.time_plan !== undefined;
-        const nextBudget = hasPlan
+        const nextBudget = action === "propose" ? budget : hasPlan
           ? (typeof payload.data.time_plan?.budget_minutes === "number"
             ? String(payload.data.time_plan.budget_minutes) : "")
-          : (action === "propose" || action === "load" ? "" : budget);
-        if (hasPlan || action === "propose" || action === "load") setBudget(nextBudget);
+          : (action === "load" ? "" : budget);
+        if (action !== "propose" && (hasPlan || action === "load")) setBudget(nextBudget);
         if (payload.data.draft_id) {
           const nextTitle = typeof payload.data.title === "string" ? payload.data.title : title;
           const nextSteps = incoming ?? steps;
