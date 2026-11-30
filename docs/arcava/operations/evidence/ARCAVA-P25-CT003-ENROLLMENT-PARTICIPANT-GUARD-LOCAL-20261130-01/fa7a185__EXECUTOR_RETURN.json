@@ -1,0 +1,312 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+  "PACKET_ID": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+  "LANE": "ARCAVA",
+  "EXECUTOR": "EXISTING_LOCAL_ARCAVA_CODEX_WORK_CHAT",
+  "STATUS": "LOCAL_PARTICIPANT_AND_BINDING_GUARD_PASS / DELIVERY_READBACK_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 7/10 ACTIVE",
+  "REPO": "wordualReality/souvereign-os-coaching-platform",
+  "BRANCH": "feat/arc36p25-journey-service-integration",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BASE_SHA": "d8040ff4e00b7fed3f85c947d2e0aaa0f868ce4d",
+  "SOURCE_SHA": "fa7a185325f150008e312fa10b9901d1f1f17afa",
+  "TESTED_SOURCE_SHA": "fa7a185325f150008e312fa10b9901d1f1f17afa",
+  "SOURCE_PARENT": "d8040ff4e00b7fed3f85c947d2e0aaa0f868ce4d",
+  "EVIDENCE_COMMIT_PARENT_SHA": "fa7a185325f150008e312fa10b9901d1f1f17afa",
+  "EVIDENCE_HEAD": null,
+  "EVIDENCE_HEAD_RESOLUTION": "The final evidence SHA is external to its own commit. Full SHA, raw commit bytes/hash and parent are provided by the final EVIDENCE_POINTER.json in this exact Drive child and final handoff.",
+  "PREFLIGHT": {
+    "physical_root": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+    "branch": "feat/arc36p25-journey-service-integration",
+    "local_start_sha": "d8040ff4e00b7fed3f85c947d2e0aaa0f868ce4d",
+    "remote_read_only_sha": "42377381e58ab6a6f7dd1fc06df67d39ed42c7da",
+    "remote_disposition": "Expected unpushed local-only chain per packet; no remote mutation.",
+    "tracked_clean": true,
+    "writer": "No competing write-open descriptor or worktree Git lock found before mutation.",
+    "untracked": "Seven preexisting paths including AGENTS.md and historical evidence byte-preserved."
+  },
+  "CHANGED_FILES": [
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java",
+    "services/api/src/main/java/com/projectb/api/http/JourneyProducer.java",
+    "services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java",
+    "scripts/validate_arcava_producer_wire_fixtures.py",
+    "scripts/validate_arcava_producer_request_wire.py"
+  ],
+  "SHA256": {
+    "services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java": "6122825ea87cbcc6221be5bfdb561d4be307469074a2f9ebb5c561f2c80c61bf",
+    "services/api/src/main/java/com/projectb/api/http/JourneyProducer.java": "70b359437d5a15fab2f3fdf762d57ceaaff7fe229762a71d61f73bfc6a7db448",
+    "services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java": "e1f715628bebe36ba1165da77ddee2ad1007adc45b2fe6f5293fdf7e0557b6a4",
+    "scripts/validate_arcava_producer_wire_fixtures.py": "ba09cabe8bb582faa9da285d6df0d1c81f49948cbca798223f04b439d7d868fc",
+    "scripts/validate_arcava_producer_request_wire.py": "90bd07bb336961b795d791c3aed7ff3ae67650b04a56aed3e934340c599eedb1"
+  },
+  "RESULTS": {
+    "E09_01": "Initial actual loopback red: peer with valid own principal received HTTP200 OK. Green: only original assigning coach and assigned client can read; unrelated coach/client, forged principal, missing enrollment or client mismatch denied403 with no payload. The earlier foreign-tenant HTTP route denial remains outside producer envelopes. Positive exact enrollment/assignment/principal checks repeated after journal restart, absent consent and withdrawal. Authorized omission decisions retain prior IDs and typed semantics; unauthorized reads remain minimized.",
+    "E09_02": "Initial actual loopback red: explicit unverified programme binding received HTTP200 OK. Green: after exact participant authorization, valid explicit unsupported binding returns412 PRECONDITION_FAILED / AFTER_STATE_CHANGE without payload. Null/blank/latest/nonstring inputs deny422 via existing malformed boundary; peer with binding still403 without disclosing binding existence. Five typed binding precondition captures validated. Both wire validators now require a precondition case; response validator status map adds412. Canonical schemas, manifest and lock unchanged.",
+    "E09_03": "Source-bound CT002/003/004 readiness disposition delivered. runtime_producer_ready remains false for all contracts. SOV_CONSUMER_READY=NO. Current owner evidence and precise future receipt requirements for KDB rights/publication, PIAC actor/decision/freshness, ProgrammeModuleBinding, SOV signer/session/currentness and T040/G05/T050 recorded in edge-readiness.json.",
+    "atomicity": "Participant correlation and projection state read occur within one synchronized journal boundary. No new persistence format, decision-ID formula, assignment or identity store.",
+    "journal": "Exact bytes unchanged by allowed reads, participant denials, unsupported/malformed binding requests. Original 002 source-pin/hash and 004 correlation/replay tests retained."
+  },
+  "TESTS_CI": {
+    "commands": [
+      {
+        "command": "bash producer-test-command.sh (javac -Xlint:all -Werror plus existing JourneyProducerTest)",
+        "exit": 0
+      },
+      {
+        "command": "Same existing producer route against original runtime plus new exact symptom assertions",
+        "exit": 1,
+        "expected": "peer_http=200; unsupported_binding_http=200, then assertion failure; red log retained"
+      },
+      {
+        "command": "python3 scripts/validate_arcava_producer_wire_fixtures.py --bodies bodies.ndjson",
+        "exit": 0,
+        "checked": 65
+      },
+      {
+        "command": "python3 scripts/validate_arcava_producer_wire_fixtures.py --bodies bodies.ndjson --self-check",
+        "exit": 0
+      },
+      {
+        "command": "python3 scripts/validate_arcava_producer_request_wire.py --requests requests.ndjson",
+        "exit": 0,
+        "checked": 65
+      },
+      {
+        "command": "python3 scripts/validate_arcava_producer_request_wire.py --requests requests.ndjson --self-check",
+        "exit": 0
+      }
+    ],
+    "wire_counts": {
+      "CT002_OK": 2,
+      "CT002_WITHDRAWN": 1,
+      "CT002_NOT_FOUND": 1,
+      "CT003_OK_ALLOW": 7,
+      "CT003_OK_DENY": 11,
+      "CT003_DENIED": 34,
+      "CT003_PRECONDITION_FAILED": 5,
+      "CT004_OK": 2,
+      "CT004_STALE": 1,
+      "CT004_NOT_FOUND": 1
+    },
+    "malformed_boundary": "Fourteen synthetic malformed requests and their raw replies are a separate corpus. They are not reported as schema-valid producer captures. Anonymous and earlier tenant-route rejections likewise preserve their existing outside-envelope path.",
+    "toolchain": "Temurin25.0.3+9; Python3.14.3/jsonschema4.26.0 already installed. Full package versions in toolchain-and-exits.json. No dependency installation. This is not a claim that the installed transitive Python distributions exactly match every wire lock pin.",
+    "source_binding": "Five changed source blobs matched tested scratch bytes. All canonical CT002/003/004 schema and manifest/lock hashes match base.",
+    "CI": "NOT_RUN / NO_PUSH per exact current mandate. No C19/browser/historical Owner-QS rerun."
+  },
+  "EVIDENCE": {
+    "canonical_folder": "https://drive.google.com/drive/folders/1UfrxrcbkYglEJC-n_L3BSGcdyfD7x0VE",
+    "originals": [
+      {
+        "name": "fa7a185__JourneyJournal.java",
+        "id": "1ZFA63ccjWsbstNs-GD6gzwtQfYMtwRf6",
+        "url": "https://drive.google.com/file/d/1ZFA63ccjWsbstNs-GD6gzwtQfYMtwRf6/view?usp=drivesdk",
+        "bytes": 62236,
+        "sha256": "6122825ea87cbcc6221be5bfdb561d4be307469074a2f9ebb5c561f2c80c61bf",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__JourneyProducer.java",
+        "id": "1CBKpay5WQv1J0qda6jldq8l9XKEjsn5G",
+        "url": "https://drive.google.com/file/d/1CBKpay5WQv1J0qda6jldq8l9XKEjsn5G/view?usp=drivesdk",
+        "bytes": 11043,
+        "sha256": "70b359437d5a15fab2f3fdf762d57ceaaff7fe229762a71d61f73bfc6a7db448",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__JourneyProducerTest.java",
+        "id": "1khr6Oj8Zs9ljfWa15wlOICDKEcHxSPXS",
+        "url": "https://drive.google.com/file/d/1khr6Oj8Zs9ljfWa15wlOICDKEcHxSPXS/view?usp=drivesdk",
+        "bytes": 26487,
+        "sha256": "e1f715628bebe36ba1165da77ddee2ad1007adc45b2fe6f5293fdf7e0557b6a4",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__bodies.ndjson",
+        "id": "1yZLaIRDNgGmJD4EYrRbtyYAh5fwdyT-C",
+        "url": "https://drive.google.com/file/d/1yZLaIRDNgGmJD4EYrRbtyYAh5fwdyT-C/view?usp=drivesdk",
+        "bytes": 38786,
+        "sha256": "b14147d7049cb65229ed4bc6fddb7efae0e933848e63bac42cfce6b6558ef924",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__contract-integrity.json",
+        "id": "1fbgjSYS5yIERlcJacv9iURCAec7OGJiv",
+        "url": "https://drive.google.com/file/d/1fbgjSYS5yIERlcJacv9iURCAec7OGJiv/view?usp=drivesdk",
+        "bytes": 1474,
+        "sha256": "02142f28973b79236281a4ad4e748db80735122399fab58388bfe083c81f5ddd",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__edge-readiness.json",
+        "id": "1K4pmUZMFrY2uh6oyj4RkMmn8uZj2NKf2",
+        "url": "https://drive.google.com/file/d/1K4pmUZMFrY2uh6oyj4RkMmn8uZj2NKf2/view?usp=drivesdk",
+        "bytes": 5183,
+        "sha256": "005ffee86bbc5047a1e951520be9150dcd953602cc87e15e3c6f4a48c9670287",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__green-producer.log",
+        "id": "1l4F7sDAnG1k4FWYo7IdipHDNCNl4EiJ-",
+        "url": "https://drive.google.com/file/d/1l4F7sDAnG1k4FWYo7IdipHDNCNl4EiJ-/view?usp=drivesdk",
+        "bytes": 871,
+        "sha256": "d6dd48b1fb5fa8c3e212d77b9449b39fbc9a9cdf89bc1629826410b648aa5eb4",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__malformed.ndjson",
+        "id": "1LRiNXjJozIbdpCfFcnvVbzW_bBdWly24",
+        "url": "https://drive.google.com/file/d/1LRiNXjJozIbdpCfFcnvVbzW_bBdWly24/view?usp=drivesdk",
+        "bytes": 11261,
+        "sha256": "7612a4a7ffad77b815a03e2214d5e0e7470c71bafc90693395aefc5556a236a6",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__producer-test-command.sh",
+        "id": "1NuFzOUlfHDJSX8V1j27ByTuscz7K9IMf",
+        "url": "https://drive.google.com/file/d/1NuFzOUlfHDJSX8V1j27ByTuscz7K9IMf/view?usp=drivesdk",
+        "bytes": 583,
+        "sha256": "b941ce22370b7fd9f4f08afabf9096ec4fdaec3f1ca234f20027081084f1faaa",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__red-producer.log",
+        "id": "1aqMevVMcbKdS-iblnEB6c8ieLeoL6jqX",
+        "url": "https://drive.google.com/file/d/1aqMevVMcbKdS-iblnEB6c8ieLeoL6jqX/view?usp=drivesdk",
+        "bytes": 362,
+        "sha256": "c57d4d4d19108eee501c5d92b278c85f7bdc01d3d839c16c13d705fd253a547c",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__requests.ndjson",
+        "id": "1XCV9Jtz-kTj4C2EYKo5wH-wcvISVBbyX",
+        "url": "https://drive.google.com/file/d/1XCV9Jtz-kTj4C2EYKo5wH-wcvISVBbyX/view?usp=drivesdk",
+        "bytes": 36007,
+        "sha256": "4fa756db938a9423d93f2763ab005ae723362b004c8fe045564240e95960238b",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__source-commit-raw.txt",
+        "id": "1baH9mL240xY9oGorTpHsK1PogtvDFRfb",
+        "url": "https://drive.google.com/file/d/1baH9mL240xY9oGorTpHsK1PogtvDFRfb/view?usp=drivesdk",
+        "bytes": 335,
+        "sha256": "4bc6e3b8eb75d428034179f73effecbcffd5e6aa36905d3e2e530d34da632472",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__source-delta.diff",
+        "id": "18i6U_em0KIRRQDpgo08mShG18s_SALIP",
+        "url": "https://drive.google.com/file/d/18i6U_em0KIRRQDpgo08mShG18s_SALIP/view?usp=drivesdk",
+        "bytes": 24454,
+        "sha256": "257e8d271c5a28766c8858e7c0bd64bb98b51337d5fe509522e3242b90a2c3d7",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__toolchain-and-exits.json",
+        "id": "1iiXp2AUHPZrqxbL19x2wHIcUqpIKhF5e",
+        "url": "https://drive.google.com/file/d/1iiXp2AUHPZrqxbL19x2wHIcUqpIKhF5e/view?usp=drivesdk",
+        "bytes": 1532,
+        "sha256": "62a3ce233ff059a56aacf408023d2de00081b6ad83d9d7da036f03ca4979910d",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__validate_arcava_producer_request_wire.py",
+        "id": "1Y3ag6oPyhGdfr_jpkPav3H6R7nCRNL4B",
+        "url": "https://drive.google.com/file/d/1Y3ag6oPyhGdfr_jpkPav3H6R7nCRNL4B/view?usp=drivesdk",
+        "bytes": 11387,
+        "sha256": "90bd07bb336961b795d791c3aed7ff3ae67650b04a56aed3e934340c599eedb1",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__validate_arcava_producer_wire_fixtures.py",
+        "id": "1vRT5-PXkXlUT73eZ1dvTg-O3AHWvz7Av",
+        "url": "https://drive.google.com/file/d/1vRT5-PXkXlUT73eZ1dvTg-O3AHWvz7Av/view?usp=drivesdk",
+        "bytes": 16022,
+        "sha256": "ba09cabe8bb582faa9da285d6df0d1c81f49948cbca798223f04b439d7d868fc",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__wire-validation.log",
+        "id": "1g8LV0qZVA1etfN4On6XXAWeYrHAnvglE",
+        "url": "https://drive.google.com/file/d/1g8LV0qZVA1etfN4On6XXAWeYrHAnvglE/view?usp=drivesdk",
+        "bytes": 2418,
+        "sha256": "e321dc66f0eff25b6b82e953ceec487c5615ed38627dc9c70f558448b506ebe7",
+        "raw_readback": "MATCH"
+      },
+      {
+        "name": "fa7a185__worktree-readback.json",
+        "id": "13b8ucrQbMBnFzPWckpXFME5nqz3K7Gue",
+        "url": "https://drive.google.com/file/d/13b8ucrQbMBnFzPWckpXFME5nqz3K7Gue/view?usp=drivesdk",
+        "bytes": 2328,
+        "sha256": "15f8c3eecbaf23e595182db73b11e7b951a7252c101d6904b861e21584669baa",
+        "raw_readback": "MATCH"
+      }
+    ],
+    "readback": "18/18 original files exact bytes and SHA256 MATCH",
+    "masterprompt": {
+      "record": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+      "url": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit"
+    },
+    "readiness_record": "https://drive.google.com/file/d/1K4pmUZMFrY2uh6oyj4RkMmn8uZj2NKf2/view?usp=drivesdk"
+  },
+  "IMPLEMENTATION_DECISIONS": {
+    "http_precondition": "412 selected because canonical error schema admits PRECONDITION_FAILED/AFTER_STATE_CHANGE and no prior status mapping existed. Recorded in validator and tests.",
+    "binding": "All supplied binding IDs are unverified in this local store. Authorization is evaluated before inspecting binding; omission preserves existing enrolled participant behavior."
+  },
+  "INTERNAL_REVIEW": {
+    "spec": "No material gap in scoped delta.",
+    "standards": "No material standards/correctness finding.",
+    "role": "Executor internal review only. One independent Owner-QS follows this bundled delivery."
+  },
+  "SKILLS_USED": [
+    {
+      "skill": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "Scoped participant guard implementation"
+    },
+    {
+      "skill": "tdd",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "purpose": "Reproduce both supplied failures at the approved producer HTTP seam before fix"
+    },
+    {
+      "skill": "code-review",
+      "path": "/Users/aydin/.agents/skills/code-review/SKILL.md",
+      "sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+      "purpose": "Read-only internal spec and standards delta checks"
+    },
+    {
+      "skill": "google-drive",
+      "path": "/Users/aydin/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.28/skills/google-drive/SKILL.md",
+      "sha256": "4ccaa253d8c698cb2126e1f96b506db2df222a00b88da29ae577c08524df1f86",
+      "purpose": "Unique canonical child/original uploads and exact raw readback"
+    }
+  ],
+  "GATE": "TEST_LOOPBACK_ONLY / LOCAL_GUARD_OWNER_QS_PENDING",
+  "OPEN_GATES": [
+    "T040/G05/T050 formal runtime integration",
+    "Q2/R02 operational PIAC authority",
+    "KDB publication/rights/consumer authority",
+    "SOV signer/session/currentness",
+    "A09/T150 PARTIAL; T000 OPEN; G00 NOT_COMPLETE",
+    "Hosted/production/security/merge/release"
+  ],
+  "BLOCKER": {
+    "current_local": "NONE",
+    "later_step": "Real binding-specific eligibility and cross-lane runtime handoff",
+    "missing": "Operation-specific authenticated/current authority receipts listed in edge-readiness.json.",
+    "responsible": "Arcava Owner then Cross-Lane Controller with SOV and KDB producer owners.",
+    "resume_trigger": "Owner/Controller consumes the concrete readiness record and routes exact producer/consumer authority proofs. No additional local synthetic pilot authorized."
+  },
+  "RETURN_QUALITY": "9/10. Red/green actual-route evidence, exact source/blob bindings, schemas, raw captures, validator receipts and canonical byte readback support the scoped Owner review; exact transitive Python lock environment is explicitly unclaimed.",
+  "PROGRESS": "ANGEMESSEN. Both concrete local defects are corrected and tested; one scoped Owner-QS and the named cross-lane authority receipts are next.",
+  "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+  "NEXT_ACTION": "Perform one scoped QS on E09-01/E09-02 and consume E09-03 readiness disposition.",
+  "SUCCESSOR": {
+    "after_owner_qs": "Route the concrete existing CT002/003/004 external authority dependency through Cross-Lane Controller using the canonical readiness pointer.",
+    "current_executor_boundary": "Owner-QS belongs to the existing normal Builder chat. This technical write phase ends after evidence delivery."
+  },
+  "USER_ACTION": "NONE"
+}

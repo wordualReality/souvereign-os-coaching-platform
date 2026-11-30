@@ -1,0 +1,157 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+  "entries": [
+    {
+      "name": "fa7a185__JourneyJournal.java",
+      "id": "1ZFA63ccjWsbstNs-GD6gzwtQfYMtwRf6",
+      "url": "https://drive.google.com/file/d/1ZFA63ccjWsbstNs-GD6gzwtQfYMtwRf6/view?usp=drivesdk",
+      "bytes": 62236,
+      "sha256": "6122825ea87cbcc6221be5bfdb561d4be307469074a2f9ebb5c561f2c80c61bf",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__JourneyProducer.java",
+      "id": "1CBKpay5WQv1J0qda6jldq8l9XKEjsn5G",
+      "url": "https://drive.google.com/file/d/1CBKpay5WQv1J0qda6jldq8l9XKEjsn5G/view?usp=drivesdk",
+      "bytes": 11043,
+      "sha256": "70b359437d5a15fab2f3fdf762d57ceaaff7fe229762a71d61f73bfc6a7db448",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__JourneyProducerTest.java",
+      "id": "1khr6Oj8Zs9ljfWa15wlOICDKEcHxSPXS",
+      "url": "https://drive.google.com/file/d/1khr6Oj8Zs9ljfWa15wlOICDKEcHxSPXS/view?usp=drivesdk",
+      "bytes": 26487,
+      "sha256": "e1f715628bebe36ba1165da77ddee2ad1007adc45b2fe6f5293fdf7e0557b6a4",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__bodies.ndjson",
+      "id": "1yZLaIRDNgGmJD4EYrRbtyYAh5fwdyT-C",
+      "url": "https://drive.google.com/file/d/1yZLaIRDNgGmJD4EYrRbtyYAh5fwdyT-C/view?usp=drivesdk",
+      "bytes": 38786,
+      "sha256": "b14147d7049cb65229ed4bc6fddb7efae0e933848e63bac42cfce6b6558ef924",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__contract-integrity.json",
+      "id": "1fbgjSYS5yIERlcJacv9iURCAec7OGJiv",
+      "url": "https://drive.google.com/file/d/1fbgjSYS5yIERlcJacv9iURCAec7OGJiv/view?usp=drivesdk",
+      "bytes": 1474,
+      "sha256": "02142f28973b79236281a4ad4e748db80735122399fab58388bfe083c81f5ddd",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__edge-readiness.json",
+      "id": "1K4pmUZMFrY2uh6oyj4RkMmn8uZj2NKf2",
+      "url": "https://drive.google.com/file/d/1K4pmUZMFrY2uh6oyj4RkMmn8uZj2NKf2/view?usp=drivesdk",
+      "bytes": 5183,
+      "sha256": "005ffee86bbc5047a1e951520be9150dcd953602cc87e15e3c6f4a48c9670287",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__green-producer.log",
+      "id": "1l4F7sDAnG1k4FWYo7IdipHDNCNl4EiJ-",
+      "url": "https://drive.google.com/file/d/1l4F7sDAnG1k4FWYo7IdipHDNCNl4EiJ-/view?usp=drivesdk",
+      "bytes": 871,
+      "sha256": "d6dd48b1fb5fa8c3e212d77b9449b39fbc9a9cdf89bc1629826410b648aa5eb4",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__malformed.ndjson",
+      "id": "1LRiNXjJozIbdpCfFcnvVbzW_bBdWly24",
+      "url": "https://drive.google.com/file/d/1LRiNXjJozIbdpCfFcnvVbzW_bBdWly24/view?usp=drivesdk",
+      "bytes": 11261,
+      "sha256": "7612a4a7ffad77b815a03e2214d5e0e7470c71bafc90693395aefc5556a236a6",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__producer-test-command.sh",
+      "id": "1NuFzOUlfHDJSX8V1j27ByTuscz7K9IMf",
+      "url": "https://drive.google.com/file/d/1NuFzOUlfHDJSX8V1j27ByTuscz7K9IMf/view?usp=drivesdk",
+      "bytes": 583,
+      "sha256": "b941ce22370b7fd9f4f08afabf9096ec4fdaec3f1ca234f20027081084f1faaa",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__red-producer.log",
+      "id": "1aqMevVMcbKdS-iblnEB6c8ieLeoL6jqX",
+      "url": "https://drive.google.com/file/d/1aqMevVMcbKdS-iblnEB6c8ieLeoL6jqX/view?usp=drivesdk",
+      "bytes": 362,
+      "sha256": "c57d4d4d19108eee501c5d92b278c85f7bdc01d3d839c16c13d705fd253a547c",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__requests.ndjson",
+      "id": "1XCV9Jtz-kTj4C2EYKo5wH-wcvISVBbyX",
+      "url": "https://drive.google.com/file/d/1XCV9Jtz-kTj4C2EYKo5wH-wcvISVBbyX/view?usp=drivesdk",
+      "bytes": 36007,
+      "sha256": "4fa756db938a9423d93f2763ab005ae723362b004c8fe045564240e95960238b",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__source-commit-raw.txt",
+      "id": "1baH9mL240xY9oGorTpHsK1PogtvDFRfb",
+      "url": "https://drive.google.com/file/d/1baH9mL240xY9oGorTpHsK1PogtvDFRfb/view?usp=drivesdk",
+      "bytes": 335,
+      "sha256": "4bc6e3b8eb75d428034179f73effecbcffd5e6aa36905d3e2e530d34da632472",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__source-delta.diff",
+      "id": "18i6U_em0KIRRQDpgo08mShG18s_SALIP",
+      "url": "https://drive.google.com/file/d/18i6U_em0KIRRQDpgo08mShG18s_SALIP/view?usp=drivesdk",
+      "bytes": 24454,
+      "sha256": "257e8d271c5a28766c8858e7c0bd64bb98b51337d5fe509522e3242b90a2c3d7",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__toolchain-and-exits.json",
+      "id": "1iiXp2AUHPZrqxbL19x2wHIcUqpIKhF5e",
+      "url": "https://drive.google.com/file/d/1iiXp2AUHPZrqxbL19x2wHIcUqpIKhF5e/view?usp=drivesdk",
+      "bytes": 1532,
+      "sha256": "62a3ce233ff059a56aacf408023d2de00081b6ad83d9d7da036f03ca4979910d",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__validate_arcava_producer_request_wire.py",
+      "id": "1Y3ag6oPyhGdfr_jpkPav3H6R7nCRNL4B",
+      "url": "https://drive.google.com/file/d/1Y3ag6oPyhGdfr_jpkPav3H6R7nCRNL4B/view?usp=drivesdk",
+      "bytes": 11387,
+      "sha256": "90bd07bb336961b795d791c3aed7ff3ae67650b04a56aed3e934340c599eedb1",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__validate_arcava_producer_wire_fixtures.py",
+      "id": "1vRT5-PXkXlUT73eZ1dvTg-O3AHWvz7Av",
+      "url": "https://drive.google.com/file/d/1vRT5-PXkXlUT73eZ1dvTg-O3AHWvz7Av/view?usp=drivesdk",
+      "bytes": 16022,
+      "sha256": "ba09cabe8bb582faa9da285d6df0d1c81f49948cbca798223f04b439d7d868fc",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__wire-validation.log",
+      "id": "1g8LV0qZVA1etfN4On6XXAWeYrHAnvglE",
+      "url": "https://drive.google.com/file/d/1g8LV0qZVA1etfN4On6XXAWeYrHAnvglE/view?usp=drivesdk",
+      "bytes": 2418,
+      "sha256": "e321dc66f0eff25b6b82e953ceec487c5615ed38627dc9c70f558448b506ebe7",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__worktree-readback.json",
+      "id": "13b8ucrQbMBnFzPWckpXFME5nqz3K7Gue",
+      "url": "https://drive.google.com/file/d/13b8ucrQbMBnFzPWckpXFME5nqz3K7Gue/view?usp=drivesdk",
+      "bytes": 2328,
+      "sha256": "15f8c3eecbaf23e595182db73b11e7b951a7252c101d6904b861e21584669baa",
+      "raw_readback": "MATCH"
+    },
+    {
+      "name": "fa7a185__EXECUTOR_RETURN.json",
+      "id": "16AsF0MAdTQP8riqjpshR7URkK9Jslxxx",
+      "url": "https://drive.google.com/file/d/16AsF0MAdTQP8riqjpshR7URkK9Jslxxx/view?usp=drivesdk",
+      "bytes": 17700,
+      "sha256": "eb0d0b154c8d6f8a37bbc581267bf6a5c743da46c55eb0b4e8d9a567e7650866",
+      "raw_readback": "MATCH"
+    }
+  ]
+}

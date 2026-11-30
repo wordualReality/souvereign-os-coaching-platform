@@ -1,0 +1,66 @@
+WIRE_CHECKED count=65 excluded_401=0
+WIRE_CASE CT-ARC-002 OK count=2
+WIRE_CASE CT-ARC-002 WITHDRAWN count=1
+WIRE_CASE CT-ARC-002 NOT_FOUND count=1
+WIRE_CASE CT-ARC-003 OK ALLOW count=7
+WIRE_CASE CT-ARC-003 OK DENY count=11
+WIRE_CASE CT-ARC-003 DENIED count=34
+WIRE_CASE CT-ARC-003 PRECONDITION_FAILED count=5
+WIRE_CASE CT-ARC-004 OK count=2
+WIRE_CASE CT-ARC-004 STALE count=1
+WIRE_CASE CT-ARC-004 NOT_FOUND count=1
+UNAUTHORIZED_EXCLUDED rationale=status_401_is_outside_the_producer_envelope
+REPLAY_AND_RESTART_ROWS checked
+RUNTIME_PRODUCER_NOT_ADMITTED
+R03_NOT_TESTED
+ENVELOPES_NOT_EXECUTED count=3
+HOSTED_DB UNKNOWN
+TOOL python=3.14.3 jsonschema=4.26.0
+PASS arcava_producer_wire mandatory=satisfied
+PASS live_capture
+PASS negative required field missing
+PASS negative outcome rejected
+PASS negative contract id rejected
+PASS negative version rejected
+PASS negative extra property rejected
+PASS negative runtime admission rejected
+PASS negative enum rejected
+PASS negative kdb rights rejected
+PASS negative piac grant rejected
+PASS negative status rejected
+PASS negative unauthorized outside envelope
+PASS negative mandatory case missing CT-ARC-002 OK
+PASS negative schema ref not verified
+PASS arcava_producer_wire_negative
+REQUEST_CHECKED count=65 excluded_401=0
+REQUEST_CASE CT-ARC-002 OK count=2
+REQUEST_CASE CT-ARC-002 WITHDRAWN count=1
+REQUEST_CASE CT-ARC-002 NOT_FOUND count=1
+REQUEST_CASE CT-ARC-003 OK count=18
+REQUEST_CASE CT-ARC-003 DENIED count=34
+REQUEST_CASE CT-ARC-003 PRECONDITION_FAILED count=5
+REQUEST_CASE CT-ARC-004 OK count=2
+REQUEST_CASE CT-ARC-004 STALE count=1
+REQUEST_CASE CT-ARC-004 NOT_FOUND count=1
+CONSENT_REF untrusted count=3 authority=not_a_grant
+UNAUTHORIZED_401 count=0 rationale=outside_the_producer_envelope
+RUNTIME_PRODUCER_NOT_ADMITTED
+R03_NOT_TESTED
+ENVELOPES_NOT_EXECUTED count=3
+HOSTED_DB UNKNOWN
+TOOL python=3.14.3 jsonschema=4.26.0
+PASS arcava_producer_request_wire mandatory=satisfied
+PASS live_requests
+PASS negative required field missing
+PASS negative route contract rejected
+PASS negative version rejected
+PASS negative alias rejected
+PASS negative extra property rejected
+PASS negative untrusted claim rejected
+PASS negative capture row rejected
+PASS negative contract id rejected
+PASS negative unauthorized outside envelope
+PASS negative mandatory case missing CT-ARC-002 OK
+PASS negative schema ref not verified
+PASS arcava_producer_request_wire_negative
+WIRE_EXIT 0

@@ -1,0 +1,323 @@
+diff --git a/scripts/validate_arcava_producer_request_wire.py b/scripts/validate_arcava_producer_request_wire.py
+index 71a6453..bde3a1d 100644
+--- a/scripts/validate_arcava_producer_request_wire.py
++++ b/scripts/validate_arcava_producer_request_wire.py
+@@ -23,6 +23,7 @@ MINIMUMS = {
+     ("CT-ARC-002", "NOT_FOUND"): 1,
+     ("CT-ARC-003", "OK"): 1,
+     ("CT-ARC-003", "DENIED"): 1,
++    ("CT-ARC-003", "PRECONDITION_FAILED"): 1,
+     ("CT-ARC-004", "OK"): 2,
+     ("CT-ARC-004", "STALE"): 1,
+     ("CT-ARC-004", "NOT_FOUND"): 1,
+diff --git a/scripts/validate_arcava_producer_wire_fixtures.py b/scripts/validate_arcava_producer_wire_fixtures.py
+index b99352f..4711044 100644
+--- a/scripts/validate_arcava_producer_wire_fixtures.py
++++ b/scripts/validate_arcava_producer_wire_fixtures.py
+@@ -31,6 +31,7 @@ STATUS_FOR = {
+     "WITHDRAWN": 422,
+     "STALE": 409,
+     "REVALIDATION_REQUIRED": 422,
++    "PRECONDITION_FAILED": 412,
+ }
+ MINIMUMS = {
+     ("CT-ARC-002", "OK", ""): 2,
+@@ -39,6 +40,7 @@ MINIMUMS = {
+     ("CT-ARC-003", "OK", "ALLOW"): 2,
+     ("CT-ARC-003", "OK", "DENY"): 1,
+     ("CT-ARC-003", "DENIED", ""): 1,
++    ("CT-ARC-003", "PRECONDITION_FAILED", ""): 1,
+     ("CT-ARC-004", "OK", ""): 2,
+     ("CT-ARC-004", "STALE", ""): 1,
+     ("CT-ARC-004", "NOT_FOUND", ""): 1,
+diff --git a/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java b/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
+index 04b8b3d..720d171 100644
+--- a/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
++++ b/services/api/src/main/java/com/projectb/api/domain/JourneyJournal.java
+@@ -444,6 +444,26 @@ public final class JourneyJournal {
+ 
+   public synchronized EnrollmentLink enrollment(UUID enrollmentId) { return enrollments.get(enrollmentId); }
+ 
++  /** Read-only participant binding reconstructed from the original committed assignment. */
++  public synchronized EnrollmentLink participantEnrollment(Actor actor, UUID enrollmentId, String clientId) {
++    EnrollmentLink link = enrollments.get(enrollmentId);
++    if (link == null || !link.enrollmentId().equals(enrollmentId.toString())
++        || !link.tenantId().equals(actor.tenantId()) || !link.clientId().equals(clientId))
++      return null;
++    UUID assignmentId = UUID.fromString(link.assignmentId());
++    AssignmentView assignment = kernel.assignmentSnapshot(assignmentId);
++    Actor coach = assigningCoaches.get(assignmentId);
++    if (assignment == null || coach == null || coach.role() != Role.COACH
++        || !coach.tenantId().equals(link.tenantId()) || !assignment.assignmentId().equals(assignmentId)
++        || !assignment.tenantId().equals(link.tenantId()) || !assignment.clientId().equals(link.clientId())
++        || !assignment.journeyVersionId().toString().equals(link.versionId())
++        || !"active".equals(assignment.status()))
++      return null;
++    return actor.equals(coach) || (actor.role() == Role.CLIENT && actor.subjectId().equals(link.clientId()))
++        ? link : null;
++  }
++
++
+   /** Internal read-only lookup; callers still need owner guards and full stored binding checks. */
+   public synchronized AssignmentView assignmentSnapshot(UUID assignmentId) {
+     return kernel.assignmentSnapshot(assignmentId);
+diff --git a/services/api/src/main/java/com/projectb/api/http/JourneyProducer.java b/services/api/src/main/java/com/projectb/api/http/JourneyProducer.java
+index 30e3a53..e386249 100644
+--- a/services/api/src/main/java/com/projectb/api/http/JourneyProducer.java
++++ b/services/api/src/main/java/com/projectb/api/http/JourneyProducer.java
+@@ -8,7 +8,6 @@ import com.projectb.api.domain.JourneyJournal;
+ import com.projectb.api.domain.JourneyJournal.EnrollmentLink;
+ import com.projectb.api.domain.JourneyJournal.Projection;
+ import com.projectb.api.domain.JourneyKernel.Actor;
+-import com.projectb.api.domain.JourneyKernel.Role;
+ import com.projectb.api.json.JsonMini;
+ 
+ /**
+@@ -64,37 +63,45 @@ public final class JourneyProducer {
+ 
+   private static Reply access(Actor actor, Set<String> consent, JourneyJournal journal, Map<String, Object> resource,
+                               boolean principalMatches, Map<String, Object> body, String correlation, String requestId, String asOf) {
+-    if (!principalMatches || !actor.tenantId().equals(text(resource, "tenant_id")))
+-      return error("CT-ARC-003", "DENIED", "TERMINAL", "PRINCIPAL_MISMATCH", correlation, requestId, asOf, 403);
+-    EnrollmentLink link = journal.enrollment(UUID.fromString(text(resource, "enrollment_id")));
+-    if (link == null || !link.tenantId().equals(actor.tenantId()) || !link.clientId().equals(text(resource, "client_id")))
+-      return error("CT-ARC-003", "DENIED", "TERMINAL", "ENROLLMENT_MISMATCH", correlation, requestId, asOf, 403);
+-    if (actor.role() == Role.CLIENT && !actor.subjectId().equals(link.clientId()))
+-      return error("CT-ARC-003", "DENIED", "TERMINAL", "CLIENT_MISMATCH", correlation, requestId, asOf, 403);
+-    Projection projection = find(journal, actor, link.versionId());
+-    boolean withdrawn = projection == null || "WITHDRAWN".equals(projection.publicationState());
+-    boolean consented = consent.contains(link.tenantId() + "|" + link.clientId());
+-    String decision = !withdrawn && consented ? "ALLOW" : "DENY";
+-    String reason = withdrawn ? "VERSION_WITHDRAWN" : consented ? "LOCAL_DIRECTORY_MATCH" : "CONSENT_ABSENT";
+-    String decisionId = UUID.nameUUIDFromBytes((link.enrollmentId() + "|" + decision + "|" + reason)
+-        .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+-    String state = withdrawn ? "REVOKED" : "ACTIVE";
+-    String revocation = withdrawn ? "REVOKED" : "ACTIVE";
+-    String from = projection == null ? asOf : projection.publishedAt();
+-    String payload = "{\"enrollment_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"Enrollment\",\"stable_id\":"
+-        + JsonMini.quote(link.enrollmentId()) + "},\"enrollment_revision\":" + JsonMini.quote(withdrawn ? "2" : "1")
+-        + ",\"enrollment_state\":" + JsonMini.quote(state)
+-        + ",\"assignment_refs\":[{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"CoachAssignment\",\"stable_id\":"
+-        + JsonMini.quote(link.assignmentId()) + "}],\"effective_access\":{\"decision_id\":" + JsonMini.quote(decisionId)
+-        + ",\"principal_id\":" + JsonMini.quote(actor.subjectId())
+-        + ",\"scope\":{\"kind\":\"TENANT\",\"tenant_id\":" + JsonMini.quote(link.tenantId())
+-        + ",\"client_id\":" + JsonMini.quote(link.clientId()) + "},\"purpose\":" + JsonMini.quote(JsonMini.text(body.get("purpose")))
+-        + ",\"policy_version\":\"local-directory-not-piac\",\"decision\":" + JsonMini.quote(decision)
+-        + ",\"reason_codes\":[" + JsonMini.quote(reason) + "],\"validity\":{\"valid_from\":" + JsonMini.quote(from)
+-        + ",\"valid_until\":null,\"revocation_state\":" + JsonMini.quote(revocation)
+-        + "},\"evidence_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"ProducerAuditRecord\",\"stable_id\":"
+-        + JsonMini.quote("access-" + decisionId) + "}}}";
+-    return new Reply(200, ok("CT-ARC-003", correlation, requestId, asOf, payload));
++    synchronized (journal) {
++      if (!principalMatches || !actor.tenantId().equals(text(resource, "tenant_id")))
++        return error("CT-ARC-003", "DENIED", "TERMINAL", "PRINCIPAL_MISMATCH", correlation, requestId, asOf, 403);
++      EnrollmentLink link = journal.participantEnrollment(actor,
++          UUID.fromString(text(resource, "enrollment_id")), text(resource, "client_id"));
++      if (link == null || !link.tenantId().equals(actor.tenantId()) || !link.clientId().equals(text(resource, "client_id")))
++        return error("CT-ARC-003", "DENIED", "TERMINAL", "ENROLLMENT_MISMATCH", correlation, requestId, asOf, 403);
++      if (resource.containsKey("programme_binding_id")) {
++        Object binding = resource.get("programme_binding_id");
++        if (!(binding instanceof String bindingId) || bindingId.isBlank() || "latest".equals(bindingId))
++          throw new IllegalArgumentException("explicit programme binding is malformed");
++        return error("CT-ARC-003", "PRECONDITION_FAILED", "AFTER_STATE_CHANGE",
++            "PROGRAMME_BINDING_UNVERIFIED", correlation, requestId, asOf, 412);
++      }
++      Projection projection = find(journal, actor, link.versionId());
++      boolean withdrawn = projection == null || "WITHDRAWN".equals(projection.publicationState());
++      boolean consented = consent.contains(link.tenantId() + "|" + link.clientId());
++      String decision = !withdrawn && consented ? "ALLOW" : "DENY";
++      String reason = withdrawn ? "VERSION_WITHDRAWN" : consented ? "LOCAL_DIRECTORY_MATCH" : "CONSENT_ABSENT";
++      String decisionId = UUID.nameUUIDFromBytes((link.enrollmentId() + "|" + decision + "|" + reason)
++          .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
++      String state = withdrawn ? "REVOKED" : "ACTIVE";
++      String revocation = withdrawn ? "REVOKED" : "ACTIVE";
++      String from = projection == null ? asOf : projection.publishedAt();
++      String payload = "{\"enrollment_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"Enrollment\",\"stable_id\":"
++          + JsonMini.quote(link.enrollmentId()) + "},\"enrollment_revision\":" + JsonMini.quote(withdrawn ? "2" : "1")
++          + ",\"enrollment_state\":" + JsonMini.quote(state)
++          + ",\"assignment_refs\":[{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"CoachAssignment\",\"stable_id\":"
++          + JsonMini.quote(link.assignmentId()) + "}],\"effective_access\":{\"decision_id\":" + JsonMini.quote(decisionId)
++          + ",\"principal_id\":" + JsonMini.quote(actor.subjectId())
++          + ",\"scope\":{\"kind\":\"TENANT\",\"tenant_id\":" + JsonMini.quote(link.tenantId())
++          + ",\"client_id\":" + JsonMini.quote(link.clientId()) + "},\"purpose\":" + JsonMini.quote(JsonMini.text(body.get("purpose")))
++          + ",\"policy_version\":\"local-directory-not-piac\",\"decision\":" + JsonMini.quote(decision)
++          + ",\"reason_codes\":[" + JsonMini.quote(reason) + "],\"validity\":{\"valid_from\":" + JsonMini.quote(from)
++          + ",\"valid_until\":null,\"revocation_state\":" + JsonMini.quote(revocation)
++          + "},\"evidence_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"ProducerAuditRecord\",\"stable_id\":"
++          + JsonMini.quote("access-" + decisionId) + "}}}";
++      return new Reply(200, ok("CT-ARC-003", correlation, requestId, asOf, payload));
++    }
+   }
+ 
+   private static Reply correlation(Actor actor, JourneyJournal journal, Map<String, Object> resource,
+diff --git a/services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java b/services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java
+index 0f329a4..d1aeff0 100644
+--- a/services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java
++++ b/services/api/src/test/java/com/projectb/api/http/JourneyProducerTest.java
+@@ -21,6 +21,7 @@ public final class JourneyProducerTest {
+   private static final String TENANT_A = "11111111-1111-4111-8111-111111111111";
+   private static final String TENANT_B = "22222222-2222-4222-8222-222222222222";
+   private static final String COACH_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
++  private static final String COACH_PEER = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+   private static final String COACH_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+   private static final String CLIENT_A = "33333333-3333-4333-8333-333333333333";
+   private static final String CLIENT_OTHER = "44444444-4444-4444-8444-444444444444";
+@@ -29,6 +30,7 @@ public final class JourneyProducerTest {
+   private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+   private static final List<String> CAPTURED = new ArrayList<>();
+   private static final List<String> REQUESTS = new ArrayList<>();
++  private static final List<String> MALFORMED = new ArrayList<>();
+ 
+   public static void main(String[] args) throws Exception {
+     Path dir = Files.createTempDirectory("arcava-producer");
+@@ -36,6 +38,7 @@ public final class JourneyProducerTest {
+     Map<String, Actor> tokens = Map.of(
+         "coach-a", new Actor(TENANT_A, COACH_A, Role.COACH),
+         "coach-b", new Actor(TENANT_B, COACH_B, Role.COACH),
++        "coach-peer", new Actor(TENANT_A, COACH_PEER, Role.COACH),
+         "client-a", new Actor(TENANT_A, CLIENT_A, Role.CLIENT),
+         "client-other", new Actor(TENANT_A, CLIENT_OTHER, Role.CLIENT));
+     Set<String> consent = Set.of(TENANT_A + "|" + CLIENT_A);
+@@ -70,6 +73,20 @@ public final class JourneyProducerTest {
+       check(hash.equals(fieldPayload(again.body(), "content_hash")), "002 replay hash");
+       String assignmentId = field(assigned.body(), "assignment_id");
+       String enrollmentId = java.util.UUID.nameUUIDFromBytes(("enrollment/" + assignmentId).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
++      String ctResource = accessResource(enrollmentId, CLIENT_A);
++      String boundResource = ctResource.substring(0, ctResource.length() - 1)
++          + ",\"programme_binding_id\":\"binding-unverified\"}";
++      HttpResponse<String> peer = producer(port, "coach-peer", "CT-ARC-003", COACH_PEER, ctResource);
++      HttpResponse<String> suppliedBinding = producer(port, "client-a", "CT-ARC-003", CLIENT_A, boundResource);
++      System.out.println("E09_RED_OR_GREEN peer_http=" + peer.statusCode() + " peer_outcome=" + outcome(peer.body())
++          + " unsupported_binding_http=" + suppliedBinding.statusCode() + " binding_outcome=" + outcome(suppliedBinding.body()));
++      check(peer.statusCode() == 403 && "DENIED".equals(outcome(peer.body()))
++          && !JsonMini.object(JsonMini.parse(peer.body())).containsKey("payload"), "E09 peer own-principal must not disclose enrollment");
++      check(suppliedBinding.statusCode() == 412 && "PRECONDITION_FAILED".equals(outcome(suppliedBinding.body()))
++          && suppliedBinding.body().contains("AFTER_STATE_CHANGE")
++          && !JsonMini.object(JsonMini.parse(suppliedBinding.body())).containsKey("payload"), "E09 unsupported binding must not ALLOW");
++      participantChecks(port, journal, enrollmentId, assignmentId, "ALLOW");
++      bindingChecks(port, journal, enrollmentId);
+       HttpResponse<String> access = producer(port, "client-a", "CT-ARC-003", CLIENT_A, accessResource(enrollmentId, CLIENT_A) + extraConsent());
+       check(access.statusCode() == 200 && "ALLOW".equals(fieldPayload(access.body(), "decision")), "003 allow " + access.body());
+       check(!access.body().contains("forged-grant"), "forged consent ref is not a PIAC grant");
+@@ -101,6 +118,8 @@ public final class JourneyProducerTest {
+       port = server.port();
+       HttpResponse<String> restored = producer(port, "client-a", "CT-ARC-003", CLIENT_A, accessResource(enrollmentId, CLIENT_A));
+       check(decisionId.equals(fieldPayload(restored.body(), "decision_id")) && "ALLOW".equals(fieldPayload(restored.body(), "decision")), "restart kept allow");
++      participantChecks(port, journal, enrollmentId, assignmentId, "ALLOW");
++      bindingChecks(port, journal, enrollmentId);
+       HttpResponse<String> restoredSession = producer(port, "client-a", "CT-ARC-004", CLIENT_A,
+           "{\"journey_session_id\":\"session-1\",\"journey_version_id\":\"" + versionId + "\",\"journey_step_id\":\"" + STEP + "\"}");
+       check(bindingId.equals(fieldPayload(restoredSession.body(), "correlation_binding_id")), "restart kept correlation");
+@@ -109,6 +128,11 @@ public final class JourneyProducerTest {
+       port = server.port();
+       HttpResponse<String> noConsent = producer(port, "coach-a", "CT-ARC-003", COACH_A, accessResource(enrollmentId, CLIENT_A) + extraConsent());
+       check(noConsent.statusCode() == 200 && "DENY".equals(fieldPayload(noConsent.body(), "decision")) && noConsent.body().contains("CONSENT_ABSENT"), "directory consent wins over forged ref " + noConsent.body());
++      participantChecks(port, journal, enrollmentId, assignmentId, "DENY");
++      server.stop();
++      server = JourneyHttpServer.start(journal, tokens, Set.of());
++      port = server.port();
++      participantChecks(port, journal, enrollmentId, assignmentId, "DENY");
+       server.stop();
+       server = JourneyHttpServer.start(journal, tokens, consent);
+       port = server.port();
+@@ -122,10 +146,12 @@ public final class JourneyProducerTest {
+       check(stale.statusCode() == 409 && "STALE".equals(outcome(stale.body())), "004 stale");
+       HttpResponse<String> deniedAccess = producer(port, "client-a", "CT-ARC-003", CLIENT_A, accessResource(enrollmentId, CLIENT_A));
+       check("DENY".equals(fieldPayload(deniedAccess.body(), "decision")) && deniedAccess.body().contains("VERSION_WITHDRAWN"), "003 deny after withdrawal");
++      participantChecks(port, journal, enrollmentId, assignmentId, "DENY");
+       server.stop();
+       server = JourneyHttpServer.start(journal, tokens, consent);
+       HttpResponse<String> deniedAgain = producer(server.port(), "client-a", "CT-ARC-003", CLIENT_A, accessResource(enrollmentId, CLIENT_A));
+       check(fieldPayload(deniedAccess.body(), "decision_id").equals(fieldPayload(deniedAgain.body(), "decision_id")), "withdrawal decision survived restart");
++      participantChecks(server.port(), journal, enrollmentId, assignmentId, "DENY");
+       check(!decisionId.equals(fieldPayload(deniedAgain.body(), "decision_id")), "withdrawal decision is not the earlier allow");
+       HttpResponse<String> reassigned = call(server.port(), "POST", "/project-b/v1/tenants/" + TENANT_A + "/clients/" + CLIENT_A + "/assignments",
+           "coach-a", "assign-after-withdrawal", "{\"journey_version_id\":\"" + versionId + "\"}", null);
+@@ -135,11 +161,87 @@ public final class JourneyProducerTest {
+     }
+     Files.write(dir.resolve("bodies.ndjson"), String.join("\n", CAPTURED).getBytes(StandardCharsets.UTF_8));
+     Files.write(dir.resolve("requests.ndjson"), String.join("\n", REQUESTS).getBytes(StandardCharsets.UTF_8));
++    Files.write(dir.resolve("malformed.ndjson"), String.join("\n", MALFORMED).getBytes(StandardCharsets.UTF_8));
++    System.out.println("MALFORMED " + dir.resolve("malformed.ndjson"));
+     System.out.println("BODIES " + dir.resolve("bodies.ndjson"));
+     System.out.println("REQUESTS " + dir.resolve("requests.ndjson"));
++    System.out.println("PASS E09 participant_own_principal=true owner_and_client_allow=true peer_denied=true"
++        + " binding_precondition=412 malformed_boundary_captured=true journal_bytes_unchanged=true restart=true"
++        + " consent_deny_retained=true withdrawn_deny_retained=true source_pin_unchanged=true");
+     System.out.println("PASS JourneyProducerTest journal_replay=true tenant_isolation=true consent_directory=true withdrawal=true sov_tracking_refs=0 piac=not_connected kdb=not_connected");
+   }
+ 
++  private static void participantChecks(int port, Path journal, String enrollmentId, String assignmentId, String expectedDecision)
++      throws Exception {
++    byte[] before = Files.readAllBytes(journal);
++    for (String token : List.of("coach-a", "client-a")) {
++      String principal = "coach-a".equals(token) ? COACH_A : CLIENT_A;
++      HttpResponse<String> reply = producer(port, token, "CT-ARC-003", principal, accessResource(enrollmentId, CLIENT_A));
++      check(reply.statusCode() == 200 && expectedDecision.equals(fieldPayload(reply.body(), "decision")),
++          "E09 exact participant " + token);
++      Map<String, Object> payload = JsonMini.object(JsonMini.object(JsonMini.parse(reply.body())).get("payload"));
++      check(enrollmentId.equals(JsonMini.object(payload.get("enrollment_ref")).get("stable_id")), "E09 exact enrollment");
++      check(JsonMini.object(payload.get("effective_access")).get("principal_id").equals(principal), "E09 exact principal");
++      Object assignments = payload.get("assignment_refs");
++      check(assignments instanceof List<?> refs && refs.size() == 1
++          && assignmentId.equals(JsonMini.object(refs.get(0)).get("stable_id")), "E09 exact original assignment");
++    }
++    denied(producer(port, "coach-peer", "CT-ARC-003", COACH_PEER, accessResource(enrollmentId, CLIENT_A)));
++    denied(producer(port, "client-other", "CT-ARC-003", CLIENT_OTHER, accessResource(enrollmentId, CLIENT_A)));
++    denied(producer(port, "coach-a", "CT-ARC-003", CLIENT_A, accessResource(enrollmentId, CLIENT_A)));
++    HttpResponse<String> foreign = call(port, "POST", producerPath("CT-ARC-003"), "coach-b", null,
++        query("CT-ARC-003", COACH_B, accessResource(enrollmentId, CLIENT_A)), null);
++    check(foreign.statusCode() == 403 && foreign.body().contains("FORBIDDEN")
++        && !foreign.body().contains("payload"), "E09 earlier tenant-route denial retained");
++    denied(producer(port, "coach-a", "CT-ARC-003", COACH_A, accessResource(enrollmentId, CLIENT_OTHER)));
++    denied(producer(port, "coach-a", "CT-ARC-003", COACH_A,
++        accessResource("99999999-9999-4999-8999-999999999999", CLIENT_A)));
++    check(java.util.Arrays.equals(before, Files.readAllBytes(journal)), "E09 participant reads/denials no append");
++  }
++
++  private static void denied(HttpResponse<String> reply) {
++    Map<String, Object> body = JsonMini.object(JsonMini.parse(reply.body()));
++    check(reply.statusCode() == 403 && "DENIED".equals(body.get("outcome")) && !body.containsKey("payload"),
++        "E09 typed participant denial " + reply.body());
++    Map<String, Object> error = JsonMini.object(body.get("error"));
++    check("TERMINAL".equals(error.get("retry_disposition")), "E09 denied terminal");
++    check(!reply.body().contains("enrollment_ref") && !reply.body().contains("assignment_refs")
++        && !reply.body().contains("ALLOW") && !reply.body().contains("PROGRAMME_BINDING"), "E09 denial minimized");
++  }
++
++  private static void bindingChecks(int port, Path journal, String enrollmentId) throws Exception {
++    byte[] before = Files.readAllBytes(journal);
++    String bound = bindingResource(enrollmentId, "binding-unverified");
++    for (String token : List.of("coach-a", "client-a")) {
++      String principal = "coach-a".equals(token) ? COACH_A : CLIENT_A;
++      HttpResponse<String> reply = producer(port, token, "CT-ARC-003", principal, bound);
++      Map<String, Object> body = JsonMini.object(JsonMini.parse(reply.body()));
++      check(reply.statusCode() == 412 && "PRECONDITION_FAILED".equals(body.get("outcome"))
++          && !body.containsKey("payload"), "E09 binding cannot return eligibility");
++      check("AFTER_STATE_CHANGE".equals(JsonMini.object(body.get("error")).get("retry_disposition")),
++          "E09 binding retry disposition");
++    }
++    denied(producer(port, "coach-peer", "CT-ARC-003", COACH_PEER, bound));
++    for (Object invalid : java.util.Arrays.asList(null, "", " ", "latest", 1L, true, Map.of("id", "foreign"))) {
++      String resource = bindingResource(enrollmentId, invalid);
++      String query = query("CT-ARC-003", CLIENT_A, resource);
++      HttpResponse<String> reply = call(port, "POST", producerPath("CT-ARC-003"), "client-a", null, query, null);
++      check(reply.statusCode() == 422 && !JsonMini.object(JsonMini.parse(reply.body())).containsKey("payload"),
++          "E09 malformed binding must fail before result " + invalid);
++      MALFORMED.add(JsonMini.write(Map.of("status", reply.statusCode(), "request", JsonMini.parse(query),
++          "response", JsonMini.parse(reply.body()), "classification", "MALFORMED_REQUEST_BOUNDARY_CAPTURE")));
++    }
++    denied(call(port, "POST", producerPath("CT-ARC-003"), "coach-peer", null,
++        query("CT-ARC-003", COACH_PEER, bindingResource(enrollmentId, null)), null));
++    check(java.util.Arrays.equals(before, Files.readAllBytes(journal)), "E09 binding checks no append");
++  }
++
++  private static String bindingResource(String enrollmentId, Object binding) {
++    Map<String, Object> resource = new java.util.LinkedHashMap<>(JsonMini.object(JsonMini.parse(accessResource(enrollmentId, CLIENT_A))));
++    resource.put("programme_binding_id", binding);
++    return JsonMini.write(resource);
++  }
++
+   private static String extraConsent() {
+     return ",\"consent_decision_ref\":{\"producer_namespace\":\"PIAC\",\"object_type\":\"ConsentGrant\",\"stable_id\":\"forged-grant\"}";
+   }

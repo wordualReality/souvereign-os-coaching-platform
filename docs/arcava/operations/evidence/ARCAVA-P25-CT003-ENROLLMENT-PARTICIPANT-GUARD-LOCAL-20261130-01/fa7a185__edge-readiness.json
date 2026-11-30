@@ -1,0 +1,84 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+  "ACCEPTANCE": "E09-03",
+  "SOURCE_SHA": "fa7a185325f150008e312fa10b9901d1f1f17afa",
+  "SOV_CONSUMER_READY": "NO",
+  "runtime_producer_ready": {
+    "CT-ARC-002": false,
+    "CT-ARC-003": false,
+    "CT-ARC-004": false
+  },
+  "edges": [
+    {
+      "contract": "CT-ARC-002",
+      "edge": "E08",
+      "local_evidence": "Existing real producer read returns exact journal-backed version with caller-supplied-not-verified canonical bindings. Existing withdrawal and missing version tests pass.",
+      "unmet": [
+        "Trusted publication and rights/use-purpose evidence tied to immutable KDB version, lifecycle/taxonomy, revocation and freshness.",
+        "Admitted T040/G05/T050 producer-to-consumer runtime contract."
+      ],
+      "responsible": "GPT_BUILDER_KDB for authoritative consumer evidence; GPT_BUILDER_ARCAVA for T040/G05/T050.",
+      "owner_receipts": [
+        {
+          "id": "KDB-LC03-R1-FINAL-OWNER-QS-20261129-01",
+          "source": "https://docs.google.com/document/d/1TLtLz7JUbhFG4ZO540vYpXEdRtglzacWBSX-LB5QLvw/edit",
+          "meaning": "LC03 local change-query closure; checkpoint retains LIVE_HOLD. It does not admit this live consumer."
+        },
+        {
+          "id": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+          "source": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+          "meaning": "Current mandate retains T040/G05/T050 unavailable."
+        }
+      ],
+      "required_receipt": "KDB owner receipt explicitly authorizing the intended Arcava consumer, publication, rights/purpose and current lifecycle/freshness. No such live receipt established in inspected sources."
+    },
+    {
+      "contract": "CT-ARC-003",
+      "edge": "E09",
+      "local_evidence": "Assigned client and original assigning coach only; journal-backed enrollment/assignment consistency; explicit unverified ProgrammeModuleBinding returns412; local consent/withdrawal decisions remain local-directory-not-piac.",
+      "unmet": [
+        "Verified operation-specific PIAC actor/tenant/client decision scope, issuer/audience/key verification, current consent, valid_until/freshness and revocation.",
+        "Authoritative stored ProgrammeModuleBinding for a binding-specific ALLOW.",
+        "T040/G05/T050 admission."
+      ],
+      "responsible": "GPT_BUILDER_SOV for PIAC producer decision/verification evidence; GPT_BUILDER_ARCAVA for admitted ProgrammeModuleBinding and producer integration.",
+      "owner_receipts": [
+        {
+          "id": "SOV-PIAC-ARCAVA-Q2-R02-OWNER-EVIDENCE-DISPOSITION-20261113-01",
+          "source": "https://docs.google.com/document/d/1Gn6Q8OXSsY2zvJISliQYIzC9e8nU9EG7WW8BvfvZZro/edit",
+          "meaning": "Existing sensitive-client-read scope identifies missing operational trust. This does not establish the distinct CT003 eligibility operation."
+        },
+        {
+          "id": "ARCAVA-P25-CT003-ENROLLMENT-PARTICIPANT-GUARD-LOCAL-20261130-01",
+          "source": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0/edit",
+          "meaning": "Explicitly unavailable binding/PIAC authority; local guard only."
+        }
+      ],
+      "required_receipt": "SOV/PIAC owner receipt for the exact execution-eligibility operation with issuer/audience/workload and current tenant/subject/client/consent authorization, paired with Arcava's exact ProgrammeModuleBinding receipt. Not established here."
+    },
+    {
+      "contract": "CT-ARC-004",
+      "edge": "E08 (manifest); downstream SOV runtime correlation",
+      "local_evidence": "Existing canonical typed correlation result retains empty runtime_session_refs and caller journey_session_id. Replay/missing-step/withdrawal cases pass.",
+      "unmet": [
+        "SOV-owned authenticated runtime session, signed source/version/step binding, signer/session currentness and replay semantics.",
+        "Admitted T040/G05/T050 runtime handoff."
+      ],
+      "responsible": "GPT_BUILDER_SOV for signed/current runtime-session evidence; GPT_BUILDER_ARCAVA for admitted consumer/producer handoff.",
+      "owner_receipts": [
+        {
+          "id": "SOV-NA06-OWNER-QS-DELTA-20261128-01",
+          "source": "https://docs.google.com/document/d/1Gn6Q8OXSsY2zvJISliQYIzC9e8nU9EG7WW8BvfvZZro/edit",
+          "meaning": "Current SOV checkpoint consumes NA06 local demo; NA07 is SOURCE_SCOPE_COMPLETE/TEST_ONLY_PREPARED. Neither is a live CT004 signed-session receipt."
+        }
+      ],
+      "required_receipt": "SOV owner receipt naming the exact signer/session source and its currentness, audience, immutable version/step and verification contract for this handoff. Not established here."
+    }
+  ],
+  "SUCCESSOR": {
+    "NEXT_EXECUTOR": "GPT_BUILDER_ARCAVA",
+    "NEXT_ACTION": "One scoped QS of this participant/binding delta, then route the concrete three-edge external authority receipt gap to CROSS_LANE_CONTROLLER using this canonical readiness record.",
+    "RETURN_TO": "Existing Arcava ARC-36/P25 7/10 plan. No new synthetic pilot.",
+    "USER_ACTION": "NONE"
+  }
+}

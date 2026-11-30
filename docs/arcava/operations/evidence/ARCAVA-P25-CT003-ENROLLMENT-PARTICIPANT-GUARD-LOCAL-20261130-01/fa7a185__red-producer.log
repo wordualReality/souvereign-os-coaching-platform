@@ -1,0 +1,4 @@
+E09_RED_OR_GREEN peer_http=200 peer_outcome=OK unsupported_binding_http=200 binding_outcome=OK
+Exception in thread "main" java.lang.AssertionError: E09 peer own-principal must not disclose enrollment
+	at com.projectb.api.http.JourneyProducerTest.check(JourneyProducerTest.java:263)
+	at com.projectb.api.http.JourneyProducerTest.main(JourneyProducerTest.java:82)

@@ -1,0 +1,6 @@
+E09_RED_OR_GREEN peer_http=403 peer_outcome=DENIED unsupported_binding_http=412 binding_outcome=PRECONDITION_FAILED
+MALFORMED /var/folders/0y/bwng2f6x44545k4dpncfmg840000gn/T/arcava-producer9387676858299831376/malformed.ndjson
+BODIES /var/folders/0y/bwng2f6x44545k4dpncfmg840000gn/T/arcava-producer9387676858299831376/bodies.ndjson
+REQUESTS /var/folders/0y/bwng2f6x44545k4dpncfmg840000gn/T/arcava-producer9387676858299831376/requests.ndjson
+PASS E09 participant_own_principal=true owner_and_client_allow=true peer_denied=true binding_precondition=412 malformed_boundary_captured=true journal_bytes_unchanged=true restart=true consent_deny_retained=true withdrawn_deny_retained=true source_pin_unchanged=true
+PASS JourneyProducerTest journal_replay=true tenant_isolation=true consent_directory=true withdrawal=true sov_tracking_refs=0 piac=not_connected kdb=not_connected

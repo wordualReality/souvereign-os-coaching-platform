@@ -1,0 +1,17 @@
+{
+  "unchanged_since_base": {
+    "contracts/arcava/contract-manifest.json": "e0dfef2598eef6885221521a768a46d85f46beac8c47b17fd9447a90bcba88d8",
+    "docs/arcava/admission/wire-python-deps.lock": "c3e2b71d733c847ccef6815cebf863d4b8719bcdeee996ec607d8525c57d5a3f",
+    "contracts/arcava/CT-ARC-002/1.0/error.schema.json": "1c19a0ef3ba552c564320aa44563feaab5968b4f8fcb7e152d5148c24d614eeb",
+    "contracts/arcava/CT-ARC-002/1.0/request.schema.json": "23b388323182cac055da79f9a2ef5941c2760e82ee5bc742d5e9ad2f945c7cc8",
+    "contracts/arcava/CT-ARC-002/1.0/result.schema.json": "58df835bef388bed435be4410610afa64c9a9f20e612ce54a9e9d95ec7b83595",
+    "contracts/arcava/CT-ARC-003/1.0/error.schema.json": "d0bb1c8774a0efc8de46e90e053b661c0a3b25b272320b9069e6b67bd4e2caf1",
+    "contracts/arcava/CT-ARC-003/1.0/request.schema.json": "4cee43f582d99b8d15e07eefc93090b2a4d2ea6f3bfdf5472226185116b9866c",
+    "contracts/arcava/CT-ARC-003/1.0/result.schema.json": "d4ad8de0747e1a3f546eb2835bc3454d560bcaa300a4fb2817eaa8ef5859699c",
+    "contracts/arcava/CT-ARC-004/1.0/error.schema.json": "6a927120dcaf3d9c9f39f81a04c7199496ceea251b7e03564568c7e0bd20e830",
+    "contracts/arcava/CT-ARC-004/1.0/request.schema.json": "622ec3f7f683246530ac268ec1b93a7466f2c295d590974883134722ad5739e6",
+    "contracts/arcava/CT-ARC-004/1.0/result.schema.json": "7d58687bb732643a31b4f3b099180f3d823a41d7e1f1b800e4af606e553a9265"
+  },
+  "runtime_producer_ready": "all false",
+  "SOV_CONSUMER_READY": "NO"
+}
