@@ -23,6 +23,7 @@ MINIMUMS = {
     ("CT-ARC-002", "NOT_FOUND"): 1,
     ("CT-ARC-003", "OK"): 1,
     ("CT-ARC-003", "DENIED"): 1,
+    ("CT-ARC-003", "PRECONDITION_FAILED"): 1,
     ("CT-ARC-004", "OK"): 2,
     ("CT-ARC-004", "STALE"): 1,
     ("CT-ARC-004", "NOT_FOUND"): 1,

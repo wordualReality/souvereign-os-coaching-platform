@@ -31,6 +31,7 @@ STATUS_FOR = {
     "WITHDRAWN": 422,
     "STALE": 409,
     "REVALIDATION_REQUIRED": 422,
+    "PRECONDITION_FAILED": 412,
 }
 MINIMUMS = {
     ("CT-ARC-002", "OK", ""): 2,
@@ -39,6 +40,7 @@ MINIMUMS = {
     ("CT-ARC-003", "OK", "ALLOW"): 2,
     ("CT-ARC-003", "OK", "DENY"): 1,
     ("CT-ARC-003", "DENIED", ""): 1,
+    ("CT-ARC-003", "PRECONDITION_FAILED", ""): 1,
     ("CT-ARC-004", "OK", ""): 2,
     ("CT-ARC-004", "STALE", ""): 1,
     ("CT-ARC-004", "NOT_FOUND", ""): 1,

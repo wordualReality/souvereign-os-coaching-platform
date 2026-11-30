@@ -8,7 +8,6 @@ import com.projectb.api.domain.JourneyJournal;
 import com.projectb.api.domain.JourneyJournal.EnrollmentLink;
 import com.projectb.api.domain.JourneyJournal.Projection;
 import com.projectb.api.domain.JourneyKernel.Actor;
-import com.projectb.api.domain.JourneyKernel.Role;
 import com.projectb.api.json.JsonMini;
 
 /**
@@ -64,37 +63,45 @@ public final class JourneyProducer {
 
   private static Reply access(Actor actor, Set<String> consent, JourneyJournal journal, Map<String, Object> resource,
                               boolean principalMatches, Map<String, Object> body, String correlation, String requestId, String asOf) {
-    if (!principalMatches || !actor.tenantId().equals(text(resource, "tenant_id")))
-      return error("CT-ARC-003", "DENIED", "TERMINAL", "PRINCIPAL_MISMATCH", correlation, requestId, asOf, 403);
-    EnrollmentLink link = journal.enrollment(UUID.fromString(text(resource, "enrollment_id")));
-    if (link == null || !link.tenantId().equals(actor.tenantId()) || !link.clientId().equals(text(resource, "client_id")))
-      return error("CT-ARC-003", "DENIED", "TERMINAL", "ENROLLMENT_MISMATCH", correlation, requestId, asOf, 403);
-    if (actor.role() == Role.CLIENT && !actor.subjectId().equals(link.clientId()))
-      return error("CT-ARC-003", "DENIED", "TERMINAL", "CLIENT_MISMATCH", correlation, requestId, asOf, 403);
-    Projection projection = find(journal, actor, link.versionId());
-    boolean withdrawn = projection == null || "WITHDRAWN".equals(projection.publicationState());
-    boolean consented = consent.contains(link.tenantId() + "|" + link.clientId());
-    String decision = !withdrawn && consented ? "ALLOW" : "DENY";
-    String reason = withdrawn ? "VERSION_WITHDRAWN" : consented ? "LOCAL_DIRECTORY_MATCH" : "CONSENT_ABSENT";
-    String decisionId = UUID.nameUUIDFromBytes((link.enrollmentId() + "|" + decision + "|" + reason)
-        .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
-    String state = withdrawn ? "REVOKED" : "ACTIVE";
-    String revocation = withdrawn ? "REVOKED" : "ACTIVE";
-    String from = projection == null ? asOf : projection.publishedAt();
-    String payload = "{\"enrollment_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"Enrollment\",\"stable_id\":"
-        + JsonMini.quote(link.enrollmentId()) + "},\"enrollment_revision\":" + JsonMini.quote(withdrawn ? "2" : "1")
-        + ",\"enrollment_state\":" + JsonMini.quote(state)
-        + ",\"assignment_refs\":[{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"CoachAssignment\",\"stable_id\":"
-        + JsonMini.quote(link.assignmentId()) + "}],\"effective_access\":{\"decision_id\":" + JsonMini.quote(decisionId)
-        + ",\"principal_id\":" + JsonMini.quote(actor.subjectId())
-        + ",\"scope\":{\"kind\":\"TENANT\",\"tenant_id\":" + JsonMini.quote(link.tenantId())
-        + ",\"client_id\":" + JsonMini.quote(link.clientId()) + "},\"purpose\":" + JsonMini.quote(JsonMini.text(body.get("purpose")))
-        + ",\"policy_version\":\"local-directory-not-piac\",\"decision\":" + JsonMini.quote(decision)
-        + ",\"reason_codes\":[" + JsonMini.quote(reason) + "],\"validity\":{\"valid_from\":" + JsonMini.quote(from)
-        + ",\"valid_until\":null,\"revocation_state\":" + JsonMini.quote(revocation)
-        + "},\"evidence_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"ProducerAuditRecord\",\"stable_id\":"
-        + JsonMini.quote("access-" + decisionId) + "}}}";
-    return new Reply(200, ok("CT-ARC-003", correlation, requestId, asOf, payload));
+    synchronized (journal) {
+      if (!principalMatches || !actor.tenantId().equals(text(resource, "tenant_id")))
+        return error("CT-ARC-003", "DENIED", "TERMINAL", "PRINCIPAL_MISMATCH", correlation, requestId, asOf, 403);
+      EnrollmentLink link = journal.participantEnrollment(actor,
+          UUID.fromString(text(resource, "enrollment_id")), text(resource, "client_id"));
+      if (link == null || !link.tenantId().equals(actor.tenantId()) || !link.clientId().equals(text(resource, "client_id")))
+        return error("CT-ARC-003", "DENIED", "TERMINAL", "ENROLLMENT_MISMATCH", correlation, requestId, asOf, 403);
+      if (resource.containsKey("programme_binding_id")) {
+        Object binding = resource.get("programme_binding_id");
+        if (!(binding instanceof String bindingId) || bindingId.isBlank() || "latest".equals(bindingId))
+          throw new IllegalArgumentException("explicit programme binding is malformed");
+        return error("CT-ARC-003", "PRECONDITION_FAILED", "AFTER_STATE_CHANGE",
+            "PROGRAMME_BINDING_UNVERIFIED", correlation, requestId, asOf, 412);
+      }
+      Projection projection = find(journal, actor, link.versionId());
+      boolean withdrawn = projection == null || "WITHDRAWN".equals(projection.publicationState());
+      boolean consented = consent.contains(link.tenantId() + "|" + link.clientId());
+      String decision = !withdrawn && consented ? "ALLOW" : "DENY";
+      String reason = withdrawn ? "VERSION_WITHDRAWN" : consented ? "LOCAL_DIRECTORY_MATCH" : "CONSENT_ABSENT";
+      String decisionId = UUID.nameUUIDFromBytes((link.enrollmentId() + "|" + decision + "|" + reason)
+          .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+      String state = withdrawn ? "REVOKED" : "ACTIVE";
+      String revocation = withdrawn ? "REVOKED" : "ACTIVE";
+      String from = projection == null ? asOf : projection.publishedAt();
+      String payload = "{\"enrollment_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"Enrollment\",\"stable_id\":"
+          + JsonMini.quote(link.enrollmentId()) + "},\"enrollment_revision\":" + JsonMini.quote(withdrawn ? "2" : "1")
+          + ",\"enrollment_state\":" + JsonMini.quote(state)
+          + ",\"assignment_refs\":[{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"CoachAssignment\",\"stable_id\":"
+          + JsonMini.quote(link.assignmentId()) + "}],\"effective_access\":{\"decision_id\":" + JsonMini.quote(decisionId)
+          + ",\"principal_id\":" + JsonMini.quote(actor.subjectId())
+          + ",\"scope\":{\"kind\":\"TENANT\",\"tenant_id\":" + JsonMini.quote(link.tenantId())
+          + ",\"client_id\":" + JsonMini.quote(link.clientId()) + "},\"purpose\":" + JsonMini.quote(JsonMini.text(body.get("purpose")))
+          + ",\"policy_version\":\"local-directory-not-piac\",\"decision\":" + JsonMini.quote(decision)
+          + ",\"reason_codes\":[" + JsonMini.quote(reason) + "],\"validity\":{\"valid_from\":" + JsonMini.quote(from)
+          + ",\"valid_until\":null,\"revocation_state\":" + JsonMini.quote(revocation)
+          + "},\"evidence_ref\":{\"producer_namespace\":\"ARCAVA\",\"object_type\":\"ProducerAuditRecord\",\"stable_id\":"
+          + JsonMini.quote("access-" + decisionId) + "}}}";
+      return new Reply(200, ok("CT-ARC-003", correlation, requestId, asOf, payload));
+    }
   }
 
   private static Reply correlation(Actor actor, JourneyJournal journal, Map<String, Object> resource,

@@ -444,6 +444,26 @@ public final class JourneyJournal {
 
   public synchronized EnrollmentLink enrollment(UUID enrollmentId) { return enrollments.get(enrollmentId); }
 
+  /** Read-only participant binding reconstructed from the original committed assignment. */
+  public synchronized EnrollmentLink participantEnrollment(Actor actor, UUID enrollmentId, String clientId) {
+    EnrollmentLink link = enrollments.get(enrollmentId);
+    if (link == null || !link.enrollmentId().equals(enrollmentId.toString())
+        || !link.tenantId().equals(actor.tenantId()) || !link.clientId().equals(clientId))
+      return null;
+    UUID assignmentId = UUID.fromString(link.assignmentId());
+    AssignmentView assignment = kernel.assignmentSnapshot(assignmentId);
+    Actor coach = assigningCoaches.get(assignmentId);
+    if (assignment == null || coach == null || coach.role() != Role.COACH
+        || !coach.tenantId().equals(link.tenantId()) || !assignment.assignmentId().equals(assignmentId)
+        || !assignment.tenantId().equals(link.tenantId()) || !assignment.clientId().equals(link.clientId())
+        || !assignment.journeyVersionId().toString().equals(link.versionId())
+        || !"active".equals(assignment.status()))
+      return null;
+    return actor.equals(coach) || (actor.role() == Role.CLIENT && actor.subjectId().equals(link.clientId()))
+        ? link : null;
+  }
+
+
   /** Internal read-only lookup; callers still need owner guards and full stored binding checks. */
   public synchronized AssignmentView assignmentSnapshot(UUID assignmentId) {
     return kernel.assignmentSnapshot(assignmentId);
