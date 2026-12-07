@@ -1,0 +1,92 @@
+{
+  "RETURN_ID": "ARCAVA-T020-BUSINESS-TENANT-LIFECYCLE-LOCAL-20261207-01-R1",
+  "FOLDER_ID": "1YUnWxTEVNKriAogxvBfAJiTp2MJmqYqp",
+  "FOLDER_URL": "https://drive.google.com/drive/folders/1YUnWxTEVNKriAogxvBfAJiTp2MJmqYqp",
+  "PARENT_FOLDER_ID": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "ADD_ONLY": true,
+  "READBACK": "Drive download SHA256 MATCH for sampled originals 5c957f6__source-commit-raw.txt and 5c957f6__source-delta.diff; independent git hash-object -t commit of Drive raw equals 5c957f6b92376f2bec7f37101b2959f97d72eab4. Markdown originals stored as text/plain 1AtnwdSA9ZC5CdyjOJM1qAb3bO64YyTI1 and 1Rfltd-l5Ylcmnr5JQABSHy61wFnCwjpj, not converted Docs.",
+  "FILES": [
+    {
+      "name": "5c957f6__TenantLifecycleModel.java",
+      "bytes": 6928,
+      "sha256": "f106dce6930475a302312fc0fa34323b7476a678f636c85de030d2e89801f06f",
+      "drive_id": "18wRqNwpC-OKQjKAKWIQQh5z7o8sFhaiv",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__TenantLifecycleGuard.java",
+      "bytes": 4505,
+      "sha256": "47df887c818ec540b0124fcfad19b27e64d100aa1a2b6a1d27859f5863fcc50f",
+      "drive_id": "1urf9jzGsgkomDLQvKSPfeGfyp1atpoJ8",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__TenantLifecycleRepository.java",
+      "bytes": 10498,
+      "sha256": "0689f09dff830c663ec1992474fa9401da19469c61e7d43c706643a6d89b1f35",
+      "drive_id": "11LsxPyjCaNSP__GKDfC_CRD4NPfESlSw",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__TenantLifecycleService.java",
+      "bytes": 5829,
+      "sha256": "e0b6ba8c6141ed638a717f636260c5c67da6dcc57993d00471404c23216d346d",
+      "drive_id": "135KYIhYbWVsDg1OhCoWtnZsAKkcHC6bu",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__TenantLifecycleIntegrationTest.java",
+      "bytes": 25590,
+      "sha256": "ae21c85a3f8668d7879b4b5cad3a2146a90106c455e62739fc388403766a43f4",
+      "drive_id": "1XJDS54-F00bZVOYMHEkWDzYvEYyiBMea",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__tenant-lifecycle.md",
+      "bytes": 5607,
+      "sha256": "0c574ec2ec16a293c65294f483a08899fcbe7bd39d794651512830738bb4a0d5",
+      "drive_id": "1AtnwdSA9ZC5CdyjOJM1qAb3bO64YyTI1",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__owner-guard-rls-binding-contract-draft.md",
+      "bytes": 22950,
+      "sha256": "3c941c6c98e1916b9febbb1ea1f17e73818c88f7fb41f194fd990ccf0343817e",
+      "drive_id": "1Rfltd-l5Ylcmnr5JQABSHy61wFnCwjpj",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__control-manifest.json",
+      "bytes": 15141,
+      "sha256": "073d466aedd39b9f114150e32ba99776550b3dbc38cd659b308776ec3328565f",
+      "drive_id": "1ZCtYNdTDrN_YJLzrVTgG09sNygOtzeHC",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "5c957f6__source-commit-raw.txt",
+      "bytes": 511,
+      "sha256": "b18e2df6a6d859e9c0bed4ec8a21e5b3be89bb600f44d065c8a6d29ecfe48838",
+      "drive_id": "1eJ7Td_H1FR1j8oosVOEsx9rBEm8v-AeT",
+      "readback": "MATCH"
+    },
+    {
+      "name": "5c957f6__source-delta.diff",
+      "bytes": 36152,
+      "sha256": "3f5804d56ec4e1c2ea6a88924843b3ad8648cb2c8e4a2b2fd749b793dccca3c2",
+      "drive_id": "1tBiyAoP0DRz0AoPuu6HbIDbyc-J43pLl",
+      "readback": "MATCH"
+    },
+    {
+      "name": "5c957f6__focused-tests.log",
+      "bytes": 3344,
+      "sha256": "ecdd78b4a134857d606a72164f3d39e011a3558f9b24523ad966b2347f1bd7c9",
+      "drive_id": "1F01GnkbKFpNaVBVdNXy3oegPGcNpHgcn",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "EXECUTOR_RETURN_R1.json",
+      "bytes": 5447,
+      "sha256": "5e79782b60f3dbf6ec93c6ec75d13dda180694f2010dec63182c94fc841ec38c"
+    }
+  ]
+}

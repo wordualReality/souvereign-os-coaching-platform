@@ -1,0 +1,10 @@
+tree 7495044875f6e24ad616ae446db36bbab770381e
+parent 8600d9fe2272bc60d744f8ecedc8ded6a7adef51
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796648790 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796648790 +0100
+
+fix(arcava): bind tenant lifecycle replay and journal invariants
+
+Replay returns a receipt only for the authorized actor, tenant and digest; reopen rejects well-formed illegal journal rows.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
