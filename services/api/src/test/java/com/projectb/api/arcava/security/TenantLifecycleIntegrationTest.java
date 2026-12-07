@@ -1,5 +1,7 @@
 package com.projectb.api.arcava.security;
 
+import com.projectb.api.arcava.domain.TenantLifecycleModel;
+import com.projectb.api.arcava.domain.TenantLifecycleModel.ActorId;
 import com.projectb.api.arcava.domain.TenantLifecycleModel.Command;
 import com.projectb.api.arcava.domain.TenantLifecycleModel.CommandKey;
 import com.projectb.api.arcava.domain.TenantLifecycleModel.Conflict;
@@ -18,7 +20,7 @@ import com.projectb.api.arcava.security.TenantLifecycleGuard.Purpose;
 import com.projectb.api.arcava.security.TenantLifecycleGuard.Request;
 import com.projectb.api.arcava.security.TenantLifecycleGuard.State;
 import com.projectb.api.arcava.services.TenantLifecycleService;
-import java.nio.charset.StandardCharsets;
+import com.projectb.api.json.JsonMini;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -26,7 +28,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
@@ -58,9 +62,16 @@ class TenantLifecycleIntegrationTest {
 
   /** SYNTHETIC_TEST_ONLY. No production trust factory, bean, header or verifier. */
   static Evidence current(Command command, UUID tenant, String slug, long revision) {
-    return new Evidence(ACTOR, command, Purpose.PLATFORM_TENANT_LIFECYCLE, tenant, slug, revision,
+    return currentFor(ACTOR, command, tenant, slug, revision);
+  }
+  static Evidence currentFor(UUID actor, Command command, UUID tenant, String slug, long revision) {
+    return new Evidence(actor, command, Purpose.PLATFORM_TENANT_LIFECYCLE, tenant, slug, revision,
         "synthetic-tenant-lifecycle-policy", "synthetic-decision-" + command, State.CURRENT,
         NOW.minusSeconds(60), NOW.plusSeconds(60), null);
+  }
+  static TenantLifecycleGuard.ContextSource scopedProof() {
+    return request -> currentFor(request.claimedActor(), request.operation(), request.tenant(),
+        request.slug(), request.expectedRevision());
   }
   static Request createReq(String slug) {
     return new Request(ACTOR, Command.CREATE, Purpose.PLATFORM_TENANT_LIFECYCLE, null, slug, 0);
@@ -233,5 +244,169 @@ class TenantLifecycleIntegrationTest {
       assertEquals(OwnerGuard.Reason.PIAC_NOT_CONNECTED, decision.reason());
     }
     assertEquals(4, TenantModel.TenantState.values().length);
+  }
+
+  @Test void d1ReplayBindingRejectsForeignTenantSameKeyWithoutDisclosure() throws Exception {
+    TenantLifecycleService scoped = service(repository, scopedProof());
+    Receipt alpha = scoped.create(createReq("studio-alpha-r1"), key("create-alpha-r1"), "Alpha studio");
+    Receipt alphaActivate = scoped.activate(op(Command.ACTIVATE, alpha.tenantId().value(), "studio-alpha-r1", 1),
+        key("shared-activate"));
+    Receipt bravo = scoped.create(new Request(OTHER, Command.CREATE, Purpose.PLATFORM_TENANT_LIFECYCLE, null,
+        "studio-bravo-r1", 0), key("create-bravo-r1"), "Bravo studio");
+    Conflict foreign = assertThrows(Conflict.class, () -> scoped.activate(
+        new Request(OTHER, Command.ACTIVATE, Purpose.PLATFORM_TENANT_LIFECYCLE, bravo.tenantId().value(),
+            "studio-bravo-r1", 1), key("shared-activate")));
+    assertEquals(ErrorCode.REPLAY_CONFLICT, foreign.code);
+    assertFalse(foreign.getMessage().contains("studio-alpha-r1"));
+    assertFalse(foreign.getMessage().contains(alpha.tenantId().value().toString()));
+    assertFalse(foreign.toString().contains("studio-alpha-r1"));
+    assertEquals(ErrorCode.REPLAY_CONFLICT, assertThrows(Conflict.class, () -> scoped.activate(
+        op(Command.ACTIVATE, alpha.tenantId().value(), "studio-alpha-r1", 2), key("shared-activate"))).code);
+    assertEquals(ErrorCode.REPLAY_CONFLICT, assertThrows(Conflict.class, () -> scoped.activate(
+        op(Command.ACTIVATE, alpha.tenantId().value(), "studio-bravo-r1", 1), key("shared-activate"))).code);
+    assertEquals(ErrorCode.REPLAY_CONFLICT, assertThrows(Conflict.class, () -> scoped.activate(
+        new Request(OTHER, Command.ACTIVATE, Purpose.PLATFORM_TENANT_LIFECYCLE, alpha.tenantId().value(),
+            "studio-alpha-r1", 1), key("shared-activate"))).code);
+    assertEquals(ErrorCode.REPLAY_CONFLICT, assertThrows(Conflict.class, () -> scoped.create(
+        createReq("studio-alpha-r1"), key("create-alpha-r1"), "Renamed studio")).code);
+    Receipt exact = scoped.activate(op(Command.ACTIVATE, alpha.tenantId().value(), "studio-alpha-r1", 1),
+        key("shared-activate"));
+    assertEquals(alphaActivate.commandDigest(), exact.commandDigest());
+    assertEquals(alphaActivate.tenantId(), exact.tenantId());
+    assertEquals(alphaActivate.actor(), exact.actor());
+    assertEquals(alphaActivate.revision(), exact.revision());
+    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(journal);
+    TenantLifecycleService again = service(reopened, scopedProof());
+    Receipt afterOpen = again.activate(op(Command.ACTIVATE, alpha.tenantId().value(), "studio-alpha-r1", 1),
+        key("shared-activate"));
+    assertEquals(alphaActivate.commandDigest(), afterOpen.commandDigest());
+    assertEquals(alphaActivate.tenantId(), afterOpen.tenantId());
+    Conflict foreignAfterOpen = assertThrows(Conflict.class, () -> again.activate(
+        new Request(OTHER, Command.ACTIVATE, Purpose.PLATFORM_TENANT_LIFECYCLE, bravo.tenantId().value(),
+            "studio-bravo-r1", 1), key("shared-activate")));
+    assertEquals(ErrorCode.REPLAY_CONFLICT, foreignAfterOpen.code);
+    assertFalse(foreignAfterOpen.getMessage().contains("studio-alpha-r1"));
+  }
+
+  @Test void d2WellFormedInvalidJournalRowsFailClosedAndIncompleteTailIsDiscarded() throws Exception {
+    Path invalidCreate = temp.resolve("activate-first.jsonl");
+    Files.writeString(invalidCreate, signedRow("activate-first", new UUID(0, 31), "studio-activate-first",
+        "Ghost", Command.ACTIVATE, TenantState.ACTIVE, 1L, ACTOR) + "\n");
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () ->
+        TenantLifecycleRepository.open(invalidCreate)).code);
+
+    Receipt created = provision("studio-integrity", "create-integrity");
+    Files.writeString(journal, signedRow("illegal-close", created.tenantId().value(), "studio-integrity",
+        "Synthetic studio", Command.CLOSE, TenantState.CLOSED, 2L, ACTOR) + "\n",
+        StandardOpenOption.APPEND);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () ->
+        TenantLifecycleRepository.open(journal)).code);
+
+    Path jump = temp.resolve("revision-jump.jsonl");
+    Receipt intact = provisionWith(TenantLifecycleRepository.open(jump), "studio-jump", "create-jump");
+    Files.writeString(jump, signedRow("jump-activate", intact.tenantId().value(), "studio-jump",
+        "Synthetic studio", Command.ACTIVATE, TenantState.ACTIVE, 5L, ACTOR) + "\n",
+        StandardOpenOption.APPEND);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> TenantLifecycleRepository.open(jump)).code);
+
+    Path dup = temp.resolve("dup-slug.jsonl");
+    provisionWith(TenantLifecycleRepository.open(dup), "studio-dup", "create-dup-1");
+    Files.writeString(dup, signedRow("create-dup-2", new UUID(0, 41), "studio-dup", "Other name",
+        Command.CREATE, TenantState.PROVISIONING, 1L, ACTOR) + "\n",
+        StandardOpenOption.APPEND);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> TenantLifecycleRepository.open(dup)).code);
+
+    Path renamed = temp.resolve("renamed.jsonl");
+    Receipt named = provisionWith(TenantLifecycleRepository.open(renamed), "studio-named", "create-named");
+    Files.writeString(renamed, signedRow("activate-renamed", named.tenantId().value(), "studio-named",
+        "Changed name", Command.ACTIVATE, TenantState.ACTIVE, 2L, ACTOR) + "\n",
+        StandardOpenOption.APPEND);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> TenantLifecycleRepository.open(renamed)).code);
+
+    Path closed = temp.resolve("closed-then-resume.jsonl");
+    TenantLifecycleRepository closing = TenantLifecycleRepository.open(closed);
+    TenantLifecycleService closingService = service(closing, scopedProof());
+    Receipt flow = closingService.create(createReq("studio-closed"), key("create-closed"), "Synthetic studio");
+    closingService.activate(op(Command.ACTIVATE, flow.tenantId().value(), "studio-closed", 1), key("activate-closed"));
+    closingService.close(op(Command.CLOSE, flow.tenantId().value(), "studio-closed", 2), key("close-closed"));
+    Files.writeString(closed, signedRow("resume-closed", flow.tenantId().value(), "studio-closed",
+        "Synthetic studio", Command.RESUME, TenantState.ACTIVE, 4L, ACTOR) + "\n",
+        StandardOpenOption.APPEND);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> TenantLifecycleRepository.open(closed)).code);
+
+    Path badDigest = temp.resolve("bad-digest.jsonl");
+    Receipt hashed = provisionWith(TenantLifecycleRepository.open(badDigest), "studio-digest", "create-digest");
+    Files.writeString(badDigest, journalRow("activate-digest", "0".repeat(64), hashed.tenantId().value(),
+        "studio-digest", "Synthetic studio", "ACTIVATE", "ACTIVE", 2L, ACTOR) + "\n",
+        StandardOpenOption.APPEND);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> TenantLifecycleRepository.open(badDigest)).code);
+
+    Path other = temp.resolve("other-integrity.jsonl");
+    TenantLifecycleRepository foreign = TenantLifecycleRepository.open(other);
+    provisionWith(foreign, "studio-other-integrity", "create-other-integrity");
+    assertEquals("studio-other-integrity",
+        foreign.require(foreign.existing(key("create-other-integrity")).tenantId()).slug());
+
+    Path tail = temp.resolve("incomplete-tail.jsonl");
+    Receipt kept = provisionWith(TenantLifecycleRepository.open(tail), "studio-tail", "create-tail");
+    Files.writeString(tail, "{\"partial\":true", StandardOpenOption.APPEND);
+    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(tail);
+    assertEquals(TenantState.PROVISIONING, reopened.require(kept.tenantId()).state());
+    assertEquals(kept.slug(), reopened.require(kept.tenantId()).slug());
+  }
+
+  @Test void d2CompetingSameRevisionTransitionsOneWins() throws Exception {
+    Receipt created = provision("studio-compete", "create-compete");
+    UUID id = created.tenantId().value();
+    service.activate(op(Command.ACTIVATE, id, "studio-compete", 1), key("activate-compete"));
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    CyclicBarrier barrier = new CyclicBarrier(2);
+    List<Future<Object>> results = new ArrayList<>();
+    results.add(pool.submit(() -> {
+      barrier.await(2, TimeUnit.SECONDS);
+      try { return service.suspend(op(Command.SUSPEND, id, "studio-compete", 2), key("suspend-compete")); }
+      catch (RuntimeException error) { return error; }
+    }));
+    results.add(pool.submit(() -> {
+      barrier.await(2, TimeUnit.SECONDS);
+      try { return service.close(op(Command.CLOSE, id, "studio-compete", 2), key("close-compete")); }
+      catch (RuntimeException error) { return error; }
+    }));
+    Object a = results.get(0).get(3, TimeUnit.SECONDS);
+    Object b = results.get(1).get(3, TimeUnit.SECONDS);
+    pool.shutdownNow();
+    boolean oneReceipt = (a instanceof Receipt) ^ (b instanceof Receipt);
+    boolean oneStale = (a instanceof Conflict first && first.code == ErrorCode.STALE_REVISION)
+        || (b instanceof Conflict second && second.code == ErrorCode.STALE_REVISION);
+    assertTrue(oneReceipt && oneStale);
+    TenantState state = repository.require(created.tenantId()).state();
+    assertTrue(state == TenantState.SUSPENDED || state == TenantState.CLOSED);
+  }
+
+  static String signedRow(String key, UUID tenant, String slug, String name, Command command,
+                          TenantState state, long revision, UUID actor) {
+    TenantId tenantId = new TenantId(tenant);
+    String digest = TenantLifecycleModel.commandDigest(command, new ActorId(actor),
+        command == Command.CREATE ? null : tenantId, slug, name,
+        command == Command.CREATE ? 0L : revision - 1L, key(key));
+    return journalRow(key, digest, tenant, slug, name, command.name(), state.name(), revision, actor);
+  }
+
+  static String journalRow(String key, String digest, UUID tenant, String slug, String name,
+                           String command, String state, long revision, UUID actor) {
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("key", key);
+    body.put("digest", digest);
+    body.put("tenant_id", tenant.toString());
+    body.put("slug", slug);
+    body.put("display_name", name);
+    body.put("command", command);
+    body.put("state", state);
+    body.put("revision", revision);
+    body.put("actor", actor.toString());
+    body.put("decision_ref", "synthetic-decision-" + command);
+    body.put("policy_ref", "synthetic-tenant-lifecycle-policy");
+    body.put("at", NOW.toString());
+    return JsonMini.write(body);
   }
 }

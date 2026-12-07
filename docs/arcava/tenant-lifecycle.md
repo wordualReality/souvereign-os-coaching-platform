@@ -28,9 +28,12 @@ Commands run only through `TenantLifecycleService`:
    policy/decision refs, currentness and revocation window
 2. on allow, the disposable local journal persists lifecycle, revision, actor,
    decision/policy refs, audit receipt and command digest atomically
-3. same command key returns the original receipt; a different payload on that
-   key is a replay conflict
-4. expected revision must match the stored revision for new transitions
+3. same command key returns the original receipt only when the stored binding
+   matches the authorized actor, operation, tenant or create slug, name,
+   expected revision and key; a mismatch is a replay conflict without returning
+   the stored receipt or foreign identifiers
+4. expected revision must match the stored revision for new transitions; exact
+   valid replay of an earlier key is not a stale-revision failure
 
 Production `new TenantLifecycleGuard(Clock)` has no context source and denies
 **before** journal lookup. The positive source constructor is package-private
@@ -38,7 +41,17 @@ Production `new TenantLifecycleGuard(Clock)` has no context source and denies
 operation is added (`Application` still scans only `com.projectb.api.active`).
 
 Storage is a dedicated JSONL journal in a disposable directory. It is not the
-client `JourneyJournal`, not SQL, and not an admitted PG17 migration.
+client `JourneyJournal`, not SQL, and not an admitted PG17 migration. One local
+repository instance is the writer; competing same-revision commands on that
+instance serialize, one commit wins, the other is `STALE_REVISION`. This is not
+a multi-process or SQL race test.
+
+On open, every complete interior line is checked against the same
+transition, uniqueness, immutable slug/name, consecutive revision and digest
+invariants used at append. A well-formed but illegal row fails closed as
+`CORRUPT` and does not return a partial logical state. A trailing line without
+a terminating newline is discarded as an uncommitted tail and is not treated as
+an interior corrupt record.
 
 ## Lifecycle
 
@@ -62,9 +75,11 @@ window, malformed slug/actor/purpose. Wrong purpose is request-invalid.
 Lookups are not performed on the production path.
 
 After allow: duplicate slug, stale revision, invalid transition, divergent
-replay, missing tenant, unavailable journal, corrupt interior record.
+replay (including a separately authorized tenant reusing another tenant's key),
+missing tenant, unavailable journal, corrupt interior record.
 
 Errors are typed codes without foreign tenant records, slugs or raw journal text.
+Replay conflict messages do not include the stored receipt.
 
 ## Tested scope (A1–A6)
 
@@ -77,8 +92,15 @@ contracts:
   with no additional journal observation
 - CAS stale revision, concurrent duplicate slug, exact same-key replay after
   reopen, divergent key conflict
+- separately authorized tenant B with the same command key/operation as tenant A
+  is a replay conflict before and after reopen; changed revision/slug/actor/name
+  on that key do not return A's receipt
 - durable actor/audit/receipt, injected commit failure, complete malformed
-  interior line fail-closed, no mutation of a second journal
+  interior line fail-closed, well-formed illegal rows (first ACTIVATE, illegal
+  or post-CLOSED transition, revision jump, duplicate slug, changed name,
+  invalid digest) fail closed, incomplete tail discarded, no mutation of a
+  second journal
+- competing same-revision transitions on one repository: one receipt, one stale
 - `TenantModel` remains NOT_VERIFIED for every SM-ARC-01 label; OwnerGuard
   public path still `PIAC_NOT_CONNECTED`
 

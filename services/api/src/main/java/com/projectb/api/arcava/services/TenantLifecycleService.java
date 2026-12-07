@@ -15,11 +15,8 @@ import com.projectb.api.arcava.repositories.TenantLifecycleRepository;
 import com.projectb.api.arcava.security.TenantLifecycleGuard;
 import com.projectb.api.arcava.security.TenantLifecycleGuard.Decision;
 import com.projectb.api.arcava.security.TenantLifecycleGuard.Request;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -43,18 +40,19 @@ public final class TenantLifecycleService {
     String name = displayName == null ? "" : displayName.trim();
     if (name.isBlank() || name.length() > 200) throw invalid();
     Decision decision = authorize(request);
-    String digest = digest(Command.CREATE, slug, name, null, 0, key);
+    ActorId actor = new ActorId(request.claimedActor());
+    String digest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, slug, name, 0, key);
     Instant at = clock.instant();
     synchronized (repository) {
       Receipt existing = repository.existing(key);
       if (existing != null) {
-        if (!existing.commandDigest().equals(digest) || existing.command() != Command.CREATE)
+        if (!TenantLifecycleModel.sameReplayBinding(existing, Command.CREATE, actor, null, slug, digest))
           throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
         return existing;
       }
       TenantId tenantId = new TenantId(UUID.randomUUID());
       return repository.commit(key, digest, tenantId, slug, name, Command.CREATE, TenantState.PROVISIONING, 1,
-          new ActorId(request.claimedActor()), decision.decisionRef(), decision.policyRef(), at);
+          actor, decision.decisionRef(), decision.policyRef(), at);
     }
   }
 
@@ -67,10 +65,17 @@ public final class TenantLifecycleService {
     requireCommand(request, command);
     Decision decision = authorize(request);
     TenantId tenantId = new TenantId(request.tenant());
+    ActorId actor = new ActorId(request.claimedActor());
     synchronized (repository) {
       Receipt existing = repository.existing(key);
+      Snapshot scoped = repository.find(tenantId);
+      String name = scoped == null ? "" : scoped.displayName();
+      String slug = request.slug() != null ? request.slug() : (scoped == null ? "" : scoped.slug());
+      String digest = TenantLifecycleModel.commandDigest(command, actor, tenantId, slug, name,
+          request.expectedRevision(), key);
       if (existing != null) {
-        if (existing.command() != command) throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
+        if (!TenantLifecycleModel.sameReplayBinding(existing, command, actor, tenantId, request.slug(), digest))
+          throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
         return existing;
       }
       Snapshot current = repository.require(tenantId);
@@ -79,10 +84,10 @@ public final class TenantLifecycleService {
       if (request.slug() != null && !current.slug().equals(request.slug()))
         throw new TenantLifecycleModel.Fault(ErrorCode.NOT_FOUND, "tenant not found");
       TenantState next = TenantLifecycleModel.requireTransition(current.state(), command);
-      String digest = digest(command, current.slug(), current.displayName(), tenantId, request.expectedRevision(), key);
-      return repository.commit(key, digest, tenantId, current.slug(), current.displayName(), command, next,
-          current.revision() + 1, new ActorId(request.claimedActor()), decision.decisionRef(),
-          decision.policyRef(), clock.instant());
+      String committed = TenantLifecycleModel.commandDigest(command, actor, tenantId, current.slug(),
+          current.displayName(), request.expectedRevision(), key);
+      return repository.commit(key, committed, tenantId, current.slug(), current.displayName(), command, next,
+          current.revision() + 1, actor, decision.decisionRef(), decision.policyRef(), clock.instant());
     }
   }
 
@@ -105,15 +110,4 @@ public final class TenantLifecycleService {
     return new IllegalArgumentException("invalid lifecycle command");
   }
 
-  static String digest(Command command, String slug, String displayName, TenantId tenantId,
-                       long expectedRevision, CommandKey key) {
-    String canonical = command.name() + "|" + slug + "|" + displayName + "|"
-        + (tenantId == null ? "" : tenantId.value()) + "|" + expectedRevision + "|" + key.value();
-    try {
-      byte[] hash = MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(StandardCharsets.UTF_8));
-      return HexFormat.of().formatHex(hash);
-    } catch (Exception failure) {
-      throw new IllegalStateException("digest unavailable");
-    }
-  }
 }

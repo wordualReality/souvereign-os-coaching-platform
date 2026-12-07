@@ -287,9 +287,13 @@ Caller-asserted admin/creator flags do not exist.
 
 `TenantLifecycleService` creates only `PROVISIONING` with a service-generated
 typed TenantId and unique slug, then separately activates, suspends/resumes and
-terminally closes. Invalid transitions, duplicate slugs, stale CAS revisions and
+terminally closes. Replay is bound to a length-prefixed digest of operation,
+authorized actor, typed tenant or create slug, name, expected revision and key.
+A separately authorized tenant cannot obtain another tenant's receipt by reusing
+the command key. Invalid transitions, duplicate slugs, stale CAS revisions and
 divergent command-key replay fail closed. Persistence is a dedicated JSONL
-journal, not `JourneyJournal` and not SQL. No HTTP, bean or production operation
+journal, not `JourneyJournal` and not SQL; reopen validates the same invariants
+and discards an incomplete trailing line. No HTTP, bean or production operation
 is registered.
 
 `TenantModel` snapshots remain NOT_VERIFIED, including ACTIVE labels.

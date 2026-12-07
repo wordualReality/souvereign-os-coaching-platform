@@ -75,6 +75,10 @@ public final class TenantLifecycleRepository {
     return key == null ? null : byKey.get(key.value());
   }
 
+  public synchronized Snapshot find(TenantId tenantId) {
+    return tenantId == null ? null : byId.get(tenantId.value());
+  }
+
   public synchronized Snapshot require(TenantId tenantId) {
     observations.incrementAndGet();
     Snapshot snapshot = tenantId == null ? null : byId.get(tenantId.value());
@@ -92,6 +96,10 @@ public final class TenantLifecycleRepository {
         throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
       return existing;
     }
+    String expectedDigest = TenantLifecycleModel.commandDigest(command, actor,
+        command == Command.CREATE ? null : tenantId, slug, displayName,
+        command == Command.CREATE ? 0L : revision - 1L, key);
+    if (!expectedDigest.equals(digest)) throw new Fault(ErrorCode.CORRUPT, "journal failed closed");
     if (command == Command.CREATE) {
       if (bySlug.containsKey(slug)) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate slug");
       if (byId.containsKey(tenantId.value())) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate identity");
@@ -100,6 +108,9 @@ public final class TenantLifecycleRepository {
       if (current == null) throw new Fault(ErrorCode.NOT_FOUND, "tenant not found");
       if (current.revision() != revision - 1) throw new Conflict(ErrorCode.STALE_REVISION, "stale revision");
       if (slug != null && !current.slug().equals(slug)) throw new Fault(ErrorCode.NOT_FOUND, "tenant not found");
+      if (!current.displayName().equals(displayName)) throw new Fault(ErrorCode.CORRUPT, "journal failed closed");
+      TenantState expected = TenantLifecycleModel.requireTransition(current.state(), command);
+      if (state != expected) throw new Conflict(ErrorCode.INVALID_TRANSITION, "invalid transition");
     }
     Receipt receipt = new Receipt(tenantId, slug, state, revision, actor, command, decisionRef, policyRef,
         digest, key, at);
@@ -142,15 +153,36 @@ public final class TenantLifecycleRepository {
     String decisionRef = JsonMini.text(record.get("decision_ref"));
     String policyRef = JsonMini.text(record.get("policy_ref"));
     Instant at = Instant.parse(JsonMini.text(record.get("at")));
+    if (byKey.containsKey(key.value())) throw corrupt();
+    UUID slugOwner = bySlug.get(slug);
+    Snapshot previous = byId.get(tenantId.value());
+    String expectedDigest = TenantLifecycleModel.commandDigest(command, actor,
+        command == Command.CREATE ? null : tenantId, slug, displayName,
+        command == Command.CREATE ? 0L : revision - 1L, key);
+    if (!expectedDigest.equals(digest)) throw corrupt();
+    if (command == Command.CREATE) {
+      if (previous != null || slugOwner != null) throw corrupt();
+      if (state != TenantState.PROVISIONING || revision != 1L) throw corrupt();
+    } else {
+      if (previous == null) throw corrupt();
+      if (slugOwner != null && !slugOwner.equals(tenantId.value())) throw corrupt();
+      if (!previous.slug().equals(slug) || !previous.displayName().equals(displayName)) throw corrupt();
+      if (previous.revision() + 1L != revision) throw corrupt();
+      TenantState expected = TenantLifecycleModel.requireTransition(previous.state(), command);
+      if (state != expected) throw corrupt();
+    }
     Receipt receipt = new Receipt(tenantId, slug, state, revision, actor, command, decisionRef, policyRef,
         digest, key, at);
-    Snapshot previous = byId.get(tenantId.value());
     Instant created = previous == null ? at : previous.createdAt();
     Snapshot snapshot = new Snapshot(tenantId, slug, displayName, state, revision, actor, decisionRef,
         policyRef, created, at);
     byId.put(tenantId.value(), snapshot);
     bySlug.put(slug, tenantId.value());
     byKey.put(key.value(), receipt);
+  }
+
+  private static Fault corrupt() {
+    return new Fault(ErrorCode.CORRUPT, "journal failed closed");
   }
 
   private static void discardUncommittedTail(Path path) throws IOException {

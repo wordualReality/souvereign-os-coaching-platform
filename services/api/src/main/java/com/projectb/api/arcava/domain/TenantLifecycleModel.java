@@ -1,6 +1,9 @@
 package com.projectb.api.arcava.domain;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import static com.projectb.api.arcava.domain.TenantModel.TenantId;
@@ -86,6 +89,37 @@ public final class TenantLifecycleModel {
     return value;
   }
 
+  public static String commandDigest(Command command, ActorId actor, TenantId tenantOrNull,
+                                     String slug, String displayName, long expectedRevision, CommandKey key) {
+    required(command); required(actor); required(key);
+    String canonical = field(command.name())
+        + field(actor.value().toString())
+        + field(tenantOrNull == null ? "" : tenantOrNull.value().toString())
+        + field(slug == null ? "" : slug)
+        + field(displayName == null ? "" : displayName)
+        + field(Long.toString(expectedRevision))
+        + field(key.value());
+    try {
+      byte[] hash = MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(StandardCharsets.UTF_8));
+      return HexFormat.of().formatHex(hash);
+    } catch (Exception failure) {
+      throw new IllegalStateException("digest unavailable");
+    }
+  }
+
+  public static boolean sameReplayBinding(Receipt stored, Command command, ActorId actor,
+                                          TenantId tenantOrNull, String slug, String digest) {
+    if (stored == null || command == null || actor == null || digest == null || digest.isBlank()) return false;
+    if (stored.command() != command) return false;
+    if (!stored.actor().equals(actor)) return false;
+    if (!stored.commandDigest().equals(digest)) return false;
+    if (command == Command.CREATE) {
+      return tenantOrNull == null && stored.slug().equals(slug);
+    }
+    return tenantOrNull != null && stored.tenantId().equals(tenantOrNull)
+        && (slug == null || stored.slug().equals(slug));
+  }
+
   public static TenantState requireTransition(TenantState current, Command command) {
     required(current); required(command);
     return switch (command) {
@@ -98,6 +132,10 @@ public final class TenantLifecycleModel {
     };
   }
 
+  private static String field(String value) {
+    byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+    return bytes.length + ":" + value + ";";
+  }
   private static TenantState bad(TenantState current, Command command) {
     throw new Conflict(ErrorCode.INVALID_TRANSITION, "invalid transition");
   }
