@@ -1,0 +1,86 @@
+{
+  "files": [
+    {
+      "name": "600c479__TenantLifecycleModel.java",
+      "bytes": 5092,
+      "sha256": "c9577fabbfdb052b64450955221edaf122115e6c5954dde8681e329dad40cc62",
+      "drive_id": "15zQBSllRNDHw4SjXJ-fiSW9p-2T2A_ah",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__TenantLifecycleGuard.java",
+      "bytes": 4505,
+      "sha256": "47df887c818ec540b0124fcfad19b27e64d100aa1a2b6a1d27859f5863fcc50f",
+      "drive_id": "1ojtkEmE42zZrr4eov0Oc3-5l135yIOHu",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__TenantLifecycleRepository.java",
+      "bytes": 8630,
+      "sha256": "7774ccae76be35df2cb9aadbda6170c65b303bffdddf81222344602b7834173a",
+      "drive_id": "14Sa76vqBDWFFgqL-tHjdvyW4VY0eHfNd",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__TenantLifecycleService.java",
+      "bytes": 5959,
+      "sha256": "c2afd2dfd673a9a27ad77e3bbc6f483fc518e6b366243f1ef39a185e7e4e3782",
+      "drive_id": "1fnQtKhgEU92MEZpK4b2QubnESM9rU5yY",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__TenantLifecycleIntegrationTest.java",
+      "bytes": 14443,
+      "sha256": "f43e4157f9e3c5d86ae48e603c1dca0fa8e0c16d4a0e6e1be25d4826d2d38a58",
+      "drive_id": "16L0yhDIeeaI_2GWLct5fQzsoFszgrIc2",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__tenant-lifecycle.md",
+      "bytes": 4162,
+      "sha256": "e422f93e00962ffa5ce1cde628ce57145c5a1b27d795a0e8692f5bcfa7a386c3",
+      "drive_id": "1QbjdJ9vNs7Z6A9bPUHPBsLX6XFy2dVfK",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__owner-guard-rls-binding-contract-draft.md",
+      "bytes": 22635,
+      "sha256": "3df464f95bc40164d9758ad660ebd61159b96b461f34e9c2442bc62be7663989",
+      "drive_id": "1_baINGTw8lI-3gxcSS3xRw_5fO4j7EpM",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__control-manifest.json",
+      "bytes": 14696,
+      "sha256": "126ad52fac8a2a08d3d963b21a6e7084e9879821612c499ae165d4079bd0f90e",
+      "drive_id": "1iNK4WAo3EXfS1KMHV32e5s_ok7JD_M63",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "600c479__source-commit-raw.txt",
+      "bytes": 547,
+      "sha256": "f558c00fc12492d0a7c55d75b29b03a579367cf4c6ce4a5f417397ca40e06d3e",
+      "drive_id": "1QbNAvITC_sJ6xLFCCYdBnUi37TqybMW8",
+      "readback": "MATCH"
+    },
+    {
+      "name": "600c479__source-delta.diff",
+      "bytes": 51924,
+      "sha256": "229a0f4815caf502e662376ed13b332b3ed125e2ae287ad62f4b4f1b56d9f0eb",
+      "drive_id": "1g38zM5x7Lehmcb-09KH1v5idZwyEV_h8",
+      "readback": "MATCH"
+    },
+    {
+      "name": "focused-tests.log",
+      "bytes": 3344,
+      "sha256": "6ce2956f05050729deadec55612f945ca2e4ba8509eca9b81248826a4cad66b1",
+      "drive_id": "1DFTwlxhV99nQkdwOG6OH6u4j_0kJgH4O",
+      "readback": "UPLOADED_ORIGINAL"
+    },
+    {
+      "name": "EXECUTOR_RETURN.json",
+      "bytes": 5613,
+      "sha256": "52383ba640b9b01d5aa080b49a724f69a35effd15fd24406e8f275011f740929"
+    }
+  ]
+}

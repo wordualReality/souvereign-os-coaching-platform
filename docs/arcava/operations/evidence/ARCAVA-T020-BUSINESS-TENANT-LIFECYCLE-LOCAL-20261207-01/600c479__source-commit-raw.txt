@@ -1,0 +1,10 @@
+tree 04c7244950a836c5575a6a9eb954a86486c35b4e
+parent faf6d6a63bec5e9806c7fe2180c6ca6f90b8ed3e
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796645608 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796645608 +0100
+
+feat(arcava): add local BusinessTenant lifecycle commands
+
+Create tenants in PROVISIONING with a generated TenantId, then activate, suspend, resume and close through a fail-closed local journal without production HTTP or SQL.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

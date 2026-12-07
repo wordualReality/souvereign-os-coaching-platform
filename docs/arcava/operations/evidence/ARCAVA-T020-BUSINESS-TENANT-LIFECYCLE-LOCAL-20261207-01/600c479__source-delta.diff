@@ -1,0 +1,989 @@
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index ec128e4..06e518d 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,8 +1,8 @@
+ {
+-  "manifest_version": "1.6",
++  "manifest_version": "1.7",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+-  "scope": "ARC-07 owner guard / ARC10-T110 foundation and local ARC10-T020 guarded enrollment read only",
++  "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+   "source_base_sha": "0a263fa744de84951c5e5a5961e28d2539e46f79",
+   "sources": [
+     {
+@@ -60,7 +60,13 @@
+     "services/api/src/main/java/com/projectb/api/arcava/security/RoleScopePolicy.java": "85d60f7c99d305e0e1fa5a955ad8920fb4d8cfc184f74cf6c07379b41c246057",
+     "services/api/src/main/java/com/projectb/api/arcava/services/CoachClientAccessService.java": "8697aa6b342bf806824c98bc6c9f7f5a57a1c5c950380661f0bc698cea01096e",
+     "services/api/src/test/java/com/projectb/api/arcava/security/OwnerGuardContractTest.java": "205db8501abc80f03a53d7942e56f0bb029e18106f46405fbfc10ee10a1e75a7",
+-    "docs/arcava/security/owner-guard-rls-binding-contract-draft.md": "c4f2a5e1fa5c1905ea34668f91278200f0d3c74c47a90e440d554beca72ebb14",
++    "docs/arcava/security/owner-guard-rls-binding-contract-draft.md": "3df464f95bc40164d9758ad660ebd61159b96b461f34e9c2442bc62be7663989",
++    "docs/arcava/tenant-lifecycle.md": "e422f93e00962ffa5ce1cde628ce57145c5a1b27d795a0e8692f5bcfa7a386c3",
++    "services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java": "c9577fabbfdb052b64450955221edaf122115e6c5954dde8681e329dad40cc62",
++    "services/api/src/main/java/com/projectb/api/arcava/security/TenantLifecycleGuard.java": "47df887c818ec540b0124fcfad19b27e64d100aa1a2b6a1d27859f5863fcc50f",
++    "services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java": "7774ccae76be35df2cb9aadbda6170c65b303bffdddf81222344602b7834173a",
++    "services/api/src/main/java/com/projectb/api/arcava/services/TenantLifecycleService.java": "c2afd2dfd673a9a27ad77e3bbc6f483fc518e6b366243f1ef39a185e7e4e3782",
++    "services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java": "f43e4157f9e3c5d86ae48e603c1dca0fa8e0c16d4a0e6e1be25d4826d2d38a58",
+     "services/api/src/main/java/com/projectb/api/arcava/domain/ClientRelationshipModel.java": "131e2a74e8f2658fedd81b74f890d94db4b6cd903d3c5353a952c7c050ac7c88",
+     "services/api/src/main/java/com/projectb/api/arcava/repositories/ClientRelationshipRepository.java": "4904abbf96dee18ddd036739d68e87f2ff3cf0878777756036567e1ab55f5fb1",
+     "services/api/src/main/java/com/projectb/api/arcava/services/ArcavaAccessService.java": "621e5514befb145ef0df9641d0cee182b6d6cee468c6d9bd9df8e77b70e7f68b",
+@@ -113,6 +119,27 @@
+       "question": "separate owner-approved policy source and actual SQL test authority"
+     }
+   ],
++  "tenant_lifecycle": {
++    "packet": "ARCAVA-T020-BUSINESS-TENANT-LIFECYCLE-LOCAL-20261207-01",
++    "service": "TenantLifecycleService",
++    "guard": "TenantLifecycleGuard",
++    "storage": "disposable local JSONL journal, not JourneyJournal and not SQL",
++    "create": "PROVISIONING only, service-generated TenantId, unique slug",
++    "transitions": [
++      "PROVISIONING->ACTIVE",
++      "ACTIVE<->SUSPENDED",
++      "ACTIVE|SUSPENDED->CLOSED terminal"
++    ],
++    "production": "TenantLifecycleGuard(Clock) PRODUCTION_DENY before lookup",
++    "trusted_request_context_operation": "SENSITIVE_CLIENT_READ unchanged",
++    "owner_guard": "unchanged PIAC_NOT_CONNECTED",
++    "tenant_model": "snapshots remain NOT_VERIFIED",
++    "http_bean_production_operation": "NONE",
++    "T020_FULL": "NOT_ADMITTED",
++    "T110_FULL": "NOT_ADMITTED",
++    "A09": "NOT_ADMITTED",
++    "E08": "HOLD"
++  },
+   "SQL_EXECUTION": "NONE",
+   "live_PIAC_KDB": "NONE",
+   "security_acceptance": "NOT_GRANTED",
+diff --git a/docs/arcava/security/owner-guard-rls-binding-contract-draft.md b/docs/arcava/security/owner-guard-rls-binding-contract-draft.md
+index 11a9609..7aca1f1 100644
+--- a/docs/arcava/security/owner-guard-rls-binding-contract-draft.md
++++ b/docs/arcava/security/owner-guard-rls-binding-contract-draft.md
+@@ -271,6 +271,34 @@ existing SYNTHETIC_TEST_ONLY storage seam. The prior 68 Maven tests are retained
+ No original A09 admission or production trust is inferred. Full T020/T110,
+ Q1-Q4, trusted producer/PIAC binding and the previously listed seams remain open.
+ 
++## Local T020 BusinessTenant lifecycle (command journal)
++
++`ARCAVA-T020-BUSINESS-TENANT-LIFECYCLE-LOCAL-20261207-01` adds a **separate**
++operation-specific guard and disposable journal. It does not extend
++`TrustedRequestContext.Operation` beyond `SENSITIVE_CLIENT_READ` and does not
++teach OwnerGuard a tenant-admin bypass.
++
++`TenantLifecycleGuard` requires exact trusted actor, command, purpose
++`PLATFORM_TENANT_LIFECYCLE`, slug or TenantId, expected revision, policy and
++decision refs, current state and an unexpired/unrevoked window. Public
++`TenantLifecycleGuard(Clock)` denies with `PRODUCTION_DENY` before any journal
++lookup. The context-source constructor is package-private SYNTHETIC_TEST_ONLY.
++Caller-asserted admin/creator flags do not exist.
++
++`TenantLifecycleService` creates only `PROVISIONING` with a service-generated
++typed TenantId and unique slug, then separately activates, suspends/resumes and
++terminally closes. Invalid transitions, duplicate slugs, stale CAS revisions and
++divergent command-key replay fail closed. Persistence is a dedicated JSONL
++journal, not `JourneyJournal` and not SQL. No HTTP, bean or production operation
++is registered.
++
++`TenantModel` snapshots remain NOT_VERIFIED, including ACTIVE labels.
++OwnerGuard production remains `PIAC_NOT_CONNECTED`. Q1–Q4 below are unchanged.
++Full T020/T110/A09 stay NOT_ADMITTED. E08 remains HOLD.
++
++See `docs/arcava/tenant-lifecycle.md` for actor/outcome/flow/denial detail and
++the tested A1–A6 scope.
++
+ ## Role contract
+ 
+ | Domain role | Grounded scope | This sensitive-read service |
+diff --git a/docs/arcava/tenant-lifecycle.md b/docs/arcava/tenant-lifecycle.md
+new file mode 100644
+index 0000000..6d2daf3
+--- /dev/null
++++ b/docs/arcava/tenant-lifecycle.md
+@@ -0,0 +1,91 @@
++# BusinessTenant lifecycle (local T020 slice)
++
++Packet: `ARCAVA-T020-BUSINESS-TENANT-LIFECYCLE-LOCAL-20261207-01`  
++Trace: R02-FR-ARC-001; ARC10-T020; ATC-04 AG-ARC-001 / SM-ARC-01.  
++Status: local developer implementation, **not** full T020/T110/A09 admission. E08 remains HOLD. Q1–Q4 unchanged.
++
++## Actor and outcome
++
++An authorized platform operator, represented only by a trusted synthetic actor plus
++operation-specific evidence, can:
++
++1. create a BusinessTenant in `PROVISIONING` with a service-generated typed `TenantId` and unique slug
++2. separately activate it to `ACTIVE`
++3. suspend and resume (`ACTIVE` ↔ `SUSPENDED`)
++4. close it from `ACTIVE` or `SUSPENDED` to terminal `CLOSED`
++
++The tenant cannot be created `ACTIVE`, cannot self-authorize, and cannot infer
++creator or admin authority from a caller flag. `TenantModel` snapshots stay
++`NOT_VERIFIED` even when the label is `ACTIVE`. OwnerGuard production remains
++`PIAC_NOT_CONNECTED` for `SENSITIVE_CLIENT_READ`.
++
++## Flow
++
++Commands run only through `TenantLifecycleService`:
++
++1. `TenantLifecycleGuard.authorize` with exact actor, operation, purpose
++   `PLATFORM_TENANT_LIFECYCLE`, target slug or `TenantId`, expected revision,
++   policy/decision refs, currentness and revocation window
++2. on allow, the disposable local journal persists lifecycle, revision, actor,
++   decision/policy refs, audit receipt and command digest atomically
++3. same command key returns the original receipt; a different payload on that
++   key is a replay conflict
++4. expected revision must match the stored revision for new transitions
++
++Production `new TenantLifecycleGuard(Clock)` has no context source and denies
++**before** journal lookup. The positive source constructor is package-private
++`SYNTHETIC_TEST_ONLY`. No HTTP route, Spring bean or registered production
++operation is added (`Application` still scans only `com.projectb.api.active`).
++
++Storage is a dedicated JSONL journal in a disposable directory. It is not the
++client `JourneyJournal`, not SQL, and not an admitted PG17 migration.
++
++## Lifecycle
++
++| Command | From | To |
++| --- | --- | --- |
++| CREATE | (none) | PROVISIONING, revision 1, generated TenantId |
++| ACTIVATE | PROVISIONING | ACTIVE |
++| SUSPEND | ACTIVE | SUSPENDED |
++| RESUME | SUSPENDED | ACTIVE |
++| CLOSE | ACTIVE or SUSPENDED | CLOSED (terminal) |
++
++Invalid: create-as-ACTIVE; suspend/close from PROVISIONING; activate from
++SUSPENDED (resume is required); any command from CLOSED; duplicate slug;
++stale expected revision; foreign/mismatched slug.
++
++## Denial
++
++Denied before lookup: missing, null, production, wrong operation, foreign tenant,
++stale/revoked/unknown evidence, unbound policy/decision refs, time/revocation
++window, malformed slug/actor/purpose. Wrong purpose is request-invalid.
++Lookups are not performed on the production path.
++
++After allow: duplicate slug, stale revision, invalid transition, divergent
++replay, missing tenant, unavailable journal, corrupt interior record.
++
++Errors are typed codes without foreign tenant records, slugs or raw journal text.
++
++## Tested scope (A1–A6)
++
++Focused `TenantLifecycleIntegrationTest` plus retained OwnerGuard/TenantModel
++contracts:
++
++- unique slug, typed non-nil `TenantId`, PROVISIONING-only create
++- valid transition path and rejected illegal/terminal transitions, durable reopen
++- missing/stale/revoked/foreign/wrong-operation/null-purpose and production deny
++  with no additional journal observation
++- CAS stale revision, concurrent duplicate slug, exact same-key replay after
++  reopen, divergent key conflict
++- durable actor/audit/receipt, injected commit failure, complete malformed
++  interior line fail-closed, no mutation of a second journal
++- `TenantModel` remains NOT_VERIFIED for every SM-ARC-01 label; OwnerGuard
++  public path still `PIAC_NOT_CONNECTED`
++
++## Residual gaps
++
++- no live PIAC/KDB issuer, workload identity, tenant grant or Access-Decision
++- no hosted `project_b.tenants` row, slug query, SQL/RLS or migration allocation
++- no production HTTP/API, Founder-as-operator authentication, or A09 PASS
++- E08 SC01 editorial target remains NOT_ESTABLISHED
++- Q1–Q4 in the owner-guard contract stay OPEN / PROPOSED_NOT_ADMITTED
+diff --git a/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java b/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java
+new file mode 100644
+index 0000000..c579073
+--- /dev/null
++++ b/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java
+@@ -0,0 +1,124 @@
++package com.projectb.api.arcava.domain;
++
++import java.time.Instant;
++import java.util.UUID;
++import java.util.regex.Pattern;
++import static com.projectb.api.arcava.domain.TenantModel.TenantId;
++import static com.projectb.api.arcava.domain.TenantModel.TenantState;
++
++/**
++ * Local BusinessTenant lifecycle commands (ATC-04 SM-ARC-01 / R02-FR-ARC-001).
++ * This is not TenantModel snapshot verification, PIAC activation or a production API.
++ */
++public final class TenantLifecycleModel {
++  private TenantLifecycleModel() {}
++
++  public enum Command { CREATE, ACTIVATE, SUSPEND, RESUME, CLOSE }
++  public enum ErrorCode {
++    DENIED, PRODUCTION_DENY, INVALID, DUPLICATE_SLUG, STALE_REVISION, INVALID_TRANSITION,
++    REPLAY_CONFLICT, NOT_FOUND, CORRUPT, UNAVAILABLE
++  }
++
++  private static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
++
++  public record ActorId(UUID value) {
++    public ActorId { identity(value); }
++  }
++
++  public record CommandKey(String value) {
++    public CommandKey { text(value, 128); }
++  }
++
++  public record Snapshot(TenantId tenantId, String slug, String displayName, TenantState state,
++                         long revision, ActorId actor, String decisionRef, String policyRef,
++                         Instant createdAt, Instant updatedAt) {
++    public Snapshot {
++      required(tenantId); requireSlug(slug); text(displayName, 200); required(state);
++      if (revision < 1) throw invalid("revision must be positive");
++      required(actor); text(decisionRef, 200); text(policyRef, 200);
++      required(createdAt); required(updatedAt);
++    }
++    @Override public String toString() {
++      return "TenantLifecycleSnapshot[state=" + state + ",revision=" + revision + "]";
++    }
++  }
++
++  public record Receipt(TenantId tenantId, String slug, TenantState state, long revision,
++                        ActorId actor, Command command, String decisionRef, String policyRef,
++                        String commandDigest, CommandKey key, Instant at) {
++    public Receipt {
++      required(tenantId); requireSlug(slug); required(state);
++      if (revision < 1) throw invalid("revision must be positive");
++      required(actor); required(command); text(decisionRef, 200); text(policyRef, 200);
++      text(commandDigest, 64); required(key); required(at);
++      if (!commandDigest.matches("[0-9a-f]{64}")) throw invalid("canonical digest required");
++    }
++    @Override public String toString() {
++      return "TenantLifecycleReceipt[command=" + command + ",state=" + state + ",revision=" + revision + "]";
++    }
++  }
++
++  public static final class Denied extends RuntimeException {
++    public final ErrorCode code;
++    public Denied(ErrorCode code, String message) {
++      super(safe(message));
++      this.code = requiredCode(code);
++    }
++  }
++  public static final class Conflict extends RuntimeException {
++    public final ErrorCode code;
++    public Conflict(ErrorCode code, String message) {
++      super(safe(message));
++      this.code = requiredCode(code);
++    }
++  }
++  public static final class Fault extends RuntimeException {
++    public final ErrorCode code;
++    public Fault(ErrorCode code, String message) {
++      super(safe(message));
++      this.code = requiredCode(code);
++    }
++  }
++
++  public static String requireSlug(String value) {
++    text(value, 64);
++    if (value.length() < 3 || !SLUG.matcher(value).matches()) throw invalid("canonical slug required");
++    return value;
++  }
++
++  public static TenantState requireTransition(TenantState current, Command command) {
++    required(current); required(command);
++    return switch (command) {
++      case CREATE -> throw invalid("create is not a transition");
++      case ACTIVATE -> current == TenantState.PROVISIONING ? TenantState.ACTIVE : bad(current, command);
++      case SUSPEND -> current == TenantState.ACTIVE ? TenantState.SUSPENDED : bad(current, command);
++      case RESUME -> current == TenantState.SUSPENDED ? TenantState.ACTIVE : bad(current, command);
++      case CLOSE -> (current == TenantState.ACTIVE || current == TenantState.SUSPENDED)
++          ? TenantState.CLOSED : bad(current, command);
++    };
++  }
++
++  private static TenantState bad(TenantState current, Command command) {
++    throw new Conflict(ErrorCode.INVALID_TRANSITION, "invalid transition");
++  }
++  private static void required(Object value) {
++    if (value == null) throw invalid("required lifecycle value missing");
++  }
++  private static void text(String value, int max) {
++    if (value == null || value.isBlank() || value.length() > max) throw invalid("bounded nonblank text required");
++  }
++  private static void identity(UUID value) {
++    if (value == null || value.equals(new UUID(0, 0))) throw invalid("non-nil identity required");
++  }
++  private static ErrorCode requiredCode(ErrorCode code) {
++    if (code == null) throw invalid("error code required");
++    return code;
++  }
++  private static String safe(String message) {
++    if (message == null || message.isBlank()) return "lifecycle rejected";
++    return message;
++  }
++  private static IllegalArgumentException invalid(String message) {
++    return new IllegalArgumentException(message);
++  }
++}
+diff --git a/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java b/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java
+new file mode 100644
+index 0000000..5eaae48
+--- /dev/null
++++ b/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java
+@@ -0,0 +1,192 @@
++package com.projectb.api.arcava.repositories;
++
++import com.projectb.api.arcava.domain.TenantLifecycleModel;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.ActorId;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Command;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.CommandKey;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Conflict;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.ErrorCode;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Fault;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Receipt;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Snapshot;
++import com.projectb.api.arcava.domain.TenantModel.TenantId;
++import com.projectb.api.arcava.domain.TenantModel.TenantState;
++import com.projectb.api.json.JsonMini;
++import java.io.IOException;
++import java.nio.ByteBuffer;
++import java.nio.channels.FileChannel;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.StandardOpenOption;
++import java.time.Instant;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import java.util.Objects;
++import java.util.UUID;
++import java.util.concurrent.atomic.AtomicInteger;
++
++/**
++ * Disposable local lifecycle journal. Not the client JourneyJournal and not SQL.
++ */
++public final class TenantLifecycleRepository {
++  @FunctionalInterface public interface JournalCommit {
++    void commit(Path path, String line) throws IOException;
++  }
++
++  private final Path path;
++  private final JournalCommit sink;
++  private final Map<UUID, Snapshot> byId = new LinkedHashMap<>();
++  private final Map<String, UUID> bySlug = new LinkedHashMap<>();
++  private final Map<String, Receipt> byKey = new LinkedHashMap<>();
++  private final AtomicInteger observations = new AtomicInteger();
++
++  private TenantLifecycleRepository(Path path, JournalCommit sink) {
++    this.path = path;
++    this.sink = sink;
++  }
++
++  public static TenantLifecycleRepository open(Path path) throws IOException {
++    return open(path, DurableCommit.INSTANCE);
++  }
++
++  public static TenantLifecycleRepository open(Path path, JournalCommit sink) throws IOException {
++    Objects.requireNonNull(path);
++    Objects.requireNonNull(sink);
++    Path parent = path.getParent();
++    if (parent != null) Files.createDirectories(parent);
++    discardUncommittedTail(path);
++    TenantLifecycleRepository repo = new TenantLifecycleRepository(path, sink);
++    if (Files.exists(path)) {
++      for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
++        if (line.isBlank()) continue;
++        try { repo.apply(line); }
++        catch (RuntimeException malformed) {
++          throw new Fault(ErrorCode.CORRUPT, "journal failed closed");
++        }
++      }
++    }
++    return repo;
++  }
++
++  public int observations() { return observations.get(); }
++
++  public synchronized Receipt existing(CommandKey key) {
++    return key == null ? null : byKey.get(key.value());
++  }
++
++  public synchronized Snapshot require(TenantId tenantId) {
++    observations.incrementAndGet();
++    Snapshot snapshot = tenantId == null ? null : byId.get(tenantId.value());
++    if (snapshot == null) throw new Fault(ErrorCode.NOT_FOUND, "tenant not found");
++    return snapshot;
++  }
++
++  public synchronized Receipt commit(CommandKey key, String digest, TenantId tenantId, String slug,
++                                     String displayName, Command command, TenantState state, long revision,
++                                     ActorId actor, String decisionRef, String policyRef, Instant at) {
++    Receipt existing = existing(key);
++    if (existing != null) {
++      if (!existing.commandDigest().equals(digest) || existing.command() != command
++          || !existing.slug().equals(slug))
++        throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
++      return existing;
++    }
++    if (command == Command.CREATE) {
++      if (bySlug.containsKey(slug)) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate slug");
++      if (byId.containsKey(tenantId.value())) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate identity");
++    } else {
++      Snapshot current = byId.get(tenantId.value());
++      if (current == null) throw new Fault(ErrorCode.NOT_FOUND, "tenant not found");
++      if (current.revision() != revision - 1) throw new Conflict(ErrorCode.STALE_REVISION, "stale revision");
++      if (slug != null && !current.slug().equals(slug)) throw new Fault(ErrorCode.NOT_FOUND, "tenant not found");
++    }
++    Receipt receipt = new Receipt(tenantId, slug, state, revision, actor, command, decisionRef, policyRef,
++        digest, key, at);
++    Map<String, Object> body = new LinkedHashMap<>();
++    body.put("key", key.value());
++    body.put("digest", digest);
++    body.put("tenant_id", tenantId.value().toString());
++    body.put("slug", slug);
++    body.put("display_name", displayName);
++    body.put("command", command.name());
++    body.put("state", state.name());
++    body.put("revision", revision);
++    body.put("actor", actor.value().toString());
++    body.put("decision_ref", decisionRef);
++    body.put("policy_ref", policyRef);
++    body.put("at", at.toString());
++    String line = JsonMini.write(body);
++    try { commitLine(line); }
++    catch (IOException io) { throw new Fault(ErrorCode.UNAVAILABLE, "journal unavailable"); }
++    return receipt;
++  }
++
++  private void commitLine(String line) throws IOException {
++    if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new IOException("journal record must be one line");
++    sink.commit(path, line);
++    apply(line);
++  }
++
++  private void apply(String line) {
++    Map<String, Object> record = JsonMini.object(JsonMini.parse(line));
++    CommandKey key = new CommandKey(JsonMini.text(record.get("key")));
++    String digest = JsonMini.text(record.get("digest"));
++    TenantId tenantId = TenantId.parse(JsonMini.text(record.get("tenant_id")));
++    String slug = TenantLifecycleModel.requireSlug(JsonMini.text(record.get("slug")));
++    String displayName = JsonMini.text(record.get("display_name"));
++    Command command = Command.valueOf(JsonMini.text(record.get("command")));
++    TenantState state = TenantState.valueOf(JsonMini.text(record.get("state")));
++    long revision = JsonMini.integer(record.get("revision"));
++    ActorId actor = new ActorId(UUID.fromString(JsonMini.text(record.get("actor"))));
++    String decisionRef = JsonMini.text(record.get("decision_ref"));
++    String policyRef = JsonMini.text(record.get("policy_ref"));
++    Instant at = Instant.parse(JsonMini.text(record.get("at")));
++    Receipt receipt = new Receipt(tenantId, slug, state, revision, actor, command, decisionRef, policyRef,
++        digest, key, at);
++    Snapshot previous = byId.get(tenantId.value());
++    Instant created = previous == null ? at : previous.createdAt();
++    Snapshot snapshot = new Snapshot(tenantId, slug, displayName, state, revision, actor, decisionRef,
++        policyRef, created, at);
++    byId.put(tenantId.value(), snapshot);
++    bySlug.put(slug, tenantId.value());
++    byKey.put(key.value(), receipt);
++  }
++
++  private static void discardUncommittedTail(Path path) throws IOException {
++    if (!Files.exists(path) || Files.isDirectory(path)) return;
++    byte[] bytes = Files.readAllBytes(path);
++    if (bytes.length == 0 || bytes[bytes.length - 1] == '\n') return;
++    int end = bytes.length - 1;
++    while (end >= 0 && bytes[end] != '\n') end--;
++    try (FileChannel channel = FileChannel.open(path, StandardOpenOption.WRITE)) {
++      channel.truncate(end + 1L);
++      channel.force(true);
++    }
++  }
++
++  static final class DurableCommit implements JournalCommit {
++    static final DurableCommit INSTANCE = new DurableCommit();
++    public void commit(Path path, String line) throws IOException {
++      byte[] payload = (line + "\n").getBytes(StandardCharsets.UTF_8);
++      long committed = Files.exists(path) && !Files.isDirectory(path) ? Files.size(path) : 0L;
++      try (FileChannel channel = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.WRITE,
++          StandardOpenOption.DSYNC)) {
++        try {
++          channel.position(committed);
++          ByteBuffer buffer = ByteBuffer.wrap(payload);
++          while (buffer.hasRemaining()) {
++            int wrote = channel.write(buffer);
++            if (wrote <= 0) throw new IOException("journal short write");
++          }
++          channel.force(true);
++          if (channel.size() != committed + payload.length) throw new IOException("journal partial commit");
++        } catch (IOException ex) {
++          channel.truncate(committed);
++          channel.force(true);
++          throw ex;
++        }
++      }
++    }
++  }
++}
+diff --git a/services/api/src/main/java/com/projectb/api/arcava/security/TenantLifecycleGuard.java b/services/api/src/main/java/com/projectb/api/arcava/security/TenantLifecycleGuard.java
+new file mode 100644
+index 0000000..5196a1b
+--- /dev/null
++++ b/services/api/src/main/java/com/projectb/api/arcava/security/TenantLifecycleGuard.java
+@@ -0,0 +1,93 @@
++package com.projectb.api.arcava.security;
++
++import com.projectb.api.arcava.domain.TenantLifecycleModel;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Command;
++import java.time.Clock;
++import java.time.Instant;
++import java.util.Objects;
++import java.util.UUID;
++
++/**
++ * Operation-specific local lifecycle authority. Independent from OwnerGuard
++ * SENSITIVE_CLIENT_READ. Production construction denies before any storage lookup.
++ */
++public final class TenantLifecycleGuard {
++  public enum Reason {
++    ALLOW_SYNTHETIC_LIFECYCLE, REQUEST_INVALID, PRODUCTION_DENY, TRUST_UNAVAILABLE,
++    CONTEXT_MISMATCH, EVIDENCE_MISSING, EVIDENCE_BINDING_MISMATCH, EVIDENCE_NOT_CURRENT,
++    EVIDENCE_TIME_INVALID
++  }
++  public enum Purpose { PLATFORM_TENANT_LIFECYCLE }
++  public enum State { CURRENT, UNKNOWN, DENIED, REVOKED, STALE }
++  public record Request(UUID claimedActor, Command operation, Purpose purpose, UUID tenant,
++                        String slug, long expectedRevision) {}
++  public record Evidence(UUID actor, Command operation, Purpose purpose, UUID tenant, String slug,
++                         long revision, String policyRef, String decisionRef, State state,
++                         Instant effectiveAt, Instant expiresAt, Instant revokedAt) {}
++  public record Decision(boolean allowed, Reason reason, String policyRef, String decisionRef) {}
++
++  @FunctionalInterface interface ContextSource { Evidence resolve(Request request); }
++
++  private final Clock clock;
++  private final ContextSource source;
++
++  /** Production path: no admitted issuer. Always DENY, never consult storage. */
++  public TenantLifecycleGuard(Clock clock) { this(clock, null); }
++
++  /** SYNTHETIC_TEST_ONLY fixture seam. Not a production registration API. */
++  TenantLifecycleGuard(Clock clock, ContextSource source) {
++    this.clock = Objects.requireNonNull(clock);
++    this.source = source;
++  }
++
++  public Decision authorize(Request request) {
++    if (!wellFormed(request)) return deny(Reason.REQUEST_INVALID);
++    if (source == null) return deny(Reason.PRODUCTION_DENY);
++    Evidence evidence;
++    try { evidence = source.resolve(request); }
++    catch (RuntimeException failure) { return deny(Reason.TRUST_UNAVAILABLE); }
++    if (evidence == null) return deny(Reason.EVIDENCE_MISSING);
++    if (!Objects.equals(request.claimedActor(), evidence.actor())
++        || request.operation() != evidence.operation()
++        || request.purpose() != evidence.purpose()
++        || !Objects.equals(request.tenant(), evidence.tenant())
++        || !Objects.equals(normalize(request.slug()), normalize(evidence.slug()))
++        || request.expectedRevision() != evidence.revision())
++      return deny(Reason.CONTEXT_MISMATCH);
++    if (blank(evidence.policyRef()) || blank(evidence.decisionRef()))
++      return deny(Reason.EVIDENCE_BINDING_MISMATCH);
++    if (evidence.state() != State.CURRENT) return deny(Reason.EVIDENCE_NOT_CURRENT);
++    Instant now = clock.instant();
++    if (evidence.effectiveAt() == null || evidence.expiresAt() == null || now.isBefore(evidence.effectiveAt())
++        || !now.isBefore(evidence.expiresAt())
++        || (evidence.revokedAt() != null && !now.isBefore(evidence.revokedAt())))
++      return deny(Reason.EVIDENCE_TIME_INVALID);
++    return new Decision(true, Reason.ALLOW_SYNTHETIC_LIFECYCLE, evidence.policyRef(), evidence.decisionRef());
++  }
++
++  private static boolean wellFormed(Request request) {
++    if (request == null || request.claimedActor() == null || request.claimedActor().equals(new UUID(0, 0))
++        || request.operation() == null || request.purpose() != Purpose.PLATFORM_TENANT_LIFECYCLE)
++      return false;
++    if (request.operation() == Command.CREATE) {
++      if (request.tenant() != null || request.expectedRevision() != 0) return false;
++      try {
++        TenantLifecycleModel.requireSlug(request.slug());
++        return true;
++      } catch (RuntimeException invalid) { return false; }
++    }
++    if (request.tenant() == null || request.tenant().equals(new UUID(0, 0)) || request.expectedRevision() < 1)
++      return false;
++    if (request.slug() != null) {
++      try { TenantLifecycleModel.requireSlug(request.slug()); }
++      catch (RuntimeException invalid) { return false; }
++    }
++    return true;
++  }
++
++  private static Decision deny(Reason reason) {
++    return new Decision(false, reason, null, null);
++  }
++  private static boolean blank(String value) { return value == null || value.isBlank(); }
++  private static String normalize(String slug) { return slug == null ? null : slug; }
++}
+diff --git a/services/api/src/main/java/com/projectb/api/arcava/services/TenantLifecycleService.java b/services/api/src/main/java/com/projectb/api/arcava/services/TenantLifecycleService.java
+new file mode 100644
+index 0000000..4f24238
+--- /dev/null
++++ b/services/api/src/main/java/com/projectb/api/arcava/services/TenantLifecycleService.java
+@@ -0,0 +1,119 @@
++package com.projectb.api.arcava.services;
++
++import com.projectb.api.arcava.domain.TenantLifecycleModel;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.ActorId;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Command;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.CommandKey;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Conflict;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Denied;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.ErrorCode;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Receipt;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Snapshot;
++import com.projectb.api.arcava.domain.TenantModel.TenantId;
++import com.projectb.api.arcava.domain.TenantModel.TenantState;
++import com.projectb.api.arcava.repositories.TenantLifecycleRepository;
++import com.projectb.api.arcava.security.TenantLifecycleGuard;
++import com.projectb.api.arcava.security.TenantLifecycleGuard.Decision;
++import com.projectb.api.arcava.security.TenantLifecycleGuard.Request;
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.time.Clock;
++import java.time.Instant;
++import java.util.HexFormat;
++import java.util.Objects;
++import java.util.UUID;
++
++/** Guarded local lifecycle commands. No HTTP, bean or registered production operation. */
++public final class TenantLifecycleService {
++  private final TenantLifecycleGuard guard;
++  private final TenantLifecycleRepository repository;
++  private final Clock clock;
++
++  public TenantLifecycleService(TenantLifecycleGuard guard, TenantLifecycleRepository repository, Clock clock) {
++    this.guard = Objects.requireNonNull(guard);
++    this.repository = Objects.requireNonNull(repository);
++    this.clock = Objects.requireNonNull(clock);
++  }
++
++  public int observations() { return repository.observations(); }
++
++  public Receipt create(Request request, CommandKey key, String displayName) {
++    requireCommand(request, Command.CREATE);
++    String slug = TenantLifecycleModel.requireSlug(request.slug());
++    String name = displayName == null ? "" : displayName.trim();
++    if (name.isBlank() || name.length() > 200) throw invalid();
++    Decision decision = authorize(request);
++    String digest = digest(Command.CREATE, slug, name, null, 0, key);
++    Instant at = clock.instant();
++    synchronized (repository) {
++      Receipt existing = repository.existing(key);
++      if (existing != null) {
++        if (!existing.commandDigest().equals(digest) || existing.command() != Command.CREATE)
++          throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
++        return existing;
++      }
++      TenantId tenantId = new TenantId(UUID.randomUUID());
++      return repository.commit(key, digest, tenantId, slug, name, Command.CREATE, TenantState.PROVISIONING, 1,
++          new ActorId(request.claimedActor()), decision.decisionRef(), decision.policyRef(), at);
++    }
++  }
++
++  public Receipt activate(Request request, CommandKey key) { return transition(request, key, Command.ACTIVATE); }
++  public Receipt suspend(Request request, CommandKey key) { return transition(request, key, Command.SUSPEND); }
++  public Receipt resume(Request request, CommandKey key) { return transition(request, key, Command.RESUME); }
++  public Receipt close(Request request, CommandKey key) { return transition(request, key, Command.CLOSE); }
++
++  private Receipt transition(Request request, CommandKey key, Command command) {
++    requireCommand(request, command);
++    Decision decision = authorize(request);
++    TenantId tenantId = new TenantId(request.tenant());
++    synchronized (repository) {
++      Receipt existing = repository.existing(key);
++      if (existing != null) {
++        if (existing.command() != command) throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
++        return existing;
++      }
++      Snapshot current = repository.require(tenantId);
++      if (request.expectedRevision() != current.revision())
++        throw new Conflict(ErrorCode.STALE_REVISION, "stale revision");
++      if (request.slug() != null && !current.slug().equals(request.slug()))
++        throw new TenantLifecycleModel.Fault(ErrorCode.NOT_FOUND, "tenant not found");
++      TenantState next = TenantLifecycleModel.requireTransition(current.state(), command);
++      String digest = digest(command, current.slug(), current.displayName(), tenantId, request.expectedRevision(), key);
++      return repository.commit(key, digest, tenantId, current.slug(), current.displayName(), command, next,
++          current.revision() + 1, new ActorId(request.claimedActor()), decision.decisionRef(),
++          decision.policyRef(), clock.instant());
++    }
++  }
++
++  private Decision authorize(Request request) {
++    Decision decision = guard.authorize(request);
++    if (!decision.allowed()) {
++      ErrorCode code = decision.reason() == TenantLifecycleGuard.Reason.PRODUCTION_DENY
++          ? ErrorCode.PRODUCTION_DENY : ErrorCode.DENIED;
++      throw new Denied(code, "lifecycle authority denied");
++    }
++    return decision;
++  }
++
++  private static void requireCommand(Request request, Command command) {
++    if (request == null || request.operation() != command) throw invalid();
++    Objects.requireNonNull(command);
++  }
++
++  private static IllegalArgumentException invalid() {
++    return new IllegalArgumentException("invalid lifecycle command");
++  }
++
++  static String digest(Command command, String slug, String displayName, TenantId tenantId,
++                       long expectedRevision, CommandKey key) {
++    String canonical = command.name() + "|" + slug + "|" + displayName + "|"
++        + (tenantId == null ? "" : tenantId.value()) + "|" + expectedRevision + "|" + key.value();
++    try {
++      byte[] hash = MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(StandardCharsets.UTF_8));
++      return HexFormat.of().formatHex(hash);
++    } catch (Exception failure) {
++      throw new IllegalStateException("digest unavailable");
++    }
++  }
++}
+diff --git a/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java b/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java
+new file mode 100644
+index 0000000..2e3af21
+--- /dev/null
++++ b/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java
+@@ -0,0 +1,237 @@
++package com.projectb.api.arcava.security;
++
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Command;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.CommandKey;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Conflict;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Denied;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.ErrorCode;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Fault;
++import com.projectb.api.arcava.domain.TenantLifecycleModel.Receipt;
++import com.projectb.api.arcava.domain.TenantModel;
++import com.projectb.api.arcava.domain.TenantModel.BusinessTenant;
++import com.projectb.api.arcava.domain.TenantModel.TenantId;
++import com.projectb.api.arcava.domain.TenantModel.TenantState;
++import com.projectb.api.arcava.domain.TenantModel.Verification;
++import com.projectb.api.arcava.repositories.TenantLifecycleRepository;
++import com.projectb.api.arcava.security.TenantLifecycleGuard.Evidence;
++import com.projectb.api.arcava.security.TenantLifecycleGuard.Purpose;
++import com.projectb.api.arcava.security.TenantLifecycleGuard.Request;
++import com.projectb.api.arcava.security.TenantLifecycleGuard.State;
++import com.projectb.api.arcava.services.TenantLifecycleService;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.StandardOpenOption;
++import java.time.Clock;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Optional;
++import java.util.UUID;
++import java.util.concurrent.CyclicBarrier;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.Future;
++import java.util.concurrent.TimeUnit;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.io.TempDir;
++import static org.junit.jupiter.api.Assertions.*;
++
++/** SYNTHETIC_TEST_ONLY local lifecycle. Not admitted T020/A09 or production HTTP. */
++class TenantLifecycleIntegrationTest {
++  static final Instant NOW = Instant.parse("2026-12-07T12:00:00Z");
++  static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
++  static final UUID ACTOR = new UUID(0, 21), OTHER = new UUID(0, 99);
++  @TempDir Path temp;
++  Path journal;
++  TenantLifecycleRepository repository;
++  TenantLifecycleService service;
++
++  @BeforeEach void openDisposableJournal() throws Exception {
++    journal = temp.resolve("lifecycle.jsonl");
++    repository = TenantLifecycleRepository.open(journal);
++    service = service(repository, evidence -> current(evidence.operation(), evidence.tenant(), evidence.slug(),
++        evidence.expectedRevision()));
++  }
++
++  /** SYNTHETIC_TEST_ONLY. No production trust factory, bean, header or verifier. */
++  static Evidence current(Command command, UUID tenant, String slug, long revision) {
++    return new Evidence(ACTOR, command, Purpose.PLATFORM_TENANT_LIFECYCLE, tenant, slug, revision,
++        "synthetic-tenant-lifecycle-policy", "synthetic-decision-" + command, State.CURRENT,
++        NOW.minusSeconds(60), NOW.plusSeconds(60), null);
++  }
++  static Request createReq(String slug) {
++    return new Request(ACTOR, Command.CREATE, Purpose.PLATFORM_TENANT_LIFECYCLE, null, slug, 0);
++  }
++  static Request op(Command command, UUID tenant, String slug, long revision) {
++    return new Request(ACTOR, command, Purpose.PLATFORM_TENANT_LIFECYCLE, tenant, slug, revision);
++  }
++  static TenantLifecycleService service(TenantLifecycleRepository repo,
++                                        TenantLifecycleGuard.ContextSource source) {
++    return new TenantLifecycleService(new TenantLifecycleGuard(CLOCK, source), repo, CLOCK);
++  }
++  static CommandKey key(String value) { return new CommandKey(value); }
++
++  Receipt provision(String slug, String key) {
++    return service.create(createReq(slug), key(key), "Synthetic studio");
++  }
++
++  @Test void a1CreateIssuesTypedIdUniqueSlugAndProvisioningOnly() {
++    Receipt first = provision("studio-alpha", "create-alpha");
++    assertEquals(TenantState.PROVISIONING, first.state());
++    assertEquals(1, first.revision());
++    assertEquals("studio-alpha", first.slug());
++    assertInstanceOf(TenantId.class, first.tenantId());
++    assertNotEquals(new UUID(0, 0), first.tenantId().value());
++    Conflict duplicate = assertThrows(Conflict.class, () -> provision("studio-alpha", "create-alpha-2"));
++    assertEquals(ErrorCode.DUPLICATE_SLUG, duplicate.code);
++    assertThrows(IllegalArgumentException.class, () -> provision("AB", "bad-slug"));
++    Denied production = assertThrows(Denied.class, () -> new TenantLifecycleService(
++        new TenantLifecycleGuard(CLOCK), repository, CLOCK).create(createReq("studio-prod"), key("prod"), "x"));
++    assertEquals(ErrorCode.PRODUCTION_DENY, production.code);
++    assertEquals(0, new TenantLifecycleService(new TenantLifecycleGuard(CLOCK), repository, CLOCK).observations());
++  }
++
++  @Test void a2ValidAndInvalidTransitionsIncludingTerminalClose() throws Exception {
++    Receipt created = provision("studio-flow", "create-flow");
++    UUID id = created.tenantId().value();
++    Receipt active = service.activate(op(Command.ACTIVATE, id, "studio-flow", 1), key("activate-flow"));
++    assertEquals(TenantState.ACTIVE, active.state());
++    assertEquals(2, active.revision());
++    Receipt suspended = service.suspend(op(Command.SUSPEND, id, "studio-flow", 2), key("suspend-flow"));
++    assertEquals(TenantState.SUSPENDED, suspended.state());
++    Receipt resumed = service.resume(op(Command.RESUME, id, "studio-flow", 3), key("resume-flow"));
++    assertEquals(TenantState.ACTIVE, resumed.state());
++    Receipt closed = service.close(op(Command.CLOSE, id, "studio-flow", 4), key("close-flow"));
++    assertEquals(TenantState.CLOSED, closed.state());
++    assertEquals(ErrorCode.INVALID_TRANSITION, assertThrows(Conflict.class,
++        () -> service.resume(op(Command.RESUME, id, "studio-flow", 5), key("resume-closed"))).code);
++    Receipt other = provision("studio-prov", "create-prov");
++    assertEquals(ErrorCode.INVALID_TRANSITION, assertThrows(Conflict.class,
++        () -> service.suspend(op(Command.SUSPEND, other.tenantId().value(), "studio-prov", 1), key("bad-suspend"))).code);
++    assertEquals(ErrorCode.INVALID_TRANSITION, assertThrows(Conflict.class,
++        () -> service.close(op(Command.CLOSE, other.tenantId().value(), "studio-prov", 1), key("bad-close"))).code);
++    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(journal);
++    assertEquals(TenantState.CLOSED, reopened.require(created.tenantId()).state());
++  }
++
++  @Test void a3MissingStaleRevokedForeignWrongOperationAndProductionDenyBeforeLookup() {
++    service = service(repository, request -> null);
++    assertEquals(ErrorCode.DENIED, assertThrows(Denied.class,
++        () -> service.create(createReq("studio-none"), key("missing-2"), "x")).code);
++    service = service(repository, request -> current(Command.ACTIVATE, null, request.slug(), 0));
++    assertEquals(ErrorCode.DENIED, assertThrows(Denied.class,
++        () -> service.create(createReq("studio-wrong-op"), key("wrong-op"), "x")).code);
++    Receipt created = provisionWith(repository, "studio-auth", "create-auth");
++    service = service(repository, request -> current(request.operation(), OTHER, request.slug(), request.expectedRevision()));
++    assertEquals(ErrorCode.DENIED, assertThrows(Denied.class,
++        () -> service.activate(op(Command.ACTIVATE, created.tenantId().value(), "studio-auth", 1), key("foreign"))).code);
++    service = service(repository, request -> {
++      Evidence base = current(request.operation(), request.tenant(), request.slug(), request.expectedRevision());
++      return new Evidence(base.actor(), base.operation(), base.purpose(), base.tenant(), base.slug(), base.revision(),
++          base.policyRef(), base.decisionRef(), State.STALE, base.effectiveAt(), base.expiresAt(), null);
++    });
++    assertEquals(ErrorCode.DENIED, assertThrows(Denied.class,
++        () -> service.activate(op(Command.ACTIVATE, created.tenantId().value(), "studio-auth", 1), key("stale-ev"))).code);
++    service = service(repository, request -> {
++      Evidence base = current(request.operation(), request.tenant(), request.slug(), request.expectedRevision());
++      return new Evidence(base.actor(), base.operation(), base.purpose(), base.tenant(), base.slug(), base.revision(),
++          base.policyRef(), base.decisionRef(), State.CURRENT, base.effectiveAt(), base.expiresAt(), NOW);
++    });
++    assertEquals(ErrorCode.DENIED, assertThrows(Denied.class,
++        () -> service.activate(op(Command.ACTIVATE, created.tenantId().value(), "studio-auth", 1), key("revoked"))).code);
++    assertEquals(ErrorCode.DENIED, assertThrows(Denied.class,
++        () -> service.activate(new Request(ACTOR, Command.ACTIVATE, null, created.tenantId().value(),
++            "studio-auth", 1), key("purpose"))).code);
++    TenantLifecycleService production = new TenantLifecycleService(new TenantLifecycleGuard(CLOCK), repository, CLOCK);
++    int observed = production.observations();
++    assertEquals(ErrorCode.PRODUCTION_DENY, assertThrows(Denied.class,
++        () -> production.activate(op(Command.ACTIVATE, created.tenantId().value(), "studio-auth", 1), key("prod"))).code);
++    assertEquals(observed, production.observations());
++  }
++
++  Receipt provisionWith(TenantLifecycleRepository repo, String slug, String key) {
++    TenantLifecycleService local = service(repo, request -> current(request.operation(), request.tenant(),
++        request.slug(), request.expectedRevision()));
++    return local.create(createReq(slug), key(key), "Synthetic studio");
++  }
++
++  @Test void a4CasConcurrentDuplicateExactReplayAndDivergentConflict() throws Exception {
++    Receipt created = provision("studio-cas", "create-cas");
++    UUID id = created.tenantId().value();
++    service.activate(op(Command.ACTIVATE, id, "studio-cas", 1), key("activate-cas"));
++    assertEquals(ErrorCode.STALE_REVISION, assertThrows(Conflict.class,
++        () -> service.suspend(op(Command.SUSPEND, id, "studio-cas", 1), key("stale-rev"))).code);
++    Receipt replay = service.activate(op(Command.ACTIVATE, id, "studio-cas", 1), key("activate-cas"));
++    assertEquals(created.tenantId(), replay.tenantId());
++    assertEquals(2, replay.revision());
++    assertEquals(TenantState.ACTIVE, replay.state());
++    assertEquals(ErrorCode.REPLAY_CONFLICT, assertThrows(Conflict.class,
++        () -> service.suspend(op(Command.SUSPEND, id, "studio-cas", 2), key("activate-cas"))).code);
++    ExecutorService pool = Executors.newFixedThreadPool(2);
++    CyclicBarrier barrier = new CyclicBarrier(2);
++    List<Future<Object>> results = new ArrayList<>();
++    for (int i = 0; i < 2; i++) {
++      String key = "dup-" + i;
++      results.add(pool.submit(() -> {
++        barrier.await(2, TimeUnit.SECONDS);
++        try { return provision("studio-race", key); }
++        catch (RuntimeException error) { return error; }
++      }));
++    }
++    Object a = results.get(0).get(3, TimeUnit.SECONDS);
++    Object b = results.get(1).get(3, TimeUnit.SECONDS);
++    pool.shutdownNow();
++    boolean oneReceipt = (a instanceof Receipt) ^ (b instanceof Receipt);
++    boolean oneDuplicate = (a instanceof Conflict first && first.code == ErrorCode.DUPLICATE_SLUG)
++        || (b instanceof Conflict second && second.code == ErrorCode.DUPLICATE_SLUG);
++    assertTrue(oneReceipt && oneDuplicate);
++    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(journal);
++    TenantLifecycleService again = service(reopened, request -> current(request.operation(), request.tenant(),
++        request.slug(), request.expectedRevision()));
++    Receipt afterOpen = again.activate(op(Command.ACTIVATE, id, "studio-cas", 1), key("activate-cas"));
++    assertEquals(replay.commandDigest(), afterOpen.commandDigest());
++    assertEquals(replay.tenantId(), afterOpen.tenantId());
++  }
++
++  @Test void a5DurableReopenAtomicityFaultInjectionAndCorruptionFailClosed() throws Exception {
++    Receipt created = provision("studio-dur", "create-dur");
++    service.activate(op(Command.ACTIVATE, created.tenantId().value(), "studio-dur", 1), key("activate-dur"));
++    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(journal);
++    assertEquals(TenantState.ACTIVE, reopened.require(created.tenantId()).state());
++    assertEquals(created.actor(), reopened.require(created.tenantId()).actor());
++    Path other = temp.resolve("other.jsonl");
++    TenantLifecycleRepository foreign = TenantLifecycleRepository.open(other);
++    provisionWith(foreign, "studio-foreign", "create-foreign");
++    assertEquals(ErrorCode.NOT_FOUND, assertThrows(Fault.class, () ->
++        reopened.require(new TenantId(OTHER))).code);
++    TenantLifecycleRepository failing = TenantLifecycleRepository.open(temp.resolve("fail.jsonl"),
++        (path, line) -> { throw new java.io.IOException("injected"); });
++    TenantLifecycleService failingService = service(failing, request -> current(request.operation(),
++        request.tenant(), request.slug(), request.expectedRevision()));
++    assertEquals(ErrorCode.UNAVAILABLE, assertThrows(Fault.class,
++        () -> failingService.create(createReq("studio-fail"), key("fail"), "x")).code);
++    Files.writeString(journal, "{not-json}\n", StandardOpenOption.APPEND);
++    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> TenantLifecycleRepository.open(journal)).code);
++    TenantLifecycleRepository still = TenantLifecycleRepository.open(other);
++    assertEquals("studio-foreign", still.require(still.existing(key("create-foreign")).tenantId()).slug());
++  }
++
++  @Test void a6TypedModelAndOwnerGuardRemainClosedAndUnverified() {
++    for (TenantState state : TenantState.values()) {
++      var snapshot = new BusinessTenant(new TenantId(new UUID(0, 2)), "synthetic", Optional.of(state),
++          Optional.empty(), Optional.empty());
++      assertEquals(Verification.NOT_VERIFIED, snapshot.verification());
++      var guard = new OwnerGuard(CLOCK);
++      var request = new TrustedRequestContext.Request(new UUID(0, 4), new UUID(0, 2), new UUID(0, 3),
++          new UUID(0, 99), TrustedRequestContext.Purpose.COACHING_SUPPORT,
++          TrustedRequestContext.Operation.SENSITIVE_CLIENT_READ, 1);
++      var decision = guard.authorize(request);
++      assertFalse(decision.allowed());
++      assertEquals(OwnerGuard.Reason.PIAC_NOT_CONNECTED, decision.reason());
++    }
++    assertEquals(4, TenantModel.TenantState.values().length);
++  }
++}
