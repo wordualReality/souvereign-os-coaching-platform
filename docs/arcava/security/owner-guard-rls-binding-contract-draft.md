@@ -271,6 +271,34 @@ existing SYNTHETIC_TEST_ONLY storage seam. The prior 68 Maven tests are retained
 No original A09 admission or production trust is inferred. Full T020/T110,
 Q1-Q4, trusted producer/PIAC binding and the previously listed seams remain open.
 
+## Local T020 BusinessTenant lifecycle (command journal)
+
+`ARCAVA-T020-BUSINESS-TENANT-LIFECYCLE-LOCAL-20261207-01` adds a **separate**
+operation-specific guard and disposable journal. It does not extend
+`TrustedRequestContext.Operation` beyond `SENSITIVE_CLIENT_READ` and does not
+teach OwnerGuard a tenant-admin bypass.
+
+`TenantLifecycleGuard` requires exact trusted actor, command, purpose
+`PLATFORM_TENANT_LIFECYCLE`, slug or TenantId, expected revision, policy and
+decision refs, current state and an unexpired/unrevoked window. Public
+`TenantLifecycleGuard(Clock)` denies with `PRODUCTION_DENY` before any journal
+lookup. The context-source constructor is package-private SYNTHETIC_TEST_ONLY.
+Caller-asserted admin/creator flags do not exist.
+
+`TenantLifecycleService` creates only `PROVISIONING` with a service-generated
+typed TenantId and unique slug, then separately activates, suspends/resumes and
+terminally closes. Invalid transitions, duplicate slugs, stale CAS revisions and
+divergent command-key replay fail closed. Persistence is a dedicated JSONL
+journal, not `JourneyJournal` and not SQL. No HTTP, bean or production operation
+is registered.
+
+`TenantModel` snapshots remain NOT_VERIFIED, including ACTIVE labels.
+OwnerGuard production remains `PIAC_NOT_CONNECTED`. Q1–Q4 below are unchanged.
+Full T020/T110/A09 stay NOT_ADMITTED. E08 remains HOLD.
+
+See `docs/arcava/tenant-lifecycle.md` for actor/outcome/flow/denial detail and
+the tested A1–A6 scope.
+
 ## Role contract
 
 | Domain role | Grounded scope | This sensitive-read service |
