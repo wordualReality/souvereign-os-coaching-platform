@@ -16,6 +16,7 @@ The smoke builds the shell, starts `next start` on `127.0.0.1`, checks HTTP 200 
 ## Arcava UI01 synthetic loopback smoke
 
 Client360 and Attention local flow: `node apps/web/scripts/arcava-client360.mjs`.
+Journey Studio review-to-preview: `node apps/web/scripts/arcava-journey-studio.mjs`.
 
 After the strict web build, run `node apps/web/scripts/arcava-ui01-smoke.mjs`
 with JDK 21+ and an installed Chromium browser. On macOS the script uses the

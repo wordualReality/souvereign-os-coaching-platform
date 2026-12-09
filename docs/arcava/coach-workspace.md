@@ -17,7 +17,7 @@ fixture. Returning to Drafts does not leave the route.
 
 | Capability | Soll | Ist |
 | --- | --- | --- |
-| Journey Studio C19 | One owned-draft working surface | `C19GoalDraftFixture` list/filter/edit/save/review/preview/reuse on the Drafts pane |
+| Journey Studio C19 | One owned-draft working surface | `C19GoalDraftFixture` list/filter/edit/save/review/preview/reuse on the Drafts pane. Review-to-preview product flow: `docs/arcava/journey-studio.md` |
 | Attention ARC-C10 | Distinct loading / empty / review / error | Header `data-workspace-attention` from C19 `DraftListState` (`loading`, `empty`, `review`, `accepted`, `error`, `denied`, `unknown`) |
 | Navigation | Actual focus, not only highlight | Tabs move focus into the target pane, idle pane is `inert`/`aria-hidden`; mobile hides the idle pane |
 | Client360 ARC-C10/C11 | Compact authorized PA05 context | `data-client360` around `Ui01Fixture action="assign"`; attention from the current owned-draft list; calendar/roster unavailable. See `docs/arcava/client360-attention.md` |
@@ -74,6 +74,7 @@ Out-of-order list responses are ignored via a generation counter. Dirty switch i
 Java `JourneyUiFixture` plus `next start apps/web` on 127.0.0.1.
 
 - Workspace flow: `node apps/web/scripts/arcava-coach-workspace.mjs`
+- Journey Studio: `node apps/web/scripts/arcava-journey-studio.mjs`
 - Existing C19 smoke: `node apps/web/scripts/arcava-c19-smoke.mjs`
 - Existing UI01 smoke: `node apps/web/scripts/arcava-ui01-smoke.mjs` (activates Assigned step on `/coach/journeys`)
 - Renderer: `apps/web/scripts/renderer-smoke.sh` (heading `Journey Builder`)

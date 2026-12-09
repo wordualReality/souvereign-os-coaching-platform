@@ -156,7 +156,8 @@ body {
 }
 
 [data-workspace-pane="idle"] {
-  opacity: 0.48;
+  display: none;
+  opacity: 1;
 }
 
 [data-workspace-pane]:focus {
@@ -164,11 +165,66 @@ body {
   outline-offset: 2px;
 }
 
-@media (max-width: 63.99rem) {
-  [data-workspace-pane="idle"] {
-    display: none;
-    opacity: 1;
+.journey-studio-layout {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 64rem) {
+  .journey-studio-layout {
+    grid-template-columns: minmax(16rem, 0.85fr) minmax(0, 1.45fr);
+    align-items: start;
   }
+}
+
+.journey-studio-editor {
+  display: grid;
+  gap: var(--space);
+}
+
+.journey-studio-editor h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+[data-c19-steps] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+[data-c19-steps] > li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.fixture-quiet {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+[data-c19-drafts] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+[data-c19-drafts] > li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-mint);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
 }
 
 .coach-workspace h2,
@@ -302,9 +358,24 @@ body {
 }
 
 .fixture-diagnostics {
-  margin-top: var(--space-lg);
+  margin-top: var(--space);
   color: var(--ink-soft);
   font-size: 0.92rem;
+}
+
+[data-c19-review] ol {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+[data-journey-studio] > h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+[data-journey-studio] > .lede {
+  margin: 0 0 0.75rem;
+  max-width: 40rem;
 }
 
 .fixture-diagnostics summary {
@@ -367,6 +438,18 @@ body {
     display: block;
     width: 100%;
     margin: 0.35rem 0;
+  }
+
+  .journey-studio-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fixture-quiet {
+    display: none;
+  }
+
+  .journey-studio-editor h3 {
+    font-size: 1.05rem;
   }
 }
 

@@ -233,6 +233,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
     messages: [],
   });
   const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
+  const [projectionStale, setProjectionStale] = useState(false);
   const retry = useRef<{ body: string; key: string } | null>(null);
   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
   const mediaWithdrawKey = useRef<string | null>(null);
@@ -344,6 +345,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   }
 
   async function silentClientResume(seq: number, signal: AbortSignal) {
+    setProjectionStale(true);
     try {
       const [ownResponse, listResponse] = await Promise.all([
         fetch(endpoint + "/client/progress", { method: "POST", body: "own", signal }),
@@ -355,12 +357,14 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       if (seq !== generation.current) return;
       applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
       applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
+      setProjectionStale(false);
     } catch {
       if (seq !== generation.current) return;
       setLastProgress("unavailable");
       setVisibility(null);
       setCompleted(null);
       setThread({ kind: "unavailable", messages: [] });
+      setProjectionStale(false);
     }
   }
 
@@ -370,6 +374,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
     setPending(true);
     setResult(null);
     setNotice(null);
+    if (operation === "own" || operation === "released" || operation === "list" || operation === "open") {
+      setProjectionStale(true);
+    }
     try {
       const messaging = operation === "send" || operation === "list";
       if (operation === "send" && retry.current?.body !== message) {
@@ -401,6 +408,10 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
       if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
       if (messaging) applyThread(payload.data, response.ok, response.status, operation);
+      if (operation === "own" || operation === "released" || operation === "list"
+        || (operation === "open" && !(client && response.ok))) {
+        setProjectionStale(false);
+      }
       if (response.ok && operation === "revoke") delete progressKeys.current.share;
       if (response.ok && operation === "share") delete progressKeys.current.revoke;
       if (operation === "open") {
@@ -417,6 +428,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
           setVisibility(null);
           setCompleted(null);
           setLastProgress("unknown");
+          setThread({ kind: "idle", messages: [] });
+          setCoachProgress("idle");
+          clearMedia();
           void silentClientResume(seq, signal);
         } else {
           applyStep(null);
@@ -515,7 +529,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         </a></p>
       </article>
       <article className="client360-card" data-client360-card="messages">
-        <section data-step-thread={thread.kind} aria-label="Assigned-step messages">
+        <section data-step-thread={thread.kind} data-thread-stale={projectionStale ? "true" : undefined} aria-label="Assigned-step messages">
           <h3>Step messages</h3>
           {thread.kind === "idle" ? (
             <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
@@ -563,7 +577,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         ) : null}
       </article>
       {action === "open" ? (
-        <fieldset className="client360-card" data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing}>
+        <fieldset className="client360-card" data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing} data-progress-stale={projectionStale ? "true" : undefined}>
           <legend>Step completion and sharing</legend>
           <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
@@ -572,7 +586,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
           <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
         </fieldset>
       ) : (
-        <div className="client360-card" data-client360-card="progress" data-coach-progress={coachProgress}>
+        <div className="client360-card" data-client360-card="progress" data-coach-progress={coachProgress} data-progress-stale={projectionStale ? "true" : undefined}>
           <p>{coachProgressCopy(coachProgress)}</p>
           <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
         </div>

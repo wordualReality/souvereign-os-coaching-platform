@@ -283,14 +283,20 @@ function timeOutcomeText(timing: {
   return parts.length ? " · " + parts.join(" · ") : "";
 }
 
+export type StudioHandle = {
+  openFirstReview: () => void;
+};
+
 export function C19GoalDraftFixture({
   onListedDrafts,
   onListState,
   onDirtyChange,
+  onStudioHandle,
 }: {
   onListedDrafts?: (rows: DraftRow[]) => void;
   onListState?: (state: DraftListState) => void;
   onDirtyChange?: (dirty: boolean) => void;
+  onStudioHandle?: (handle: StudioHandle) => void;
 } = {}) {
   const [goal, setGoal] = useState("Build a calm two-source practice");
   const [title, setTitle] = useState("Calm practice draft");
@@ -330,6 +336,7 @@ export function C19GoalDraftFixture({
   const addAbort = useRef<AbortController | null>(null);
   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
   const listSeq = useRef(0);
+  const switchRef = useRef<HTMLDivElement>(null);
   const [listState, setListState] = useState<DraftListState>({ kind: "loading", rows: [], status: null });
   const availableIds = selectedIds(selectedCalm, selectedFocus);
   const dirty = snapshot(title, steps, budget, goal, availableIds) !== persisted;
@@ -430,11 +437,22 @@ export function C19GoalDraftFixture({
   useEffect(() => { onListState?.(listState); }, [listState, onListState]);
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   useEffect(() => {
+    onStudioHandle?.({
+      openFirstReview() {
+        const row = rows.find(item => item.review_state && item.review_state !== "ACCEPTED");
+        if (row) void openDraft(row.draft_id);
+      },
+    });
+  }, [onStudioHandle, rows, dirty, editorLocked]);
+  useEffect(() => {
     if (dirty) {
       setPreview(null);
       setPreviewIndex(0);
     }
   }, [dirty]);
+  useEffect(() => {
+    if (pendingSwitch) switchRef.current?.focus();
+  }, [pendingSwitch]);
 
   async function run(action: "propose" | "save" | "load" | "review", extra: Record<string, unknown> = {}) {
     if (editorLocked && !pending) return;
@@ -965,9 +983,22 @@ export function C19GoalDraftFixture({
   }
 
   return (
-    <section aria-label="C19 local goal draft fixture">
-      <h2>TEST_ONLY goal to sourced draft</h2>
-      <p>NO_LIVE_KDB. TrustedKdbVerifier=NONE. Two synthetic course candidates only.</p>
+    <section aria-label="C19 local goal draft fixture" data-journey-studio="true">
+      <h2>Journey Studio</h2>
+      <p className="lede">Open a review draft, set the goal and time, edit steps, then preview and confirm local review. A reviewed draft is not a published assignment.</p>
+      <details className="fixture-diagnostics">
+        <summary>Test diagnostics</summary>
+        <p>NO_LIVE_KDB. TrustedKdbVerifier=NONE. Two synthetic course candidates only. TEST_ONLY.</p>
+        <p>
+          <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_adapter_error: true })}>
+            Simulate adapter failure
+          </button>
+          <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_fetch_timeout: true })}>
+            Simulate fetch timeout
+          </button>
+        </p>
+      </details>
+      <div className="journey-studio-layout">
       <section aria-label="Meine Kursentwürfe" data-c19-workspace="true"
         data-c19-listing={listing ? "true" : "false"} data-c19-list-kind={listState.kind}>
         <h3>Meine Kursentwürfe</h3>
@@ -1004,7 +1035,7 @@ export function C19GoalDraftFixture({
                 onClick={() => requestReuse(row)}>
                 Als neuen Entwurf verwenden
               </button>
-              <span> revision {row.revision} · {row.step_count} steps · {row.review_state}</span>
+              <span> Revision {row.revision} · {row.step_count} steps · {row.review_state === "ACCEPTED" ? "Reviewed" : row.review_state === "NONE" ? "Needs review" : row.review_state}</span>
             </li>
           ))}
         </ul>
@@ -1038,7 +1069,14 @@ export function C19GoalDraftFixture({
           </form>
         ) : null}
         {pendingSwitch ? (
-          <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true">
+          <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true"
+            tabIndex={-1}
+            ref={switchRef}
+            onKeyDown={event => {
+              if (event.key !== "Escape") return;
+              event.preventDefault();
+              setPendingSwitch(null);
+            }}>
             <p>Unsaved changes. Discard them to open another draft?</p>
             <button type="button" data-c19-switch-discard="true" onClick={() => {
               if (editorLocked) return;
@@ -1052,6 +1090,9 @@ export function C19GoalDraftFixture({
           </div>
         ) : null}
       </section>
+      <div className="journey-studio-editor" data-journey-studio-editor={preview ? "preview" : "active"}>
+      <article className="client360-card" data-journey-studio-card="goal">
+      <h3>Goal and time</h3>
       <p>
         <label>Learning goal <input data-c19-goal value={goal} maxLength={200} disabled={editorLocked}
           onChange={event => { setGoal(event.target.value); setSaveKey(null); }} /></label>
@@ -1093,7 +1134,7 @@ export function C19GoalDraftFixture({
         {coverageState === "UNSET" ? "UNSET · no stored learning-goal context" : GOAL_GAP}
       </p>
       <p>
-        <button type="button" disabled={editorLocked} onClick={() => {
+        <button type="button" className="primary-action" disabled={editorLocked} onClick={() => {
           if (!goal.trim() || availableIds.length === 0) {
             void run("propose");
             return;
@@ -1104,7 +1145,7 @@ export function C19GoalDraftFixture({
           }
           void run("propose");
         }}>Propose sourced outline</button>
-        <button type="button" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
+        <button type="button" className="primary-action" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
         <button type="button" disabled={editorLocked} onClick={() => void load()}>Reload saved draft</button>
         <button type="button" disabled={editorLocked || !draft?.draft_id}
           onClick={() => run("review")}>Confirm local review</button>
@@ -1114,13 +1155,10 @@ export function C19GoalDraftFixture({
             if (!draft?.draft_id || typeof draft.revision !== "number") return;
             void openPreview(draft.draft_id, draft.revision);
           }}>Klientensicht prüfen</button>
-        <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_adapter_error: true })}>
-          Simulate adapter failure
-        </button>
-        <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_fetch_timeout: true })}>
-          Simulate fetch timeout
-        </button>
       </p>
+      </article>
+      <article className="client360-card" data-journey-studio-card="steps">
+      <h3>Steps and materials</h3>
       {draft?.draft_id ? (
         <p data-c19-revision={String(draft.revision ?? "")}>
           Saved revision {draft.revision} · status {draft.status} · {draft.publication_state}
@@ -1128,12 +1166,15 @@ export function C19GoalDraftFixture({
       ) : <p data-c19-revision="">No draft saved in this local fixture.</p>}
       <aside aria-label="C19 local draft review" data-c19-review="true" data-c19-dirty={dirty ? "true" : "false"}>
         <p data-c19-review-label="true">LOCAL TEST REVIEW, NOT PUBLISHING</p>
-        <p data-c19-review-id={draft?.draft_id ?? ""}>Draft {draft?.draft_id ?? "unsaved"}</p>
         <p data-c19-review-state={draft?.review_state ?? "NONE"}>Review {draft?.review_state ?? "NONE"}</p>
-        <p data-c19-digest={draft?.digest ?? ""}>Digest {draft?.digest ?? "none"}</p>
-        <p data-c19-review-actor={draft?.review_receipt?.reviewer_id ?? ""}>
-          Reviewer {draft?.review_receipt?.reviewer_id ?? "none"}
-        </p>
+        <details className="fixture-diagnostics">
+          <summary>Review identifiers</summary>
+          <p data-c19-review-id={draft?.draft_id ?? ""}>Draft {draft?.draft_id ?? "unsaved"}</p>
+          <p data-c19-digest={draft?.digest ?? ""}>Digest {draft?.digest ?? "none"}</p>
+          <p data-c19-review-actor={draft?.review_receipt?.reviewer_id ?? ""}>
+            Reviewer {draft?.review_receipt?.reviewer_id ?? "none"}
+          </p>
+        </details>
         <ol>
           {steps.map(step => (
             <li key={"review-" + step.step_id}>
@@ -1157,8 +1198,9 @@ export function C19GoalDraftFixture({
                   rowIndex === index ? { ...row, title: event.target.value } : row));
               }}
             />
-            <span data-c19-source={step.source.candidate_id}>{step.source.candidate_id}@{step.source.version}</span>
-            <span data-c19-hash={step.source.content_hash}>{step.source.content_hash}</span>
+            <span>{step.source.candidate_id === CALM_ID ? "Calm foundation" : step.source.candidate_id === FOCUS_ID ? "Focus reset" : "Source"}</span>
+            <span data-c19-source={step.source.candidate_id} className="fixture-quiet">{step.source.candidate_id}@{step.source.version}</span>
+            <span data-c19-hash={step.source.content_hash} className="fixture-quiet">{step.source.content_hash}</span>
             <input
               data-c19-minutes={step.step_id}
               aria-label={"Step minutes " + (index + 1)}
@@ -1316,6 +1358,7 @@ export function C19GoalDraftFixture({
           <button type="button" data-c19-add-cancel="true" onClick={closeAddStep}>Cancel</button>
         </form>
       ) : null}
+      </article>
       {preview ? (
         <section
           aria-label="Klientensicht-Vorschau"
@@ -1427,6 +1470,8 @@ export function C19GoalDraftFixture({
       ) : null}
       {notice ? <p data-c19-notice="true">{notice}</p> : null}
       {status ? <p role="status" data-c19-status="true">{status}</p> : null}
+      </div>
+      </div>
     </section>
   );
 }

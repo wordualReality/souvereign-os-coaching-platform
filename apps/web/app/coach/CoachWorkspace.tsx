@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { C19GoalDraftFixture, type DraftListState } from "../c19-fixture";
+import { C19GoalDraftFixture, type DraftListState, type StudioHandle } from "../c19-fixture";
 import { Ui01Fixture } from "../ui01-fixture";
 
 type Pane = "drafts" | "client";
@@ -52,6 +52,7 @@ export function CoachWorkspace() {
   const draftsTabRef = useRef<HTMLButtonElement>(null);
   const clientTabRef = useRef<HTMLButtonElement>(null);
   const switched = useRef(false);
+  const studioRef = useRef<StudioHandle | null>(null);
   const attention = attentionCopy(list);
 
   function activate(next: Pane) {
@@ -131,6 +132,15 @@ export function CoachWorkspace() {
           <a href="/client/member-home">Test client home</a>
         </nav>
         <p data-workspace-attention={attention.kind} aria-live="polite">{attention.text}</p>
+        {attention.kind === "review" ? (
+          <button type="button" className="primary-action" data-journey-studio-open-review="true"
+            onClick={() => {
+              requestPane("drafts");
+              studioRef.current?.openFirstReview();
+            }}>
+            Open review draft
+          </button>
+        ) : null}
       </header>
       {pendingPane ? (
         <div role="alertdialog" aria-modal="true" aria-label="Unsaved draft changes"
@@ -158,7 +168,8 @@ export function CoachWorkspace() {
           aria-hidden={pane === "drafts" ? undefined : true}
           inert={pane === "drafts" ? undefined : true}
           ref={draftsRef}>
-          <C19GoalDraftFixture onListState={setList} onDirtyChange={setDirty} />
+          <C19GoalDraftFixture onListState={setList} onDirtyChange={setDirty}
+            onStudioHandle={handle => { studioRef.current = handle; }} />
         </section>
         <section id="workspace-client" role="tabpanel" tabIndex={-1}
           aria-labelledby="workspace-tab-client"

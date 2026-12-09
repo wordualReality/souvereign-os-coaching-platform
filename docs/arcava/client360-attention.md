@@ -37,7 +37,7 @@ No new route, API, store, auth, or business rule. C19 list, UI01 messages/progre
 | In-flight fetch generation + AbortController | Invalidates a held or late own/list/open when the user opens, denies, revokes, or unmounts |
 | localStorage, new IndexedDB, new API | **None** |
 
-A paused previous `own` released after withdraw does not restore released copy. A denied or failed open clears the protected projection (step, media, progress, thread). Unknown remains distinct from unset and from leftover RELEASED visibility.
+A paused previous `own` released after withdraw does not restore released copy. A delayed `own` already generated at Fetch `Response` and continued after revoke also stays withdrawn. A coach Assigned-step pane that remains mounted while the client revokes on a second page rereads 404 with no leftover `pre`. A denied or failed open clears the protected projection (step, media, progress, thread). Pending own/list/open/resume mark `data-progress-stale` / `data-thread-stale`. Unknown remains distinct from unset and from leftover RELEASED visibility. Follow-on proof: `docs/arcava/journey-studio.md`.
 
 ## Reuse
 
