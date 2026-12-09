@@ -1,0 +1,852 @@
+diff --git a/apps/web/app/c19-fixture.tsx b/apps/web/app/c19-fixture.tsx
+index 43fc81e..6825c9c 100644
+--- a/apps/web/app/c19-fixture.tsx
++++ b/apps/web/app/c19-fixture.tsx
+@@ -566,6 +566,21 @@ export function C19GoalDraftFixture({
+           clearPreview();
+           void listDrafts(undefined, true);
+         }
++        if (action === "review") {
++          const reviewedId = typeof payload.data.draft_id === "string" ? payload.data.draft_id : draft?.draft_id;
++          const reviewedState = typeof payload.data.review_state === "string" ? payload.data.review_state : null;
++          if (reviewedId && reviewedState) {
++            const nextRows = rows.map(row => row.draft_id === reviewedId
++              ? { ...row, review_state: reviewedState } : row);
++            setRows(nextRows);
++            setListState({
++              kind: kindFromRows(nextRows),
++              rows: nextRows,
++              status: `HTTP ${response.status}`,
++            });
++          }
++          void listDrafts(undefined, true);
++        }
+         setNotice(null);
+       } else {
+         setNotice(payload.error?.retryable
+@@ -971,7 +986,7 @@ export function C19GoalDraftFixture({
+             </select></label>
+           </p>
+           <p>
+-            <button type="submit" disabled={listing}>Apply filters</button>
++            <button type="submit">Apply filters</button>
+             <button type="button" data-c19-new disabled={editorLocked} onClick={startNewDraft}>New draft</button>
+           </p>
+         </form>
+diff --git a/apps/web/app/client/ClientMemberHome.tsx b/apps/web/app/client/ClientMemberHome.tsx
+new file mode 100644
+index 0000000..ccc42dc
+--- /dev/null
++++ b/apps/web/app/client/ClientMemberHome.tsx
+@@ -0,0 +1,24 @@
++"use client";
++
++import { Ui01Fixture } from "../ui01-fixture";
++
++export function ClientMemberHome() {
++  return (
++    <div className="member-home" data-member-home="true">
++      <a className="skip" href="#member-step">Skip to assigned step</a>
++      <header>
++        <h1>Member Home</h1>
++        <p className="lede">
++          Open the step your coach assigned, complete it privately, and share
++          only when you choose. This local fixture is not a live client identity.
++        </p>
++        <nav aria-label="Member home">
++          <a href="/coach/journeys">Test coach workspace</a>
++        </nav>
++      </header>
++      <section id="member-step" tabIndex={-1} aria-label="Assigned step">
++        <Ui01Fixture action="open" />
++      </section>
++    </div>
++  );
++}
+diff --git a/apps/web/app/client/member-home.css b/apps/web/app/client/member-home.css
+new file mode 100644
+index 0000000..e10ce31
+--- /dev/null
++++ b/apps/web/app/client/member-home.css
+@@ -0,0 +1,117 @@
++.member-home {
++  max-width: 42rem;
++  margin: 0 auto;
++  padding: var(--space-lg);
++}
++
++.member-home > header {
++  display: grid;
++  gap: 0.65rem;
++  margin-bottom: var(--space-lg);
++  padding-bottom: var(--space);
++  border-bottom: 2px solid var(--ink);
++}
++
++.member-home h1 {
++  margin: 0;
++  font-family: var(--display);
++  font-size: clamp(1.8rem, 3vw, 2.4rem);
++  font-weight: 600;
++  letter-spacing: -0.02em;
++}
++
++.member-home .lede {
++  margin: 0;
++  color: var(--ink-soft);
++}
++
++.member-home nav a {
++  appearance: none;
++  border: 1px solid var(--line);
++  background: var(--surface-raised);
++  color: var(--ink);
++  padding: 0.45rem 0.8rem;
++  font: inherit;
++  text-decoration: none;
++  display: inline-block;
++}
++
++.member-home :focus-visible {
++  outline: 3px solid var(--focus);
++  outline-offset: 2px;
++}
++
++#member-step {
++  background: var(--surface-raised);
++  padding: var(--space-lg);
++  box-shadow: inset 3px 0 0 var(--action);
++}
++
++.member-home h2,
++.member-home h3 {
++  font-family: var(--display);
++  font-weight: 600;
++  margin-top: 0;
++}
++
++.member-home h3 {
++  font-size: 1.55rem;
++}
++
++.member-home button,
++.member-home select,
++.member-home input {
++  font: inherit;
++}
++
++.member-home button {
++  margin: 0.15rem 0.25rem 0.15rem 0;
++}
++
++[data-member-progress] {
++  margin: 0 0 var(--space);
++  padding: 0.55rem 0.8rem;
++  background: var(--surface);
++  border-left: 4px solid var(--line);
++}
++
++[data-member-progress="private"] {
++  border-left-color: var(--ink-soft);
++}
++
++[data-member-progress="released"] {
++  border-left-color: var(--action);
++}
++
++[data-member-progress="withdrawn"],
++[data-member-progress="denied"] {
++  border-left-color: var(--warn);
++}
++
++.member-home fieldset {
++  border: 1px solid var(--line);
++  padding: var(--space);
++  margin: var(--space) 0;
++}
++
++.fixture-diagnostics {
++  margin-top: var(--space-lg);
++  color: var(--ink-soft);
++  font-size: 0.92rem;
++}
++
++.fixture-diagnostics summary {
++  cursor: pointer;
++}
++
++.fixture-diagnostics pre {
++  overflow: auto;
++  max-height: 12rem;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .member-home * {
++    transition: none !important;
++    scroll-behavior: auto !important;
++  }
++}
+diff --git a/apps/web/app/client/member-home/page.tsx b/apps/web/app/client/member-home/page.tsx
+index 84eac55..e8feaa0 100644
+--- a/apps/web/app/client/member-home/page.tsx
++++ b/apps/web/app/client/member-home/page.tsx
+@@ -1,5 +1,11 @@
+-import { Ui01Fixture } from "../../ui01-fixture";
++import { ClientMemberHome } from "../ClientMemberHome";
++import "../../coach/workspace.css";
++import "../member-home.css";
+ 
+ export default function MemberHomePage() {
+-  return <main><h1>Member Home</h1><p>Next action, unlocked journey step, reflection, coach messages and cohort context.</p><Ui01Fixture action="open" /></main>;
++  return (
++    <main>
++      <ClientMemberHome />
++    </main>
++  );
+ }
+diff --git a/apps/web/app/coach/workspace.css b/apps/web/app/coach/workspace.css
+index 1e036d0..fb07133 100644
+--- a/apps/web/app/coach/workspace.css
++++ b/apps/web/app/coach/workspace.css
+@@ -186,6 +186,16 @@ body {
+   background: #fff7ef;
+ }
+ 
++.fixture-diagnostics {
++  margin-top: var(--space-lg);
++  color: var(--ink-soft);
++  font-size: 0.92rem;
++}
++
++.fixture-diagnostics summary {
++  cursor: pointer;
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   .coach-workspace * {
+     transition: none !important;
+diff --git a/apps/web/app/ui01-fixture.tsx b/apps/web/app/ui01-fixture.tsx
+index eca33df..95cb958 100644
+--- a/apps/web/app/ui01-fixture.tsx
++++ b/apps/web/app/ui01-fixture.tsx
+@@ -139,8 +139,32 @@ function storeStep(step: AssignedStep | null) {
+   else sessionStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(step));
+ }
+ 
++function progressKind(visibility: string | null, last: string | null) {
++  if (last === "revoke") return "withdrawn" as const;
++  if (visibility === "RELEASED") return "released" as const;
++  if (visibility === "PRIVATE") return "private" as const;
++  if (last === "denied") return "denied" as const;
++  return "unset" as const;
++}
++
++function progressCopy(kind: ReturnType<typeof progressKind>) {
++  switch (kind) {
++    case "released":
++      return "Completed and shared with your assigned coach. You can withdraw this.";
++    case "private":
++      return "Completed. This stays private until you share it.";
++    case "withdrawn":
++      return "Progress is private again. Your coach cannot see it.";
++    case "denied":
++      return "That progress action is not available.";
++    default:
++      return "Not completed yet.";
++  }
++}
++
+ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+   const [fixture, setFixture] = useState<Fixture | null>(null);
++  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+   const [result, setResult] = useState<Result | null>(null);
+   const [pending, setPending] = useState(false);
+   const [message, setMessage] = useState("");
+@@ -149,23 +173,31 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+   const [mediaHref, setMediaHref] = useState<string | null>(null);
+   const [mediaTitle, setMediaTitle] = useState<string | null>(null);
+   const [notice, setNotice] = useState<string | null>(null);
++  const [visibility, setVisibility] = useState<string | null>(null);
++  const [lastProgress, setLastProgress] = useState<string | null>(null);
+   const retry = useRef<{ body: string; key: string } | null>(null);
+   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
+   const mediaWithdrawKey = useRef<string | null>(null);
+   const client = action === "open";
++  const sharing = progressKind(visibility, lastProgress);
+ 
+   const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
+ 
+   useEffect(() => {
+     const controller = new AbortController();
++    setLoadState("loading");
+     fetch(endpoint, { signal: controller.signal })
+       .then(async response => {
+-        if (!response.ok) return;
++        if (!response.ok) {
++          setLoadState("error");
++          return;
++        }
+         const body = await response.json() as Fixture;
+         setFixture(body);
+         if (action === "open") setStep(readStoredStep(body.journey_version_id));
++        setLoadState("ready");
+       })
+-      .catch(() => {});
++      .catch(() => { setLoadState("error"); });
+     return () => controller.abort();
+   }, [action]);
+ 
+@@ -210,6 +242,15 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+       const payload = await response.json();
+       if (response.ok) setResult({ ...payload, status: response.status });
+       else setResult({ status: response.status, error: payload.error });
++      if (progress) {
++        if (response.ok) {
++          const nextVisibility = typeof payload.data?.visibility === "string" ? payload.data.visibility : null;
++          if (nextVisibility) setVisibility(nextVisibility);
++          setLastProgress(operation === "revoke" ? "revoke" : operation);
++        } else if (response.status === 401 || response.status === 403) {
++          setLastProgress("denied");
++        }
++      }
+       if (response.ok && operation === "revoke") delete progressKeys.current.share;
+       if (response.ok && operation === "share") delete progressKeys.current.revoke;
+       if (operation === "open") {
+@@ -259,26 +300,35 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+     }
+   }
+ 
+-  if (!fixture) return null;
++  if (loadState !== "ready" || !fixture) {
++    return (
++      <section aria-label="Synthetic local journey fixture"
++        data-ui01-loading={loadState === "loading" ? "true" : undefined}
++        data-ui01-error={loadState === "error" ? "true" : undefined}>
++        <p data-step-notice={loadState === "error" ? "true" : undefined}>
++          {loadState === "error" ? "This step is not available." : "The assigned step is still loading."}
++        </p>
++      </section>
++    );
++  }
+   return (
+     <section aria-label="Synthetic local journey fixture">
+-      <h2>Synthetic local PA-05 fixture</h2>
+-      <p>TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
+-      <p>Published journey version: {fixture.journey_version_id}</p>
+-      <p>Test client: {fixture.client_id}</p>
++      <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
++      <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
+       {client && step ? (
+-        <article data-assigned-step="active" aria-label="Assigned client step">
++        <article data-assigned-step="active" aria-label="Assigned client step"
++          data-step-id={step.step_id} data-step-version={step.journey_version_id}>
+           <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
+           <h3 data-step-title={step.title}>{step.title}</h3>
+-          <p data-step-id={step.step_id}>Step {step.step_id}</p>
+-          <p data-step-version={step.journey_version_id}>Journey version {step.journey_version_id}</p>
+           <p data-source-pin="PA-05">
+             Source PA-05 · {step.source_ref.variant} · {step.source_ref.protocol_version_id}
+           </p>
+         </article>
+       ) : client ? (
+-        <p data-assigned-step="empty">No assigned step is open in this local fixture.</p>
+-      ) : null}
++        <p data-assigned-step="empty">No assigned step is open. Open the step your coach assigned in this local fixture.</p>
++      ) : (
++        <p>Published journey version: {fixture.journey_version_id}</p>
++      )}
+       {client && mediaHref ? (
+         <p>
+           <a
+@@ -322,8 +372,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+         <button type="button" onClick={() => run("withdraw-media")} disabled={pending}>Withdraw step media link</button>
+       ) : null}
+       {action === "open" ? (
+-        <fieldset>
++        <fieldset data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing}>
+           <legend>Step completion and sharing</legend>
++          <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
+           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
+           <button type="button" onClick={() => run("own")} disabled={pending}>View my step progress</button>
+           <button type="button" onClick={() => run("share")} disabled={pending}>Share completed status with assigned coach</button>
+@@ -332,10 +383,16 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+       ) : (
+         <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+       )}
+-      <div aria-live="polite">
+-        {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
+-        {result?.data ? <pre data-debug-json="true">{JSON.stringify(result.data, null, 2)}</pre> : null}
+-      </div>
++      <details className="fixture-diagnostics">
++        <summary>Test diagnostics</summary>
++        <p data-step-id={step?.step_id ?? ""}>Step {step?.step_id ?? "none"}</p>
++        <p data-step-version={fixture.journey_version_id}>Journey version {fixture.journey_version_id}</p>
++        <p>Test client: {fixture.client_id}</p>
++        <div aria-live="polite">
++          {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
++          {result?.data ? <pre data-debug-json="true">{JSON.stringify(result.data, null, 2)}</pre> : null}
++        </div>
++      </details>
+     </section>
+   );
+ }
+diff --git a/apps/web/scripts/arcava-client-member.mjs b/apps/web/scripts/arcava-client-member.mjs
+new file mode 100644
+index 0000000..d913f51
+--- /dev/null
++++ b/apps/web/scripts/arcava-client-member.mjs
+@@ -0,0 +1,336 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
++import { createServer } from "node:net";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-member-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const shots = process.env.ARCAVA_MEMBER_SHOTS || join(work, "shots");
++const logPath = process.env.ARCAVA_MEMBER_LOG || join(work, "client-member-cdp.log");
++const coach = randomUUID();
++const client = randomUUID();
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++};
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 150; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++async function service(mode) {
++  const child = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, mode]);
++  let log = "";
++  child.stdout.on("data", chunk => { log += chunk; });
++  child.stderr.pipe(process.stderr);
++  const port = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  return { child, port, version: log.match(/^VERSION (\S+)$/m)?.[1] };
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++const c19 = origin + "/api/arcava-c19";
++const ui01 = origin + "/api/arcava-ui01";
++const c19Root = "[aria-label='C19 local goal draft fixture']";
++const ui01Root = "[aria-label='Synthetic local journey fixture']";
++
++async function web(servicePort, version) {
++  const child = launch(process.execPath, ["node_modules/next/dist/bin/next", "start",
++    "apps/web", "--hostname", "127.0.0.1", "--port", String(port)], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  child.stdout.pipe(process.stdout);
++  child.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++  return child;
++}
++
++function luminance(rgb) {
++  const match = String(rgb).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
++  assert.ok(match, "rgb " + rgb);
++  const channels = match.slice(1, 4).map(value => {
++    const channel = Number(value) / 255;
++    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
++  });
++  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
++}
++function contrastRatio(foreground, background) {
++  const a = luminance(foreground);
++  const b = luminance(background);
++  const [hi, lo] = a > b ? [a, b] : [b, a];
++  return (hi + 0.05) / (lo + 0.05);
++}
++
++let socket;
++const transcript = [];
++function note(line) {
++  transcript.push(line);
++  console.log(line);
++}
++
++try {
++  await mkdir(classes);
++  await mkdir(shots, { recursive: true });
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/C19GoalContext", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const backend = await service("seed");
++  await web(backend.port, backend.version);
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const debugPort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]; }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  socket = new WebSocket(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(socket, "open");
++  const commands = new Map();
++  const events = [];
++  const paused = [];
++  let sequence = 0;
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    if (message.method === "Fetch.requestPaused") {
++      paused.push(message.params);
++      return;
++    }
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    } else if (message.method === "Network.responseReceived") events.push(message.params);
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async function evaluate(expression) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true });
++    assert.equal(reply.exceptionDetails, undefined);
++    return reply.result.value;
++  }
++  async function shot(name) {
++    const image = await cdp("Page.captureScreenshot", { format: "png" });
++    await writeFile(join(shots, name), Buffer.from(image.data, "base64"));
++  }
++  async function fill(selector, value) {
++    const ok = await evaluate(`(() => {
++      const input = document.querySelector(${JSON.stringify(selector)});
++      if (!input) return false;
++      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
++      setter.call(input, ${JSON.stringify(value)});
++      input.dispatchEvent(new Event("input", { bubbles: true }));
++      return true;
++    })()`);
++    assert.equal(ok, true, "fill " + selector);
++  }
++  async function clickLabel(root, label) {
++    const done = await evaluate(`(() => {
++      const button = Array.from(document.querySelectorAll(${JSON.stringify(root + " button")}))
++        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
++      if (!button) return false;
++      button.scrollIntoView({ block: "center" });
++      button.click();
++      return true;
++    })()`);
++    assert.equal(done, true, "enabled control: " + label);
++  }
++  async function clickStatus(root, label, url, status) {
++    const start = events.length;
++    await clickLabel(root, label);
++    const wire = await until(() => events.slice(start).find(event => event.response.url === url), label + " response");
++    assert.equal(wire.response.status, status, label + " HTTP");
++    return wire;
++  }
++  async function activate(pane) {
++    await evaluate(`document.querySelector('[data-workspace-nav="${pane}"]').click()`);
++    if (pane === "client") {
++      await evaluate(`document.querySelector('[data-workspace-dirty-confirm]')?.click()`);
++    }
++    await until(() => evaluate(`document.querySelector('[data-workspace-nav="${pane}"]')?.getAttribute('aria-current') === 'page'`), pane + " pane");
++  }
++
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++
++  await cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01", requestStage: "Request" }] });
++  await cdp("Page.navigate", { url: origin + "/client/member-home" });
++  await until(() => evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "member home");
++  await until(() => paused.length > 0, "paused fixture");
++  assert.equal(await evaluate("document.querySelector('[data-ui01-loading]') !== null"), true);
++  assert.equal(await evaluate("document.querySelector('h1').textContent"), "Member Home");
++  for (const item of paused.splice(0)) await cdp("Fetch.continueRequest", { requestId: item.requestId });
++  await cdp("Fetch.disable");
++  await until(() => evaluate("document.querySelector('[data-assigned-step=\"empty\"]') !== null"), "empty assigned step");
++  await shot("desktop-empty.png");
++  note("member home loading then empty");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys' && document.querySelector('[data-workspace]') !== null"), "workspace");
++  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ')"), "c19 list");
++  await clickStatus(c19Root, "Propose sourced outline", c19, 200);
++  await clickStatus(c19Root, "Save draft", c19, 201);
++  await until(() => evaluate("document.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention') === 'review'"), "review needed");
++  await clickStatus(c19Root, "Confirm local review", c19, 201);
++  await until(() => evaluate("document.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention') === 'accepted'"), "attention after review");
++  note("attention refreshed immediately after review");
++
++  await cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-c19*", requestStage: "Request" }] });
++  await clickLabel(c19Root, "Apply filters");
++  await until(() => paused.length > 0, "paused first list");
++  await clickLabel(c19Root, "Apply filters");
++  await until(() => paused.length >= 2, "paused second list");
++  const older = paused.shift();
++  const newer = paused.pop();
++  for (const leftover of paused.splice(0)) await cdp("Fetch.continueRequest", { requestId: leftover.requestId });
++  await cdp("Fetch.continueRequest", { requestId: older.requestId });
++  await cdp("Fetch.continueRequest", { requestId: newer.requestId });
++  await cdp("Fetch.disable");
++  await until(() => evaluate("document.querySelector('[data-c19-listing]')?.getAttribute('data-c19-listing') === 'false'"), "list idle");
++  assert.equal(await evaluate("document.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention')"), "accepted");
++  note("stale overlapping list did not drop accepted attention");
++
++  await cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-c19*", requestStage: "Request" }] });
++  await clickLabel(c19Root, "Apply filters");
++  await until(() => paused.length > 0, "paused denied list");
++  const deniedBody = Buffer.from(JSON.stringify({ error: { code: "ORIGIN_DENIED" } })).toString("base64");
++  for (const item of paused.splice(0)) {
++    await cdp("Fetch.fulfillRequest", {
++      requestId: item.requestId,
++      responseCode: 403,
++      responseHeaders: [{ name: "content-type", value: "application/json" }],
++      body: deniedBody,
++    });
++  }
++  await cdp("Fetch.disable");
++  await until(() => evaluate("document.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention') === 'denied'"), "denied attention");
++  assert.equal(await evaluate("document.querySelector('[data-c19-drafts]')?.getAttribute('data-c19-drafts')"), "0");
++  note("denied list cleared rows");
++  await clickLabel(c19Root, "Apply filters");
++  await until(() => evaluate("document.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention') === 'accepted'"), "list recovered");
++
++  await activate("client");
++  await clickStatus(ui01Root, "Assign published test Journey", ui01, 201);
++  note("coach assigned");
++
++  await cdp("Page.navigate", { url: origin + "/client/member-home" });
++  await until(() => evaluate("location.pathname === '/client/member-home' && document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client after assign");
++  await clickStatus(ui01Root, "Open assigned step", ui01, 200);
++  assert.equal(await evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title')"), "Breathing");
++  assert.equal(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "unset");
++  await shot("desktop-open.png");
++  await clickStatus(ui01Root, "Complete step", ui01 + "/client/progress", 201);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private after complete");
++  await clickStatus(ui01Root, "View my step progress", ui01 + "/client/progress", 200);
++  assert.equal(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "private");
++  await clickStatus(ui01Root, "Share completed status with assigned coach", ui01 + "/client/progress", 201);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "shared");
++  await shot("desktop-shared.png");
++  note("client complete private then share");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]') !== null"), "coach after share");
++  await activate("client");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
++  assert.ok(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")?.textContent?.includes('step_completed')"));
++  note("coach read released progress");
++
++  await cdp("Page.navigate", { url: origin + "/client/member-home" });
++  await until(() => evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client revoke");
++  await clickStatus(ui01Root, "Open assigned step", ui01, 200);
++  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn");
++  await shot("desktop-withdrawn.png");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]') !== null"), "coach after revoke");
++  await activate("client");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  note("coach reread after revoke has no payload");
++
++  await cdp("Page.navigate", { url: origin + "/client/member-home" });
++  await until(() => evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client keyboard");
++  await evaluate("document.querySelector('#member-step').focus()");
++  assert.equal(await evaluate("document.activeElement === document.querySelector('#member-step')"), true);
++  const headingColor = await evaluate("getComputedStyle(document.querySelector('.member-home h1')).color");
++  const headingBg = await evaluate("getComputedStyle(document.documentElement).backgroundColor");
++  const ratio = contrastRatio(headingColor, headingBg);
++  assert.ok(ratio >= 4.5, "contrast " + ratio + " fg=" + headingColor + " bg=" + headingBg);
++
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
++  await shot("mobile-member.png");
++  const stepTop = await evaluate("document.querySelector('#member-step').getBoundingClientRect().top");
++  assert.ok(stepTop < 500, "mobile step in view " + stepTop);
++  note("mobile member home");
++
++  const summary = {
++    result: "PASS",
++    m_d1_route: "/client/member-home",
++    m_d2_coach_client_loop: true,
++    m_d3_loading_empty_private_share_withdraw: true,
++    m_d3_attention_after_review: true,
++    m_d3_denied_clears: true,
++    m_d4_desktop_mobile: true,
++    contrast: ratio,
++    shots,
++    transcript,
++    test_only: true,
++  };
++  note(JSON.stringify(summary));
++  await writeFile(logPath, transcript.join("\n") + "\n" + JSON.stringify(summary, null, 2) + "\n");
++} finally {
++  socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++}
+diff --git a/docs/arcava/client-member-home.md b/docs/arcava/client-member-home.md
+new file mode 100644
+index 0000000..310620f
+--- /dev/null
++++ b/docs/arcava/client-member-home.md
+@@ -0,0 +1,65 @@
++# Client member daily flow (local P25)
++
++Packet: `ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01`  
++Trace: ARC-C08 / ARC-C11; capabilities C3/C4/C8/C11.  
++Status: **IMPLEMENTED_LOCAL**. Coach workspace remains ACCEPTED_LOCAL. T020 CLOSED_SCOPED_LOCAL, not reopened. E08 HOLD.
++
++## Expected work scope (this increment)
++
++| In | Out |
++| --- | --- |
++| `/client/member-home` product chrome around existing `Ui01Fixture action="open"` | New API, store, auth, roster, live Client360 |
++| Coach assign → client open/complete/private/share → coach read → client withdraw → coach denied, including same-page reread | Fabricated recommendations, program, timer, consent UI |
++| Loading / empty / private / released / withdrawn / denied copy | Private reflection payload |
++| Bounded residuals: attention refresh after C19 review; denied list clears rows; overlapping list generation; renderer log hashed from the actual captured file | Full workspace or T020 re-QS |
++| Desktop/mobile/keyboard/contrast on the member surface | Hosted, SQL, PIAC, push |
++
++## Result format
++
++One source commit plus one evidence commit. Immutable `EXECUTOR_RETURN.json` in the packet evidence folder and Drive child. Terminal Kurzreturn ≤6 lines to GPT_BUILDER_ARCAVA. Acceptance M-D1–M-D5 below. Original stdout, exits, DOM screenshots, SHA256 of uploaded bytes.
++
++## Actor and outcome
++
++A test client opens the assigned PA-05 step, completes it privately, shares explicitly, and can withdraw. The coach only sees progress after share and not after withdraw. No live identity is inferred.
++
++## Soll / Ist
++
++| Capability | Soll | Ist |
++| --- | --- | --- |
++| Next assigned step | Clear title and TEST_ONLY source pin | `Ui01Fixture` article + member chrome on `/client/member-home` |
++| Completion | Private by default | Complete → `data-member-progress=private` |
++| Share / withdraw | Explicit; coach view follows | Share → `released`; withdraw → `withdrawn`; coach released 404 and no `pre` |
++| Messages / media | Existing guarded routes | Unchanged UI01 send/list/view-media labels |
++| Diagnostics | Secondary | JSON and raw IDs inside `Test diagnostics` |
++
++## Flow (observed)
++
++1. `/client/member-home` — loading, then empty until a step is opened.
++2. Coach `/coach/journeys` Assigned step — assign published test journey.
++3. Client — open Breathing, complete (private), share (released).
++4. Coach — view released step progress (payload present).
++5. Client — withdraw. Coach reread twice — 404, no leftover JSON.
++
++Residual: after Confirm local review, workspace attention becomes `accepted` without a second list click. A 403 list clears rows. An older paused list does not overwrite a newer one.
++
++## Reuse
++
++- ADOPT: `apps/web/app/ui01-fixture.tsx`, `/api/arcava-ui01`, existing C19 list/review
++- ADAPT: UI01 loading/error, folded diagnostics, progress copy; C19 review updates listed `review_state` then silent list; workspace tokens on member home
++- ADOPT skill: `implement`
++- ADAPT skill: Vercel react-best-practices / composition-patterns; `frontend-design` (same paper/ink/celadon, single-column member measure)
++- REJECT: new API, demo store, live KDB/PIAC
++- NOT_PRESENT: `web-design-guidelines` (does not block)
++
++## Limits
++
++Synthetic/local only. Not a live member identity, roster, or reflection journal. E08 HOLD. Q1–Q4 OPEN.
++
++## Local entry
++
++Java `JourneyUiFixture` plus `next start apps/web` on 127.0.0.1.
++
++- Member flow: `node apps/web/scripts/arcava-client-member.mjs`
++- Existing UI01 smoke: `node apps/web/scripts/arcava-ui01-smoke.mjs`
++- Existing C19 smoke: `node apps/web/scripts/arcava-c19-smoke.mjs`
++- Renderer: `apps/web/scripts/renderer-smoke.sh` (heading `Member Home`)
+diff --git a/docs/arcava/coach-workspace.md b/docs/arcava/coach-workspace.md
+index 10b74da..a558078 100644
+--- a/docs/arcava/coach-workspace.md
++++ b/docs/arcava/coach-workspace.md
+@@ -1,6 +1,7 @@
+ # Coach workspace daily flow (local P25)
+ 
+ Packet: `ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01-R1`  
++Follow-on residual in `ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01`: attention refreshes on successful local review.  
+ Trace: ARC-C10 / ARC-C11 / ARC-C19 / ARC-C08; K1/K2/K3/K7.  
+ Status: **IMPLEMENTED_LOCAL**. T020 lifecycle remains CLOSED_SCOPED_LOCAL (not re-opened). E08 remains HOLD. Not a live Client360, roster, or full T020.
+ 
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index 2652926..06a8530 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": "1.10",
++  "manifest_version": "1.11",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+@@ -153,13 +153,22 @@
+     "packet": "ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01-R1",
+     "route": "/coach/journeys",
+     "reuse": ["C19GoalDraftFixture", "Ui01Fixture action=assign"],
+-    "attention": "loading|empty|review|accepted|error|denied|unknown from current C19 list",
++    "attention": "loading|empty|review|accepted|error|denied|unknown; review refreshes listed rows immediately",
+     "navigation": "tab focus + inert idle pane; mobile hides idle",
+     "client360": "PA05 fixture only, no roster",
+     "http_new": "NONE",
+     "T020": "CLOSED_SCOPED_LOCAL not reopened",
+     "E08": "HOLD"
+   },
++  "client_member_home": {
++    "packet": "ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01",
++    "route": "/client/member-home",
++    "reuse": ["Ui01Fixture action=open", "workspace.css tokens"],
++    "progress": "complete private by default; share released; withdraw private; coach 404 clears payload",
++    "http_new": "NONE",
++    "T020": "CLOSED_SCOPED_LOCAL not reopened",
++    "E08": "HOLD"
++  },
+   "SQL_EXECUTION": "NONE",
+   "live_PIAC_KDB": "NONE",
+   "security_acceptance": "NOT_GRANTED",

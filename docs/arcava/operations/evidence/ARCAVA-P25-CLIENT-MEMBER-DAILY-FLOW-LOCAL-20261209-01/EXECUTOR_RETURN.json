@@ -1,0 +1,132 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 · 7/10 ACTIVE",
+  "T020": "CLOSED_SCOPED_LOCAL not reopened",
+  "WORKSPACE_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "E08": "HOLD",
+  "SOURCE_SHA": "083e7d9305c38230f433ceedae63064c6ce3d8f4",
+  "SOURCE_PARENT": "07fa37fab07a9ce776db29461449288d0381964a",
+  "SOURCE_TREE": "e4a2b6de4fbc94866503ea98f795d9c653d68aac",
+  "SOURCE_COMMIT_RAW_SHA256": "1bf1c2e4db77271f33c7161364ed5a5d09c1d8bc25d6dbb900b80b763af84461",
+  "SOURCE_COMMIT_RAW_BYTES": 370,
+  "SOURCE_DELTA_SHA256": "af6367638db00f493df885f4b3d5333d86d37acd8b63a741d0851c78b8a84ed7",
+  "SOURCE_DELTA_BYTES": 38783,
+  "INDEPENDENT_HASH_OBJECT": "083e7d9305c38230f433ceedae63064c6ce3d8f4",
+  "NO_PUSH": true,
+  "DRIVE_CHILD": "1G8qdCCMUC661asbRzH6NlTdPi3n1Me4i",
+  "DRIVE_URL": "https://drive.google.com/drive/folders/1G8qdCCMUC661asbRzH6NlTdPi3n1Me4i",
+  "DRIVE_PARENT": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "PACKET_DOC": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0",
+  "TESTS": {
+    "client_member_cdp": "PASS",
+    "c19_smoke": "PASS",
+    "ui01_smoke": "PASS",
+    "renderer_smoke": "PASS 4x200 Next 16.4.6",
+    "maven": "NOT_RERUN T020 closed"
+  },
+  "ACCEPTANCE": {
+    "M-D1": "PASS /client/member-home product chrome around Ui01Fixture action=open",
+    "M-D2": "PASS coach assign → client open/complete/private/share → coach read → client withdraw → coach 404 no payload including same-page reread",
+    "M-D3": "PASS loading empty private released withdrawn; attention after review; denied list clears; overlapping list generation",
+    "M-D4": "PASS_SCOPED desktop mobile keyboard contrast 14.18 vs html background",
+    "M-D5": "PASS docs/arcava/client-member-home.md scope and result format"
+  },
+  "RESIDUALS_CLOSED": {
+    "attention_after_review": "CLOSED C19 patches listed review_state then silent listDrafts; workspace attention accepted without second list click",
+    "renderer_log_hash": "CLOSED hashed captured 1342-byte tee file sha256 ec74032eb2410f1afcbbe2a7bd2654e44cdc07097c8b0dff812f7bc8712640b4; Drive authoritative id 1XV-LNlS4PxAE8E9wPoAr-VDs5MF-rRjZ (083e7d9__renderer-smoke.original.log). Text upload 1Ro9nnV01UAbOvJeSpKZOZRbE2ikvtMiu is MCP-normalized 1339 bytes and is not the hash target."
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "decision": "ADOPT"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.claude/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "decision": "ADAPT seam=existing C19/UI01/client-member CDP"
+    },
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "decision": "ADOPT CL-ENGINEERING-REUSE-TOOLKIT"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "path": "/Users/aydin/.agents/skills/vercel-react-best-practices/SKILL.md",
+      "sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
+      "license": "MIT",
+      "decision": "ADAPT keep UI01 fixture mounted"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "path": "/Users/aydin/.agents/skills/vercel-composition-patterns/SKILL.md",
+      "sha256": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
+      "license": "MIT",
+      "decision": "ADAPT compose ClientMemberHome around Ui01Fixture"
+    },
+    {
+      "name": "frontend-design",
+      "path": "/Users/aydin/.agents/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "license": "LICENSE.txt",
+      "decision": "ADAPT workspace tokens single-column member measure"
+    },
+    {
+      "name": "loading-states",
+      "path": "/Users/aydin/.agents/skills/loading-states/SKILL.md",
+      "sha256": "96d49bdb804a010f27390699fe16a5f3546fbc7103219fca068425500581b09d",
+      "decision": "ADAPT UI01 loadState loading/ready/error"
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "decision": "ADOPT evidence upload"
+    }
+  ],
+  "SKILLS_NOT_PRESENT": [
+    "web-design-guidelines"
+  ],
+  "Q1_Q4": "OPEN unchanged",
+  "GIT_BLOBS": {
+    "apps/web/app/c19-fixture.tsx": "6825c9cc43f02137f26270472cd0fd31b2b0c7b6",
+    "apps/web/app/client/ClientMemberHome.tsx": "ccc42dc5c543eba2a00505fafcb189e7f679b033",
+    "apps/web/app/client/member-home.css": "e10ce31079e6267f856c20784345298a557fc04a",
+    "apps/web/app/client/member-home/page.tsx": "e8feaa00fe4607e8aa11a4abe5d94a70491e5b30",
+    "apps/web/app/coach/workspace.css": "fb071333c873b7c6c9f1b067aa67178375f1be25",
+    "apps/web/app/ui01-fixture.tsx": "95cb9589c009b8b4e1f7bb30ca56a8df74f25089",
+    "apps/web/scripts/arcava-client-member.mjs": "d913f5131ad09c03e932258b505bd86f4bc0b910",
+    "docs/arcava/client-member-home.md": "310620f057def110145f39cbfd930391b8ec37cd",
+    "docs/arcava/coach-workspace.md": "a558078cc357433d5e58aa0ed540b7ecd4c82f4c",
+    "docs/arcava/security/control-manifest.json": "06a8530b93f8fc49004e4503f92c9db6b6abae5d"
+  },
+  "DRIVE_IDS": {
+    "ClientMemberHome.tsx": "1ZEosmlVEmoJXyVJaaInDXOc_Vqdvceqx",
+    "member-home.css": "10Rqemi281VX4kFfe5jXV0h8rYemlKttf",
+    "member-home-page.tsx": "1AfY1o6xcjjUYJW0NZ9ldsql8FoPIQEXw",
+    "ui01-fixture.tsx": "1ctpXX-uWXMkZ7ZKUJeGpl8ghYYfmLn1z",
+    "c19-fixture.tsx": "1W8fOAF75xZFECWpUvlTRDTKOfy4KVlWr",
+    "arcava-client-member.mjs": "1uiocSf0JDZXVMOpkPguximhYaAfqkv9r",
+    "client-member-home.md": "1AJjm0taQUJYTHC2pNiQHQYYdSJtiEnJW",
+    "control-manifest.json": "1oub4U5pglslLo5n9VTRcJjc5VLvOBT2O",
+    "coach-workspace.md": "1Nts1wTnQwm7E0nkLTVhJC9IXvlRwyFAA",
+    "workspace.css": "1FO3ZgZuoahZ_5YQ-f4SZZRN0ZBG0tEtf",
+    "source-commit-raw.txt": "1FGp2JzR5bsw7DEyZAjUD4vCQ30wf97xA",
+    "source-delta.diff": "1fa2mRjGNWBQx7x2PUyJJ7vlbLqeqj9i0",
+    "client-member-cdp.log": "1RceWKFcIgSJH9-bxdAMiOQ3yvRDU_kMz",
+    "c19-smoke.log": "15O2gv6gt-HIg1sQ6y8DvKczAhNzL0DlR",
+    "ui01-smoke.log": "1Mrn0A1Wcu_hnk08RJSTNWZmeouevfX-t",
+    "renderer-smoke.log": "1XV-LNlS4PxAE8E9wPoAr-VDs5MF-rRjZ",
+    "renderer-smoke.log_text_normalized_non_authoritative": "1Ro9nnV01UAbOvJeSpKZOZRbE2ikvtMiu",
+    "desktop-empty.png": "1h_5fI7MyrBF2YquLJcwpOq30753z_lw-",
+    "desktop-open.png": "1TsaO_ojh26_SAUW9V9i8lTd_eaFmgskb",
+    "desktop-shared.png": "1bwkVFJ96Tjw-W0vZegF_NmXn4vEG8ATE",
+    "desktop-withdrawn.png": "1eZ2Dur7Pxhcbqz3PRSfGWcCUg4tzWQxt",
+    "mobile-member.png": "1vuYA_mTzizQJr1BQ-VXepq1G98RaGLJh"
+  }
+}

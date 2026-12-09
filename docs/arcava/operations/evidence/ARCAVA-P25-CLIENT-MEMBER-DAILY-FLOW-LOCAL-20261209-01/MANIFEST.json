@@ -1,0 +1,136 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01",
+  "SOURCE_SHA": "083e7d9305c38230f433ceedae63064c6ce3d8f4",
+  "SOURCE_PARENT": "07fa37fab07a9ce776db29461449288d0381964a",
+  "DRIVE_CHILD": "1G8qdCCMUC661asbRzH6NlTdPi3n1Me4i",
+  "objects": [
+    {
+      "name": "ClientMemberHome.tsx",
+      "drive_id": "1ZEosmlVEmoJXyVJaaInDXOc_Vqdvceqx",
+      "sha256": "3ca2d05d523194b3eea0a737fc84f27663892d31441157db97afca76e56009e2",
+      "bytes": 765
+    },
+    {
+      "name": "member-home.css",
+      "drive_id": "10Rqemi281VX4kFfe5jXV0h8rYemlKttf",
+      "sha256": "bc733f8208885d6a6d3e3d4dfefa5c7085228b1d81e6ff4e3ae2a85052a4417a",
+      "bytes": 2090
+    },
+    {
+      "name": "member-home-page.tsx",
+      "drive_id": "1AfY1o6xcjjUYJW0NZ9ldsql8FoPIQEXw",
+      "sha256": "e56129044d33221095ae0460f521526c157814a762db7bba81e0da39ec6b5c57",
+      "bytes": 233
+    },
+    {
+      "name": "ui01-fixture.tsx",
+      "drive_id": "1ctpXX-uWXMkZ7ZKUJeGpl8ghYYfmLn1z",
+      "sha256": "f15588a79e25f2bca11a84ed83ad27f13d990d7f2b1606eb16df676856cf8fa1",
+      "bytes": 16785
+    },
+    {
+      "name": "c19-fixture.tsx",
+      "drive_id": "1W8fOAF75xZFECWpUvlTRDTKOfy4KVlWr",
+      "sha256": "fd2b21dac0e32709be71c70b0e30c407fc76439eda2a223ac80d824a06f4af74",
+      "bytes": 58720
+    },
+    {
+      "name": "arcava-client-member.mjs",
+      "drive_id": "1uiocSf0JDZXVMOpkPguximhYaAfqkv9r",
+      "sha256": "c99048ba3007353b98e2b4561c74cf28526ee7094c213f965eb0d5ff7bcad1b7",
+      "bytes": 17488
+    },
+    {
+      "name": "client-member-home.md",
+      "drive_id": "1AJjm0taQUJYTHC2pNiQHQYYdSJtiEnJW",
+      "sha256": "d56eef6948db748a79908f4ae462dc658b53d4a22e91357d54190d5a3e36a237",
+      "bytes": 3687
+    },
+    {
+      "name": "coach-workspace.md",
+      "drive_id": "1Nts1wTnQwm7E0nkLTVhJC9IXvlRwyFAA",
+      "sha256": "7422af9c38ada9502fafefc56ef1e61e1c7e3d5584f031c5db7d00fc9a671ec9",
+      "bytes": 5418
+    },
+    {
+      "name": "workspace.css",
+      "drive_id": "1FO3ZgZuoahZ_5YQ-f4SZZRN0ZBG0tEtf",
+      "sha256": "37c64346496083fee2f96b8f6f7df7d47234a52242e6ab12b7bb4eeff8dc4899",
+      "bytes": 3811
+    },
+    {
+      "name": "control-manifest.json",
+      "drive_id": "1oub4U5pglslLo5n9VTRcJjc5VLvOBT2O",
+      "sha256": "04acfa0cc632995d3e80cafa8773874de0d861e91fae49780add9b3b21a55de9",
+      "bytes": 16723
+    },
+    {
+      "name": "source-commit-raw.txt",
+      "drive_id": "1FGp2JzR5bsw7DEyZAjUD4vCQ30wf97xA",
+      "sha256": "1bf1c2e4db77271f33c7161364ed5a5d09c1d8bc25d6dbb900b80b763af84461",
+      "bytes": 370
+    },
+    {
+      "name": "source-delta.diff",
+      "drive_id": "1fa2mRjGNWBQx7x2PUyJJ7vlbLqeqj9i0",
+      "sha256": "af6367638db00f493df885f4b3d5333d86d37acd8b63a741d0851c78b8a84ed7",
+      "bytes": 38783
+    },
+    {
+      "name": "client-member-cdp.log",
+      "drive_id": "1RceWKFcIgSJH9-bxdAMiOQ3yvRDU_kMz",
+      "sha256": "13b5572c2df04b08e302b8b8112ad80c2f67e4fad76cc61cede12e7983349c79",
+      "bytes": 2331
+    },
+    {
+      "name": "c19-smoke.log",
+      "drive_id": "15O2gv6gt-HIg1sQ6y8DvKczAhNzL0DlR",
+      "sha256": "9e8a717c352c122c230e11fbbcd1606c6d9624b4d9fd384f825481f548fa5b02",
+      "bytes": 1589
+    },
+    {
+      "name": "ui01-smoke.log",
+      "drive_id": "1Mrn0A1Wcu_hnk08RJSTNWZmeouevfX-t",
+      "sha256": "67e745fd21e900a26f1b7fea08cdc90961a862644c4a99706baf5e85ae531d38",
+      "bytes": 4546
+    },
+    {
+      "name": "renderer-smoke.log",
+      "drive_id": "1XV-LNlS4PxAE8E9wPoAr-VDs5MF-rRjZ",
+      "sha256": "ec74032eb2410f1afcbbe2a7bd2654e44cdc07097c8b0dff812f7bc8712640b4",
+      "bytes": 1342,
+      "drive_name": "083e7d9__renderer-smoke.original.log",
+      "note": "Authoritative original 1342 bytes. Drive text sibling 1Ro9nnV01UAbOvJeSpKZOZRbE2ikvtMiu is MCP-normalized 1339 bytes and is not the hash target."
+    },
+    {
+      "name": "desktop-empty.png",
+      "drive_id": "1h_5fI7MyrBF2YquLJcwpOq30753z_lw-",
+      "sha256": "b0042c3b1b4f4dd3f8275e2c4fbf2462c5e58a8cafe754d8a998c97e33fa7cea",
+      "bytes": 76153
+    },
+    {
+      "name": "desktop-open.png",
+      "drive_id": "1TsaO_ojh26_SAUW9V9i8lTd_eaFmgskb",
+      "sha256": "0ef03b1d80a6ed9f0e05318ad13a1707d12d96071700c112044d72c19f580d92",
+      "bytes": 77263
+    },
+    {
+      "name": "desktop-shared.png",
+      "drive_id": "1bwkVFJ96Tjw-W0vZegF_NmXn4vEG8ATE",
+      "sha256": "ca9907b742d92221b8a48a01bc708f2d8689b0ec17bb0394280394c94eb5e864",
+      "bytes": 72589
+    },
+    {
+      "name": "desktop-withdrawn.png",
+      "drive_id": "1eZ2Dur7Pxhcbqz3PRSfGWcCUg4tzWQxt",
+      "sha256": "9dffe4196ec4715152382ef265407499a5def6937c0d7770192c4816a4bd27f2",
+      "bytes": 70446
+    },
+    {
+      "name": "mobile-member.png",
+      "drive_id": "1vuYA_mTzizQJr1BQ-VXepq1G98RaGLJh",
+      "sha256": "517d12f0ed7c07b8b11074a776e22602af977ed38d9c8fce74e1533dad8ac172",
+      "bytes": 131354
+    }
+  ]
+}

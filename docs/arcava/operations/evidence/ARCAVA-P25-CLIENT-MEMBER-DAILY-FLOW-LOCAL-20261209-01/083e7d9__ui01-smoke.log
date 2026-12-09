@@ -1,0 +1,66 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 83ms
+✓ Running next.config.mjs took 9ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 79ms
+✓ Running next.config.mjs took 8ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 87ms
+✓ Running next.config.mjs took 8ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 97ms
+✓ Running next.config.mjs took 8ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 84ms
+✓ Running next.config.mjs took 11ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 92ms
+✓ Running next.config.mjs took 8ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 86ms
+✓ Running next.config.mjs took 10ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 78ms
+✓ Running next.config.mjs took 9ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 86ms
+✓ Running next.config.mjs took 11ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 87ms
+✓ Running next.config.mjs took 9ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 97ms
+✓ Running next.config.mjs took 10ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 82ms
+✓ Running next.config.mjs took 8ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:52426
+- Network:       http://127.0.0.1:52426
+✓ Ready in 97ms
+✓ Running next.config.mjs took 10ms
+{"progress":{"completion_id":"9506df95-cf1e-4bc8-ad64-0829c28b3d99","release_id":"11cd63a1-42e3-4d9e-8b98-b02fe3d9c869","revoke_id":"086112e1-f6fa-4081-970d-b0f5a686bfea","private_before_share":true,"coach_projection":{"assignment_id":"21f2b910-b338-490b-87b3-a9f710513a4b","journey_version_id":"1baf81af-e33e-37ae-a8d8-7cbff6638e61","step_id":"66666666-6666-4666-8666-666666666666","step_completed":true},"historical_events":["COMPLETE","SHARE","REVOKE"],"consent_denied":true,"withdrawal_denied_before_after_replay":true,"partial_tail_discarded":true,"old_share_retry_stayed_revoked":true,"same_key_changed_target_or_audience":409},"messaging":{"coachSent":{"sender_id":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","message_id":"ab9db9aa-4605-4ba8-9466-3480a39f581a","body":"Synthetic coach message","sender_role":"COACH"},"clientSent":{"sender_id":"33333333-3333-4333-8333-333333333333","message_id":"d87b03f1-ffb9-4f3f-82ca-ffc72ca263a9","body":"Synthetic client reply","sender_role":"CLIENT"},"ordered_replay":true,"current_consent_denied":true,"message_retry_conflict":true,"changed_target_conflict":true,"missing_or_swapped_pin_denied":true,"negative_binding_cases":true},"media":{"media_link_id":"c07cda87-51ea-4fb9-b271-11f9731c7104","link_version":1,"url":"https://www.youtube.com/watch?v=arcavaLocal","client_saw_active":true,"restart_preserved":true,"withdrawn_hidden":true,"history_retained":true,"no_external_fetch":true,"invalid_url_denied":true,"clickable_https_only_when_active":true,"no_link_after_withdraw_or_restart_404":true},"assigned_step":{"visible_title":"Breathing","stable_through_messages_progress_media":true,"test_only":true,"no_live_kdb":true,"source_pin":"PA-05"},"result":"PASS","browser":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36","assignment_id":"21f2b910-b338-490b-87b3-a9f710513a4b","journey_version_id":"1baf81af-e33e-37ae-a8d8-7cbff6638e61","step_id":"66666666-6666-4666-8666-666666666666","source_ref":{"schema_version":1,"variant":"KDB_PROTOCOL_VERSION","protocol_id":"05000000-0000-4000-8000-000000000009","protocol_version_id":"05000000-0000-4000-8000-000000000010","owning_module_id":"05000000-0000-4000-8000-000000000013","taxonomy_version_id":"05000000-0000-4000-8000-000000000014","relation_ids":[]},"assign_http":201,"open_http":200,"withdrawn_http":422,"refresh":true,"service_process_restart":true,"stable_idempotency":true,"journal_bytes_preserved":true,"cross_origin_denied":true,"foreign_host_denied":true}

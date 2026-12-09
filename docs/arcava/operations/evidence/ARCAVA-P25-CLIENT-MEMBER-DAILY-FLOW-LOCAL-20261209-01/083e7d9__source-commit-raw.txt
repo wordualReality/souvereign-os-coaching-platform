@@ -1,0 +1,8 @@
+tree e4a2b6de4fbc94866503ea98f795d9c653d68aac
+parent 07fa37fab07a9ce776db29461449288d0381964a
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796840795 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796840795 +0100
+
+feat(arcava): add local client member daily flow
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
