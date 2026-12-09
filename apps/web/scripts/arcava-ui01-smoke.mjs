@@ -156,12 +156,26 @@ try {
   }
   await cdp("Network.enable");
   await cdp("Page.enable");
+  async function ensureAssignedPane() {
+    const path = await evaluate("location.pathname");
+    if (path !== "/coach/journeys") return;
+    await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]') !== null"), "workspace nav");
+    await evaluate(`(() => {
+      const nav = document.querySelector('[data-workspace-nav="client"]');
+      if (nav && nav.getAttribute("aria-current") !== "page") nav.click();
+      document.querySelector("[data-workspace-dirty-confirm]")?.click();
+      return true;
+    })()`);
+    await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('[data-workspace-pane=\"active\"] [aria-label=\"Synthetic local journey fixture\"] button') !== null"), "assigned pane");
+  }
   async function navigate(path) {
     await cdp("Page.navigate", { url: origin + path });
     await until(() => evaluate("location.pathname === " + JSON.stringify(path)
       + " && document.querySelector(\"section[aria-label='Synthetic local journey fixture'] button\") !== null"), path);
+    await ensureAssignedPane();
   }
   async function click(label, status, route = endpoint) {
+    await ensureAssignedPane();
     const start = events.length;
     const selector = "section[aria-label='Synthetic local journey fixture'] button";
     const index = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
@@ -179,11 +193,11 @@ try {
       await cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
     const wire = await until(() => events.slice(start).find(event => event.response.url === route), "UI service response");
     assert.equal(wire.response.status, status);
-    await until(() => evaluate("document.querySelector('[role=status]')?.textContent?.startsWith('HTTP " + status + "')"), "visible HTTP status");
+    await until(() => evaluate("document.querySelector(\"section[aria-label='Synthetic local journey fixture'] [role=status]\")?.textContent?.startsWith('HTTP " + status + "')"), "visible HTTP status");
     const raw = await cdp("Network.getResponseBody", { requestId: wire.requestId });
     assert.equal(raw.base64Encoded, false);
     const body = JSON.parse(raw.body);
-    const visible = await evaluate("document.querySelector('pre')?.textContent ?? null");
+    const visible = await evaluate("document.querySelector(\"section[aria-label='Synthetic local journey fixture'] pre\")?.textContent ?? null");
     if (status >= 400) assert.equal(visible, null);
     else assert.deepEqual(JSON.parse(visible), body.data);
     return body;

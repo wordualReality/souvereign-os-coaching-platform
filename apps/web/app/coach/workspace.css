@@ -86,7 +86,8 @@ body {
   text-decoration: none;
 }
 
-.coach-workspace nav button[aria-current="page"] {
+.coach-workspace nav button[aria-current="page"],
+.coach-workspace nav button[aria-selected="true"] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--surface-raised);
@@ -104,13 +105,24 @@ body {
   border-left: 4px solid var(--action);
 }
 
-[data-workspace-attention="clear"] {
+[data-workspace-attention="empty"],
+[data-workspace-attention="accepted"] {
   border-left-color: var(--line);
   color: var(--ink-soft);
 }
 
+[data-workspace-attention="loading"] {
+  border-left-color: var(--focus);
+}
+
 [data-workspace-attention="review"] {
   border-left-color: var(--warn);
+}
+
+[data-workspace-attention="error"],
+[data-workspace-attention="denied"],
+[data-workspace-attention="unknown"] {
+  border-left-color: #8a1f1f;
 }
 
 .coach-panes {
@@ -133,6 +145,22 @@ body {
 
 [data-workspace-pane="active"] {
   box-shadow: inset 3px 0 0 var(--action);
+}
+
+[data-workspace-pane="idle"] {
+  opacity: 0.48;
+}
+
+[data-workspace-pane]:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 63.99rem) {
+  [data-workspace-pane="idle"] {
+    display: none;
+    opacity: 1;
+  }
 }
 
 .coach-workspace h2,

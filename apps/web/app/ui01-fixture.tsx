@@ -208,7 +208,8 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       }
       const response = await fetch(route, { method: "POST", body });
       const payload = await response.json();
-      setResult({ ...payload, status: response.status });
+      if (response.ok) setResult({ ...payload, status: response.status });
+      else setResult({ status: response.status, error: payload.error });
       if (response.ok && operation === "revoke") delete progressKeys.current.share;
       if (response.ok && operation === "share") delete progressKeys.current.revoke;
       if (operation === "open") {

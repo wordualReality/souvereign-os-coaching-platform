@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.9",
+  "manifest_version": "1.10",
   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
   "status": "PROPOSED_NOT_ADMITTED",
   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
@@ -150,12 +150,14 @@
     "E08": "HOLD"
   },
   "coach_workspace": {
-    "packet": "ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01",
+    "packet": "ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01-R1",
     "route": "/coach/journeys",
     "reuse": ["C19GoalDraftFixture", "Ui01Fixture action=assign"],
-    "attention": "current listed owned draft review_state not ACCEPTED",
+    "attention": "loading|empty|review|accepted|error|denied|unknown from current C19 list",
+    "navigation": "tab focus + inert idle pane; mobile hides idle",
     "client360": "PA05 fixture only, no roster",
     "http_new": "NONE",
+    "T020": "CLOSED_SCOPED_LOCAL not reopened",
     "E08": "HOLD"
   },
   "SQL_EXECUTION": "NONE",

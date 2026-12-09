@@ -60,13 +60,33 @@ type Draft = {
   coverage_label?: string;
   coverage_state?: string;
 };
-type DraftRow = {
+export type DraftRow = {
   draft_id: string;
   title: string;
   revision: number;
   step_count: number;
   review_state: string;
 };
+
+const KNOWN_REVIEW = new Set(["NONE", "ACCEPTED", "INEFFECTIVE"]);
+
+export type DraftListKind = "loading" | "empty" | "review" | "accepted" | "error" | "denied" | "unknown";
+export type DraftListState = {
+  kind: DraftListKind;
+  rows: DraftRow[];
+  status: string | null;
+};
+
+function kindFromRows(rows: DraftRow[]): DraftListKind {
+  if (rows.length === 0) return "empty";
+  if (rows.some(row => !row.review_state || !KNOWN_REVIEW.has(row.review_state))) return "unknown";
+  if (rows.some(row => row.review_state !== "ACCEPTED")) return "review";
+  return "accepted";
+}
+
+function listDenied(status: number, code?: string) {
+  return status === 401 || status === 403 || code === "ORIGIN_DENIED";
+}
 type SourceCard = {
   title: string;
   candidate_id: string;
@@ -265,9 +285,11 @@ function timeOutcomeText(timing: {
 
 export function C19GoalDraftFixture({
   onListedDrafts,
+  onListState,
   onDirtyChange,
 }: {
   onListedDrafts?: (rows: DraftRow[]) => void;
+  onListState?: (state: DraftListState) => void;
   onDirtyChange?: (dirty: boolean) => void;
 } = {}) {
   const [goal, setGoal] = useState("Build a calm two-source practice");
@@ -307,6 +329,8 @@ export function C19GoalDraftFixture({
   const addGeneration = useRef(0);
   const addAbort = useRef<AbortController | null>(null);
   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
+  const listSeq = useRef(0);
+  const [listState, setListState] = useState<DraftListState>({ kind: "loading", rows: [], status: null });
   const availableIds = selectedIds(selectedCalm, selectedFocus);
   const dirty = snapshot(title, steps, budget, goal, availableIds) !== persisted;
   const coverageState = draft?.goal_context
@@ -324,10 +348,16 @@ export function C19GoalDraftFixture({
   }
 
   async function listDrafts(cursor?: string | null, silent = false) {
+    const seq = ++listSeq.current;
     setListing(true);
     if (!silent) {
       setStatus(null);
       setNotice(null);
+      if (!cursor) {
+        setListState(current => current.rows.length === 0
+          ? { kind: "loading", rows: [], status: null }
+          : current);
+      }
     }
     try {
       const response = await fetch(endpoint, {
@@ -343,31 +373,61 @@ export function C19GoalDraftFixture({
         }),
       });
       const payload = await response.json();
+      if (seq !== listSeq.current) return;
+      const code = typeof payload.error?.code === "string" ? payload.error.code : undefined;
+      const statusText = `HTTP ${response.status}${code ? " " + code : ""}`;
+      if (listDenied(response.status, code)) {
+        setRows([]);
+        setNextCursor(null);
+        setListState({ kind: "denied", rows: [], status: statusText });
+        setStatus(statusText);
+        setNotice("Draft list is not authorized for this session.");
+        return;
+      }
       if (response.ok && Array.isArray(payload.data?.items)) {
-        setRows(cursor ? current => current.concat(payload.data.items) : payload.data.items);
+        const incoming = payload.data.items as DraftRow[];
+        const nextRows = cursor ? rows.concat(incoming) : incoming;
+        setRows(nextRows);
         setNextCursor(payload.data.next_cursor ?? null);
+        setListState({ kind: kindFromRows(nextRows), rows: nextRows, status: statusText });
         if (!silent) {
-          setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
+          setStatus(statusText);
           setNotice(null);
         }
       } else {
-        if (!cursor) setRows([]);
-        setStatus(`HTTP ${response.status}${payload.error?.code ? " " + payload.error.code : ""}`);
+        if (!cursor) {
+          setRows([]);
+          setNextCursor(null);
+        }
+        setStatus(statusText);
+        setListState(current => ({
+          kind: "error",
+          rows: cursor ? current.rows : [],
+          status: statusText,
+        }));
         setNotice(payload.error?.retryable
           ? "Proposal adapter is temporarily unavailable. The saved draft was not changed."
           : "Draft list is not available.");
       }
     } catch {
-      if (!cursor) setRows([]);
+      if (seq !== listSeq.current) return;
       setStatus("HTTP 0 FETCH_REJECTED");
+      if (!cursor) {
+        setRows([]);
+        setNextCursor(null);
+        setListState({ kind: "error", rows: [], status: "HTTP 0 FETCH_REJECTED" });
+      } else {
+        setListState(current => ({ ...current, kind: "error", status: "HTTP 0 FETCH_REJECTED" }));
+      }
       setNotice("Proposal adapter is temporarily unavailable. The saved draft was not changed.");
     } finally {
-      setListing(false);
+      if (seq === listSeq.current) setListing(false);
     }
   }
 
   useEffect(() => { void listDrafts(); }, []);
-  useEffect(() => { onListedDrafts?.(rows); }, [rows, onListedDrafts]);
+  useEffect(() => { onListedDrafts?.(listState.rows); }, [listState, onListedDrafts]);
+  useEffect(() => { onListState?.(listState); }, [listState, onListState]);
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   useEffect(() => {
     if (dirty) {
@@ -893,7 +953,8 @@ export function C19GoalDraftFixture({
     <section aria-label="C19 local goal draft fixture">
       <h2>TEST_ONLY goal to sourced draft</h2>
       <p>NO_LIVE_KDB. TrustedKdbVerifier=NONE. Two synthetic course candidates only.</p>
-      <section aria-label="Meine Kursentwürfe" data-c19-workspace="true">
+      <section aria-label="Meine Kursentwürfe" data-c19-workspace="true"
+        data-c19-listing={listing ? "true" : "false"} data-c19-list-kind={listState.kind}>
         <h3>Meine Kursentwürfe</h3>
         <form onSubmit={event => { event.preventDefault(); void listDrafts(); }}>
           <p>

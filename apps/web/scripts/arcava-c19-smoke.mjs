@@ -302,6 +302,9 @@ try {
   const responseStart = events.length;
   await cdp("Network.setBlockedURLs", { urls: [endpoint, "*/api/arcava-c19*"] });
   await press("Propose sourced outline");
+  if (await evaluate("document.querySelector('[data-c19-replace]') !== null")) {
+    await press("Replace outline");
+  }
   await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent === 'HTTP 0 FETCH_REJECTED'"),
     "rejected fetch status");
   assert.equal(await evaluate("document.querySelector('[data-c19-notice]')?.textContent?.includes('temporarily unavailable')"), true);
