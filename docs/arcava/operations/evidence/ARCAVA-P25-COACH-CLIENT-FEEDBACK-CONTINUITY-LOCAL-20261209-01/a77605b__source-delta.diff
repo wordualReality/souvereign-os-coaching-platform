@@ -1,0 +1,923 @@
+commit a77605b7144e3346a3502d05daef5f4851eea94e
+Author: maskedmaster <167016285+maskedmaster@users.noreply.github.com>
+Date:   Wed Dec 9 20:50:30 2026 +0100
+
+    feat(arcava): restore coach-client feedback continuity
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+diff --git a/apps/web/app/client/ClientMemberHome.tsx b/apps/web/app/client/ClientMemberHome.tsx
+index ccc42dc..72fc731 100644
+--- a/apps/web/app/client/ClientMemberHome.tsx
++++ b/apps/web/app/client/ClientMemberHome.tsx
+@@ -9,8 +9,9 @@ export function ClientMemberHome() {
+       <header>
+         <h1>Member Home</h1>
+         <p className="lede">
+-          Open the step your coach assigned, complete it privately, and share
+-          only when you choose. This local fixture is not a live client identity.
++          Open the step your coach assigned, read the current thread, complete
++          it privately, and share only when you choose. This local fixture is
++          not a live client identity.
+         </p>
+         <nav aria-label="Member home">
+           <a href="/coach/journeys">Test coach workspace</a>
+diff --git a/apps/web/app/client/member-home.css b/apps/web/app/client/member-home.css
+index e10ce31..96c59d2 100644
+--- a/apps/web/app/client/member-home.css
++++ b/apps/web/app/client/member-home.css
+@@ -84,10 +84,15 @@
+ }
+ 
+ [data-member-progress="withdrawn"],
+-[data-member-progress="denied"] {
++[data-member-progress="denied"],
++[data-member-progress="unavailable"] {
+   border-left-color: var(--warn);
+ }
+ 
++[data-member-progress="unknown"] {
++  border-left-color: var(--focus);
++}
++
+ .member-home fieldset {
+   border: 1px solid var(--line);
+   padding: var(--space);
+diff --git a/apps/web/app/coach/CoachWorkspace.tsx b/apps/web/app/coach/CoachWorkspace.tsx
+index 0a1ae87..f58d829 100644
+--- a/apps/web/app/coach/CoachWorkspace.tsx
++++ b/apps/web/app/coach/CoachWorkspace.tsx
+@@ -89,9 +89,9 @@ export function CoachWorkspace() {
+       <header>
+         <h1>Journey Builder</h1>
+         <p className="lede">
+-          Work owned drafts, confirm local review, then open the assigned-step
+-          context that this fixture already authorizes. This is not a tenant-wide
+-          client roster.
++          Work owned drafts, confirm local review, then read assigned-step
++          messages and only the completion the client has currently shared.
++          This is not a tenant-wide client roster.
+         </p>
+         <nav aria-label="Coach workspace" role="tablist"
+           onKeyDown={event => {
+diff --git a/apps/web/app/coach/workspace.css b/apps/web/app/coach/workspace.css
+index fb07133..7a1c16e 100644
+--- a/apps/web/app/coach/workspace.css
++++ b/apps/web/app/coach/workspace.css
+@@ -186,6 +186,58 @@ body {
+   background: #fff7ef;
+ }
+ 
++[data-step-thread] {
++  margin: var(--space) 0;
++  padding: var(--space);
++  border: 1px solid var(--line);
++  background: var(--surface);
++}
++
++[data-step-thread] h3 {
++  margin: 0 0 0.5rem;
++  font-size: 1.05rem;
++}
++
++[data-step-thread] ol {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: grid;
++  gap: 0.55rem;
++}
++
++[data-step-thread] li {
++  display: grid;
++  gap: 0.15rem;
++  padding: 0.45rem 0.65rem;
++  background: var(--surface-raised);
++  border-left: 4px solid var(--line);
++}
++
++[data-step-thread] li[data-sender-role="COACH"] {
++  border-left-color: var(--action);
++}
++
++[data-step-thread] li[data-sender-role="CLIENT"] {
++  border-left-color: var(--focus);
++}
++
++[data-coach-progress] {
++  margin: var(--space) 0;
++  padding: 0.55rem 0.8rem;
++  background: var(--surface);
++  border-left: 4px solid var(--line);
++}
++
++[data-coach-progress="released"] {
++  border-left-color: var(--action);
++}
++
++[data-coach-progress="denied"],
++[data-coach-progress="unavailable"] {
++  border-left-color: var(--warn);
++}
++
+ .fixture-diagnostics {
+   margin-top: var(--space-lg);
+   color: var(--ink-soft);
+diff --git a/apps/web/app/ui01-fixture.tsx b/apps/web/app/ui01-fixture.tsx
+index 95cb958..df9001a 100644
+--- a/apps/web/app/ui01-fixture.tsx
++++ b/apps/web/app/ui01-fixture.tsx
+@@ -41,6 +41,12 @@ type AssignedStep = {
+   source_ref: SourceRef;
+   profile: string;
+ };
++type StepMessage = {
++  message_id: string;
++  sender_role: string;
++  sender_id: string;
++  body: string;
++};
+ type Result = {
+   status: number;
+   error?: { code: string };
+@@ -52,6 +58,10 @@ type Result = {
+     step_id?: string;
+     source_ref?: Record<string, unknown>;
+     profile?: string;
++    visibility?: string;
++    step_completed?: boolean;
++    messages?: StepMessage[];
++    message?: StepMessage;
+     media_link?: {
+       url?: string;
+       title?: string;
+@@ -61,6 +71,9 @@ type Result = {
+     };
+   };
+ };
++type ProgressKind = "unknown" | "unset" | "private" | "released" | "withdrawn" | "denied" | "unavailable";
++type ThreadKind = "idle" | "empty" | "ready" | "denied" | "unavailable";
++type CoachProgress = "idle" | "released" | "denied" | "unavailable";
+ 
+ function sameSource(value: unknown): value is SourceRef {
+   if (!value || typeof value !== "object") return false;
+@@ -139,15 +152,21 @@ function storeStep(step: AssignedStep | null) {
+   else sessionStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(step));
+ }
+ 
+-function progressKind(visibility: string | null, last: string | null) {
+-  if (last === "revoke") return "withdrawn" as const;
+-  if (visibility === "RELEASED") return "released" as const;
+-  if (visibility === "PRIVATE") return "private" as const;
+-  if (last === "denied") return "denied" as const;
+-  return "unset" as const;
++function progressKind(
++  visibility: string | null,
++  completed: boolean | null,
++  last: string | null,
++): ProgressKind {
++  if (last === "denied") return "denied";
++  if (last === "unavailable") return "unavailable";
++  if (last === "revoke") return "withdrawn";
++  if (completed === false) return "unset";
++  if (completed === true && visibility === "RELEASED") return "released";
++  if (completed === true && visibility === "PRIVATE") return "private";
++  return "unknown";
+ }
+ 
+-function progressCopy(kind: ReturnType<typeof progressKind>) {
++function progressCopy(kind: ProgressKind) {
+   switch (kind) {
+     case "released":
+       return "Completed and shared with your assigned coach. You can withdraw this.";
+@@ -157,11 +176,43 @@ function progressCopy(kind: ReturnType<typeof progressKind>) {
+       return "Progress is private again. Your coach cannot see it.";
+     case "denied":
+       return "That progress action is not available.";
+-    default:
++    case "unavailable":
++      return "Current progress could not be loaded.";
++    case "unset":
+       return "Not completed yet.";
++    default:
++      return "Checking whether this step is already completed.";
++  }
++}
++
++function coachProgressCopy(kind: CoachProgress) {
++  switch (kind) {
++    case "released":
++      return "The assigned client completed this step and shared that completion.";
++    case "denied":
++      return "Released completion is not available for this session.";
++    case "unavailable":
++      return "No shared completion is available.";
++    default:
++      return "Shared completion appears only after the client explicitly shares it.";
+   }
+ }
+ 
++function readMessages(data: Result["data"] | undefined): StepMessage[] | null {
++  if (!data) return null;
++  if (Array.isArray(data.messages)) {
++    return data.messages.filter(item => item && typeof item.body === "string" && typeof item.sender_role === "string");
++  }
++  if (data.message && typeof data.message.body === "string") return [data.message];
++  return null;
++}
++
++function senderLabel(role: string, clientView: boolean) {
++  if (role === "COACH") return clientView ? "Your coach" : "You (coach)";
++  if (role === "CLIENT") return clientView ? "You" : "Assigned client";
++  return role;
++}
++
+ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+   const [fixture, setFixture] = useState<Fixture | null>(null);
+   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+@@ -174,12 +225,19 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+   const [mediaTitle, setMediaTitle] = useState<string | null>(null);
+   const [notice, setNotice] = useState<string | null>(null);
+   const [visibility, setVisibility] = useState<string | null>(null);
++  const [completed, setCompleted] = useState<boolean | null>(null);
+   const [lastProgress, setLastProgress] = useState<string | null>(null);
++  const [thread, setThread] = useState<{ kind: ThreadKind; messages: StepMessage[] }>({
++    kind: "idle",
++    messages: [],
++  });
++  const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
+   const retry = useRef<{ body: string; key: string } | null>(null);
+   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
+   const mediaWithdrawKey = useRef<string | null>(null);
++  const resumeSeq = useRef(0);
+   const client = action === "open";
+-  const sharing = progressKind(visibility, lastProgress);
++  const sharing = progressKind(visibility, completed, lastProgress);
+ 
+   const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
+ 
+@@ -195,6 +253,11 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+         const body = await response.json() as Fixture;
+         setFixture(body);
+         if (action === "open") setStep(readStoredStep(body.journey_version_id));
++        setVisibility(null);
++        setCompleted(null);
++        setLastProgress(null);
++        setThread({ kind: "idle", messages: [] });
++        setCoachProgress("idle");
+         setLoadState("ready");
+       })
+       .catch(() => { setLoadState("error"); });
+@@ -211,6 +274,74 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+     setMediaTitle(null);
+   }
+ 
++  function applyClientProgress(data: Result["data"] | undefined, operation: string, ok: boolean, status: number) {
++    if (!ok) {
++      setLastProgress(status === 401 || status === 403 ? "denied" : "unavailable");
++      setVisibility(null);
++      setCompleted(null);
++      return;
++    }
++    const nextVisibility = typeof data?.visibility === "string" ? data.visibility : null;
++    const nextCompleted = data?.step_completed === true ? true
++      : data?.step_completed === false ? false : null;
++    setVisibility(nextVisibility);
++    setCompleted(nextCompleted);
++    setLastProgress(operation === "revoke" ? "revoke" : operation);
++  }
++
++  function applyCoachProgress(ok: boolean, status: number, data: Result["data"] | undefined) {
++    if (!ok) {
++      setCoachProgress(status === 401 || status === 403 ? "denied" : "unavailable");
++      return;
++    }
++    setCoachProgress(data?.step_completed === true ? "released" : "unavailable");
++  }
++
++  function applyThread(data: Result["data"] | undefined, ok: boolean, status: number, operation: "send" | "list") {
++    if (!ok) {
++      setThread({
++        kind: status === 401 || status === 403 ? "denied" : "unavailable",
++        messages: [],
++      });
++      return;
++    }
++    const incoming = readMessages(data);
++    if (operation === "list") {
++      const messages = incoming ?? [];
++      setThread({ kind: messages.length ? "ready" : "empty", messages });
++      return;
++    }
++    if (incoming?.[0]) {
++      setThread(current => {
++        const exists = current.messages.some(item => item.message_id === incoming[0].message_id);
++        const messages = exists ? current.messages : [...current.messages, incoming[0]];
++        return { kind: messages.length ? "ready" : "empty", messages };
++      });
++    }
++  }
++
++  async function silentClientResume() {
++    const seq = ++resumeSeq.current;
++    try {
++      const [ownResponse, listResponse] = await Promise.all([
++        fetch(endpoint + "/client/progress", { method: "POST", body: "own" }),
++        fetch(endpoint + "/client", { method: "POST", body: "list" }),
++      ]);
++      if (seq !== resumeSeq.current) return;
++      const ownPayload = await ownResponse.json();
++      const listPayload = await listResponse.json();
++      if (seq !== resumeSeq.current) return;
++      applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
++      applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
++    } catch {
++      if (seq !== resumeSeq.current) return;
++      setLastProgress("unavailable");
++      setVisibility(null);
++      setCompleted(null);
++      setThread({ kind: "unavailable", messages: [] });
++    }
++  }
++
+   async function run(operation: "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own" | "released"
+     | "attach-media" | "view-media" | "withdraw-media") {
+     setPending(true);
+@@ -242,15 +373,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+       const payload = await response.json();
+       if (response.ok) setResult({ ...payload, status: response.status });
+       else setResult({ status: response.status, error: payload.error });
+-      if (progress) {
+-        if (response.ok) {
+-          const nextVisibility = typeof payload.data?.visibility === "string" ? payload.data.visibility : null;
+-          if (nextVisibility) setVisibility(nextVisibility);
+-          setLastProgress(operation === "revoke" ? "revoke" : operation);
+-        } else if (response.status === 401 || response.status === 403) {
+-          setLastProgress("denied");
+-        }
+-      }
++      if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
++      if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
++      if (messaging) applyThread(payload.data, response.ok, response.status, operation);
+       if (response.ok && operation === "revoke") delete progressKeys.current.share;
+       if (response.ok && operation === "share") delete progressKeys.current.revoke;
+       if (operation === "open") {
+@@ -264,10 +389,16 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+             source_ref: payload.data.source_ref,
+             profile: payload.data.profile,
+           });
++          setLastProgress("unknown");
++          void silentClientResume();
+         } else {
+           applyStep(null);
+           clearMedia();
+           setNotice("This step is not available.");
++          setVisibility(null);
++          setCompleted(null);
++          setLastProgress("unavailable");
++          setThread({ kind: "unavailable", messages: [] });
+         }
+       }
+       if (operation === "view-media" || operation === "withdraw-media") {
+@@ -295,6 +426,11 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+         clearMedia();
+         setNotice("This step is not available.");
+       }
++      if (["complete", "share", "revoke", "own"].includes(operation) && client) {
++        applyClientProgress(undefined, operation, false, 503);
++      }
++      if (operation === "released") applyCoachProgress(false, 503, undefined);
++      if (operation === "send" || operation === "list") applyThread(undefined, false, 503, operation);
+     } finally {
+       setPending(false);
+     }
+@@ -348,6 +484,27 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+       <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
+         {action === "assign" ? "Go to test client" : "Go to test coach"}
+       </a></p>
++      <section data-step-thread={thread.kind} aria-label="Assigned-step messages">
++        <h3>Step messages</h3>
++        {thread.kind === "idle" ? (
++          <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
++        ) : thread.kind === "empty" ? (
++          <p data-thread-empty="true">No step messages yet.</p>
++        ) : thread.kind === "denied" ? (
++          <p data-thread-denied="true">Step messages are not available for this session.</p>
++        ) : thread.kind === "unavailable" ? (
++          <p data-thread-unavailable="true">Step messages could not be loaded.</p>
++        ) : (
++          <ol data-thread-count={String(thread.messages.length)}>
++            {thread.messages.map(item => (
++              <li key={item.message_id} data-sender-role={item.sender_role}>
++                <strong>{senderLabel(item.sender_role, client)}</strong>
++                <span>{item.body}</span>
++              </li>
++            ))}
++          </ol>
++        )}
++      </section>
+       <p><label>Step message <input value={message} maxLength={500} onChange={event => {
+         retry.current = null;
+         setMessage(event.target.value);
+@@ -381,7 +538,10 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+           <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
+         </fieldset>
+       ) : (
+-        <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
++        <div data-coach-progress={coachProgress}>
++          <p>{coachProgressCopy(coachProgress)}</p>
++          <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
++        </div>
+       )}
+       <details className="fixture-diagnostics">
+         <summary>Test diagnostics</summary>
+diff --git a/apps/web/scripts/arcava-client-member.mjs b/apps/web/scripts/arcava-client-member.mjs
+index d913f51..e3cbcaa 100644
+--- a/apps/web/scripts/arcava-client-member.mjs
++++ b/apps/web/scripts/arcava-client-member.mjs
+@@ -266,7 +266,7 @@ try {
+   await until(() => evaluate("location.pathname === '/client/member-home' && document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client after assign");
+   await clickStatus(ui01Root, "Open assigned step", ui01, 200);
+   assert.equal(await evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title')"), "Breathing");
+-  assert.equal(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "unset");
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'unset'"), "current own progress after open");
+   await shot("desktop-open.png");
+   await clickStatus(ui01Root, "Complete step", ui01 + "/client/progress", 201);
+   await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private after complete");
+diff --git a/apps/web/scripts/arcava-coach-client-feedback.mjs b/apps/web/scripts/arcava-coach-client-feedback.mjs
+new file mode 100644
+index 0000000..17ba010
+--- /dev/null
++++ b/apps/web/scripts/arcava-coach-client-feedback.mjs
+@@ -0,0 +1,351 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
++import { createServer } from "node:net";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-feedback-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const shots = process.env.ARCAVA_FEEDBACK_SHOTS || join(work, "shots");
++const logPath = process.env.ARCAVA_FEEDBACK_LOG || join(work, "coach-client-feedback-cdp.log");
++const coach = randomUUID();
++const client = randomUUID();
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++};
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 150; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++async function service() {
++  const child = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, "seed"]);
++  let log = "";
++  child.stdout.on("data", chunk => { log += chunk; });
++  child.stderr.pipe(process.stderr);
++  const port = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  return { child, port, version: log.match(/^VERSION (\S+)$/m)?.[1] };
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++const ui01 = origin + "/api/arcava-ui01";
++const ui01Root = "[aria-label='Synthetic local journey fixture']";
++
++async function web(servicePort, version) {
++  const child = launch(process.execPath, ["node_modules/next/dist/bin/next", "start",
++    "apps/web", "--hostname", "127.0.0.1", "--port", String(port)], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  child.stdout.pipe(process.stdout);
++  child.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++  return child;
++}
++
++function luminance(rgb) {
++  const match = String(rgb).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
++  assert.ok(match, "rgb " + rgb);
++  const channels = match.slice(1, 4).map(value => {
++    const channel = Number(value) / 255;
++    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
++  });
++  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
++}
++function contrastRatio(foreground, background) {
++  const a = luminance(foreground);
++  const b = luminance(background);
++  const [hi, lo] = a > b ? [a, b] : [b, a];
++  return (hi + 0.05) / (lo + 0.05);
++}
++
++let socket;
++const transcript = [];
++function note(line) {
++  transcript.push(line);
++  console.log(line);
++}
++
++try {
++  await mkdir(classes);
++  await mkdir(shots, { recursive: true });
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/C19GoalContext", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const backend = await service();
++  await web(backend.port, backend.version);
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const debugPort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]; }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  socket = new WebSocket(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(socket, "open");
++  const commands = new Map();
++  const events = [];
++  const paused = [];
++  let sequence = 0;
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    if (message.method === "Fetch.requestPaused") {
++      paused.push(message.params);
++      return;
++    }
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    } else if (message.method === "Network.responseReceived") events.push(message.params);
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async function evaluate(expression) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true });
++    assert.equal(reply.exceptionDetails, undefined);
++    return reply.result.value;
++  }
++  async function shot(name) {
++    const image = await cdp("Page.captureScreenshot", { format: "png" });
++    await writeFile(join(shots, name), Buffer.from(image.data, "base64"));
++  }
++  async function fill(selector, value) {
++    const ok = await evaluate(`(() => {
++      const input = document.querySelector(${JSON.stringify(selector)});
++      if (!input) return false;
++      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
++      setter.call(input, ${JSON.stringify(value)});
++      input.dispatchEvent(new Event("input", { bubbles: true }));
++      return true;
++    })()`);
++    assert.equal(ok, true, "fill " + selector);
++  }
++  async function clickLabel(root, label) {
++    const done = await evaluate(`(() => {
++      const button = Array.from(document.querySelectorAll(${JSON.stringify(root + " button")}))
++        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
++      if (!button) return false;
++      button.scrollIntoView({ block: "center" });
++      button.click();
++      return true;
++    })()`);
++    assert.equal(done, true, "enabled control: " + label);
++  }
++  async function clickStatus(root, label, url, status) {
++    const start = events.length;
++    await clickLabel(root, label);
++    const wire = await until(() => events.slice(start).find(event => event.response.url === url), label + " response");
++    assert.equal(wire.response.status, status, label + " HTTP");
++    return wire;
++  }
++  async function activate(pane) {
++    await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ')"), "c19 list");
++    await evaluate(`document.querySelector('[data-workspace-nav="${pane}"]').click()`);
++    if (pane === "client") {
++      await evaluate(`document.querySelector('[data-workspace-dirty-confirm]')?.click()`);
++    }
++    await until(() => evaluate(`document.querySelector('[data-workspace-nav="${pane}"]')?.getAttribute('aria-current') === 'page'`), pane + " pane");
++    if (pane === "client") {
++      await until(() => evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "assigned-step fixture");
++    }
++  }
++  async function openClient() {
++    await cdp("Page.navigate", { url: origin + "/client/member-home" });
++    await until(() => evaluate("location.pathname === '/client/member-home' && document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client home");
++    await clickStatus(ui01Root, "Open assigned step", ui01, 200);
++  }
++  async function denyProgress(label, url) {
++    await cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01/*/progress", requestStage: "Request" }] });
++    await clickLabel(ui01Root, label);
++    await until(() => paused.length > 0, "paused " + label);
++    const deniedBody = Buffer.from(JSON.stringify({ error: { code: "ORIGIN_DENIED" } })).toString("base64");
++    for (const item of paused.splice(0)) {
++      await cdp("Fetch.fulfillRequest", {
++        requestId: item.requestId,
++        responseCode: 403,
++        responseHeaders: [{ name: "content-type", value: "application/json" }],
++        body: deniedBody,
++      });
++    }
++    await cdp("Fetch.disable");
++    return url;
++  }
++
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys' && document.querySelector('[data-workspace]') !== null"), "workspace");
++  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ') || document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "workspace hydrated");
++  await activate("client");
++  await clickStatus(ui01Root, "Assign published test Journey", ui01, 201);
++  await fill(ui01Root + " input", "Synthetic coach message");
++  await clickStatus(ui01Root, "Send step message", ui01 + "/coach", 201);
++  note("coach sent step message");
++
++  await openClient();
++  await until(() => evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "opened step");
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'unset'"), "own progress after open");
++  await until(() => evaluate("document.querySelector('[data-step-thread] [data-sender-role=\"COACH\"] span')?.textContent === 'Synthetic coach message'"), "client sees coach message after resume");
++  await fill(ui01Root + " input", "Synthetic client reply");
++  await clickStatus(ui01Root, "Send step message", ui01 + "/client", 201);
++  await until(() => evaluate("document.querySelectorAll('[data-step-thread] [data-sender-role]').length === 2"), "thread has reply");
++  note("client read and replied");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]') !== null"), "coach after reply");
++  await activate("client");
++  await clickStatus(ui01Root, "View step messages", ui01 + "/coach", 200);
++  await until(() => evaluate("document.querySelector('[data-step-thread]')?.getAttribute('data-step-thread') === 'ready'"), "coach thread ready");
++  assert.equal(await evaluate("document.querySelector('[data-step-thread] [data-sender-role=\"CLIENT\"] span')?.textContent"), "Synthetic client reply");
++  note("coach read thread");
++
++  await openClient();
++  await clickStatus(ui01Root, "Complete step", ui01 + "/client/progress", 201);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private complete");
++  await clickStatus(ui01Root, "Share completed status with assigned coach", ui01 + "/client/progress", 201);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "shared");
++  await shot("desktop-shared.png");
++  note("client completed and shared");
++
++  await cdp("Page.reload");
++  await until(() => evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client after reload");
++  assert.equal(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "unknown");
++  await clickStatus(ui01Root, "Open assigned step", ui01, 200);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "released restored from current own");
++  await until(() => evaluate("document.querySelector('[data-step-thread] [data-sender-role=\"CLIENT\"] span')?.textContent === 'Synthetic client reply'"), "thread restored from current list");
++  note("reload restored current own progress and thread");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]') !== null"), "coach after share");
++  await activate("client");
++  assert.equal(await evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress')"), "idle");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach readable released");
++  assert.equal(await evaluate("document.querySelector('[data-coach-progress] p')?.textContent"),
++    "The assigned client completed this step and shared that completion.");
++  assert.ok(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")?.textContent?.includes('step_completed')"));
++  await shot("desktop-coach-released.png");
++  note("coach read released completion");
++
++  await denyProgress("View released step progress", ui01 + "/coach/progress");
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'denied'"), "denied clears released copy");
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  note("denied coach progress cleared stale release");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach recovered");
++
++  await openClient();
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "silent own finished before deny");
++  await denyProgress("View my step progress", ui01 + "/client/progress");
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'denied'"), "denied own clears released");
++  assert.notEqual(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "released");
++  await clickStatus(ui01Root, "View my step progress", ui01 + "/client/progress", 200);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "own recovered");
++  note("denied own progress did not keep released copy");
++
++  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn");
++  await shot("desktop-withdrawn.png");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]') !== null"), "coach after revoke");
++  await activate("client");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  assert.equal(await evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress')"), "unavailable");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  note("same-page coach reread after revoke has no payload");
++
++  await openClient();
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "open after revoke is private");
++  await cdp("Page.reload");
++  await until(() => evaluate("location.pathname === '/client/member-home' && document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client reload after revoke");
++  assert.equal(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "unknown");
++  await clickStatus(ui01Root, "Open assigned step", ui01, 200);
++  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "reload after revoke restores private not unset");
++  note("client reload after revoke restores private completion");
++
++  await evaluate("document.querySelector('#member-step')?.focus()");
++  const headingColor = await evaluate("getComputedStyle(document.querySelector('.member-home h1')).color");
++  const headingBg = await evaluate("getComputedStyle(document.documentElement).backgroundColor");
++  const ratio = contrastRatio(headingColor, headingBg);
++  assert.ok(ratio >= 4.5, "contrast " + ratio);
++
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
++  await shot("mobile-thread.png");
++  const threadTop = await evaluate("document.querySelector('[data-step-thread]').getBoundingClientRect().top");
++  assert.ok(threadTop < 700, "mobile thread in view " + threadTop);
++  note("mobile member thread");
++
++  const summary = {
++    result: "PASS",
++    f_d1_surfaces: ["/client/member-home", "/coach/journeys assigned step"],
++    f_d2_thread: true,
++    f_d3_progress_resume: true,
++    f_d3_denied_clears: true,
++    f_d3_revoke_reread: true,
++    f_d4_desktop_mobile: true,
++    contrast: ratio,
++    shots,
++    transcript,
++    test_only: true,
++  };
++  note(JSON.stringify(summary));
++  await writeFile(logPath, transcript.join("\n") + "\n" + JSON.stringify(summary, null, 2) + "\n");
++} finally {
++  socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++}
+diff --git a/docs/arcava/client-member-home.md b/docs/arcava/client-member-home.md
+index 310620f..206f170 100644
+--- a/docs/arcava/client-member-home.md
++++ b/docs/arcava/client-member-home.md
+@@ -40,7 +40,7 @@ A test client opens the assigned PA-05 step, completes it privately, shares expl
+ 4. Coach — view released step progress (payload present).
+ 5. Client — withdraw. Coach reread twice — 404, no leftover JSON.
+ 
+-Residual: after Confirm local review, workspace attention becomes `accepted` without a second list click. A 403 list clears rows. An older paused list does not overwrite a newer one.
++Follow-on residual closed in `ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01`: current `own` after open restores completion; unknown is distinct from incomplete; a denied progress read no longer keeps a released copy.
+ 
+ ## Reuse
+ 
+diff --git a/docs/arcava/coach-client-feedback.md b/docs/arcava/coach-client-feedback.md
+new file mode 100644
+index 0000000..f1ef572
+--- /dev/null
++++ b/docs/arcava/coach-client-feedback.md
+@@ -0,0 +1,73 @@
++# Coach-client feedback continuity (local P25)
++
++Packet: `ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01`  
++Trace: ARC-C08 / ARC-C10 / ARC-C11; capabilities C8/C11/K2/K7.  
++Status: **IMPLEMENTED_LOCAL**. Client Member Home remains ACCEPTED_LOCAL. Coach workspace remains ACCEPTED_LOCAL. T020 CLOSED_SCOPED_LOCAL, not reopened. E08 HOLD.
++
++## Affected product surfaces
++
++| Surface | Route | What this increment changes |
++| --- | --- | --- |
++| Client Member Home | `/client/member-home` | Assigned-step thread, current own progress after open/reload, denied/unavailable copy |
++| Coach workspace · Assigned step | `/coach/journeys` | Readable shared-completion copy; thread list; denied/revoked requery clears payload |
++| Shared fixture | `Ui01Fixture` | Progress and messages still use existing `/api/arcava-ui01` client/coach routes |
++
++No new route, API, store, or auth. Media remain the existing allowlisted link.
++
++## Persistence bound (concrete)
++
++| Stored | Authority for progress/messages? |
++| --- | --- |
++| Java `JourneyJournal` via existing UI01 loopback | Yes. Complete/share/revoke/list/own/released are current guarded reads/writes |
++| Assignment cookie `arcava_ui01_assignment` (httpOnly, already present) | Session binding only, not a progress cache |
++| In-memory idempotency keys in the fixture | Retry of the same send/complete/share/revoke only |
++| `sessionStorage` step title pin | Title hint only after a prior successful `open`. **Never** used to infer completion or share. Current `open`/`own` remain authoritative |
++| Browser `lastProgress` / thread React state | Session display only. Reload must open/list/own again |
++| localStorage, new IndexedDB, new API | **None** |
++
++Unknown is distinct from incomplete: until the current `own` read returns, the client does not say “Not completed yet.” After revoke in this page, copy is withdrawn; after reload, current `own` is private completion, not a fabricated history. Coach copy never includes tenant, client, completion, or release identifiers.
++
++## Expected work scope
++
++| In | Out |
++| --- | --- |
++| Readable step thread for coach and client, existing order and sender roles | New message store, timestamps, consent UI, live identity |
++| Restore own progress from current `own` after open/reload | Infer share/complete from cached step or old receipt |
++| Coach readable released completion; 404/403 clears copy and diagnostic payload | Private reflection fields on the coach surface |
++| Denied/failed refresh after a prior success | T020 or workspace ground QS |
++
++## Result format
++
++One source commit plus one evidence commit. Immutable `EXECUTOR_RETURN.json` in the packet evidence folder and Drive child. Terminal Kurzreturn ≤6 lines to GPT_BUILDER_ARCAVA. Acceptance F-D1–F-D5. Original stdout, exits, DOM screenshots, SHA256 of uploaded bytes.
++
++## Soll / Ist
++
++| Capability | Soll | Ist |
++| --- | --- | --- |
++| Thread | Readable bodies and roles | `data-step-thread` list from current list/send; JSON remains diagnostics |
++| Resume | Current own after open | Silent `own`+`list` after successful open; unknown until that read |
++| Coach release | Shared completion only | `data-coach-progress=released` copy; 404/403 → unavailable/denied, no `pre` |
++| Withdraw | Coach cannot reread payload | Same-page 404 twice; client reload then private, not unset |
++
++## Reuse
++
++- ADOPT: `Ui01Fixture`, `/api/arcava-ui01` messages and progress, PA05 binding, existing retry keys
++- ADAPT: progress kinds (`unknown`/`unavailable`), thread rendering, silent current reads after open, coach copy
++- ADOPT skill: `implement`
++- ADAPT skill: Vercel react-best-practices / composition-patterns; `frontend-design` (existing tokens); `loading-states` (unknown vs incomplete)
++- REJECT: new API, demo store, live KDB/PIAC
++- NOT_PRESENT: `web-design-guidelines` (does not block)
++
++## Limits
++
++Synthetic/local only. Withdrawn vs private is distinguishable only for the current page session; reload uses the journal’s PRIVATE completed state. E08 HOLD. Q1–Q4 OPEN.
++
++## Local entry
++
++Java `JourneyUiFixture` plus `next start apps/web` on 127.0.0.1.
++
++- Feedback loop: `node apps/web/scripts/arcava-coach-client-feedback.mjs`
++- Member flow: `node apps/web/scripts/arcava-client-member.mjs`
++- Existing UI01 smoke: `node apps/web/scripts/arcava-ui01-smoke.mjs`
++- Existing C19 smoke: `node apps/web/scripts/arcava-c19-smoke.mjs`
++- Renderer: `apps/web/scripts/renderer-smoke.sh`
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index 06a8530..cee27e0 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": "1.11",
++  "manifest_version": "1.12",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+@@ -169,6 +169,16 @@
+     "T020": "CLOSED_SCOPED_LOCAL not reopened",
+     "E08": "HOLD"
+   },
++  "coach_client_feedback": {
++    "packet": "ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01",
++    "surfaces": ["/client/member-home", "/coach/journeys assigned step"],
++    "reuse": ["Ui01Fixture", "existing /api/arcava-ui01 messages and progress"],
++    "persistence": "journal current reads only; assignment cookie is binding; sessionStorage is not progress authority",
++    "progress": "unknown until current own; denied/unavailable clears prior release copy",
++    "http_new": "NONE",
++    "T020": "CLOSED_SCOPED_LOCAL not reopened",
++    "E08": "HOLD"
++  },
+   "SQL_EXECUTION": "NONE",
+   "live_PIAC_KDB": "NONE",
+   "security_acceptance": "NOT_GRANTED",

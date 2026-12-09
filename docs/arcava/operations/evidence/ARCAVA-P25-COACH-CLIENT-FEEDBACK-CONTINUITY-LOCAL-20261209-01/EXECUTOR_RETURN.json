@@ -1,0 +1,134 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 · 7/10 ACTIVE",
+  "T020": "CLOSED_SCOPED_LOCAL not reopened",
+  "WORKSPACE_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "MEMBER_HOME_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "E08": "HOLD",
+  "SOURCE_SHA": "a77605b7144e3346a3502d05daef5f4851eea94e",
+  "SOURCE_PARENT": "5448673922ae080773dffa0741b9a07b794b7308",
+  "SOURCE_TREE": "7535493925adf8fe7a134e4c05c770f306034737",
+  "SOURCE_COMMIT_RAW_SHA256": "08fa72d29f12d146cb3250b925e6a7bca8b0de0748dcc6c02e776f617786f1fb",
+  "SOURCE_COMMIT_RAW_BYTES": 376,
+  "SOURCE_DELTA_SHA256": "74d9ec388950e0b390d39f198f5636a40f4057e4cf59f66d9b2653ee08a4c956",
+  "SOURCE_DELTA_BYTES": 45287,
+  "INDEPENDENT_HASH_OBJECT": "a77605b7144e3346a3502d05daef5f4851eea94e",
+  "NO_PUSH": true,
+  "DRIVE_CHILD": "1x2WLtTZPJcFxXv5Fe35xj_KYkyvlrSvd",
+  "DRIVE_URL": "https://drive.google.com/drive/folders/1x2WLtTZPJcFxXv5Fe35xj_KYkyvlrSvd",
+  "DRIVE_PARENT": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "PACKET_DOC": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0",
+  "SURFACES": [
+    "/client/member-home",
+    "/coach/journeys assigned step"
+  ],
+  "PERSISTENCE": "journal current reads; assignment cookie binding only; sessionStorage title hint not progress authority; no localStorage/new API",
+  "TESTS": {
+    "coach_client_feedback_cdp": "PASS",
+    "client_member_cdp": "PASS",
+    "c19_smoke": "PASS",
+    "ui01_smoke": "PASS",
+    "renderer_smoke": "PASS 4x200 Next 16.4.6",
+    "maven": "NOT_RERUN T020 closed"
+  },
+  "ACCEPTANCE": {
+    "F-D1": "PASS surfaces member-home and assigned-step fixture",
+    "F-D2": "PASS coach send → client read/reply → coach read thread",
+    "F-D3": "PASS own restored after reload/open; unknown≠unset; denied clears released; revoke reread 404 no payload; reload after revoke is private",
+    "F-D4": "PASS_SCOPED desktop mobile keyboard contrast 14.18",
+    "F-D5": "PASS docs/arcava/coach-client-feedback.md surfaces and persistence bound"
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "decision": "ADOPT"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.claude/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "decision": "ADAPT seam=existing UI01/member/feedback CDP"
+    },
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "decision": "ADOPT CL-ENGINEERING-REUSE-TOOLKIT"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "path": "/Users/aydin/.agents/skills/vercel-react-best-practices/SKILL.md",
+      "sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
+      "license": "MIT",
+      "decision": "ADAPT keep Ui01Fixture mounted"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "path": "/Users/aydin/.agents/skills/vercel-composition-patterns/SKILL.md",
+      "sha256": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
+      "license": "MIT",
+      "decision": "ADAPT thread and progress state inside existing fixture"
+    },
+    {
+      "name": "frontend-design",
+      "path": "/Users/aydin/.agents/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "license": "LICENSE.txt",
+      "decision": "ADAPT existing workspace tokens"
+    },
+    {
+      "name": "loading-states",
+      "path": "/Users/aydin/.agents/skills/loading-states/SKILL.md",
+      "sha256": "96d49bdb804a010f27390699fe16a5f3546fbc7103219fca068425500581b09d",
+      "decision": "ADAPT unknown vs incomplete progress"
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "decision": "ADOPT evidence upload"
+    }
+  ],
+  "SKILLS_NOT_PRESENT": [
+    "web-design-guidelines"
+  ],
+  "Q1_Q4": "OPEN unchanged",
+  "GIT_BLOBS": {
+    "apps/web/app/ui01-fixture.tsx": "df9001aaf25fa3d80d0328c118f5bbe8ce959370",
+    "apps/web/app/coach/workspace.css": "7a1c16ef69b7c7b7e90627fa2a1c36c08c3f9de8",
+    "apps/web/app/client/member-home.css": "96c59d25fa2018d0f153bc5750d1eff0d54ddef7",
+    "apps/web/app/client/ClientMemberHome.tsx": "72fc731957d439b69e20377680675a62d12d34a8",
+    "apps/web/app/coach/CoachWorkspace.tsx": "f58d82940e6a0d616b3b8f962d14649ebe66f82c",
+    "apps/web/scripts/arcava-client-member.mjs": "e3cbcaae2844f030e34b4b59e2abc2a5a6dc3f11",
+    "apps/web/scripts/arcava-coach-client-feedback.mjs": "17ba010acd7cfa5aafa9d96823884dea84398471",
+    "docs/arcava/coach-client-feedback.md": "f1ef572a291ad7aa85144676a4850646700c9678",
+    "docs/arcava/client-member-home.md": "206f17047016ac0d4c04543388a11174143696df",
+    "docs/arcava/security/control-manifest.json": "cee27e01f046aaf98f3cad40cdaa0ea352771980"
+  },
+  "DRIVE_IDS": {
+    "ui01-fixture.tsx": "1SooOZ13EINKsPOg7uCs0_JD-oFz8zfe8",
+    "workspace.css": "1s7A_-DZVTz4GUtArG2ziqAU8Hx3XXw7m",
+    "member-home.css": "15-qLXVvifdDtpJ1O73DkOocNCrm5Uhs3",
+    "ClientMemberHome.tsx": "1MVB-fRk1cvnjOqGYD99BMmwz-k2Mz-UJ",
+    "CoachWorkspace.tsx": "13q4MNtlUS9Mb6nezd0Jt_MwiSiWm_wXP",
+    "arcava-client-member.mjs": "1ON4bPLkiRcFlZ6F_RS-pYJqtThNdJQZv",
+    "arcava-coach-client-feedback.mjs": "1sx6Xa3fI3qPW5QjKhWLVo0XJEWWVCJJs",
+    "coach-client-feedback.md": "1GUQGG4ieaLNHpV4V0WTxmY_iOzposXEa",
+    "client-member-home.md": "14SxvhEU0BbJF_0Y00htVbBMY22OFjUB-",
+    "control-manifest.json": "1cd_u06iFVR9E24FVxaS_oGn6TV4KW0Yd",
+    "source-commit-raw.txt": "1uAZ-qfLI99SHXuuOBnuwNX4OGbvGUZMR",
+    "source-delta.diff": "1mz4kw3IEE0RHaeA63WC9Dn3t5l112nVE",
+    "coach-client-feedback-cdp.log": "1AMwUL1HyVM6zOCa7r_ycJN4KkKaacgxb",
+    "client-member-cdp.log": "1u1zYPTaQlpXM29GmGhvkcmvAzzHsAM1g",
+    "c19-smoke.log": "1QWtYb8iif_kFNo2I5m-fgL2dCXprlCQN",
+    "ui01-smoke.log": "1lIKX4vVjIzLG_kDTrApKD6HXAOSsj0_o",
+    "renderer-smoke.log": "1AZrOyJP238NCgxVSYjpbBeihFog4I_bD",
+    "desktop-shared.png": "10wolg9BYAjnbVixx57U1xA92enNufYxB",
+    "desktop-coach-released.png": "18M2nfwPKH33DkFYM03nz1C881pncDy1a",
+    "desktop-withdrawn.png": "1uVgUbe9GnQdmXLOaWADpHetXiysojRdY",
+    "mobile-thread.png": "1lJhZSpm5ctMXu0KEsy7JFGT2ja_Xdses"
+  }
+}

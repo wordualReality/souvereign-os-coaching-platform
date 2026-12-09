@@ -1,0 +1,47 @@
+NODE v26.8.2
+LOCK next=16.4.6 react=19.3.1
+
+> web:build
+> NEXT_TELEMETRY_DISABLED=1 next build apps/web
+
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.mjs took 14ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 232ms
+  Running TypeScript ...
+  Finished TypeScript in 230ms ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/12) ...
+  Generating static pages using 9 workers (3/12) 
+  Generating static pages using 9 workers (6/12) 
+  Generating static pages using 9 workers (9/12) 
+✓ Generating static pages using 9 workers (12/12) in 119ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin/provisioning
+├ ƒ /api/arcava-c19
+├ ƒ /api/arcava-ui01
+├ ƒ /api/arcava-ui01/client
+├ ƒ /api/arcava-ui01/client/media
+├ ƒ /api/arcava-ui01/client/progress
+├ ƒ /api/arcava-ui01/coach
+├ ƒ /api/arcava-ui01/coach/media
+├ ƒ /api/arcava-ui01/coach/progress
+├ ○ /client/member-home
+└ ○ /coach/journeys
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+PID 9468 PORT 59028
+HTTP 200 /
+HTTP 200 /coach/journeys
+HTTP 200 /client/member-home
+HTTP 200 /admin/provisioning
+STOP_EXIT 143
+PASS web_renderer routes=4 http=200 bind=127.0.0.1 stop=143 service_role=absent

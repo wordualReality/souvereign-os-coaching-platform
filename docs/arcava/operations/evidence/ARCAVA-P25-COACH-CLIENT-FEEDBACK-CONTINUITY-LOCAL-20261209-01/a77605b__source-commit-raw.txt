@@ -1,0 +1,8 @@
+tree 7535493925adf8fe7a134e4c05c770f306034737
+parent 5448673922ae080773dffa0741b9a07b794b7308
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796845830 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796845830 +0100
+
+feat(arcava): restore coach-client feedback continuity
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

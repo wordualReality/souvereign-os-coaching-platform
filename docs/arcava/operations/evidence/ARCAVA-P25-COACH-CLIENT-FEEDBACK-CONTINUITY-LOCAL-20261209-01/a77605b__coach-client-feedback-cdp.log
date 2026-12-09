@@ -1,0 +1,41 @@
+coach sent step message
+client read and replied
+coach read thread
+client completed and shared
+reload restored current own progress and thread
+coach read released completion
+denied coach progress cleared stale release
+denied own progress did not keep released copy
+same-page coach reread after revoke has no payload
+client reload after revoke restores private completion
+mobile member thread
+{"result":"PASS","f_d1_surfaces":["/client/member-home","/coach/journeys assigned step"],"f_d2_thread":true,"f_d3_progress_resume":true,"f_d3_denied_clears":true,"f_d3_revoke_reread":true,"f_d4_desktop_mobile":true,"contrast":14.175481868173874,"shots":"/tmp/arcava-feedback-shots","transcript":["coach sent step message","client read and replied","coach read thread","client completed and shared","reload restored current own progress and thread","coach read released completion","denied coach progress cleared stale release","denied own progress did not keep released copy","same-page coach reread after revoke has no payload","client reload after revoke restores private completion","mobile member thread"],"test_only":true}
+{
+  "result": "PASS",
+  "f_d1_surfaces": [
+    "/client/member-home",
+    "/coach/journeys assigned step"
+  ],
+  "f_d2_thread": true,
+  "f_d3_progress_resume": true,
+  "f_d3_denied_clears": true,
+  "f_d3_revoke_reread": true,
+  "f_d4_desktop_mobile": true,
+  "contrast": 14.175481868173874,
+  "shots": "/tmp/arcava-feedback-shots",
+  "transcript": [
+    "coach sent step message",
+    "client read and replied",
+    "coach read thread",
+    "client completed and shared",
+    "reload restored current own progress and thread",
+    "coach read released completion",
+    "denied coach progress cleared stale release",
+    "denied own progress did not keep released copy",
+    "same-page coach reread after revoke has no payload",
+    "client reload after revoke restores private completion",
+    "mobile member thread",
+    "{\"result\":\"PASS\",\"f_d1_surfaces\":[\"/client/member-home\",\"/coach/journeys assigned step\"],\"f_d2_thread\":true,\"f_d3_progress_resume\":true,\"f_d3_denied_clears\":true,\"f_d3_revoke_reread\":true,\"f_d4_desktop_mobile\":true,\"contrast\":14.175481868173874,\"shots\":\"/tmp/arcava-feedback-shots\",\"transcript\":[\"coach sent step message\",\"client read and replied\",\"coach read thread\",\"client completed and shared\",\"reload restored current own progress and thread\",\"coach read released completion\",\"denied coach progress cleared stale release\",\"denied own progress did not keep released copy\",\"same-page coach reread after revoke has no payload\",\"client reload after revoke restores private completion\",\"mobile member thread\"],\"test_only\":true}"
+  ],
+  "test_only": true
+}

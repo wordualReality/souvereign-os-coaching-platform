@@ -1,0 +1,134 @@
+{
+  "RETURN_ID": "ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01",
+  "SOURCE_SHA": "a77605b7144e3346a3502d05daef5f4851eea94e",
+  "SOURCE_PARENT": "5448673922ae080773dffa0741b9a07b794b7308",
+  "DRIVE_CHILD": "1x2WLtTZPJcFxXv5Fe35xj_KYkyvlrSvd",
+  "objects": [
+    {
+      "name": "ui01-fixture.tsx",
+      "drive_id": "1SooOZ13EINKsPOg7uCs0_JD-oFz8zfe8",
+      "sha256": "12316ea143ce6181b859f68452d9e924b2cfd07f150538858b8fa7234faa425f",
+      "bytes": 23293
+    },
+    {
+      "name": "workspace.css",
+      "drive_id": "1s7A_-DZVTz4GUtArG2ziqAU8Hx3XXw7m",
+      "sha256": "1b2d70048d064b36a9b19a8505fc22fbb99b1b8531d6f07605386914319099cc",
+      "bytes": 4797
+    },
+    {
+      "name": "member-home.css",
+      "drive_id": "15-qLXVvifdDtpJ1O73DkOocNCrm5Uhs3",
+      "sha256": "54305f1a4191ebaa041a50ef0fc7b4457342c930edb4cf42801765ffbb7570c0",
+      "bytes": 2201
+    },
+    {
+      "name": "ClientMemberHome.tsx",
+      "drive_id": "1MVB-fRk1cvnjOqGYD99BMmwz-k2Mz-UJ",
+      "sha256": "627541b22dd3c543889d4b573ece423601b956cfa8ac687472dc51489a4293b5",
+      "bytes": 800
+    },
+    {
+      "name": "CoachWorkspace.tsx",
+      "drive_id": "13q4MNtlUS9Mb6nezd0Jt_MwiSiWm_wXP",
+      "sha256": "550d2654e2e778f4152a7bb1de5decc75bd9942954bcd5ab9976189ab8067e10",
+      "bytes": 6450
+    },
+    {
+      "name": "arcava-client-member.mjs",
+      "drive_id": "1ON4bPLkiRcFlZ6F_RS-pYJqtThNdJQZv",
+      "sha256": "b807244d6fb76f5bd99b63ae5528599e52b717b3a64677f4592effbe7871d9ed",
+      "bytes": 17525
+    },
+    {
+      "name": "arcava-coach-client-feedback.mjs",
+      "drive_id": "1sx6Xa3fI3qPW5QjKhWLVo0XJEWWVCJJs",
+      "sha256": "eebc9dbaacfd81289965c5adf37de00590656a2ac2d83f135fa9fde4c01d3bca",
+      "bytes": 19190
+    },
+    {
+      "name": "coach-client-feedback.md",
+      "drive_id": "1GUQGG4ieaLNHpV4V0WTxmY_iOzposXEa",
+      "sha256": "83444054b5ff708805270b1901fd530a6e57c5debb0c5fb048e45688f2aaa900",
+      "bytes": 4432
+    },
+    {
+      "name": "client-member-home.md",
+      "drive_id": "14SxvhEU0BbJF_0Y00htVbBMY22OFjUB-",
+      "sha256": "95babf5ebaaa0eabd35905616623e986825ad3a5d909f157f7e819ab94b4aa7d",
+      "bytes": 3737
+    },
+    {
+      "name": "control-manifest.json",
+      "drive_id": "1cd_u06iFVR9E24FVxaS_oGn6TV4KW0Yd",
+      "sha256": "5cee4c964e23165855bcd77526c70757e1fde01dfef015a7ce8e5adbaf7fdc18",
+      "bytes": 17293
+    },
+    {
+      "name": "source-commit-raw.txt",
+      "drive_id": "1uAZ-qfLI99SHXuuOBnuwNX4OGbvGUZMR",
+      "sha256": "08fa72d29f12d146cb3250b925e6a7bca8b0de0748dcc6c02e776f617786f1fb",
+      "bytes": 376
+    },
+    {
+      "name": "source-delta.diff",
+      "drive_id": "1mz4kw3IEE0RHaeA63WC9Dn3t5l112nVE",
+      "sha256": "74d9ec388950e0b390d39f198f5636a40f4057e4cf59f66d9b2653ee08a4c956",
+      "bytes": 45287
+    },
+    {
+      "name": "coach-client-feedback-cdp.log",
+      "drive_id": "1AMwUL1HyVM6zOCa7r_ycJN4KkKaacgxb",
+      "sha256": "78cb182fd5c78f05b696c4ac0c37562c6c4af66c9a06356908be0e151c5d77e5",
+      "bytes": 2750
+    },
+    {
+      "name": "client-member-cdp.log",
+      "drive_id": "1u1zYPTaQlpXM29GmGhvkcmvAzzHsAM1g",
+      "sha256": "78757ecdeef441b3224a772c8cfa65a734347ecd7a7d7dac48ff25ab211732f2",
+      "bytes": 2358
+    },
+    {
+      "name": "c19-smoke.log",
+      "drive_id": "1QWtYb8iif_kFNo2I5m-fgL2dCXprlCQN",
+      "sha256": "67451b9b057ec3de805c909dd41a7568ab659aaf9b420331f9c4a152138c4edf",
+      "bytes": 1589
+    },
+    {
+      "name": "ui01-smoke.log",
+      "drive_id": "1lIKX4vVjIzLG_kDTrApKD6HXAOSsj0_o",
+      "sha256": "a7d9bced19780480ff8a1d001851f699d8238fbfabb720ffa7a4cb766b1c2745",
+      "bytes": 4548
+    },
+    {
+      "name": "renderer-smoke.log",
+      "drive_id": "1AZrOyJP238NCgxVSYjpbBeihFog4I_bD",
+      "sha256": "11330f2220be0855a28ff8bb4f9f45240d077448ad1115dab382c4e7fdb73eb4",
+      "bytes": 1341
+    },
+    {
+      "name": "desktop-shared.png",
+      "drive_id": "10wolg9BYAjnbVixx57U1xA92enNufYxB",
+      "sha256": "67cb6cbec74604b68a813eda59242b4e1def277967118b96b7f65a836eea1e5b",
+      "bytes": 64940
+    },
+    {
+      "name": "desktop-coach-released.png",
+      "drive_id": "18M2nfwPKH33DkFYM03nz1C881pncDy1a",
+      "sha256": "0310ed4c55ce66eed9e742a93ee3996505cd1d51b891e17c9ee7711ff96f1c67",
+      "bytes": 112084
+    },
+    {
+      "name": "desktop-withdrawn.png",
+      "drive_id": "1uVgUbe9GnQdmXLOaWADpHetXiysojRdY",
+      "sha256": "e71bba8c52df765bbc632ab0b3d6bb3ede35983baa2696dddaeb7b364fa85e91",
+      "bytes": 62770
+    },
+    {
+      "name": "mobile-thread.png",
+      "drive_id": "1lJhZSpm5ctMXu0KEsy7JFGT2ja_Xdses",
+      "sha256": "0e4eebcbbd4c2302dbdc67933c47ec28eff8c1ed785479c7db0ecb6078360250",
+      "bytes": 127358
+    }
+  ]
+}
