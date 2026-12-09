@@ -1,0 +1,14 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:64074
+- Network:       http://127.0.0.1:64074
+✓ Ready in 88ms
+✓ Running next.config.mjs took 13ms
+loading attention while C19 list held
+create/save produced review attention
+review/preview/reuse completed
+error attention after failed list
+focus moved to assigned-step pane
+PA05 assign/message/unreleased
+released then revoked without stale payload
+mobile pane isolation
+{"result":"PASS","w_d1_route":"/coach/journeys","w_d2_draft_to_client":true,"w_d3_loading_empty_error_review":true,"w_d3_dirty_escape_focus":true,"w_d4_desktop_mobile":true,"contrast":15.645152519124261,"attention":"review","shots":"/var/folders/0y/bwng2f6x44545k4dpncfmg840000gn/T/arcava-workspace-z3c8kK/shots","transcript":["loading attention while C19 list held","create/save produced review attention","review/preview/reuse completed","error attention after failed list","focus moved to assigned-step pane","PA05 assign/message/unreleased","released then revoked without stale payload","mobile pane isolation"],"test_only":true}
