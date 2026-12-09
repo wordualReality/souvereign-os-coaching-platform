@@ -160,6 +160,7 @@ function progressKind(
   if (last === "denied") return "denied";
   if (last === "unavailable") return "unavailable";
   if (last === "revoke") return "withdrawn";
+  if (last === "unknown" || last === null) return "unknown";
   if (completed === false) return "unset";
   if (completed === true && visibility === "RELEASED") return "released";
   if (completed === true && visibility === "PRIVATE") return "private";
@@ -235,9 +236,18 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   const retry = useRef<{ body: string; key: string } | null>(null);
   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
   const mediaWithdrawKey = useRef<string | null>(null);
-  const resumeSeq = useRef(0);
+  const generation = useRef(0);
+  const inFlight = useRef<AbortController | null>(null);
   const client = action === "open";
   const sharing = progressKind(visibility, completed, lastProgress);
+
+  function beginGeneration() {
+    generation.current += 1;
+    inFlight.current?.abort();
+    const controller = new AbortController();
+    inFlight.current = controller;
+    return { seq: generation.current, signal: controller.signal };
+  }
 
   const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
 
@@ -261,7 +271,11 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         setLoadState("ready");
       })
       .catch(() => { setLoadState("error"); });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      generation.current += 1;
+      inFlight.current?.abort();
+    };
   }, [action]);
 
   function applyStep(next: AssignedStep | null) {
@@ -272,6 +286,15 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   function clearMedia() {
     setMediaHref(null);
     setMediaTitle(null);
+  }
+
+  function clearProtectedProjection(last = "unavailable") {
+    setVisibility(null);
+    setCompleted(null);
+    setLastProgress(last);
+    setThread({ kind: "unavailable", messages: [] });
+    setCoachProgress("unavailable");
+    clearMedia();
   }
 
   function applyClientProgress(data: Result["data"] | undefined, operation: string, ok: boolean, status: number) {
@@ -320,21 +343,20 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
     }
   }
 
-  async function silentClientResume() {
-    const seq = ++resumeSeq.current;
+  async function silentClientResume(seq: number, signal: AbortSignal) {
     try {
       const [ownResponse, listResponse] = await Promise.all([
-        fetch(endpoint + "/client/progress", { method: "POST", body: "own" }),
-        fetch(endpoint + "/client", { method: "POST", body: "list" }),
+        fetch(endpoint + "/client/progress", { method: "POST", body: "own", signal }),
+        fetch(endpoint + "/client", { method: "POST", body: "list", signal }),
       ]);
-      if (seq !== resumeSeq.current) return;
+      if (seq !== generation.current) return;
       const ownPayload = await ownResponse.json();
       const listPayload = await listResponse.json();
-      if (seq !== resumeSeq.current) return;
+      if (seq !== generation.current) return;
       applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
       applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
     } catch {
-      if (seq !== resumeSeq.current) return;
+      if (seq !== generation.current) return;
       setLastProgress("unavailable");
       setVisibility(null);
       setCompleted(null);
@@ -344,6 +366,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
 
   async function run(operation: "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own" | "released"
     | "attach-media" | "view-media" | "withdraw-media") {
+    const { seq, signal } = beginGeneration();
     setPending(true);
     setResult(null);
     setNotice(null);
@@ -369,8 +392,10 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         const key = progressKeys.current[operation] ??= crypto.randomUUID();
         body = JSON.stringify({ operation, key });
       }
-      const response = await fetch(route, { method: "POST", body });
+      const response = await fetch(route, { method: "POST", body, signal });
+      if (seq !== generation.current) return;
       const payload = await response.json();
+      if (seq !== generation.current) return;
       if (response.ok) setResult({ ...payload, status: response.status });
       else setResult({ status: response.status, error: payload.error });
       if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
@@ -389,16 +414,14 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
             source_ref: payload.data.source_ref,
             profile: payload.data.profile,
           });
-          setLastProgress("unknown");
-          void silentClientResume();
-        } else {
-          applyStep(null);
-          clearMedia();
-          setNotice("This step is not available.");
           setVisibility(null);
           setCompleted(null);
-          setLastProgress("unavailable");
-          setThread({ kind: "unavailable", messages: [] });
+          setLastProgress("unknown");
+          void silentClientResume(seq, signal);
+        } else {
+          applyStep(null);
+          setNotice("This step is not available.");
+          clearProtectedProjection("unavailable");
         }
       }
       if (operation === "view-media" || operation === "withdraw-media") {
@@ -420,10 +443,15 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         }
       }
     } catch {
+      if (seq !== generation.current) return;
       setResult({ status: 503, error: { code: "FIXTURE_UNAVAILABLE" } });
       if (operation === "open" || operation === "view-media") {
-        if (operation === "open") applyStep(null);
-        clearMedia();
+        if (operation === "open") {
+          applyStep(null);
+          clearProtectedProjection("unavailable");
+        } else {
+          clearMedia();
+        }
         setNotice("This step is not available.");
       }
       if (["complete", "share", "revoke", "own"].includes(operation) && client) {
@@ -432,7 +460,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       if (operation === "released") applyCoachProgress(false, 503, undefined);
       if (operation === "send" || operation === "list") applyThread(undefined, false, 503, operation);
     } finally {
-      setPending(false);
+      if (seq === generation.current) setPending(false);
     }
   }
 
@@ -451,96 +479,102 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
     <section aria-label="Synthetic local journey fixture">
       <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
       <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
-      {client && step ? (
-        <article data-assigned-step="active" aria-label="Assigned client step"
-          data-step-id={step.step_id} data-step-version={step.journey_version_id}>
-          <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
-          <h3 data-step-title={step.title}>{step.title}</h3>
-          <p data-source-pin="PA-05">
-            Source PA-05 · {step.source_ref.variant} · {step.source_ref.protocol_version_id}
-          </p>
-        </article>
-      ) : client ? (
-        <p data-assigned-step="empty">No assigned step is open. Open the step your coach assigned in this local fixture.</p>
-      ) : (
-        <p>Published journey version: {fixture.journey_version_id}</p>
-      )}
-      {client && mediaHref ? (
-        <p>
-          <a
-            data-external-media="true"
-            href={mediaHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open coach media{mediaTitle ? `: ${mediaTitle}` : ""}
-          </a>
-        </p>
-      ) : null}
-      {notice ? <p data-step-notice="true">{notice}</p> : null}
-      <button type="button" onClick={() => run(action)} disabled={pending}>
-        {action === "assign" ? "Assign published test Journey" : "Open assigned step"}
-      </button>
-      <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
-        {action === "assign" ? "Go to test client" : "Go to test coach"}
-      </a></p>
-      <section data-step-thread={thread.kind} aria-label="Assigned-step messages">
-        <h3>Step messages</h3>
-        {thread.kind === "idle" ? (
-          <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
-        ) : thread.kind === "empty" ? (
-          <p data-thread-empty="true">No step messages yet.</p>
-        ) : thread.kind === "denied" ? (
-          <p data-thread-denied="true">Step messages are not available for this session.</p>
-        ) : thread.kind === "unavailable" ? (
-          <p data-thread-unavailable="true">Step messages could not be loaded.</p>
+      <article className="client360-card" data-client360-card="context">
+        {client && step ? (
+          <article data-assigned-step="active" aria-label="Assigned client step"
+            data-step-id={step.step_id} data-step-version={step.journey_version_id}>
+            <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
+            <h3 data-step-title={step.title}>{step.title}</h3>
+            <p data-source-pin="PA-05">
+              Source PA-05 · {step.source_ref.variant} · {step.source_ref.protocol_version_id}
+            </p>
+          </article>
+        ) : client ? (
+          <p data-assigned-step="empty">No assigned step is open. Open the step your coach assigned in this local fixture.</p>
         ) : (
-          <ol data-thread-count={String(thread.messages.length)}>
-            {thread.messages.map(item => (
-              <li key={item.message_id} data-sender-role={item.sender_role}>
-                <strong>{senderLabel(item.sender_role, client)}</strong>
-                <span>{item.body}</span>
-              </li>
-            ))}
-          </ol>
+          <p data-client360-version={fixture.journey_version_id}>Published journey version: {fixture.journey_version_id}</p>
         )}
-      </section>
-      <p><label>Step message <input value={message} maxLength={500} onChange={event => {
-        retry.current = null;
-        setMessage(event.target.value);
-      }} /></label></p>
-      <button type="button" onClick={() => run("send")} disabled={pending || !message.trim()}>
-        Send step message
-      </button>
-      <button type="button" onClick={() => run("list")} disabled={pending}>View step messages</button>
-      {action === "assign" ? (
-        <p><label>Step media URL <input data-media-url value={mediaUrl} maxLength={2048} onChange={event => {
-          mediaRetry.current = null;
-          setMediaUrl(event.target.value);
-        }} /></label></p>
-      ) : null}
-      {action === "assign" ? (
-        <button type="button" onClick={() => run("attach-media")} disabled={pending || !mediaUrl.trim()}>
-          Attach step media link
+        {client && mediaHref ? (
+          <p>
+            <a
+              data-external-media="true"
+              href={mediaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open coach media{mediaTitle ? `: ${mediaTitle}` : ""}
+            </a>
+          </p>
+        ) : null}
+        {notice ? <p data-step-notice="true">{notice}</p> : null}
+        <button type="button" className="primary-action" onClick={() => run(action)} disabled={pending}>
+          {action === "assign" ? "Assign published test Journey" : "Open assigned step"}
         </button>
-      ) : null}
-      <button type="button" onClick={() => run("view-media")} disabled={pending}>View step media link</button>
-      {action === "assign" ? (
-        <button type="button" onClick={() => run("withdraw-media")} disabled={pending}>Withdraw step media link</button>
-      ) : null}
+        <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
+          {action === "assign" ? "Go to test client" : "Go to test coach"}
+        </a></p>
+      </article>
+      <article className="client360-card" data-client360-card="messages">
+        <section data-step-thread={thread.kind} aria-label="Assigned-step messages">
+          <h3>Step messages</h3>
+          {thread.kind === "idle" ? (
+            <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
+          ) : thread.kind === "empty" ? (
+            <p data-thread-empty="true">No step messages yet.</p>
+          ) : thread.kind === "denied" ? (
+            <p data-thread-denied="true">Step messages are not available for this session.</p>
+          ) : thread.kind === "unavailable" ? (
+            <p data-thread-unavailable="true">Step messages could not be loaded.</p>
+          ) : (
+            <ol data-thread-count={String(thread.messages.length)}>
+              {thread.messages.map(item => (
+                <li key={item.message_id} data-sender-role={item.sender_role}>
+                  <strong>{senderLabel(item.sender_role, client)}</strong>
+                  <span>{item.body}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+        <p><label>Step message <input value={message} maxLength={500} onChange={event => {
+          retry.current = null;
+          setMessage(event.target.value);
+        }} /></label></p>
+        <button type="button" onClick={() => run("send")} disabled={pending || !message.trim()}>
+          Send step message
+        </button>
+        <button type="button" className="primary-action" onClick={() => run("list")} disabled={pending}>View step messages</button>
+      </article>
+      <article className="client360-card" data-client360-card="material">
+        {action === "assign" ? (
+          <p><label>Step media URL <input data-media-url value={mediaUrl} maxLength={2048} onChange={event => {
+            mediaRetry.current = null;
+            setMediaUrl(event.target.value);
+          }} /></label></p>
+        ) : null}
+        {action === "assign" ? (
+          <button type="button" onClick={() => run("attach-media")} disabled={pending || !mediaUrl.trim()}>
+            Attach step media link
+          </button>
+        ) : null}
+        <button type="button" className="primary-action" onClick={() => run("view-media")} disabled={pending}>View step media link</button>
+        {action === "assign" ? (
+          <button type="button" onClick={() => run("withdraw-media")} disabled={pending}>Withdraw step media link</button>
+        ) : null}
+      </article>
       {action === "open" ? (
-        <fieldset data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing}>
+        <fieldset className="client360-card" data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing}>
           <legend>Step completion and sharing</legend>
           <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
-          <button type="button" onClick={() => run("own")} disabled={pending}>View my step progress</button>
+          <button type="button" className="primary-action" onClick={() => run("own")} disabled={pending}>View my step progress</button>
           <button type="button" onClick={() => run("share")} disabled={pending}>Share completed status with assigned coach</button>
           <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
         </fieldset>
       ) : (
-        <div data-coach-progress={coachProgress}>
+        <div className="client360-card" data-client360-card="progress" data-coach-progress={coachProgress}>
           <p>{coachProgressCopy(coachProgress)}</p>
-          <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+          <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
         </div>
       )}
       <details className="fixture-diagnostics">

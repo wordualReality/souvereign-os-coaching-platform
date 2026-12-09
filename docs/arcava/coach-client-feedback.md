@@ -71,3 +71,5 @@ Java `JourneyUiFixture` plus `next start apps/web` on 127.0.0.1.
 - Existing UI01 smoke: `node apps/web/scripts/arcava-ui01-smoke.mjs`
 - Existing C19 smoke: `node apps/web/scripts/arcava-c19-smoke.mjs`
 - Renderer: `apps/web/scripts/renderer-smoke.sh`
+
+Follow-on residual closed in `ARCAVA-P25-CLIENT360-ATTENTION-LOCAL-20261209-01`: generation/abort across silent resume and manual reads; failed/denied open clears progress and thread; a held previous `own` cannot restore released copy after withdraw.

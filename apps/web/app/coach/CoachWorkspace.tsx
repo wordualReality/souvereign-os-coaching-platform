@@ -6,6 +6,15 @@ import { Ui01Fixture } from "../ui01-fixture";
 
 type Pane = "drafts" | "client";
 
+function Glyph({ d, label }: { d: string; label: string }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="client360-glyph">
+      <title>{label}</title>
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function attentionCopy(state: DraftListState) {
   switch (state.kind) {
     case "loading":
@@ -157,7 +166,40 @@ export function CoachWorkspace() {
           aria-hidden={pane === "client" ? undefined : true}
           inert={pane === "client" ? undefined : true}
           ref={clientRef}>
-          <Ui01Fixture action="assign" />
+          <div className="client360" data-client360="true">
+            <header className="client360-head">
+              <p className="client360-kicker">Client360</p>
+              <h2>Assigned client context</h2>
+              <p className="lede">
+                Readable assigned PA-05 context, current authorized shared
+                completion, and ordered step messages. This is not a tenant-wide
+                client roster.
+              </p>
+              <p data-client360-source="PA-05">
+                Source PA-05 · KDB_PROTOCOL_VERSION · local fixture only
+              </p>
+              <article className="client360-card" data-client360-attention={attention.kind}>
+                <h3>
+                  <Glyph label="Attention" d="M8 2.5 14 13.5H2z M8 7v3 M8 11.5v.5" />
+                  Attention
+                </h3>
+                <p>{attention.text}</p>
+                <p data-client360-attention-scope="owned-draft-list">
+                  From the current owned-draft list on this page. Not a tenant-wide
+                  or clinical signal.
+                </p>
+              </article>
+              <p data-client360-calendar="unavailable">
+                <Glyph label="Calendar" d="M3 5h10v8H3z M5 3v2 M11 3v2 M3 7h10" />
+                Calendar is not available in this local fixture.
+              </p>
+              <p data-client360-roster="unavailable">
+                <Glyph label="Roster" d="M8 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z M3.5 13c.4-2.2 2.1-3.5 4.5-3.5s4.1 1.3 4.5 3.5" />
+                A tenant-wide client roster is not available here.
+              </p>
+            </header>
+            <Ui01Fixture action="assign" />
+          </div>
         </section>
       </div>
     </div>

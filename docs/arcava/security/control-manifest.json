@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.12",
+  "manifest_version": "1.13",
   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
   "status": "PROPOSED_NOT_ADMITTED",
   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
@@ -175,6 +175,17 @@
     "reuse": ["Ui01Fixture", "existing /api/arcava-ui01 messages and progress"],
     "persistence": "journal current reads only; assignment cookie is binding; sessionStorage is not progress authority",
     "progress": "unknown until current own; denied/unavailable clears prior release copy",
+    "http_new": "NONE",
+    "T020": "CLOSED_SCOPED_LOCAL not reopened",
+    "E08": "HOLD"
+  },
+  "client360_attention": {
+    "packet": "ARCAVA-P25-CLIENT360-ATTENTION-LOCAL-20261209-01",
+    "surfaces": ["/coach/journeys assigned step", "/client/member-home"],
+    "reuse": ["CoachWorkspace", "C19GoalDraftFixture", "Ui01Fixture", "JourneyKernel", "JourneyJournal"],
+    "attention": "current owned-draft list plus explicit scoped availability; not tenant-wide",
+    "visual": "v0.2 Paper/Ink/Teal/Mint; calendar and roster unavailable",
+    "currentness": "generation/abort invalidates held own/list/open; failed open clears protected projection",
     "http_new": "NONE",
     "T020": "CLOSED_SCOPED_LOCAL not reopened",
     "E08": "HOLD"

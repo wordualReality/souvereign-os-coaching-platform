@@ -20,7 +20,7 @@ fixture. Returning to Drafts does not leave the route.
 | Journey Studio C19 | One owned-draft working surface | `C19GoalDraftFixture` list/filter/edit/save/review/preview/reuse on the Drafts pane |
 | Attention ARC-C10 | Distinct loading / empty / review / error | Header `data-workspace-attention` from C19 `DraftListState` (`loading`, `empty`, `review`, `accepted`, `error`, `denied`, `unknown`) |
 | Navigation | Actual focus, not only highlight | Tabs move focus into the target pane, idle pane is `inert`/`aria-hidden`; mobile hides the idle pane |
-| Client360 ARC-C10/C11 | Compact authorized PA05 context | `Ui01Fixture action="assign"` on Assigned step; `/client/member-home` for the test client |
+| Client360 ARC-C10/C11 | Compact authorized PA05 context | `data-client360` around `Ui01Fixture action="assign"`; attention from the current owned-draft list; calendar/roster unavailable. See `docs/arcava/client360-attention.md` |
 | Communication ARC-C08 | Step messages from the workspace | Existing UI01 send/list after switching to Assigned step |
 | Progress sharing | Released/withdrawn visibility | Existing UI01 released view; revoke clears the payload (`pre` absent on 4xx) |
 

@@ -41,10 +41,37 @@
   outline-offset: 2px;
 }
 
-#member-step {
+.member-home .client360-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+#member-step,
+.member-task {
   background: var(--surface-raised);
-  padding: var(--space-lg);
-  box-shadow: inset 3px 0 0 var(--action);
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, 14px);
+}
+
+.member-home .client360-card,
+.member-home [data-client360-card] {
+  background: var(--mint, #e7f6f2);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, 14px);
+  padding: 0.85rem 1rem;
+  margin: 0 0 var(--space);
+}
+
+.member-home .primary-action {
+  appearance: none;
+  background: var(--action);
+  color: var(--action-ink);
+  border: 1px solid var(--action);
+  padding: 0.5rem 0.85rem;
 }
 
 .member-home h2,
@@ -71,32 +98,38 @@
 [data-member-progress] {
   margin: 0 0 var(--space);
   padding: 0.55rem 0.8rem;
-  background: var(--surface);
-  border-left: 4px solid var(--line);
+  background: var(--mint, #e7f6f2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 
 [data-member-progress="private"] {
-  border-left-color: var(--ink-soft);
+  border-color: var(--ink-soft);
 }
 
 [data-member-progress="released"] {
-  border-left-color: var(--action);
+  border-color: var(--action);
 }
 
 [data-member-progress="withdrawn"],
 [data-member-progress="denied"],
 [data-member-progress="unavailable"] {
-  border-left-color: var(--warn);
+  border-color: var(--warn);
 }
 
 [data-member-progress="unknown"] {
-  border-left-color: var(--focus);
+  border-color: var(--accent, #a5c9ca);
 }
 
 .member-home fieldset {
   border: 1px solid var(--line);
   padding: var(--space);
-  margin: var(--space) 0;
+  margin: 0 0 var(--space);
+  border-radius: var(--card-radius, 14px);
+}
+
+.member-home button {
+  border-radius: 10px;
 }
 
 .fixture-diagnostics {
@@ -112,6 +145,18 @@
 .fixture-diagnostics pre {
   overflow: auto;
   max-height: 12rem;
+}
+
+@media (max-width: 390px) {
+  .member-home {
+    padding: 0.75rem;
+  }
+
+  .member-home .primary-action {
+    display: block;
+    width: 100%;
+    margin: 0.35rem 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

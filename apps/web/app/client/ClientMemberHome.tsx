@@ -7,6 +7,7 @@ export function ClientMemberHome() {
     <div className="member-home" data-member-home="true">
       <a className="skip" href="#member-step">Skip to assigned step</a>
       <header>
+        <p className="client360-kicker">One active task</p>
         <h1>Member Home</h1>
         <p className="lede">
           Open the step your coach assigned, read the current thread, complete
@@ -17,7 +18,7 @@ export function ClientMemberHome() {
           <a href="/coach/journeys">Test coach workspace</a>
         </nav>
       </header>
-      <section id="member-step" tabIndex={-1} aria-label="Assigned step">
+      <section id="member-step" className="member-task" tabIndex={-1} aria-label="Assigned step">
         <Ui01Fixture action="open" />
       </section>
     </div>
