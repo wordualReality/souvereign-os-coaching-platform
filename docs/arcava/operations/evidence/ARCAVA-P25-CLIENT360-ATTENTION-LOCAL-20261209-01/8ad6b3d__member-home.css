@@ -1,0 +1,167 @@
+.member-home {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+.member-home > header {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space);
+  border-bottom: 2px solid var(--ink);
+}
+
+.member-home h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.member-home .lede {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.member-home nav a {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.member-home :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.member-home .client360-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+#member-step,
+.member-task {
+  background: var(--surface-raised);
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, 14px);
+}
+
+.member-home .client360-card,
+.member-home [data-client360-card] {
+  background: var(--mint, #e7f6f2);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius, 14px);
+  padding: 0.85rem 1rem;
+  margin: 0 0 var(--space);
+}
+
+.member-home .primary-action {
+  appearance: none;
+  background: var(--action);
+  color: var(--action-ink);
+  border: 1px solid var(--action);
+  padding: 0.5rem 0.85rem;
+}
+
+.member-home h2,
+.member-home h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  margin-top: 0;
+}
+
+.member-home h3 {
+  font-size: 1.55rem;
+}
+
+.member-home button,
+.member-home select,
+.member-home input {
+  font: inherit;
+}
+
+.member-home button {
+  margin: 0.15rem 0.25rem 0.15rem 0;
+}
+
+[data-member-progress] {
+  margin: 0 0 var(--space);
+  padding: 0.55rem 0.8rem;
+  background: var(--mint, #e7f6f2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+[data-member-progress="private"] {
+  border-color: var(--ink-soft);
+}
+
+[data-member-progress="released"] {
+  border-color: var(--action);
+}
+
+[data-member-progress="withdrawn"],
+[data-member-progress="denied"],
+[data-member-progress="unavailable"] {
+  border-color: var(--warn);
+}
+
+[data-member-progress="unknown"] {
+  border-color: var(--accent, #a5c9ca);
+}
+
+.member-home fieldset {
+  border: 1px solid var(--line);
+  padding: var(--space);
+  margin: 0 0 var(--space);
+  border-radius: var(--card-radius, 14px);
+}
+
+.member-home button {
+  border-radius: 10px;
+}
+
+.fixture-diagnostics {
+  margin-top: var(--space-lg);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.fixture-diagnostics summary {
+  cursor: pointer;
+}
+
+.fixture-diagnostics pre {
+  overflow: auto;
+  max-height: 12rem;
+}
+
+@media (max-width: 390px) {
+  .member-home {
+    padding: 0.75rem;
+  }
+
+  .member-home .primary-action {
+    display: block;
+    width: 100%;
+    margin: 0.35rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-home * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

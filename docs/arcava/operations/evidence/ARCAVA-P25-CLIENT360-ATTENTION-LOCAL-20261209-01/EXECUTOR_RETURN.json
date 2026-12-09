@@ -1,0 +1,140 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CLIENT360-ATTENTION-LOCAL-20261209-01",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 · 7/10 ACTIVE",
+  "T020": "CLOSED_SCOPED_LOCAL not reopened",
+  "WORKSPACE_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "MEMBER_HOME_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "FEEDBACK_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "E08": "HOLD",
+  "SOURCE_SHA": "8ad6b3da8dfb3744e91018b2753357e702abbff1",
+  "SOURCE_PARENT": "866e2ca4bdc74b3690aecd4fba2607cb7c61e27c",
+  "SOURCE_TREE": "9b0b7f55e64610d40f1b67bc012a3d3d11ec379d",
+  "SOURCE_COMMIT_RAW_SHA256": "7dfabcbddd6da1b33af70f16876e9aa977a938ba8eb6931875377e92f8995b92",
+  "SOURCE_COMMIT_RAW_BYTES": 508,
+  "SOURCE_DELTA_SHA256": "9c0c0c0e7dbcc1ef7cb14272f1aa44834a8ab8b648d0b673f9d37f91d30380bd",
+  "SOURCE_DELTA_BYTES": 59373,
+  "INDEPENDENT_HASH_OBJECT": "8ad6b3da8dfb3744e91018b2753357e702abbff1",
+  "NO_PUSH": true,
+  "DRIVE_CHILD": "1h-B4z7hUNoV-_Ucz05U1wnQHAf65C0eS",
+  "DRIVE_URL": "https://drive.google.com/drive/folders/1h-B4z7hUNoV-_Ucz05U1wnQHAf65C0eS",
+  "DRIVE_PARENT": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "PACKET_DOC": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0",
+  "SURFACES": [
+    "/coach/journeys assigned step Client360",
+    "/client/member-home"
+  ],
+  "PERSISTENCE": "journal current reads; assignment cookie binding only; sessionStorage title hint not progress authority; generation/abort invalidates held own/list/open; no localStorage/new API",
+  "TESTS": {
+    "client360_cdp": "PASS",
+    "coach_client_feedback_cdp": "PASS",
+    "client_member_cdp": "PASS",
+    "ui01_smoke": "PASS",
+    "renderer_smoke": "PASS 4x200 Next 16.4.6",
+    "c19_smoke": "NOT_RERUN no blanket C19",
+    "maven": "NOT_RERUN T020 closed"
+  },
+  "ACCEPTANCE": {
+    "C360-D1": "PASS Client360 chrome on assigned pane; calendar/roster unavailable; attention from current owned-draft list",
+    "C360-D2": "PASS v0.2 Paper/Ink/Teal/Mint tokens; compact cards; 360/390 and desktop shots",
+    "C360-D3": "PASS held own after revoke does not restore released; denied open clears step/progress/thread",
+    "C360-D4": "PASS same-page coach reread after revoke 404 no payload; contrast 13.23",
+    "C360-D5": "PASS docs/arcava/client360-attention.md visual comparison and currentness"
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "decision": "ADOPT"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.claude/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "decision": "ADAPT seam=existing UI01/member/feedback CDP plus client360"
+    },
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "decision": "ADOPT CL-ENGINEERING-REUSE-TOOLKIT"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "path": "/Users/aydin/.agents/skills/vercel-react-best-practices/SKILL.md",
+      "sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
+      "license": "MIT",
+      "decision": "ADAPT keep Ui01Fixture and C19 mounted"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "path": "/Users/aydin/.agents/skills/vercel-composition-patterns/SKILL.md",
+      "sha256": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
+      "license": "MIT",
+      "decision": "ADAPT Client360 chrome around existing fixture"
+    },
+    {
+      "name": "frontend-design",
+      "path": "/Users/aydin/.claude/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "license": "LICENSE.txt",
+      "decision": "ADAPT v0.2 Paper/Ink/Teal/Mint compact cards"
+    },
+    {
+      "name": "loading-states",
+      "path": "/Users/aydin/.claude/skills/loading-states/SKILL.md",
+      "sha256": "96d49bdb804a010f27390699fe16a5f3546fbc7103219fca068425500581b09d",
+      "decision": "ADAPT unknown vs incomplete vs denied"
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "decision": "ADOPT evidence upload"
+    }
+  ],
+  "SKILLS_NOT_PRESENT": [
+    "web-design-guidelines"
+  ],
+  "Q1_Q4": "OPEN unchanged",
+  "GIT_BLOBS": {
+    "apps/web/app/ui01-fixture.tsx": "7baa3c1f5f918d2d248b69059da8c8488154a862",
+    "apps/web/app/coach/CoachWorkspace.tsx": "e656c0c9752db4858561b3fc4f2fe450fec39d90",
+    "apps/web/app/coach/workspace.css": "486bf3150bb807002253e08e60937c3308c08b74",
+    "apps/web/app/client/ClientMemberHome.tsx": "d78a7d9d243e81ed71abf50ca6dec9a33c698bb1",
+    "apps/web/app/client/member-home.css": "f7393b089064884b441206d46baf0df0ddb71600",
+    "apps/web/scripts/arcava-client360.mjs": "dea248e58929a2c9bd02c847146c40370642973f",
+    "docs/arcava/client360-attention.md": "d14a5f19782612826408284e27c85ecb97f89839",
+    "docs/arcava/coach-client-feedback.md": "2ea19b4a3df8ac5c0e7040de2c13593a8fa1b730",
+    "docs/arcava/coach-workspace.md": "45d9024d9dea443a3a46c45c2b3fe7e27a0d162f",
+    "docs/arcava/security/control-manifest.json": "fc85e13aa8a879a5f6c2f5df04adc7531e592452",
+    "apps/web/README.md": "edfbfc2655846b3164d6e83312009150fa4b24e9"
+  },
+  "DRIVE_IDS": {
+    "ui01-fixture.tsx": "1hl3JYhtC8-b6k1acE_VUTTdx9uxQXOpG",
+    "CoachWorkspace.tsx": "1Zz9jqyT_cUmVvA96XBdCr9rp_ZPkO2fW",
+    "workspace.css": "1rBojYc2ctJ13p_PhpTVUzo2nsV-fAVfg",
+    "ClientMemberHome.tsx": "1tHgTxv54LIaxEZ-t6XWFxSUl69GqG6QN",
+    "member-home.css": "15DKWf81O2Zh_4Xoq7DbFpHmrHNxYb09a",
+    "arcava-client360.mjs": "1-I-P3p3Ld40WdYQLdd6TsuiS_kDGlQMP",
+    "client360-attention.md": "1MjrAY4WHV1_7Y6gzZwHCjWuaBIl3RJ60",
+    "control-manifest.json": "1pu_ydu65ShQ_22EdASUL-tkG0wB_jLRp",
+    "coach-client-feedback.md": "1walF2zHu4hf55hQqGfKhF5BAxiXmMywE",
+    "coach-workspace.md": "18h8sPnpaiSla3BbudnaYs0Qlz7eqeq-y",
+    "README.md": "1k_mQU9LEgizeG_z2o6_g3wG3crleehw9",
+    "source-commit-raw.txt": "13Xb3lDSUPwZoyRdn9CuRDPed_E0kHKii",
+    "source-delta.diff": "18LfRMC7M1uvK9syj-NL8coYmZbYK3ufm",
+    "client360-cdp.log": "1fYuTdzNQfo8sRGJ_Nekj-6Mc9ON5mRIB",
+    "coach-client-feedback-cdp.log": "1NgpLWc2UIFxBbHy7Gbm8uL5SFgFlWg6k",
+    "client-member-cdp.log": "1ZRWWBe9g8-F86I-1JTii2yD7p98aFdFt",
+    "ui01-smoke.log": "1KBThpFuAfNGRlVSjNMoxomzT-ENqS97w",
+    "renderer-smoke.log": "1Tj8JgrCOMcO7SaJAVrcNlcH8jKq5MWVd",
+    "desktop-client360.png": "1eZAkgsaUx5HoyWF3x70NUUVjr2uKh00Y",
+    "desktop-member-released.png": "1h5XTyk1QExlcCJ2DbuWNemE6M0ya8ha2",
+    "mobile-360-client360.png": "1Y56Atj8HEsivlZOIFN0Ncg_fxgxL4xTg",
+    "mobile-360-member.png": "1b3ROAairAOsvvW3dpqf0Koe4ERClYyp2",
+    "mobile-390-client360.png": "1b438fARyGMGGZPgngLseELNTYlnv0ZXD"
+  },
+  "ERGEBNIS": "C360-D1: Assigned-step Client360 on /coach/journeys with PA-05 context, source/version, attention from current owned-draft list, calendar/roster unavailable. C360-D2: v0.2 Paper/Ink/Teal/Mint compact cards; 360/390/desktop. C360-D3: generation/abort; held own after revoke stays withdrawn; denied open clears step/progress/thread. C360-D4: coach reread after revoke 404 no pre; contrast 13.23. C360-D5: docs/arcava/client360-attention.md. Feedback/member/UI01/renderer PASS. T020/C19 not rerun. E08 HOLD. Q1-Q4 OPEN. No HTTP/SQL/push."
+}

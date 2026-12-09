@@ -1,0 +1,15 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:65093
+- Network:       http://127.0.0.1:65093
+✓ Ready in 91ms
+✓ Running next.config.mjs took 9ms
+member home loading then empty
+attention refreshed immediately after review
+stale overlapping list did not drop accepted attention
+denied list cleared rows
+coach assigned
+client complete private then share
+coach read released progress
+coach reread after revoke has no payload
+mobile member home
+{"result":"PASS","m_d1_route":"/client/member-home","m_d2_coach_client_loop":true,"m_d3_loading_empty_private_share_withdraw":true,"m_d3_attention_after_review":true,"m_d3_denied_clears":true,"m_d4_desktop_mobile":true,"contrast":13.233210869953355,"shots":"/var/folders/0y/bwng2f6x44545k4dpncfmg840000gn/T/arcava-member-9PJFz7/shots","transcript":["member home loading then empty","attention refreshed immediately after review","stale overlapping list did not drop accepted attention","denied list cleared rows","coach assigned","client complete private then share","coach read released progress","coach reread after revoke has no payload","mobile member home"],"test_only":true}

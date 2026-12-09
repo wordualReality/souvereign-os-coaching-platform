@@ -1,0 +1,10 @@
+tree 9b0b7f55e64610d40f1b67bc012a3d3d11ec379d
+parent 866e2ca4bdc74b3690aecd4fba2607cb7c61e27c
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796855708 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796855708 +0100
+
+feat(arcava): add local Client360 attention vertical slice
+
+Connect existing C19 attention and UI01 assigned-step logic to a v0.2 Client360 surface with generation-guarded current reads.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

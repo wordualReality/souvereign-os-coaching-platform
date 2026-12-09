@@ -1,0 +1,32 @@
+client360 chrome ready empty attention
+coach assigned and sent
+client opened assigned step
+stale held own did not restore released after revoke
+denied open cleared protected projection
+coach read released and messages
+same-page coach reread after revoke has no payload
+mobile 360/390 and contrast
+{"result":"PASS","c360_chrome":true,"calendar_roster":"unavailable","stale_own_after_revoke":true,"denied_open_clears":true,"coach_revoke_reread":true,"contrast_coach":13.233210869953355,"contrast_member":13.233210869953355,"shots":"/tmp/arcava-client360-shots","transcript":["client360 chrome ready empty attention","coach assigned and sent","client opened assigned step","stale held own did not restore released after revoke","denied open cleared protected projection","coach read released and messages","same-page coach reread after revoke has no payload","mobile 360/390 and contrast"],"test_only":true}
+{
+  "result": "PASS",
+  "c360_chrome": true,
+  "calendar_roster": "unavailable",
+  "stale_own_after_revoke": true,
+  "denied_open_clears": true,
+  "coach_revoke_reread": true,
+  "contrast_coach": 13.233210869953355,
+  "contrast_member": 13.233210869953355,
+  "shots": "/tmp/arcava-client360-shots",
+  "transcript": [
+    "client360 chrome ready empty attention",
+    "coach assigned and sent",
+    "client opened assigned step",
+    "stale held own did not restore released after revoke",
+    "denied open cleared protected projection",
+    "coach read released and messages",
+    "same-page coach reread after revoke has no payload",
+    "mobile 360/390 and contrast",
+    "{\"result\":\"PASS\",\"c360_chrome\":true,\"calendar_roster\":\"unavailable\",\"stale_own_after_revoke\":true,\"denied_open_clears\":true,\"coach_revoke_reread\":true,\"contrast_coach\":13.233210869953355,\"contrast_member\":13.233210869953355,\"shots\":\"/tmp/arcava-client360-shots\",\"transcript\":[\"client360 chrome ready empty attention\",\"coach assigned and sent\",\"client opened assigned step\",\"stale held own did not restore released after revoke\",\"denied open cleared protected projection\",\"coach read released and messages\",\"same-page coach reread after revoke has no payload\",\"mobile 360/390 and contrast\"],\"test_only\":true}"
+  ],
+  "test_only": true
+}

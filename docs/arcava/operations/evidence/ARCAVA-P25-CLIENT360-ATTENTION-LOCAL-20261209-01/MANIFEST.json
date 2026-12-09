@@ -1,0 +1,31 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CLIENT360-ATTENTION-LOCAL-20261209-01",
+  "SOURCE_SHA": "8ad6b3da8dfb3744e91018b2753357e702abbff1",
+  "SOURCE_PARENT": "866e2ca4bdc74b3690aecd4fba2607cb7c61e27c",
+  "DRIVE_CHILD": "1h-B4z7hUNoV-_Ucz05U1wnQHAf65C0eS",
+  "objects": [
+    {"name": "ui01-fixture.tsx", "drive_id": "1hl3JYhtC8-b6k1acE_VUTTdx9uxQXOpG", "sha256": "7609517ca214bd870fb24e34a894e70b5cfa6e4641133458a02317669635e983", "bytes": 24981},
+    {"name": "CoachWorkspace.tsx", "drive_id": "1Zz9jqyT_cUmVvA96XBdCr9rp_ZPkO2fW", "sha256": "22aa68ee1c4aeb394af314a38accac046b9e2e5e39237b5c90030fbb991f71fb", "bytes": 8446},
+    {"name": "workspace.css", "drive_id": "1rBojYc2ctJ13p_PhpTVUzo2nsV-fAVfg", "sha256": "524e2b806cebe230eb59f852200295aefd0ab056f95d01c9b76000cba211520f", "bytes": 6841},
+    {"name": "ClientMemberHome.tsx", "drive_id": "1tHgTxv54LIaxEZ-t6XWFxSUl69GqG6QN", "sha256": "0fbf145d18c0e2a2e52c6aaf7d626eba720206fbf56a6549c3238a41ce3d0c60", "bytes": 884},
+    {"name": "member-home.css", "drive_id": "15DKWf81O2Zh_4Xoq7DbFpHmrHNxYb09a", "sha256": "a66674cc8aa7eb261a8e46ec9ed6a98fd0c06a95de664d327d10007d27f9deae", "bytes": 3084},
+    {"name": "arcava-client360.mjs", "drive_id": "1-I-P3p3Ld40WdYQLdd6TsuiS_kDGlQMP", "sha256": "19b4da35029f588e34952b84f249af7e5a1c4e8168ccb9771fb3f6d443ce32bd", "bytes": 20421},
+    {"name": "client360-attention.md", "drive_id": "1MjrAY4WHV1_7Y6gzZwHCjWuaBIl3RJ60", "sha256": "f0fd5293de84a3cf33c450fedd5c1bbce38ae4bbb3202d1a435fbad198e3e28e", "bytes": 4942},
+    {"name": "control-manifest.json", "drive_id": "1pu_ydu65ShQ_22EdASUL-tkG0wB_jLRp", "sha256": "206c75d9689e707fd156234b49e2da616f8ec25ab7abdbd76e2f3ab6d41210b1", "bytes": 17943},
+    {"name": "coach-client-feedback.md", "drive_id": "1walF2zHu4hf55hQqGfKhF5BAxiXmMywE", "sha256": "cbbe9efefe8f038852636b5244e79a203c146c9f26f4f596b785426cb3033248", "bytes": 4684},
+    {"name": "coach-workspace.md", "drive_id": "18h8sPnpaiSla3BbudnaYs0Qlz7eqeq-y", "sha256": "b9a76b756286d4e90d819eb5568c3655b2915e0704f43921c54ff9febe08b5a8", "bytes": 5498},
+    {"name": "README.md", "drive_id": "1k_mQU9LEgizeG_z2o6_g3wG3crleehw9", "sha256": "cb7a20fae9f73b3be75d0cf50365a05d296c4fd27bba267de12d85b2cd20a37d", "bytes": 1536},
+    {"name": "source-commit-raw.txt", "drive_id": "13Xb3lDSUPwZoyRdn9CuRDPed_E0kHKii", "sha256": "7dfabcbddd6da1b33af70f16876e9aa977a938ba8eb6931875377e92f8995b92", "bytes": 508},
+    {"name": "source-delta.diff", "drive_id": "18LfRMC7M1uvK9syj-NL8coYmZbYK3ufm", "sha256": "9c0c0c0e7dbcc1ef7cb14272f1aa44834a8ab8b648d0b673f9d37f91d30380bd", "bytes": 59373},
+    {"name": "client360-cdp.log", "drive_id": "1fYuTdzNQfo8sRGJ_Nekj-6Mc9ON5mRIB", "sha256": "22fcbde6ccb4f200ab882fc0a2b44931c33280f3ea400bdecc1dc692defc5846", "bytes": 2260},
+    {"name": "coach-client-feedback-cdp.log", "drive_id": "1NgpLWc2UIFxBbHy7Gbm8uL5SFgFlWg6k", "sha256": "a3ef5034db44ddd7a0a303ea934ac9accf940a62d06c728463ab8329e55d6a74", "bytes": 1326},
+    {"name": "client-member-cdp.log", "drive_id": "1ZRWWBe9g8-F86I-1JTii2yD7p98aFdFt", "sha256": "bb1a7bc103912d684e7d8fe92420812245dca4f87f64ecbaf0785df05377a4cb", "bytes": 1130},
+    {"name": "ui01-smoke.log", "drive_id": "1KBThpFuAfNGRlVSjNMoxomzT-ENqS97w", "sha256": "8ec6c7191ebca85037dca9d0c2621b5dcc9872b7559eb053d376dabdb285a1c8", "bytes": 4564},
+    {"name": "renderer-smoke.log", "drive_id": "1Tj8JgrCOMcO7SaJAVrcNlcH8jKq5MWVd", "sha256": "f6f9e78b60be7e38321157be582689b7d598fe31c242752ee7a17693a07526ad", "bytes": 1342},
+    {"name": "desktop-client360.png", "drive_id": "1eZAkgsaUx5HoyWF3x70NUUVjr2uKh00Y", "sha256": "77f210cfe17a7cd2a58435549c5859feba039b51b654d02880ddb3c67e4280a8", "bytes": 160549},
+    {"name": "desktop-member-released.png", "drive_id": "1h5XTyk1QExlcCJ2DbuWNemE6M0ya8ha2", "sha256": "7b46c9b00060473a26dc44dc9ab89c5003711e60ec5c682d265ca19f97ac5220", "bytes": 65374},
+    {"name": "mobile-360-client360.png", "drive_id": "1Y56Atj8HEsivlZOIFN0Ncg_fxgxL4xTg", "sha256": "3930927d426b649e06f34b7595a6b80240cadce9f5c93a5c365d7fdab4cd9c9e", "bytes": 138271},
+    {"name": "mobile-360-member.png", "drive_id": "1b3ROAairAOsvvW3dpqf0Koe4ERClYyp2", "sha256": "ce2d04b6b4a0b97b2ae7c53a37cc5361a0e02c20fdacb98e720b81be196563ba", "bytes": 109872},
+    {"name": "mobile-390-client360.png", "drive_id": "1b438fARyGMGGZPgngLseELNTYlnv0ZXD", "sha256": "379a24a31e8985013c7a9046501e7e525695a741e1ef4d7171eb67265057303a", "bytes": 155761}
+  ]
+}
