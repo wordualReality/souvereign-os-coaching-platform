@@ -263,7 +263,13 @@ function timeOutcomeText(timing: {
   return parts.length ? " · " + parts.join(" · ") : "";
 }
 
-export function C19GoalDraftFixture() {
+export function C19GoalDraftFixture({
+  onListedDrafts,
+  onDirtyChange,
+}: {
+  onListedDrafts?: (rows: DraftRow[]) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+} = {}) {
   const [goal, setGoal] = useState("Build a calm two-source practice");
   const [title, setTitle] = useState("Calm practice draft");
   const [steps, setSteps] = useState<Step[]>([]);
@@ -361,6 +367,8 @@ export function C19GoalDraftFixture() {
   }
 
   useEffect(() => { void listDrafts(); }, []);
+  useEffect(() => { onListedDrafts?.(rows); }, [rows, onListedDrafts]);
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   useEffect(() => {
     if (dirty) {
       setPreview(null);

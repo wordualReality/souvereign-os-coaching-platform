@@ -96,11 +96,13 @@ public final class TenantLifecycleRepository {
         throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
       return existing;
     }
+    TenantLifecycleModel.requireDisplayName(displayName);
     String expectedDigest = TenantLifecycleModel.commandDigest(command, actor,
         command == Command.CREATE ? null : tenantId, slug, displayName,
         command == Command.CREATE ? 0L : revision - 1L, key);
     if (!expectedDigest.equals(digest)) throw new Fault(ErrorCode.CORRUPT, "journal failed closed");
     if (command == Command.CREATE) {
+      if (state != TenantState.PROVISIONING || revision != 1L) throw corrupt();
       if (bySlug.containsKey(slug)) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate slug");
       if (byId.containsKey(tenantId.value())) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate identity");
     } else {
@@ -135,17 +137,22 @@ public final class TenantLifecycleRepository {
 
   private void commitLine(String line) throws IOException {
     if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new IOException("journal record must be one line");
+    Prepared prepared = prepare(line);
     sink.commit(path, line);
-    apply(line);
+    install(prepared);
   }
 
   private void apply(String line) {
+    install(prepare(line));
+  }
+
+  private Prepared prepare(String line) {
     Map<String, Object> record = JsonMini.object(JsonMini.parse(line));
     CommandKey key = new CommandKey(JsonMini.text(record.get("key")));
     String digest = JsonMini.text(record.get("digest"));
     TenantId tenantId = TenantId.parse(JsonMini.text(record.get("tenant_id")));
     String slug = TenantLifecycleModel.requireSlug(JsonMini.text(record.get("slug")));
-    String displayName = JsonMini.text(record.get("display_name"));
+    String displayName = TenantLifecycleModel.requireDisplayName(JsonMini.text(record.get("display_name")));
     Command command = Command.valueOf(JsonMini.text(record.get("command")));
     TenantState state = TenantState.valueOf(JsonMini.text(record.get("state")));
     long revision = JsonMini.integer(record.get("revision"));
@@ -176,10 +183,16 @@ public final class TenantLifecycleRepository {
     Instant created = previous == null ? at : previous.createdAt();
     Snapshot snapshot = new Snapshot(tenantId, slug, displayName, state, revision, actor, decisionRef,
         policyRef, created, at);
-    byId.put(tenantId.value(), snapshot);
-    bySlug.put(slug, tenantId.value());
-    byKey.put(key.value(), receipt);
+    return new Prepared(key, slug, tenantId, receipt, snapshot);
   }
+
+  private void install(Prepared prepared) {
+    byId.put(prepared.tenantId.value(), prepared.snapshot);
+    bySlug.put(prepared.slug, prepared.tenantId.value());
+    byKey.put(prepared.key.value(), prepared.receipt);
+  }
+
+  private record Prepared(CommandKey key, String slug, TenantId tenantId, Receipt receipt, Snapshot snapshot) {}
 
   private static Fault corrupt() {
     return new Fault(ErrorCode.CORRUPT, "journal failed closed");

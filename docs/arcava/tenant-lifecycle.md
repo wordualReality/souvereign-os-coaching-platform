@@ -49,9 +49,11 @@ a multi-process or SQL race test.
 On open, every complete interior line is checked against the same
 transition, uniqueness, immutable slug/name, consecutive revision and digest
 invariants used at append. A well-formed but illegal row fails closed as
-`CORRUPT` and does not return a partial logical state. A trailing line without
-a terminating newline is discarded as an uncommitted tail and is not treated as
-an interior corrupt record.
+`CORRUPT` and does not return a partial logical state. Direct
+`Repository.commit` validates CREATE state, revision, name and digest before
+any durable append; in-memory maps change only after that append succeeds. A
+trailing line without a terminating newline is discarded as an uncommitted tail
+and is not treated as an interior corrupt record.
 
 ## Lifecycle
 
@@ -101,6 +103,9 @@ contracts:
   invalid digest) fail closed, incomplete tail discarded, no mutation of a
   second journal
 - competing same-revision transitions on one repository: one receipt, one stale
+- direct `Repository.commit` of CREATE with ACTIVE, non-1 revision or blank name
+  fails before append; journal bytes and maps unchanged; reopen of the prior
+  valid CREATE succeeds
 - `TenantModel` remains NOT_VERIFIED for every SM-ARC-01 label; OwnerGuard
   public path still `PIAC_NOT_CONNECTED`
 

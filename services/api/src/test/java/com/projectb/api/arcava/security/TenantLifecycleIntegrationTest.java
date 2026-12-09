@@ -355,6 +355,44 @@ class TenantLifecycleIntegrationTest {
     assertEquals(kept.slug(), reopened.require(kept.tenantId()).slug());
   }
 
+  @Test void d2DirectCommitRejectsIllegalCreateBeforeAppend() throws Exception {
+    Path path = temp.resolve("direct-create.jsonl");
+    TenantLifecycleRepository repo = TenantLifecycleRepository.open(path);
+    Receipt kept = provisionWith(repo, "studio-kept", "create-kept");
+    byte[] before = Files.readAllBytes(path);
+    ActorId actor = new ActorId(ACTOR);
+    CommandKey activeKey = key("illegal-create-active");
+    TenantId ghost = new TenantId(new UUID(0, 51));
+    String digest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, "studio-illegal-active",
+        "Ghost studio", 0, activeKey);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> repo.commit(activeKey, digest, ghost,
+        "studio-illegal-active", "Ghost studio", Command.CREATE, TenantState.ACTIVE, 1L, actor,
+        "synthetic-decision-CREATE", "synthetic-tenant-lifecycle-policy", NOW)).code);
+    CommandKey revisionKey = key("illegal-create-revision");
+    String revisionDigest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, "studio-illegal-rev",
+        "Ghost studio", 0, revisionKey);
+    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> repo.commit(revisionKey, revisionDigest,
+        new TenantId(new UUID(0, 52)), "studio-illegal-rev", "Ghost studio", Command.CREATE,
+        TenantState.PROVISIONING, 2L, actor, "synthetic-decision-CREATE",
+        "synthetic-tenant-lifecycle-policy", NOW)).code);
+    CommandKey nameKey = key("illegal-create-name");
+    String nameDigest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, "studio-illegal-name",
+        "  ", 0, nameKey);
+    assertThrows(IllegalArgumentException.class, () -> repo.commit(nameKey, nameDigest,
+        new TenantId(new UUID(0, 53)), "studio-illegal-name", "  ", Command.CREATE,
+        TenantState.PROVISIONING, 1L, actor, "synthetic-decision-CREATE",
+        "synthetic-tenant-lifecycle-policy", NOW));
+    assertArrayEquals(before, Files.readAllBytes(path));
+    assertEquals(kept.slug(), repo.require(kept.tenantId()).slug());
+    assertNull(repo.existing(activeKey));
+    assertNull(repo.existing(revisionKey));
+    assertNull(repo.existing(nameKey));
+    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(path);
+    assertEquals(kept.tenantId(), reopened.require(kept.tenantId()).tenantId());
+    assertEquals(TenantState.PROVISIONING, reopened.require(kept.tenantId()).state());
+    assertNull(reopened.existing(activeKey));
+  }
+
   @Test void d2CompetingSameRevisionTransitionsOneWins() throws Exception {
     Receipt created = provision("studio-compete", "create-compete");
     UUID id = created.tenantId().value();

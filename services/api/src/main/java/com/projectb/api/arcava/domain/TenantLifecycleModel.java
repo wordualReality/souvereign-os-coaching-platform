@@ -89,6 +89,11 @@ public final class TenantLifecycleModel {
     return value;
   }
 
+  public static String requireDisplayName(String value) {
+    text(value, 200);
+    return value;
+  }
+
   public static String commandDigest(Command command, ActorId actor, TenantId tenantOrNull,
                                      String slug, String displayName, long expectedRevision, CommandKey key) {
     required(command); required(actor); required(key);
