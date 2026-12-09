@@ -186,6 +186,16 @@ body {
   background: #fff7ef;
 }
 
+.fixture-diagnostics {
+  margin-top: var(--space-lg);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.fixture-diagnostics summary {
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .coach-workspace * {
     transition: none !important;

@@ -1,5 +1,11 @@
-import { Ui01Fixture } from "../../ui01-fixture";
+import { ClientMemberHome } from "../ClientMemberHome";
+import "../../coach/workspace.css";
+import "../member-home.css";
 
 export default function MemberHomePage() {
-  return <main><h1>Member Home</h1><p>Next action, unlocked journey step, reflection, coach messages and cohort context.</p><Ui01Fixture action="open" /></main>;
+  return (
+    <main>
+      <ClientMemberHome />
+    </main>
+  );
 }

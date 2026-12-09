@@ -139,8 +139,32 @@ function storeStep(step: AssignedStep | null) {
   else sessionStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(step));
 }
 
+function progressKind(visibility: string | null, last: string | null) {
+  if (last === "revoke") return "withdrawn" as const;
+  if (visibility === "RELEASED") return "released" as const;
+  if (visibility === "PRIVATE") return "private" as const;
+  if (last === "denied") return "denied" as const;
+  return "unset" as const;
+}
+
+function progressCopy(kind: ReturnType<typeof progressKind>) {
+  switch (kind) {
+    case "released":
+      return "Completed and shared with your assigned coach. You can withdraw this.";
+    case "private":
+      return "Completed. This stays private until you share it.";
+    case "withdrawn":
+      return "Progress is private again. Your coach cannot see it.";
+    case "denied":
+      return "That progress action is not available.";
+    default:
+      return "Not completed yet.";
+  }
+}
+
 export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   const [fixture, setFixture] = useState<Fixture | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -149,23 +173,31 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   const [mediaHref, setMediaHref] = useState<string | null>(null);
   const [mediaTitle, setMediaTitle] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [visibility, setVisibility] = useState<string | null>(null);
+  const [lastProgress, setLastProgress] = useState<string | null>(null);
   const retry = useRef<{ body: string; key: string } | null>(null);
   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
   const mediaWithdrawKey = useRef<string | null>(null);
   const client = action === "open";
+  const sharing = progressKind(visibility, lastProgress);
 
   const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
 
   useEffect(() => {
     const controller = new AbortController();
+    setLoadState("loading");
     fetch(endpoint, { signal: controller.signal })
       .then(async response => {
-        if (!response.ok) return;
+        if (!response.ok) {
+          setLoadState("error");
+          return;
+        }
         const body = await response.json() as Fixture;
         setFixture(body);
         if (action === "open") setStep(readStoredStep(body.journey_version_id));
+        setLoadState("ready");
       })
-      .catch(() => {});
+      .catch(() => { setLoadState("error"); });
     return () => controller.abort();
   }, [action]);
 
@@ -210,6 +242,15 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       const payload = await response.json();
       if (response.ok) setResult({ ...payload, status: response.status });
       else setResult({ status: response.status, error: payload.error });
+      if (progress) {
+        if (response.ok) {
+          const nextVisibility = typeof payload.data?.visibility === "string" ? payload.data.visibility : null;
+          if (nextVisibility) setVisibility(nextVisibility);
+          setLastProgress(operation === "revoke" ? "revoke" : operation);
+        } else if (response.status === 401 || response.status === 403) {
+          setLastProgress("denied");
+        }
+      }
       if (response.ok && operation === "revoke") delete progressKeys.current.share;
       if (response.ok && operation === "share") delete progressKeys.current.revoke;
       if (operation === "open") {
@@ -259,26 +300,35 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
     }
   }
 
-  if (!fixture) return null;
+  if (loadState !== "ready" || !fixture) {
+    return (
+      <section aria-label="Synthetic local journey fixture"
+        data-ui01-loading={loadState === "loading" ? "true" : undefined}
+        data-ui01-error={loadState === "error" ? "true" : undefined}>
+        <p data-step-notice={loadState === "error" ? "true" : undefined}>
+          {loadState === "error" ? "This step is not available." : "The assigned step is still loading."}
+        </p>
+      </section>
+    );
+  }
   return (
     <section aria-label="Synthetic local journey fixture">
-      <h2>Synthetic local PA-05 fixture</h2>
-      <p>TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
-      <p>Published journey version: {fixture.journey_version_id}</p>
-      <p>Test client: {fixture.client_id}</p>
+      <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
+      <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
       {client && step ? (
-        <article data-assigned-step="active" aria-label="Assigned client step">
+        <article data-assigned-step="active" aria-label="Assigned client step"
+          data-step-id={step.step_id} data-step-version={step.journey_version_id}>
           <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
           <h3 data-step-title={step.title}>{step.title}</h3>
-          <p data-step-id={step.step_id}>Step {step.step_id}</p>
-          <p data-step-version={step.journey_version_id}>Journey version {step.journey_version_id}</p>
           <p data-source-pin="PA-05">
             Source PA-05 · {step.source_ref.variant} · {step.source_ref.protocol_version_id}
           </p>
         </article>
       ) : client ? (
-        <p data-assigned-step="empty">No assigned step is open in this local fixture.</p>
-      ) : null}
+        <p data-assigned-step="empty">No assigned step is open. Open the step your coach assigned in this local fixture.</p>
+      ) : (
+        <p>Published journey version: {fixture.journey_version_id}</p>
+      )}
       {client && mediaHref ? (
         <p>
           <a
@@ -322,8 +372,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         <button type="button" onClick={() => run("withdraw-media")} disabled={pending}>Withdraw step media link</button>
       ) : null}
       {action === "open" ? (
-        <fieldset>
+        <fieldset data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing}>
           <legend>Step completion and sharing</legend>
+          <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
           <button type="button" onClick={() => run("own")} disabled={pending}>View my step progress</button>
           <button type="button" onClick={() => run("share")} disabled={pending}>Share completed status with assigned coach</button>
@@ -332,10 +383,16 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       ) : (
         <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
       )}
-      <div aria-live="polite">
-        {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
-        {result?.data ? <pre data-debug-json="true">{JSON.stringify(result.data, null, 2)}</pre> : null}
-      </div>
+      <details className="fixture-diagnostics">
+        <summary>Test diagnostics</summary>
+        <p data-step-id={step?.step_id ?? ""}>Step {step?.step_id ?? "none"}</p>
+        <p data-step-version={fixture.journey_version_id}>Journey version {fixture.journey_version_id}</p>
+        <p>Test client: {fixture.client_id}</p>
+        <div aria-live="polite">
+          {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
+          {result?.data ? <pre data-debug-json="true">{JSON.stringify(result.data, null, 2)}</pre> : null}
+        </div>
+      </details>
     </section>
   );
 }

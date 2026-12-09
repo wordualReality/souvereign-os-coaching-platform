@@ -1,6 +1,7 @@
 # Coach workspace daily flow (local P25)
 
 Packet: `ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01-R1`  
+Follow-on residual in `ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01`: attention refreshes on successful local review.  
 Trace: ARC-C10 / ARC-C11 / ARC-C19 / ARC-C08; K1/K2/K3/K7.  
 Status: **IMPLEMENTED_LOCAL**. T020 lifecycle remains CLOSED_SCOPED_LOCAL (not re-opened). E08 remains HOLD. Not a live Client360, roster, or full T020.
 

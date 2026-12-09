@@ -566,6 +566,21 @@ export function C19GoalDraftFixture({
           clearPreview();
           void listDrafts(undefined, true);
         }
+        if (action === "review") {
+          const reviewedId = typeof payload.data.draft_id === "string" ? payload.data.draft_id : draft?.draft_id;
+          const reviewedState = typeof payload.data.review_state === "string" ? payload.data.review_state : null;
+          if (reviewedId && reviewedState) {
+            const nextRows = rows.map(row => row.draft_id === reviewedId
+              ? { ...row, review_state: reviewedState } : row);
+            setRows(nextRows);
+            setListState({
+              kind: kindFromRows(nextRows),
+              rows: nextRows,
+              status: `HTTP ${response.status}`,
+            });
+          }
+          void listDrafts(undefined, true);
+        }
         setNotice(null);
       } else {
         setNotice(payload.error?.retryable
@@ -971,7 +986,7 @@ export function C19GoalDraftFixture({
             </select></label>
           </p>
           <p>
-            <button type="submit" disabled={listing}>Apply filters</button>
+            <button type="submit">Apply filters</button>
             <button type="button" data-c19-new disabled={editorLocked} onClick={startNewDraft}>New draft</button>
           </p>
         </form>
