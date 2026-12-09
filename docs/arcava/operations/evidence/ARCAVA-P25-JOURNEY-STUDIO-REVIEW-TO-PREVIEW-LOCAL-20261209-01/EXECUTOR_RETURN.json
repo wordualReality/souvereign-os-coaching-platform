@@ -1,0 +1,137 @@
+{
+  "RETURN_ID": "ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 · 7/10 ACTIVE",
+  "T020": "CLOSED_SCOPED_LOCAL not reopened",
+  "WORKSPACE_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "MEMBER_HOME_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "FEEDBACK_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "CLIENT360_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened; residual currentness proved here",
+  "E08": "HOLD",
+  "SOURCE_SHA": "4f8f3521f9d9268508bc653c7c91c34bd38ac46a",
+  "SOURCE_PARENT": "9c3d41f344addc1202a299850b28ec969a044be9",
+  "SOURCE_TREE": "1aff62cfb06f83c6bb0c464b6e443aa2e9ae5e6f",
+  "SOURCE_COMMIT_RAW_SHA256": "ad17f122fe17f5df752408787bc5c847247319c34527146e1b04755f8339fcd9",
+  "SOURCE_COMMIT_RAW_BYTES": 522,
+  "SOURCE_DELTA_SHA256": "87c92f4d1c90febfeee4b8347d95a9bb70dae4cb778a4040c1d302f38022f1a5",
+  "SOURCE_DELTA_BYTES": 61702,
+  "INDEPENDENT_HASH_OBJECT": "4f8f3521f9d9268508bc653c7c91c34bd38ac46a",
+  "NO_PUSH": true,
+  "DRIVE_CHILD": "1ZRuQFE-jOFKppV6GxES8pIBnVO4dEXXS",
+  "DRIVE_URL": "https://drive.google.com/drive/folders/1ZRuQFE-jOFKppV6GxES8pIBnVO4dEXXS",
+  "VOLLRETURN": "https://docs.google.com/document/d/1Qw1UozVl_JoatXXBQLG3CwUNUsk2i1Nup1BM8JvPiyw/edit",
+  "VOLLRETURN_ID": "1Qw1UozVl_JoatXXBQLG3CwUNUsk2i1Nup1BM8JvPiyw",
+  "DRIVE_PARENT": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "PACKET_DOC": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0",
+  "SURFACES": [
+    "/coach/journeys Journey Studio",
+    "/client/member-home residual currentness"
+  ],
+  "PERSISTENCE": "journal current reads; C19 expectedRevision/preview/review/reuse unchanged; UI01 generation/abort plus Response-stage own ignore after revoke; no localStorage/new API",
+  "TESTS": {
+    "journey_studio_cdp": "PASS",
+    "c19_smoke": "PASS frozen labels",
+    "ui01_smoke": "PASS",
+    "renderer_smoke": "PASS 4x200 Next 16.4.6",
+    "maven": "NOT_RERUN T020 closed",
+    "client360_cdp": "NOT_RERUN no full re-QS; residuals in journey_studio_cdp"
+  },
+  "ACCEPTANCE": {
+    "JS-D1": "PASS Open review draft from current list; dirty Escape/Stay preserved; exact owned editor",
+    "JS-D2": "PASS goal/time + steps/materials + save + exact preview revision + local review + reuse new draft",
+    "JS-D3": "PASS origin deny 403 and mismatched expected_revision; reviewed ≠ published assignment",
+    "JS-D4": "PASS v0.2 cards, diagnostics collapsed, hashes secondary; 360/390/desktop editor shots; contrast 13.23",
+    "JS-D5": "PASS delayed own Response-stage 200 then revoke stays withdrawn; mounted coach reread 404 no pre; stale flags during pending own",
+    "JS-D6": "PASS docs/arcava/journey-studio.md and control-manifest 1.14"
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "decision": "ADOPT"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.claude/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "decision": "ADAPT seam=existing C19/UI01 CDP plus journey-studio harness"
+    },
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "decision": "ADOPT CL-ENGINEERING-REUSE-TOOLKIT"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "path": "/Users/aydin/.agents/skills/vercel-react-best-practices/SKILL.md",
+      "sha256": "71ed7794962fa6e803ee83030517b5b93a9f70fbfeb431ec4535c5480a8d8355",
+      "license": "MIT",
+      "decision": "ADAPT keep C19 and Ui01Fixture mounted"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "path": "/Users/aydin/.agents/skills/vercel-composition-patterns/SKILL.md",
+      "sha256": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
+      "license": "MIT",
+      "decision": "ADAPT StudioHandle plus list/editor layout around existing fixture"
+    },
+    {
+      "name": "frontend-design",
+      "path": "/Users/aydin/.claude/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "license": "LICENSE.txt",
+      "decision": "ADAPT v0.2 Paper/Ink/Teal/Mint compact editor cards"
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "decision": "ADOPT evidence upload"
+    }
+  ],
+  "SKILLS_NOT_PRESENT": [
+    "web-design-guidelines"
+  ],
+  "Q1_Q4": "OPEN unchanged",
+  "GIT_BLOBS": {
+    "apps/web/app/c19-fixture.tsx": "a21c29fcf7f92b745953df4a291b0c0ca6dbe6d5",
+    "apps/web/app/ui01-fixture.tsx": "a0b27bc9a94ac80cebf1afd002e7c3450fd95566",
+    "apps/web/app/coach/CoachWorkspace.tsx": "0d7dbcdb8ad3ab2b31b2894557e501ccbbbe2849",
+    "apps/web/app/coach/workspace.css": "efd7074f8908b56ec70295e3d950c4e5cc4cd92b",
+    "apps/web/scripts/arcava-journey-studio.mjs": "002b28e24dd431a39f3e4f2bc3bc34e4e749b61c",
+    "docs/arcava/journey-studio.md": "7cf0df6cb283c847d4515794c9da634856ab95ef",
+    "docs/arcava/coach-workspace.md": "e85c1776b8fcd55bcd7d821789999b9e8b12737f",
+    "docs/arcava/client360-attention.md": "c9ae30ae8685ea60ce4974bd27dd77232753e85a",
+    "docs/arcava/security/control-manifest.json": "7a0391f0a0d4a08ad4180f00c518a8a9281d441c",
+    "apps/web/README.md": "53c877402d3d80fbdd2b0843aa7915d8460af965"
+  },
+  "DRIVE_IDS": {
+    "c19-fixture.tsx": "1buXmro561-b-dwHiJ7GxNGSfSkmxjfAZ",
+    "ui01-fixture.tsx": "1j3y9SqOWgf_v5LZXJI8Fh7_kmG67bms_",
+    "CoachWorkspace.tsx": "19FOo73p-q-PkLVVkCWrsl2bYdfFrkQ-4",
+    "workspace.css": "13gGYEC_4R26CRqvLTgB8rlB3obS7PKX_",
+    "arcava-journey-studio.mjs": "1mxhd-gz8j-OhBPSXkT06Z1iRaBCPvIfF",
+    "journey-studio.md": "1oZIsTuWByctuNdUe1kvCiQb03vpALfma",
+    "coach-workspace.md": "1OSqSi2QdV5hsYE5PwbsH1jYqIoPINcRr",
+    "client360-attention.md": "1w5AXkDVmPK6-rVGjJevkHTIKgmQY0yU9",
+    "control-manifest.json": "11nUmBNoHPksqVP0KOV1tqBxJVxhTKwmp",
+    "README.md": "1OPOk4mBqipp9fnHkiDkQLdXWhOWMIKwV",
+    "source-commit-raw.txt": "1h9jjdEPPZ3y00BEkayLZ6kFJ8mxh8t_d",
+    "source-delta.diff": "1nx4bqZeY5_57X4djtj2YPFK4SBI2OEgt",
+    "journey-studio-cdp.log": "1KAMy0feLaYiT2R9OQdzl3ofdEMyhzwud",
+    "c19-smoke.log": "1xpf9e5IaIw310ca_WI1r14DwdtzQcMhe",
+    "ui01-smoke.log": "1pTp2r6C9Eg8wFO5OuTsfSMBvgTQTqLPC",
+    "renderer-smoke.log": "133mdB8sQHGAJnimXnwJyHbGPu6RExj7m",
+    "desktop-editor.png": "1dzIa7SIgPsvSLdTYx1-tZoJvZf8Z56Qw",
+    "mobile-360-editor.png": "1cFI1Dy-qyS7dgR5dHqACx24NStYk6EzT",
+    "mobile-390-editor.png": "1Diirlm6L09fOSiOR14-snemfjcB4lTJ7",
+    "client360_evidence_raw_add_only": "1p341FiwZqvInprscVufMA8U-aFJ0a2AX",
+    "EXECUTOR_RETURN.json": "1INzFPypZnKwYYnDx23CxPojagBaaitHw",
+    "MANIFEST.json": "1f_SCh01xeyX-KacthOiQJ2P2m2bkk42u",
+    "FILE_SHA256.json": "11YN7DK4yoMz5zfMe_xCIukPddv4Dh9tl",
+    "vollreturn": "1Qw1UozVl_JoatXXBQLG3CwUNUsk2i1Nup1BM8JvPiyw"
+  },
+  "ERGEBNIS": "JS-D1: Open review draft from current owned list; dirty Escape/Stay. JS-D2: goal/time, steps/materials, exact preview, local review, reuse new draft. JS-D3: deny/conflict; reviewed ≠ published assignment. JS-D4: v0.2 cards; 360/390/desktop; contrast 13.23. JS-D5: Response-stage own after revoke stays withdrawn; mounted coach 404 no pre; stale flags. JS-D6: journey-studio.md + manifest 1.14. C19/UI01/renderer PASS. Client360 not re-QS. E08 HOLD. Q1-Q4 OPEN. No HTTP/SQL/push."
+}

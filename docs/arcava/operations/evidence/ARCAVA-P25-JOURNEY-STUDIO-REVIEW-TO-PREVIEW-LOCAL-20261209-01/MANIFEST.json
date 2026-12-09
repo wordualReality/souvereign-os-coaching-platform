@@ -1,0 +1,33 @@
+{
+  "RETURN_ID": "ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01",
+  "SOURCE_SHA": "4f8f3521f9d9268508bc653c7c91c34bd38ac46a",
+  "SOURCE_PARENT": "9c3d41f344addc1202a299850b28ec969a044be9",
+  "DRIVE_CHILD": "1ZRuQFE-jOFKppV6GxES8pIBnVO4dEXXS",
+  "objects": [
+    {"name": "c19-fixture.tsx", "drive_id": "1buXmro561-b-dwHiJ7GxNGSfSkmxjfAZ", "sha256": "c449eb65e73eaea297fc1dc3ac7819e8740de04b290614da336c5dfb5c785bcb", "bytes": 60751},
+    {"name": "ui01-fixture.tsx", "drive_id": "1j3y9SqOWgf_v5LZXJI8Fh7_kmG67bms_", "sha256": "abcfdf097a3f591e734cf4ce4520270e9955a2de6d9eb27d69b2675a82d3b759", "bytes": 25765},
+    {"name": "CoachWorkspace.tsx", "drive_id": "19FOo73p-q-PkLVVkCWrsl2bYdfFrkQ-4", "sha256": "2e363aff00551317af416d136db087fa6fcf6662b21b5d9b5443b8789bc8b6a0", "bytes": 8932},
+    {"name": "workspace.css", "drive_id": "13gGYEC_4R26CRqvLTgB8rlB3obS7PKX_", "sha256": "7a85a772725d9b83918c44dde2c9f65637269ecbb9c8e3e43f924a2024264657", "bytes": 8177},
+    {"name": "arcava-journey-studio.mjs", "drive_id": "1mxhd-gz8j-OhBPSXkT06Z1iRaBCPvIfF", "sha256": "5f9c3a788ffb902baac08937a2592936a87bf24c2c969c1217c7eb48406b7a68", "bytes": 24136},
+    {"name": "journey-studio.md", "drive_id": "1oZIsTuWByctuNdUe1kvCiQb03vpALfma", "sha256": "5aa0e26fe2e6eaa8f83c3f1f5b3921e979c209ffc4e31e9aa9c510306894d938", "bytes": 4804},
+    {"name": "coach-workspace.md", "drive_id": "1OSqSi2QdV5hsYE5PwbsH1jYqIoPINcRr", "sha256": "b61fa3ffe6284c44be195d670df6693990ded5e287e40093cf8f01d1760e69a1", "bytes": 5631},
+    {"name": "client360-attention.md", "drive_id": "1w5AXkDVmPK6-rVGjJevkHTIKgmQY0yU9", "sha256": "128d6ce70557107661e4e3765f7d9a2623a1a1fd40b2c50fa85f0bdc0e94db7a", "bytes": 5300},
+    {"name": "control-manifest.json", "drive_id": "11nUmBNoHPksqVP0KOV1tqBxJVxhTKwmp", "sha256": "86ee81be0d3599c62f139cd8adf9e7d68867185dae01db0d54171d2f984dbe52", "bytes": 19501},
+    {"name": "README.md", "drive_id": "1OPOk4mBqipp9fnHkiDkQLdXWhOWMIKwV", "sha256": "37f85f1b4901cd8a364e95e66d8c7c23514638016635ad3dd5993c840dcf8f4e", "bytes": 1621},
+    {"name": "source-commit-raw.txt", "drive_id": "1h9jjdEPPZ3y00BEkayLZ6kFJ8mxh8t_d", "sha256": "ad17f122fe17f5df752408787bc5c847247319c34527146e1b04755f8339fcd9", "bytes": 522},
+    {"name": "source-delta.diff", "drive_id": "1nx4bqZeY5_57X4djtj2YPFK4SBI2OEgt", "sha256": "87c92f4d1c90febfeee4b8347d95a9bb70dae4cb778a4040c1d302f38022f1a5", "bytes": 61702},
+    {"name": "journey-studio-cdp.log", "drive_id": "1KAMy0feLaYiT2R9OQdzl3ofdEMyhzwud", "sha256": "02f1ddb08efc07e58cfee3fa4b25211486c8abb63b66886c78b0fcc3e0306dc1", "bytes": 3031},
+    {"name": "c19-smoke.log", "drive_id": "1xpf9e5IaIw310ca_WI1r14DwdtzQcMhe", "sha256": "f545804a28760ef4af5cebd5cb6cf4e4a0645c2e59ad5936a6f13df0e939470b", "bytes": 1592},
+    {"name": "ui01-smoke.log", "drive_id": "1pTp2r6C9Eg8wFO5OuTsfSMBvgTQTqLPC", "sha256": "6c41f4cfc4691c817d4d2cc4444d441df4d29794f2b42ce605b08732f0288a47", "bytes": 4558},
+    {"name": "renderer-smoke.log", "drive_id": "133mdB8sQHGAJnimXnwJyHbGPu6RExj7m", "sha256": "d37d1d07c0fca825b5ed56923ad64c9a4fe605d55f34e7671c16626e2b28abac", "bytes": 1343},
+    {"name": "desktop-editor.png", "drive_id": "1dzIa7SIgPsvSLdTYx1-tZoJvZf8Z56Qw", "sha256": "41e7259613a37e8c38157f185ea382605cb68683a6ff4ca8c95800e9448dfc0b", "bytes": 109123},
+    {"name": "mobile-360-editor.png", "drive_id": "1cFI1Dy-qyS7dgR5dHqACx24NStYk6EzT", "sha256": "0fa5f0ff59ad737bf9b2bb59ed467639e300bef769183f5b2a7dd2b6acee8c77", "bytes": 151537},
+    {"name": "mobile-390-editor.png", "drive_id": "1Diirlm6L09fOSiOR14-snemfjcB4lTJ7", "sha256": "b6b814ebae2c243afcf8a4219124a157cb2176dae01aa3cd542ec3ef287d1b95", "bytes": 158641}
+  ],
+  "CLIENT360_EVIDENCE_RAW_ADD_ONLY": {
+    "drive_id": "1p341FiwZqvInprscVufMA8U-aFJ0a2AX",
+    "parent": "1h-B4z7hUNoV-_Ucz05U1wnQHAf65C0eS",
+    "sha256": "3c013e57c348273030593a325465f5784705ffdcace091e52d4d06e473e86ac1",
+    "bytes": 479
+  }
+}

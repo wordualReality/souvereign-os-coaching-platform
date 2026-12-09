@@ -1,0 +1,41 @@
+studio chrome ready
+owned draft saved needs review 2
+dirty Escape and stay preserved editor
+exact preview then Escape
+idempotent reuse opened new draft
+deny and revision conflict
+studio visual 360/390/desktop
+coach assigned and sent; creating second page
+coach remains mounted with released view
+mounted coach reread after revoke is 404 without payload
+stale during pending own true
+late generated own response did not restore released
+{"result":"PASS","studio":true,"dirty_escape":true,"exact_preview":true,"reuse_new_draft":true,"deny_conflict":true,"late_own_response":true,"mounted_coach_revoke":true,"contrast_coach":13.233210869953355,"shots":"docs/arcava/operations/evidence/ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01/shots","transcript":["studio chrome ready","owned draft saved needs review 2","dirty Escape and stay preserved editor","exact preview then Escape","idempotent reuse opened new draft","deny and revision conflict","studio visual 360/390/desktop","coach assigned and sent; creating second page","coach remains mounted with released view","mounted coach reread after revoke is 404 without payload","stale during pending own true","late generated own response did not restore released"],"test_only":true}
+{
+  "result": "PASS",
+  "studio": true,
+  "dirty_escape": true,
+  "exact_preview": true,
+  "reuse_new_draft": true,
+  "deny_conflict": true,
+  "late_own_response": true,
+  "mounted_coach_revoke": true,
+  "contrast_coach": 13.233210869953355,
+  "shots": "docs/arcava/operations/evidence/ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01/shots",
+  "transcript": [
+    "studio chrome ready",
+    "owned draft saved needs review 2",
+    "dirty Escape and stay preserved editor",
+    "exact preview then Escape",
+    "idempotent reuse opened new draft",
+    "deny and revision conflict",
+    "studio visual 360/390/desktop",
+    "coach assigned and sent; creating second page",
+    "coach remains mounted with released view",
+    "mounted coach reread after revoke is 404 without payload",
+    "stale during pending own true",
+    "late generated own response did not restore released",
+    "{\"result\":\"PASS\",\"studio\":true,\"dirty_escape\":true,\"exact_preview\":true,\"reuse_new_draft\":true,\"deny_conflict\":true,\"late_own_response\":true,\"mounted_coach_revoke\":true,\"contrast_coach\":13.233210869953355,\"shots\":\"docs/arcava/operations/evidence/ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01/shots\",\"transcript\":[\"studio chrome ready\",\"owned draft saved needs review 2\",\"dirty Escape and stay preserved editor\",\"exact preview then Escape\",\"idempotent reuse opened new draft\",\"deny and revision conflict\",\"studio visual 360/390/desktop\",\"coach assigned and sent; creating second page\",\"coach remains mounted with released view\",\"mounted coach reread after revoke is 404 without payload\",\"stale during pending own true\",\"late generated own response did not restore released\"],\"test_only\":true}"
+  ],
+  "test_only": true
+}

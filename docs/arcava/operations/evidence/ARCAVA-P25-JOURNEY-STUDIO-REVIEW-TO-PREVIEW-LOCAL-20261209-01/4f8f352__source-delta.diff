@@ -1,0 +1,1172 @@
+diff --git a/apps/web/README.md b/apps/web/README.md
+index edfbfc2..53c8774 100644
+--- a/apps/web/README.md
++++ b/apps/web/README.md
+@@ -16,6 +16,7 @@ The smoke builds the shell, starts `next start` on `127.0.0.1`, checks HTTP 200
+ ## Arcava UI01 synthetic loopback smoke
+ 
+ Client360 and Attention local flow: `node apps/web/scripts/arcava-client360.mjs`.
++Journey Studio review-to-preview: `node apps/web/scripts/arcava-journey-studio.mjs`.
+ 
+ After the strict web build, run `node apps/web/scripts/arcava-ui01-smoke.mjs`
+ with JDK 21+ and an installed Chromium browser. On macOS the script uses the
+diff --git a/apps/web/app/c19-fixture.tsx b/apps/web/app/c19-fixture.tsx
+index 6825c9c..a21c29f 100644
+--- a/apps/web/app/c19-fixture.tsx
++++ b/apps/web/app/c19-fixture.tsx
+@@ -283,14 +283,20 @@ function timeOutcomeText(timing: {
+   return parts.length ? " · " + parts.join(" · ") : "";
+ }
+ 
++export type StudioHandle = {
++  openFirstReview: () => void;
++};
++
+ export function C19GoalDraftFixture({
+   onListedDrafts,
+   onListState,
+   onDirtyChange,
++  onStudioHandle,
+ }: {
+   onListedDrafts?: (rows: DraftRow[]) => void;
+   onListState?: (state: DraftListState) => void;
+   onDirtyChange?: (dirty: boolean) => void;
++  onStudioHandle?: (handle: StudioHandle) => void;
+ } = {}) {
+   const [goal, setGoal] = useState("Build a calm two-source practice");
+   const [title, setTitle] = useState("Calm practice draft");
+@@ -330,6 +336,7 @@ export function C19GoalDraftFixture({
+   const addAbort = useRef<AbortController | null>(null);
+   const addContext = useRef<{ draftId?: string; revision?: number } | null>(null);
+   const listSeq = useRef(0);
++  const switchRef = useRef<HTMLDivElement>(null);
+   const [listState, setListState] = useState<DraftListState>({ kind: "loading", rows: [], status: null });
+   const availableIds = selectedIds(selectedCalm, selectedFocus);
+   const dirty = snapshot(title, steps, budget, goal, availableIds) !== persisted;
+@@ -429,12 +436,23 @@ export function C19GoalDraftFixture({
+   useEffect(() => { onListedDrafts?.(listState.rows); }, [listState, onListedDrafts]);
+   useEffect(() => { onListState?.(listState); }, [listState, onListState]);
+   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
++  useEffect(() => {
++    onStudioHandle?.({
++      openFirstReview() {
++        const row = rows.find(item => item.review_state && item.review_state !== "ACCEPTED");
++        if (row) void openDraft(row.draft_id);
++      },
++    });
++  }, [onStudioHandle, rows, dirty, editorLocked]);
+   useEffect(() => {
+     if (dirty) {
+       setPreview(null);
+       setPreviewIndex(0);
+     }
+   }, [dirty]);
++  useEffect(() => {
++    if (pendingSwitch) switchRef.current?.focus();
++  }, [pendingSwitch]);
+ 
+   async function run(action: "propose" | "save" | "load" | "review", extra: Record<string, unknown> = {}) {
+     if (editorLocked && !pending) return;
+@@ -965,9 +983,22 @@ export function C19GoalDraftFixture({
+   }
+ 
+   return (
+-    <section aria-label="C19 local goal draft fixture">
+-      <h2>TEST_ONLY goal to sourced draft</h2>
+-      <p>NO_LIVE_KDB. TrustedKdbVerifier=NONE. Two synthetic course candidates only.</p>
++    <section aria-label="C19 local goal draft fixture" data-journey-studio="true">
++      <h2>Journey Studio</h2>
++      <p className="lede">Open a review draft, set the goal and time, edit steps, then preview and confirm local review. A reviewed draft is not a published assignment.</p>
++      <details className="fixture-diagnostics">
++        <summary>Test diagnostics</summary>
++        <p>NO_LIVE_KDB. TrustedKdbVerifier=NONE. Two synthetic course candidates only. TEST_ONLY.</p>
++        <p>
++          <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_adapter_error: true })}>
++            Simulate adapter failure
++          </button>
++          <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_fetch_timeout: true })}>
++            Simulate fetch timeout
++          </button>
++        </p>
++      </details>
++      <div className="journey-studio-layout">
+       <section aria-label="Meine Kursentwürfe" data-c19-workspace="true"
+         data-c19-listing={listing ? "true" : "false"} data-c19-list-kind={listState.kind}>
+         <h3>Meine Kursentwürfe</h3>
+@@ -1004,7 +1035,7 @@ export function C19GoalDraftFixture({
+                 onClick={() => requestReuse(row)}>
+                 Als neuen Entwurf verwenden
+               </button>
+-              <span> revision {row.revision} · {row.step_count} steps · {row.review_state}</span>
++              <span> Revision {row.revision} · {row.step_count} steps · {row.review_state === "ACCEPTED" ? "Reviewed" : row.review_state === "NONE" ? "Needs review" : row.review_state}</span>
+             </li>
+           ))}
+         </ul>
+@@ -1038,7 +1069,14 @@ export function C19GoalDraftFixture({
+           </form>
+         ) : null}
+         {pendingSwitch ? (
+-          <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true">
++          <div role="alertdialog" aria-label="Unsaved draft changes" data-c19-switch="true"
++            tabIndex={-1}
++            ref={switchRef}
++            onKeyDown={event => {
++              if (event.key !== "Escape") return;
++              event.preventDefault();
++              setPendingSwitch(null);
++            }}>
+             <p>Unsaved changes. Discard them to open another draft?</p>
+             <button type="button" data-c19-switch-discard="true" onClick={() => {
+               if (editorLocked) return;
+@@ -1052,6 +1090,9 @@ export function C19GoalDraftFixture({
+           </div>
+         ) : null}
+       </section>
++      <div className="journey-studio-editor" data-journey-studio-editor={preview ? "preview" : "active"}>
++      <article className="client360-card" data-journey-studio-card="goal">
++      <h3>Goal and time</h3>
+       <p>
+         <label>Learning goal <input data-c19-goal value={goal} maxLength={200} disabled={editorLocked}
+           onChange={event => { setGoal(event.target.value); setSaveKey(null); }} /></label>
+@@ -1093,7 +1134,7 @@ export function C19GoalDraftFixture({
+         {coverageState === "UNSET" ? "UNSET · no stored learning-goal context" : GOAL_GAP}
+       </p>
+       <p>
+-        <button type="button" disabled={editorLocked} onClick={() => {
++        <button type="button" className="primary-action" disabled={editorLocked} onClick={() => {
+           if (!goal.trim() || availableIds.length === 0) {
+             void run("propose");
+             return;
+@@ -1104,7 +1145,7 @@ export function C19GoalDraftFixture({
+           }
+           void run("propose");
+         }}>Propose sourced outline</button>
+-        <button type="button" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
++        <button type="button" className="primary-action" disabled={editorLocked || steps.length === 0} onClick={() => run("save")}>Save draft</button>
+         <button type="button" disabled={editorLocked} onClick={() => void load()}>Reload saved draft</button>
+         <button type="button" disabled={editorLocked || !draft?.draft_id}
+           onClick={() => run("review")}>Confirm local review</button>
+@@ -1114,13 +1155,10 @@ export function C19GoalDraftFixture({
+             if (!draft?.draft_id || typeof draft.revision !== "number") return;
+             void openPreview(draft.draft_id, draft.revision);
+           }}>Klientensicht prüfen</button>
+-        <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_adapter_error: true })}>
+-          Simulate adapter failure
+-        </button>
+-        <button type="button" disabled={editorLocked} onClick={() => run("propose", { force_fetch_timeout: true })}>
+-          Simulate fetch timeout
+-        </button>
+       </p>
++      </article>
++      <article className="client360-card" data-journey-studio-card="steps">
++      <h3>Steps and materials</h3>
+       {draft?.draft_id ? (
+         <p data-c19-revision={String(draft.revision ?? "")}>
+           Saved revision {draft.revision} · status {draft.status} · {draft.publication_state}
+@@ -1128,12 +1166,15 @@ export function C19GoalDraftFixture({
+       ) : <p data-c19-revision="">No draft saved in this local fixture.</p>}
+       <aside aria-label="C19 local draft review" data-c19-review="true" data-c19-dirty={dirty ? "true" : "false"}>
+         <p data-c19-review-label="true">LOCAL TEST REVIEW, NOT PUBLISHING</p>
+-        <p data-c19-review-id={draft?.draft_id ?? ""}>Draft {draft?.draft_id ?? "unsaved"}</p>
+         <p data-c19-review-state={draft?.review_state ?? "NONE"}>Review {draft?.review_state ?? "NONE"}</p>
+-        <p data-c19-digest={draft?.digest ?? ""}>Digest {draft?.digest ?? "none"}</p>
+-        <p data-c19-review-actor={draft?.review_receipt?.reviewer_id ?? ""}>
+-          Reviewer {draft?.review_receipt?.reviewer_id ?? "none"}
+-        </p>
++        <details className="fixture-diagnostics">
++          <summary>Review identifiers</summary>
++          <p data-c19-review-id={draft?.draft_id ?? ""}>Draft {draft?.draft_id ?? "unsaved"}</p>
++          <p data-c19-digest={draft?.digest ?? ""}>Digest {draft?.digest ?? "none"}</p>
++          <p data-c19-review-actor={draft?.review_receipt?.reviewer_id ?? ""}>
++            Reviewer {draft?.review_receipt?.reviewer_id ?? "none"}
++          </p>
++        </details>
+         <ol>
+           {steps.map(step => (
+             <li key={"review-" + step.step_id}>
+@@ -1157,8 +1198,9 @@ export function C19GoalDraftFixture({
+                   rowIndex === index ? { ...row, title: event.target.value } : row));
+               }}
+             />
+-            <span data-c19-source={step.source.candidate_id}>{step.source.candidate_id}@{step.source.version}</span>
+-            <span data-c19-hash={step.source.content_hash}>{step.source.content_hash}</span>
++            <span>{step.source.candidate_id === CALM_ID ? "Calm foundation" : step.source.candidate_id === FOCUS_ID ? "Focus reset" : "Source"}</span>
++            <span data-c19-source={step.source.candidate_id} className="fixture-quiet">{step.source.candidate_id}@{step.source.version}</span>
++            <span data-c19-hash={step.source.content_hash} className="fixture-quiet">{step.source.content_hash}</span>
+             <input
+               data-c19-minutes={step.step_id}
+               aria-label={"Step minutes " + (index + 1)}
+@@ -1316,6 +1358,7 @@ export function C19GoalDraftFixture({
+           <button type="button" data-c19-add-cancel="true" onClick={closeAddStep}>Cancel</button>
+         </form>
+       ) : null}
++      </article>
+       {preview ? (
+         <section
+           aria-label="Klientensicht-Vorschau"
+@@ -1427,6 +1470,8 @@ export function C19GoalDraftFixture({
+       ) : null}
+       {notice ? <p data-c19-notice="true">{notice}</p> : null}
+       {status ? <p role="status" data-c19-status="true">{status}</p> : null}
++      </div>
++      </div>
+     </section>
+   );
+ }
+diff --git a/apps/web/app/coach/CoachWorkspace.tsx b/apps/web/app/coach/CoachWorkspace.tsx
+index e656c0c..0d7dbcd 100644
+--- a/apps/web/app/coach/CoachWorkspace.tsx
++++ b/apps/web/app/coach/CoachWorkspace.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useEffect, useRef, useState } from "react";
+-import { C19GoalDraftFixture, type DraftListState } from "../c19-fixture";
++import { C19GoalDraftFixture, type DraftListState, type StudioHandle } from "../c19-fixture";
+ import { Ui01Fixture } from "../ui01-fixture";
+ 
+ type Pane = "drafts" | "client";
+@@ -52,6 +52,7 @@ export function CoachWorkspace() {
+   const draftsTabRef = useRef<HTMLButtonElement>(null);
+   const clientTabRef = useRef<HTMLButtonElement>(null);
+   const switched = useRef(false);
++  const studioRef = useRef<StudioHandle | null>(null);
+   const attention = attentionCopy(list);
+ 
+   function activate(next: Pane) {
+@@ -131,6 +132,15 @@ export function CoachWorkspace() {
+           <a href="/client/member-home">Test client home</a>
+         </nav>
+         <p data-workspace-attention={attention.kind} aria-live="polite">{attention.text}</p>
++        {attention.kind === "review" ? (
++          <button type="button" className="primary-action" data-journey-studio-open-review="true"
++            onClick={() => {
++              requestPane("drafts");
++              studioRef.current?.openFirstReview();
++            }}>
++            Open review draft
++          </button>
++        ) : null}
+       </header>
+       {pendingPane ? (
+         <div role="alertdialog" aria-modal="true" aria-label="Unsaved draft changes"
+@@ -158,7 +168,8 @@ export function CoachWorkspace() {
+           aria-hidden={pane === "drafts" ? undefined : true}
+           inert={pane === "drafts" ? undefined : true}
+           ref={draftsRef}>
+-          <C19GoalDraftFixture onListState={setList} onDirtyChange={setDirty} />
++          <C19GoalDraftFixture onListState={setList} onDirtyChange={setDirty}
++            onStudioHandle={handle => { studioRef.current = handle; }} />
+         </section>
+         <section id="workspace-client" role="tabpanel" tabIndex={-1}
+           aria-labelledby="workspace-tab-client"
+diff --git a/apps/web/app/coach/workspace.css b/apps/web/app/coach/workspace.css
+index 486bf31..efd7074 100644
+--- a/apps/web/app/coach/workspace.css
++++ b/apps/web/app/coach/workspace.css
+@@ -156,7 +156,8 @@ body {
+ }
+ 
+ [data-workspace-pane="idle"] {
+-  opacity: 0.48;
++  display: none;
++  opacity: 1;
+ }
+ 
+ [data-workspace-pane]:focus {
+@@ -164,13 +165,68 @@ body {
+   outline-offset: 2px;
+ }
+ 
+-@media (max-width: 63.99rem) {
+-  [data-workspace-pane="idle"] {
+-    display: none;
+-    opacity: 1;
++.journey-studio-layout {
++  display: grid;
++  gap: var(--space-lg);
++}
++
++@media (min-width: 64rem) {
++  .journey-studio-layout {
++    grid-template-columns: minmax(16rem, 0.85fr) minmax(0, 1.45fr);
++    align-items: start;
+   }
+ }
+ 
++.journey-studio-editor {
++  display: grid;
++  gap: var(--space);
++}
++
++.journey-studio-editor h3 {
++  margin: 0 0 0.5rem;
++  font-size: 1.15rem;
++}
++
++[data-c19-steps] {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: grid;
++  gap: 0.65rem;
++}
++
++[data-c19-steps] > li {
++  display: grid;
++  gap: 0.35rem;
++  padding: 0.65rem 0.75rem;
++  background: var(--surface-raised);
++  border: 1px solid var(--line);
++  border-radius: 12px;
++}
++
++.fixture-quiet {
++  font-size: 0.78rem;
++  color: var(--ink-soft);
++  word-break: break-all;
++}
++
++[data-c19-drafts] {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: grid;
++  gap: 0.45rem;
++}
++
++[data-c19-drafts] > li {
++  display: grid;
++  gap: 0.3rem;
++  padding: 0.65rem 0.75rem;
++  background: var(--surface-mint);
++  border: 1px solid var(--line);
++  border-radius: var(--card-radius);
++}
++
+ .coach-workspace h2,
+ .coach-workspace h3 {
+   font-family: var(--display);
+@@ -302,11 +358,26 @@ body {
+ }
+ 
+ .fixture-diagnostics {
+-  margin-top: var(--space-lg);
++  margin-top: var(--space);
+   color: var(--ink-soft);
+   font-size: 0.92rem;
+ }
+ 
++[data-c19-review] ol {
++  font-size: 0.85rem;
++  color: var(--ink-soft);
++}
++
++[data-journey-studio] > h2 {
++  margin: 0 0 0.35rem;
++  font-size: 1.35rem;
++}
++
++[data-journey-studio] > .lede {
++  margin: 0 0 0.75rem;
++  max-width: 40rem;
++}
++
+ .fixture-diagnostics summary {
+   cursor: pointer;
+ }
+@@ -368,6 +439,18 @@ body {
+     width: 100%;
+     margin: 0.35rem 0;
+   }
++
++  .journey-studio-layout {
++    grid-template-columns: 1fr;
++  }
++
++  .fixture-quiet {
++    display: none;
++  }
++
++  .journey-studio-editor h3 {
++    font-size: 1.05rem;
++  }
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+diff --git a/apps/web/app/ui01-fixture.tsx b/apps/web/app/ui01-fixture.tsx
+index 7baa3c1..a0b27bc 100644
+--- a/apps/web/app/ui01-fixture.tsx
++++ b/apps/web/app/ui01-fixture.tsx
+@@ -233,6 +233,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+     messages: [],
+   });
+   const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
++  const [projectionStale, setProjectionStale] = useState(false);
+   const retry = useRef<{ body: string; key: string } | null>(null);
+   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
+   const mediaWithdrawKey = useRef<string | null>(null);
+@@ -344,6 +345,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+   }
+ 
+   async function silentClientResume(seq: number, signal: AbortSignal) {
++    setProjectionStale(true);
+     try {
+       const [ownResponse, listResponse] = await Promise.all([
+         fetch(endpoint + "/client/progress", { method: "POST", body: "own", signal }),
+@@ -355,12 +357,14 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+       if (seq !== generation.current) return;
+       applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
+       applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
++      setProjectionStale(false);
+     } catch {
+       if (seq !== generation.current) return;
+       setLastProgress("unavailable");
+       setVisibility(null);
+       setCompleted(null);
+       setThread({ kind: "unavailable", messages: [] });
++      setProjectionStale(false);
+     }
+   }
+ 
+@@ -370,6 +374,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+     setPending(true);
+     setResult(null);
+     setNotice(null);
++    if (operation === "own" || operation === "released" || operation === "list" || operation === "open") {
++      setProjectionStale(true);
++    }
+     try {
+       const messaging = operation === "send" || operation === "list";
+       if (operation === "send" && retry.current?.body !== message) {
+@@ -401,6 +408,10 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+       if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
+       if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
+       if (messaging) applyThread(payload.data, response.ok, response.status, operation);
++      if (operation === "own" || operation === "released" || operation === "list"
++        || (operation === "open" && !(client && response.ok))) {
++        setProjectionStale(false);
++      }
+       if (response.ok && operation === "revoke") delete progressKeys.current.share;
+       if (response.ok && operation === "share") delete progressKeys.current.revoke;
+       if (operation === "open") {
+@@ -417,6 +428,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+           setVisibility(null);
+           setCompleted(null);
+           setLastProgress("unknown");
++          setThread({ kind: "idle", messages: [] });
++          setCoachProgress("idle");
++          clearMedia();
+           void silentClientResume(seq, signal);
+         } else {
+           applyStep(null);
+@@ -515,7 +529,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+         </a></p>
+       </article>
+       <article className="client360-card" data-client360-card="messages">
+-        <section data-step-thread={thread.kind} aria-label="Assigned-step messages">
++        <section data-step-thread={thread.kind} data-thread-stale={projectionStale ? "true" : undefined} aria-label="Assigned-step messages">
+           <h3>Step messages</h3>
+           {thread.kind === "idle" ? (
+             <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
+@@ -563,7 +577,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+         ) : null}
+       </article>
+       {action === "open" ? (
+-        <fieldset className="client360-card" data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing}>
++        <fieldset className="client360-card" data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing} data-progress-stale={projectionStale ? "true" : undefined}>
+           <legend>Step completion and sharing</legend>
+           <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
+           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
+@@ -572,7 +586,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+           <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
+         </fieldset>
+       ) : (
+-        <div className="client360-card" data-client360-card="progress" data-coach-progress={coachProgress}>
++        <div className="client360-card" data-client360-card="progress" data-coach-progress={coachProgress} data-progress-stale={projectionStale ? "true" : undefined}>
+           <p>{coachProgressCopy(coachProgress)}</p>
+           <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+         </div>
+diff --git a/apps/web/scripts/arcava-journey-studio.mjs b/apps/web/scripts/arcava-journey-studio.mjs
+new file mode 100644
+index 0000000..002b28e
+--- /dev/null
++++ b/apps/web/scripts/arcava-journey-studio.mjs
+@@ -0,0 +1,445 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
++import { createServer } from "node:net";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-journey-studio-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const shots = process.env.ARCAVA_JOURNEY_STUDIO_SHOTS || join(work, "shots");
++const logPath = process.env.ARCAVA_JOURNEY_STUDIO_LOG || join(work, "journey-studio-cdp.log");
++const coach = randomUUID();
++const client = randomUUID();
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++};
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 150; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++async function service() {
++  const child = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, "seed"]);
++  let log = "";
++  child.stdout.on("data", chunk => { log += chunk; });
++  child.stderr.pipe(process.stderr);
++  const port = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  return { child, port, version: log.match(/^VERSION (\S+)$/m)?.[1] };
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++const c19 = origin + "/api/arcava-c19";
++const ui01 = origin + "/api/arcava-ui01";
++const c19Root = "[aria-label='C19 local goal draft fixture']";
++const ui01Root = "[aria-label='Synthetic local journey fixture']";
++
++async function web(servicePort, version) {
++  const child = launch(process.execPath, ["node_modules/next/dist/bin/next", "start",
++    "apps/web", "--hostname", "127.0.0.1", "--port", String(port)], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  child.stdout.pipe(process.stdout);
++  child.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++  return child;
++}
++
++function luminance(rgb) {
++  const match = String(rgb).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
++  assert.ok(match, "rgb " + rgb);
++  const channels = match.slice(1, 4).map(value => {
++    const channel = Number(value) / 255;
++    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
++  });
++  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
++}
++function contrastRatio(foreground, background) {
++  const a = luminance(foreground);
++  const b = luminance(background);
++  const [hi, lo] = a > b ? [a, b] : [b, a];
++  return (hi + 0.05) / (lo + 0.05);
++}
++
++function attach(wsUrl) {
++  const socket = new WebSocket(wsUrl);
++  const commands = new Map();
++  const events = [];
++  const paused = [];
++  let sequence = 0;
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    if (message.method === "Fetch.requestPaused") {
++      paused.push(message.params);
++      return;
++    }
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    } else if (message.method === "Network.responseReceived") events.push(message.params);
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async function evaluate(expression) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true });
++    assert.equal(reply.exceptionDetails, undefined);
++    return reply.result.value;
++  }
++  async function continueOrIgnore(item) {
++    try {
++      await cdp("Fetch.continueRequest", { requestId: item.requestId });
++    } catch (error) {
++      if (!String(error.message).includes("Invalid InterceptionId")) throw error;
++    }
++  }
++  return { socket, cdp, evaluate, events, paused, continueOrIgnore };
++}
++
++const transcript = [];
++function note(line) {
++  transcript.push(line);
++  console.log(line);
++}
++
++let coachSession;
++let clientSession;
++try {
++  await mkdir(classes);
++  await mkdir(shots, { recursive: true });
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/C19GoalContext", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const backend = await service();
++  await web(backend.port, backend.version);
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const activePort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).trim(); }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const [debugPort, browserPath] = activePort.split("\n");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  coachSession = attach(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(coachSession.socket, "open");
++  const browser = attach("ws://127.0.0.1:" + debugPort + browserPath);
++  await once(browser.socket, "open");
++
++  const { cdp, evaluate, events, paused, continueOrIgnore } = coachSession;
++  async function shot(name) {
++    const image = await cdp("Page.captureScreenshot", { format: "png" });
++    await writeFile(join(shots, name), Buffer.from(image.data, "base64"));
++  }
++  async function fill(selector, value) {
++    const ok = await evaluate(`(() => {
++      const input = document.querySelector(${JSON.stringify(selector)});
++      if (!input) return false;
++      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
++      setter.call(input, ${JSON.stringify(value)});
++      input.dispatchEvent(new Event("input", { bubbles: true }));
++      return true;
++    })()`);
++    assert.equal(ok, true, "fill " + selector);
++  }
++  async function clickLabel(root, label) {
++    const done = await evaluate(`(() => {
++      const button = Array.from(document.querySelectorAll(${JSON.stringify(root + " button")}))
++        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
++      if (!button) return false;
++      button.scrollIntoView({ block: "center" });
++      button.click();
++      return true;
++    })()`);
++    assert.equal(done, true, "enabled control: " + label);
++  }
++  async function clickStatus(root, label, url, status) {
++    const start = events.length;
++    await clickLabel(root, label);
++    const wire = await until(() => events.slice(start).find(event => event.response.url === url), label + " response");
++    assert.equal(wire.response.status, status, label + " HTTP");
++    return wire;
++  }
++  async function continuePaused() {
++    for (const item of paused.splice(0)) await continueOrIgnore(item);
++  }
++  function postData(item) {
++    return item.request.postData || "";
++  }
++  async function activate(pane) {
++    await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ')"), "c19 list");
++    await evaluate(`document.querySelector('[data-workspace-nav="${pane}"]').click()`);
++    if (pane === "client") {
++      await evaluate(`document.querySelector('[data-workspace-dirty-confirm]')?.click()`);
++    }
++    await until(() => evaluate(`document.querySelector('[data-workspace-nav="${pane}"]')?.getAttribute('aria-current') === 'page'`), pane + " pane");
++  }
++
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys' && document.querySelector('[data-workspace]') !== null"), "workspace");
++  await until(() => evaluate("document.querySelector('[data-c19-goal]') !== null"), "c19 goal present");
++  assert.equal(await evaluate("document.querySelector('[data-journey-studio]') !== null"), true);
++  assert.equal(await evaluate("document.querySelector('h3')?.textContent"), "Meine Kursentwürfe");
++  assert.equal(await evaluate("document.querySelector('h1')?.textContent"), "Journey Builder");
++  assert.equal(await evaluate("document.querySelector('[data-c19-review-label]')?.textContent"),
++    "LOCAL TEST REVIEW, NOT PUBLISHING");
++  note("studio chrome ready");
++
++  await clickStatus(c19Root, "Propose sourced outline", c19, 200);
++  await fill("[data-c19-title]", "Studio review draft");
++  await clickStatus(c19Root, "Save draft", c19, 201);
++  await until(() => evaluate("document.querySelector('[data-workspace-attention]')?.getAttribute('data-workspace-attention') === 'review'"), "review attention");
++  assert.equal(await evaluate("document.querySelector('[data-journey-studio-open-review]') !== null"), true);
++  assert.equal(await evaluate("document.querySelector('[data-c19-review-state]')?.textContent"), "Review NONE");
++  const savedRevision = await evaluate("document.querySelector('[data-c19-revision]')?.getAttribute('data-c19-revision')");
++  note("owned draft saved needs review " + savedRevision);
++
++  await fill("[data-c19-title]", "Unsaved studio title");
++  assert.equal(await evaluate("document.querySelector('[data-c19-dirty]')?.getAttribute('data-c19-dirty')"), "true");
++  await evaluate("document.querySelector('[data-journey-studio-open-review]').click()");
++  await until(() => evaluate("document.querySelector('[data-c19-switch]') !== null"), "dirty switch");
++  await evaluate(`(() => {
++    const dialog = document.querySelector("[data-c19-switch]");
++    dialog.focus();
++    dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
++    return true;
++  })()`);
++  await until(() => evaluate("document.querySelector('[data-c19-switch]') === null"), "escape stay");
++  assert.equal(await evaluate("document.querySelector('[data-c19-title]').value"), "Unsaved studio title");
++  await evaluate("document.querySelector('[data-journey-studio-open-review]').click()");
++  await until(() => evaluate("document.querySelector('[data-c19-switch]') !== null"), "dirty switch again");
++  await evaluate(`Array.from(document.querySelectorAll("[data-c19-switch] button"))
++    .find(button => button.textContent.trim() === "Stay on this draft").click()`);
++  await until(() => evaluate("document.querySelector('[data-c19-switch]') === null"), "stay");
++  await fill("[data-c19-title]", "Studio review draft v2");
++  note("dirty Escape and stay preserved editor");
++
++  await clickStatus(c19Root, "Save draft", c19, 201);
++  const afterSave = await evaluate("document.querySelector('[data-c19-revision]')?.getAttribute('data-c19-revision')");
++  await evaluate("document.querySelector('[data-c19-preview-editor]').click()");
++  await until(() => evaluate("document.querySelector('[data-c19-preview]') !== null"), "preview");
++  assert.equal(await evaluate("document.querySelector('[data-c19-preview-revision]')?.getAttribute('data-c19-preview-revision')"), afterSave);
++  assert.match(await evaluate("document.querySelector('[data-c19-preview-banner]')?.textContent || ''"), /TEST_ONLY/);
++  await evaluate(`(() => {
++    const section = document.querySelector("[data-c19-preview]");
++    section.focus();
++    section.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
++    return true;
++  })()`);
++  await until(() => evaluate("document.querySelector('[data-c19-preview]') === null"), "preview escape");
++  note("exact preview then Escape");
++
++  await clickStatus(c19Root, "Confirm local review", c19, 201);
++  await until(() => evaluate("document.querySelector('[data-c19-review-state]')?.textContent === 'Review ACCEPTED'"), "reviewed");
++  assert.equal(await evaluate("document.querySelector('[data-c19-review-label]')?.textContent"),
++    "LOCAL TEST REVIEW, NOT PUBLISHING");
++  const reuseOpen = await evaluate(`(() => {
++    const button = document.querySelector("[data-c19-reuse-open]");
++    if (!button || button.disabled) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(reuseOpen, true);
++  await until(() => evaluate("document.querySelector('[data-c19-reuse]') !== null"), "reuse dialog");
++  const sourceId = await evaluate("document.querySelector('[data-c19-reuse-source]')?.getAttribute('data-c19-reuse-source')");
++  await clickStatus(c19Root, "Confirm reuse", c19, 201);
++  await until(() => evaluate("document.querySelector('[data-c19-reuse]') === null"), "reuse closed");
++  const copyId = await evaluate("document.querySelector('[data-c19-review-id]')?.getAttribute('data-c19-review-id')");
++  assert.notEqual(copyId, sourceId);
++  assert.equal(await evaluate("document.querySelector('[data-c19-review-state]')?.textContent"), "Review NONE");
++  note("idempotent reuse opened new draft");
++
++  const deniedPreview = await fetch(c19, {
++    method: "POST",
++    headers: { "content-type": "application/json", origin: "http://127.0.0.1:9" },
++    body: JSON.stringify({ action: "preview", draft_id: copyId, expected_revision: 1 }),
++  });
++  assert.equal(deniedPreview.status, 403);
++  const conflict = await fetch(c19, {
++    method: "POST",
++    headers: { "content-type": "application/json", origin },
++    body: JSON.stringify({ action: "preview", draft_id: copyId, expected_revision: 999 }),
++  });
++  assert.ok([409, 422, 404].includes(conflict.status), "conflict status " + conflict.status);
++  note("deny and revision conflict");
++
++  await evaluate("document.querySelector('[data-journey-studio-editor]')?.scrollIntoView({ block: 'nearest' })");
++  await shot("desktop-editor.png");
++  const headingColor = await evaluate("getComputedStyle(document.querySelector('.coach-workspace h1')).color");
++  const headingBg = await evaluate("getComputedStyle(document.documentElement).backgroundColor");
++  const ratio = contrastRatio(headingColor, headingBg);
++  assert.ok(ratio >= 4.5, "coach contrast " + ratio);
++  const primaryVisible = await evaluate("document.querySelector('.primary-action')?.getBoundingClientRect().height > 0");
++  assert.equal(primaryVisible, true);
++
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
++  await shot("mobile-390-editor.png");
++  assert.equal(await evaluate("document.querySelector('[data-workspace-pane=\"idle\"]') === null || getComputedStyle(document.querySelector('[data-workspace-pane=\"idle\"]')).display === 'none'"), true);
++  const editorTop = await evaluate("document.querySelector('[data-journey-studio-card=\"goal\"]')?.getBoundingClientRect().top");
++  assert.ok(editorTop < 700, "390 goal card in view " + editorTop);
++
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 2, mobile: true });
++  await shot("mobile-360-editor.png");
++  const openTop = await evaluate("document.querySelector('.primary-action')?.getBoundingClientRect().top");
++  assert.ok(openTop < 720, "360 primary in view " + openTop);
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++  note("studio visual 360/390/desktop");
++
++  await activate("client");
++  await clickStatus(ui01Root, "Assign published test Journey", ui01, 201);
++  await fill(ui01Root + " input", "Synthetic coach message");
++  await clickStatus(ui01Root, "Send step message", ui01 + "/coach", 201);
++  note("coach assigned and sent; creating second page");
++
++  const created = await browser.cdp("Target.createTarget", { url: origin + "/client/member-home" });
++  const listed = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  const clientPage = listed.find(target => target.id === created.targetId)
++    || listed.find(target => String(target.url).includes("/client/member-home"));
++  assert.ok(clientPage?.webSocketDebuggerUrl, "client target");
++  clientSession = attach(clientPage.webSocketDebuggerUrl);
++  await once(clientSession.socket, "open");
++  await clientSession.cdp("Network.enable");
++  await clientSession.cdp("Page.enable");
++  await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client home");
++  async function clientClickStatus(label, url, status) {
++    const start = clientSession.events.length;
++    const done = await clientSession.evaluate(`(() => {
++      const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
++      if (!button) return false;
++      button.click();
++      return true;
++    })()`);
++    assert.equal(done, true, "client control: " + label);
++    const wire = await until(() => clientSession.events.slice(start).find(event => event.response.url === url), label + " client response");
++    assert.equal(wire.response.status, status, label + " client HTTP");
++    return wire;
++  }
++  await clientClickStatus("Open assigned step", ui01, 200);
++  await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "client opened");
++  await clientClickStatus("Complete step", ui01 + "/client/progress", 201);
++  await clientClickStatus("Share completed status with assigned coach", ui01 + "/client/progress", 201);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "client released");
++
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach mounted released");
++  note("coach remains mounted with released view");
++
++  await clientClickStatus("Withdraw progress sharing", ui01 + "/client/progress", 201);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "client withdrawn");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  assert.equal(await evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress')"), "unavailable");
++  note("mounted coach reread after revoke is 404 without payload");
++
++  await clientClickStatus("Share completed status with assigned coach", ui01 + "/client/progress", 201);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "client reshared");
++
++  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01/client/progress", requestStage: "Response" }] });
++  const opened = await clientSession.evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++      .find(candidate => candidate.textContent.trim() === "Open assigned step" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(opened, true);
++  await until(() => clientSession.paused.some(item => postData(item) === "own" && Number(item.responseStatusCode || 0) >= 200), "paused own at response");
++  const heldOwn = clientSession.paused.filter(item => postData(item) === "own");
++  assert.ok(heldOwn.every(item => Number(item.responseStatusCode) === 200), "own response already generated");
++  const staleDuring = await clientSession.evaluate("document.querySelector('[data-progress-stale]')?.getAttribute('data-progress-stale') === 'true' || document.querySelector('[data-thread-stale]')?.getAttribute('data-thread-stale') === 'true'");
++  note("stale during pending own " + staleDuring);
++  const withdrawClick = await clientSession.evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++      .find(candidate => candidate.textContent.trim() === "Withdraw progress sharing" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(withdrawClick, true);
++  await until(() => clientSession.paused.some(item => postData(item).includes('"operation":"revoke"')), "paused revoke at response");
++  const revoke = clientSession.paused.filter(item => postData(item).includes('"operation":"revoke"'));
++  const lateOwn = clientSession.paused.filter(item => postData(item) === "own");
++  clientSession.paused.length = 0;
++  for (const item of revoke) await clientSession.continueOrIgnore(item);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn before late own");
++  for (const item of lateOwn) await clientSession.continueOrIgnore(item);
++  await new Promise(resolve => setTimeout(resolve, 400));
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "withdrawn");
++  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "released");
++  await clientSession.cdp("Fetch.disable");
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  note("late generated own response did not restore released");
++
++  const summary = {
++    result: "PASS",
++    studio: true,
++    dirty_escape: true,
++    exact_preview: true,
++    reuse_new_draft: true,
++    deny_conflict: true,
++    late_own_response: true,
++    mounted_coach_revoke: true,
++    contrast_coach: ratio,
++    shots,
++    transcript,
++    test_only: true,
++  };
++  note(JSON.stringify(summary));
++  await writeFile(logPath, transcript.join("\n") + "\n" + JSON.stringify(summary, null, 2) + "\n");
++} finally {
++  coachSession?.socket?.close();
++  clientSession?.socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++}
+diff --git a/docs/arcava/client360-attention.md b/docs/arcava/client360-attention.md
+index d14a5f1..c9ae30a 100644
+--- a/docs/arcava/client360-attention.md
++++ b/docs/arcava/client360-attention.md
+@@ -37,7 +37,7 @@ No new route, API, store, auth, or business rule. C19 list, UI01 messages/progre
+ | In-flight fetch generation + AbortController | Invalidates a held or late own/list/open when the user opens, denies, revokes, or unmounts |
+ | localStorage, new IndexedDB, new API | **None** |
+ 
+-A paused previous `own` released after withdraw does not restore released copy. A denied or failed open clears the protected projection (step, media, progress, thread). Unknown remains distinct from unset and from leftover RELEASED visibility.
++A paused previous `own` released after withdraw does not restore released copy. A delayed `own` already generated at Fetch `Response` and continued after revoke also stays withdrawn. A coach Assigned-step pane that remains mounted while the client revokes on a second page rereads 404 with no leftover `pre`. A denied or failed open clears the protected projection (step, media, progress, thread). Pending own/list/open/resume mark `data-progress-stale` / `data-thread-stale`. Unknown remains distinct from unset and from leftover RELEASED visibility. Follow-on proof: `docs/arcava/journey-studio.md`.
+ 
+ ## Reuse
+ 
+diff --git a/docs/arcava/coach-workspace.md b/docs/arcava/coach-workspace.md
+index 45d9024..e85c177 100644
+--- a/docs/arcava/coach-workspace.md
++++ b/docs/arcava/coach-workspace.md
+@@ -17,7 +17,7 @@ fixture. Returning to Drafts does not leave the route.
+ 
+ | Capability | Soll | Ist |
+ | --- | --- | --- |
+-| Journey Studio C19 | One owned-draft working surface | `C19GoalDraftFixture` list/filter/edit/save/review/preview/reuse on the Drafts pane |
++| Journey Studio C19 | One owned-draft working surface | `C19GoalDraftFixture` list/filter/edit/save/review/preview/reuse on the Drafts pane. Review-to-preview product flow: `docs/arcava/journey-studio.md` |
+ | Attention ARC-C10 | Distinct loading / empty / review / error | Header `data-workspace-attention` from C19 `DraftListState` (`loading`, `empty`, `review`, `accepted`, `error`, `denied`, `unknown`) |
+ | Navigation | Actual focus, not only highlight | Tabs move focus into the target pane, idle pane is `inert`/`aria-hidden`; mobile hides the idle pane |
+ | Client360 ARC-C10/C11 | Compact authorized PA05 context | `data-client360` around `Ui01Fixture action="assign"`; attention from the current owned-draft list; calendar/roster unavailable. See `docs/arcava/client360-attention.md` |
+@@ -74,6 +74,7 @@ Out-of-order list responses are ignored via a generation counter. Dirty switch i
+ Java `JourneyUiFixture` plus `next start apps/web` on 127.0.0.1.
+ 
+ - Workspace flow: `node apps/web/scripts/arcava-coach-workspace.mjs`
++- Journey Studio: `node apps/web/scripts/arcava-journey-studio.mjs`
+ - Existing C19 smoke: `node apps/web/scripts/arcava-c19-smoke.mjs`
+ - Existing UI01 smoke: `node apps/web/scripts/arcava-ui01-smoke.mjs` (activates Assigned step on `/coach/journeys`)
+ - Renderer: `apps/web/scripts/renderer-smoke.sh` (heading `Journey Builder`)
+diff --git a/docs/arcava/journey-studio.md b/docs/arcava/journey-studio.md
+new file mode 100644
+index 0000000..7cf0df6
+--- /dev/null
++++ b/docs/arcava/journey-studio.md
+@@ -0,0 +1,68 @@
++# Journey Studio (local P25)
++
++Packet: `ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01`  
++Owner-QS predecessor: Client360 `OWNER_QS_PASS_SCOPED_LOCAL` / `PRODUCT_SUCCESSOR_READY`.  
++Trace: ARC-C19 / ARC-C10 / spec §5 A1/A2/A4, §11 R10/R12, §12 B02/B05/B08/B12.  
++Status: **IMPLEMENTED_LOCAL**. Client360, Feedback, Member Home, and Coach workspace remain ACCEPTED_LOCAL. T020 CLOSED_SCOPED_LOCAL, not reopened. E08 HOLD.
++
++## Actor and outcome
++
++A coach on `/coach/journeys` starts from an open review task, opens that exact owned draft, and works the full local editor: goal and time, steps/sources/materials, save, immutable client preview of the stored revision, local review, then reuse as a new draft or return to the list. Existing C19 and JourneyKernel rules are unchanged. A reviewed draft is not a separately published PA-05 assignment.
++
++## Soll / Ist
++
++| Capability | Soll | Ist |
++| --- | --- | --- |
++| Attention → exact draft | Open the listed review row, keep dirty switch | Header `Open review draft` calls current list + `openDraft`; dirty shows Discard/Stay; Escape stays |
++| Compact list + active editor | One working surface | `data-journey-studio-layout` list beside `data-journey-studio-editor` cards |
++| Goal and time | Native labeled fields, one primary cluster | `data-journey-studio-card="goal"` with Propose / Save |
++| Steps, sources, materials | Edit without a new store | `data-journey-studio-card="steps"` reuses C19 step/source/material editors |
++| Exact preview | Immutable stored revision | Existing `preview` + `expected_revision`; Escape returns to editor |
++| Local review | Frozen test copy | `LOCAL TEST REVIEW, NOT PUBLISHING`; `Review NONE` / `Review ACCEPTED` |
++| Reuse | Idempotent new draft | Existing reuse dialog; new `draft_id`; not an assignment |
++| v0.2 surface | Paper/Ink/Teal/Mint, less density | Tokens + cards; hashes/IDs in `fixture-quiet` / diagnostics `<details>` |
++
++## Flow (observed in the browser harness)
++
++1. Open `/coach/journeys` — Journey Studio chrome, first `h3` remains `Meine Kursentwürfe`, `[data-c19-goal]` present.
++2. Propose sourced outline, save — attention `review`, **Open review draft** appears.
++3. Unsaved title — Open review draft asks to switch; Escape and Stay keep the editor.
++4. Save, **Klientensicht prüfen** — preview revision matches the stored revision. Escape returns to the editor.
++5. Confirm local review — `Review ACCEPTED`. Frozen review label unchanged.
++6. Als neuen Entwurf verwenden → Confirm reuse — a new draft id, `Review NONE`.
++7. Origin deny 403 and mismatched `expected_revision` do not publish or assign.
++8. Desktop / 390 / 360 shots of the active editor; idle workspace pane stays hidden.
++
++## Residual Client360 currentness (this increment, not a re-QS)
++
++| Proof | Ist |
++| --- | --- |
++| Delayed own RESPONSE | Fetch pause at `requestStage: "Response"`; `responseStatusCode` 200 already generated; revoke then continue; member progress stays withdrawn |
++| Mounted coach after revoke | Second Chrome target on `/client/member-home`; coach Assigned-step pane stays mounted; reread 404 and no `pre` payload |
++| Stale pending projection | `data-progress-stale` / `data-thread-stale` while own/list/open/resume in flight; successful client open clears thread/media immediately |
++
++## Reuse
++
++- ADOPT: `C19GoalDraftFixture`, `CoachWorkspace`, `/api/arcava-c19`, JourneyKernel / JourneyJournal
++- ADAPT: StudioHandle `openFirstReview`; compact list/editor cards; UI01 stale flags + silent-resume generation
++- ADOPT skill: `implement`
++- ADAPT skill: Vercel composition-patterns (layout around existing fixture); `frontend-design` v0.2 tokens
++- REJECT: new API, demo store, publication/assignment, T020 replay, editor semantic migration (B08)
++- B02: journal is authority; preview is exact stored revision
++- B05: actual local wire, no new dependency
++- B12: expectedRevision / review invalidation / private material boundary unchanged
++
++Frozen C19 labels remain: Propose sourced outline, Save draft, Reload saved draft, Confirm local review, Klientensicht prüfen, Simulate adapter failure, Simulate fetch timeout, New draft, Apply filters, Discard and switch, Stay on this draft, Confirm reuse, Cancel, Schritt hinzufügen.
++
++## Limits
++
++Synthetic/local only. Not live KDB, PIAC, SQL, Hosted, or a client roster. Reviewed ≠ published assignment. E08 HOLD. Q1–Q4 OPEN. T020/T110/A09 not admitted. No full re-QS of Client360.
++
++## Local entry
++
++Java `JourneyUiFixture` plus `next start apps/web` on 127.0.0.1.
++
++- Journey Studio: `node apps/web/scripts/arcava-journey-studio.mjs`
++- Existing C19 smoke: `node apps/web/scripts/arcava-c19-smoke.mjs`
++- Existing UI01 smoke: `node apps/web/scripts/arcava-ui01-smoke.mjs`
++- Renderer: `apps/web/scripts/renderer-smoke.sh` (heading `Journey Builder`)
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index fc85e13..7a0391f 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": "1.13",
++  "manifest_version": "1.14",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+@@ -62,11 +62,11 @@
+     "services/api/src/test/java/com/projectb/api/arcava/security/OwnerGuardContractTest.java": "205db8501abc80f03a53d7942e56f0bb029e18106f46405fbfc10ee10a1e75a7",
+     "docs/arcava/security/owner-guard-rls-binding-contract-draft.md": "3c941c6c98e1916b9febbb1ea1f17e73818c88f7fb41f194fd990ccf0343817e",
+     "docs/arcava/tenant-lifecycle.md": "720b6f70a834e3109af82c448b1c5c311f28f508a57e099e6d92d1c0525eec35",
+-    "docs/arcava/coach-workspace.md": "010814d5c99a9953caf2243453dc98c7f9a80f8e742be48e789e7f781c6d5878",
+-    "apps/web/app/coach/CoachWorkspace.tsx": "1a19835c22098c5e227fd44e95e13bde0b24a8b4a267169ff6cb1377a845e984",
+-    "apps/web/app/coach/workspace.css": "b8191a7029655e84b1db62c5eb13fdc90334abe81fe2de3a230779b03b71dc99",
++    "docs/arcava/coach-workspace.md": "b61fa3ffe6284c44be195d670df6693990ded5e287e40093cf8f01d1760e69a1",
++    "apps/web/app/coach/CoachWorkspace.tsx": "2e363aff00551317af416d136db087fa6fcf6662b21b5d9b5443b8789bc8b6a0",
++    "apps/web/app/coach/workspace.css": "7a85a772725d9b83918c44dde2c9f65637269ecbb9c8e3e43f924a2024264657",
+     "apps/web/app/coach/journeys/page.tsx": "2f2dde07453705faf769464a6f494639b5e9af753d4e2e042024466c16b9fca8",
+-    "apps/web/app/c19-fixture.tsx": "e01683c01451f7cd040528be558771b4429bca3555d94b529ccba3297bb9d387",
++    "apps/web/app/c19-fixture.tsx": "c449eb65e73eaea297fc1dc3ac7819e8740de04b290614da336c5dfb5c785bcb",
+     "apps/web/scripts/arcava-coach-workspace.mjs": "ab799daeb63825e9e8242cbd7562da2ef7c99aca94b4f6916f17a225d45d34af",
+     "services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java": "e8aaabfb4441b41f03d81ab7bfe21c9d9b25f4e85dd47f34d381e98734ec5c0a",
+     "services/api/src/main/java/com/projectb/api/arcava/security/TenantLifecycleGuard.java": "47df887c818ec540b0124fcfad19b27e64d100aa1a2b6a1d27859f5863fcc50f",
+@@ -83,7 +83,12 @@
+     "services/api/src/test/java/com/projectb/api/arcava/domain/TenantModelContractTest.java": "37e529ced16aaa74c9560be28781ec1ca051c38db4a9088e24104443c2c41906",
+     "services/api/src/main/java/com/projectb/api/arcava/domain/CoachEnrollmentModel.java": "1d811bfe61860cc4610599c960cf69616f93415e8db7308cf5520903d085d1ec",
+     "services/api/src/test/java/com/projectb/api/arcava/domain/CoachEnrollmentModelContractTest.java": "4de859edd8a249d40778dbeceb15d845b17cfe58fcf32fe832b1457f55db3dde",
+-    "services/api/src/test/java/com/projectb/api/arcava/domain/JournalIdentityBindingContractTest.java": "20d7c71defc2ba5470706a87a8ead813291f1cdda159533041cd9c77a1914844"
++    "services/api/src/test/java/com/projectb/api/arcava/domain/JournalIdentityBindingContractTest.java": "20d7c71defc2ba5470706a87a8ead813291f1cdda159533041cd9c77a1914844",
++    "docs/arcava/journey-studio.md": "5aa0e26fe2e6eaa8f83c3f1f5b3921e979c209ffc4e31e9aa9c510306894d938",
++    "apps/web/scripts/arcava-journey-studio.mjs": "5f9c3a788ffb902baac08937a2592936a87bf24c2c969c1217c7eb48406b7a68",
++    "docs/arcava/client360-attention.md": "128d6ce70557107661e4e3765f7d9a2623a1a1fd40b2c50fa85f0bdc0e94db7a",
++    "apps/web/README.md": "37f85f1b4901cd8a364e95e66d8c7c23514638016635ad3dd5993c840dcf8f4e",
++    "apps/web/app/ui01-fixture.tsx": "abcfdf097a3f591e734cf4ce4520270e9955a2de6d9eb27d69b2675a82d3b759"
+   },
+   "gates": [
+     "SESSION",
+@@ -152,7 +157,10 @@
+   "coach_workspace": {
+     "packet": "ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01-R1",
+     "route": "/coach/journeys",
+-    "reuse": ["C19GoalDraftFixture", "Ui01Fixture action=assign"],
++    "reuse": [
++      "C19GoalDraftFixture",
++      "Ui01Fixture action=assign"
++    ],
+     "attention": "loading|empty|review|accepted|error|denied|unknown; review refreshes listed rows immediately",
+     "navigation": "tab focus + inert idle pane; mobile hides idle",
+     "client360": "PA05 fixture only, no roster",
+@@ -163,7 +171,10 @@
+   "client_member_home": {
+     "packet": "ARCAVA-P25-CLIENT-MEMBER-DAILY-FLOW-LOCAL-20261209-01",
+     "route": "/client/member-home",
+-    "reuse": ["Ui01Fixture action=open", "workspace.css tokens"],
++    "reuse": [
++      "Ui01Fixture action=open",
++      "workspace.css tokens"
++    ],
+     "progress": "complete private by default; share released; withdraw private; coach 404 clears payload",
+     "http_new": "NONE",
+     "T020": "CLOSED_SCOPED_LOCAL not reopened",
+@@ -171,8 +182,14 @@
+   },
+   "coach_client_feedback": {
+     "packet": "ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01",
+-    "surfaces": ["/client/member-home", "/coach/journeys assigned step"],
+-    "reuse": ["Ui01Fixture", "existing /api/arcava-ui01 messages and progress"],
++    "surfaces": [
++      "/client/member-home",
++      "/coach/journeys assigned step"
++    ],
++    "reuse": [
++      "Ui01Fixture",
++      "existing /api/arcava-ui01 messages and progress"
++    ],
+     "persistence": "journal current reads only; assignment cookie is binding; sessionStorage is not progress authority",
+     "progress": "unknown until current own; denied/unavailable clears prior release copy",
+     "http_new": "NONE",
+@@ -181,11 +198,38 @@
+   },
+   "client360_attention": {
+     "packet": "ARCAVA-P25-CLIENT360-ATTENTION-LOCAL-20261209-01",
+-    "surfaces": ["/coach/journeys assigned step", "/client/member-home"],
+-    "reuse": ["CoachWorkspace", "C19GoalDraftFixture", "Ui01Fixture", "JourneyKernel", "JourneyJournal"],
++    "surfaces": [
++      "/coach/journeys assigned step",
++      "/client/member-home"
++    ],
++    "reuse": [
++      "CoachWorkspace",
++      "C19GoalDraftFixture",
++      "Ui01Fixture",
++      "JourneyKernel",
++      "JourneyJournal"
++    ],
+     "attention": "current owned-draft list plus explicit scoped availability; not tenant-wide",
+     "visual": "v0.2 Paper/Ink/Teal/Mint; calendar and roster unavailable",
+-    "currentness": "generation/abort invalidates held own/list/open; failed open clears protected projection",
++    "currentness": "generation/abort invalidates held own/list/open; delayed Response-stage own after revoke stays withdrawn; mounted coach reread 404; failed open clears protected projection; stale flags during pending reads",
++    "http_new": "NONE",
++    "T020": "CLOSED_SCOPED_LOCAL not reopened",
++    "E08": "HOLD"
++  },
++  "journey_studio": {
++    "packet": "ARCAVA-P25-JOURNEY-STUDIO-REVIEW-TO-PREVIEW-LOCAL-20261209-01",
++    "surfaces": [
++      "/coach/journeys Journey Studio"
++    ],
++    "reuse": [
++      "C19GoalDraftFixture",
++      "CoachWorkspace",
++      "JourneyKernel",
++      "JourneyJournal"
++    ],
++    "flow": "attention Open review draft \u2192 goal/time \u2192 steps/materials \u2192 exact preview \u2192 local review \u2192 reuse or list",
++    "visual": "v0.2 Paper/Ink/Teal/Mint compact list+editor; diagnostics in details; hashes secondary",
++    "rules": "expectedRevision, review invalidation, exact immutable preview, idempotent reuse, private material; reviewed \u2260 published assignment",
+     "http_new": "NONE",
+     "T020": "CLOSED_SCOPED_LOCAL not reopened",
+     "E08": "HOLD"
