@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.11",
+  "manifest_version": "1.12",
   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
   "status": "PROPOSED_NOT_ADMITTED",
   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
@@ -165,6 +165,16 @@
     "route": "/client/member-home",
     "reuse": ["Ui01Fixture action=open", "workspace.css tokens"],
     "progress": "complete private by default; share released; withdraw private; coach 404 clears payload",
+    "http_new": "NONE",
+    "T020": "CLOSED_SCOPED_LOCAL not reopened",
+    "E08": "HOLD"
+  },
+  "coach_client_feedback": {
+    "packet": "ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01",
+    "surfaces": ["/client/member-home", "/coach/journeys assigned step"],
+    "reuse": ["Ui01Fixture", "existing /api/arcava-ui01 messages and progress"],
+    "persistence": "journal current reads only; assignment cookie is binding; sessionStorage is not progress authority",
+    "progress": "unknown until current own; denied/unavailable clears prior release copy",
     "http_new": "NONE",
     "T020": "CLOSED_SCOPED_LOCAL not reopened",
     "E08": "HOLD"

@@ -40,7 +40,7 @@ A test client opens the assigned PA-05 step, completes it privately, shares expl
 4. Coach — view released step progress (payload present).
 5. Client — withdraw. Coach reread twice — 404, no leftover JSON.
 
-Residual: after Confirm local review, workspace attention becomes `accepted` without a second list click. A 403 list clears rows. An older paused list does not overwrite a newer one.
+Follow-on residual closed in `ARCAVA-P25-COACH-CLIENT-FEEDBACK-CONTINUITY-LOCAL-20261209-01`: current `own` after open restores completion; unknown is distinct from incomplete; a denied progress read no longer keeps a released copy.
 
 ## Reuse
 

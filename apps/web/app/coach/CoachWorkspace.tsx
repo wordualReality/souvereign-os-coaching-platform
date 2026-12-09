@@ -89,9 +89,9 @@ export function CoachWorkspace() {
       <header>
         <h1>Journey Builder</h1>
         <p className="lede">
-          Work owned drafts, confirm local review, then open the assigned-step
-          context that this fixture already authorizes. This is not a tenant-wide
-          client roster.
+          Work owned drafts, confirm local review, then read assigned-step
+          messages and only the completion the client has currently shared.
+          This is not a tenant-wide client roster.
         </p>
         <nav aria-label="Coach workspace" role="tablist"
           onKeyDown={event => {

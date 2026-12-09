@@ -84,8 +84,13 @@
 }
 
 [data-member-progress="withdrawn"],
-[data-member-progress="denied"] {
+[data-member-progress="denied"],
+[data-member-progress="unavailable"] {
   border-left-color: var(--warn);
+}
+
+[data-member-progress="unknown"] {
+  border-left-color: var(--focus);
 }
 
 .member-home fieldset {

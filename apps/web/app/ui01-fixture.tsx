@@ -41,6 +41,12 @@ type AssignedStep = {
   source_ref: SourceRef;
   profile: string;
 };
+type StepMessage = {
+  message_id: string;
+  sender_role: string;
+  sender_id: string;
+  body: string;
+};
 type Result = {
   status: number;
   error?: { code: string };
@@ -52,6 +58,10 @@ type Result = {
     step_id?: string;
     source_ref?: Record<string, unknown>;
     profile?: string;
+    visibility?: string;
+    step_completed?: boolean;
+    messages?: StepMessage[];
+    message?: StepMessage;
     media_link?: {
       url?: string;
       title?: string;
@@ -61,6 +71,9 @@ type Result = {
     };
   };
 };
+type ProgressKind = "unknown" | "unset" | "private" | "released" | "withdrawn" | "denied" | "unavailable";
+type ThreadKind = "idle" | "empty" | "ready" | "denied" | "unavailable";
+type CoachProgress = "idle" | "released" | "denied" | "unavailable";
 
 function sameSource(value: unknown): value is SourceRef {
   if (!value || typeof value !== "object") return false;
@@ -139,15 +152,21 @@ function storeStep(step: AssignedStep | null) {
   else sessionStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(step));
 }
 
-function progressKind(visibility: string | null, last: string | null) {
-  if (last === "revoke") return "withdrawn" as const;
-  if (visibility === "RELEASED") return "released" as const;
-  if (visibility === "PRIVATE") return "private" as const;
-  if (last === "denied") return "denied" as const;
-  return "unset" as const;
+function progressKind(
+  visibility: string | null,
+  completed: boolean | null,
+  last: string | null,
+): ProgressKind {
+  if (last === "denied") return "denied";
+  if (last === "unavailable") return "unavailable";
+  if (last === "revoke") return "withdrawn";
+  if (completed === false) return "unset";
+  if (completed === true && visibility === "RELEASED") return "released";
+  if (completed === true && visibility === "PRIVATE") return "private";
+  return "unknown";
 }
 
-function progressCopy(kind: ReturnType<typeof progressKind>) {
+function progressCopy(kind: ProgressKind) {
   switch (kind) {
     case "released":
       return "Completed and shared with your assigned coach. You can withdraw this.";
@@ -157,9 +176,41 @@ function progressCopy(kind: ReturnType<typeof progressKind>) {
       return "Progress is private again. Your coach cannot see it.";
     case "denied":
       return "That progress action is not available.";
-    default:
+    case "unavailable":
+      return "Current progress could not be loaded.";
+    case "unset":
       return "Not completed yet.";
+    default:
+      return "Checking whether this step is already completed.";
   }
+}
+
+function coachProgressCopy(kind: CoachProgress) {
+  switch (kind) {
+    case "released":
+      return "The assigned client completed this step and shared that completion.";
+    case "denied":
+      return "Released completion is not available for this session.";
+    case "unavailable":
+      return "No shared completion is available.";
+    default:
+      return "Shared completion appears only after the client explicitly shares it.";
+  }
+}
+
+function readMessages(data: Result["data"] | undefined): StepMessage[] | null {
+  if (!data) return null;
+  if (Array.isArray(data.messages)) {
+    return data.messages.filter(item => item && typeof item.body === "string" && typeof item.sender_role === "string");
+  }
+  if (data.message && typeof data.message.body === "string") return [data.message];
+  return null;
+}
+
+function senderLabel(role: string, clientView: boolean) {
+  if (role === "COACH") return clientView ? "Your coach" : "You (coach)";
+  if (role === "CLIENT") return clientView ? "You" : "Assigned client";
+  return role;
 }
 
 export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
@@ -174,12 +225,19 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   const [mediaTitle, setMediaTitle] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<string | null>(null);
+  const [completed, setCompleted] = useState<boolean | null>(null);
   const [lastProgress, setLastProgress] = useState<string | null>(null);
+  const [thread, setThread] = useState<{ kind: ThreadKind; messages: StepMessage[] }>({
+    kind: "idle",
+    messages: [],
+  });
+  const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
   const retry = useRef<{ body: string; key: string } | null>(null);
   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
   const mediaWithdrawKey = useRef<string | null>(null);
+  const resumeSeq = useRef(0);
   const client = action === "open";
-  const sharing = progressKind(visibility, lastProgress);
+  const sharing = progressKind(visibility, completed, lastProgress);
 
   const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
 
@@ -195,6 +253,11 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         const body = await response.json() as Fixture;
         setFixture(body);
         if (action === "open") setStep(readStoredStep(body.journey_version_id));
+        setVisibility(null);
+        setCompleted(null);
+        setLastProgress(null);
+        setThread({ kind: "idle", messages: [] });
+        setCoachProgress("idle");
         setLoadState("ready");
       })
       .catch(() => { setLoadState("error"); });
@@ -209,6 +272,74 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   function clearMedia() {
     setMediaHref(null);
     setMediaTitle(null);
+  }
+
+  function applyClientProgress(data: Result["data"] | undefined, operation: string, ok: boolean, status: number) {
+    if (!ok) {
+      setLastProgress(status === 401 || status === 403 ? "denied" : "unavailable");
+      setVisibility(null);
+      setCompleted(null);
+      return;
+    }
+    const nextVisibility = typeof data?.visibility === "string" ? data.visibility : null;
+    const nextCompleted = data?.step_completed === true ? true
+      : data?.step_completed === false ? false : null;
+    setVisibility(nextVisibility);
+    setCompleted(nextCompleted);
+    setLastProgress(operation === "revoke" ? "revoke" : operation);
+  }
+
+  function applyCoachProgress(ok: boolean, status: number, data: Result["data"] | undefined) {
+    if (!ok) {
+      setCoachProgress(status === 401 || status === 403 ? "denied" : "unavailable");
+      return;
+    }
+    setCoachProgress(data?.step_completed === true ? "released" : "unavailable");
+  }
+
+  function applyThread(data: Result["data"] | undefined, ok: boolean, status: number, operation: "send" | "list") {
+    if (!ok) {
+      setThread({
+        kind: status === 401 || status === 403 ? "denied" : "unavailable",
+        messages: [],
+      });
+      return;
+    }
+    const incoming = readMessages(data);
+    if (operation === "list") {
+      const messages = incoming ?? [];
+      setThread({ kind: messages.length ? "ready" : "empty", messages });
+      return;
+    }
+    if (incoming?.[0]) {
+      setThread(current => {
+        const exists = current.messages.some(item => item.message_id === incoming[0].message_id);
+        const messages = exists ? current.messages : [...current.messages, incoming[0]];
+        return { kind: messages.length ? "ready" : "empty", messages };
+      });
+    }
+  }
+
+  async function silentClientResume() {
+    const seq = ++resumeSeq.current;
+    try {
+      const [ownResponse, listResponse] = await Promise.all([
+        fetch(endpoint + "/client/progress", { method: "POST", body: "own" }),
+        fetch(endpoint + "/client", { method: "POST", body: "list" }),
+      ]);
+      if (seq !== resumeSeq.current) return;
+      const ownPayload = await ownResponse.json();
+      const listPayload = await listResponse.json();
+      if (seq !== resumeSeq.current) return;
+      applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
+      applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
+    } catch {
+      if (seq !== resumeSeq.current) return;
+      setLastProgress("unavailable");
+      setVisibility(null);
+      setCompleted(null);
+      setThread({ kind: "unavailable", messages: [] });
+    }
   }
 
   async function run(operation: "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own" | "released"
@@ -242,15 +373,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       const payload = await response.json();
       if (response.ok) setResult({ ...payload, status: response.status });
       else setResult({ status: response.status, error: payload.error });
-      if (progress) {
-        if (response.ok) {
-          const nextVisibility = typeof payload.data?.visibility === "string" ? payload.data.visibility : null;
-          if (nextVisibility) setVisibility(nextVisibility);
-          setLastProgress(operation === "revoke" ? "revoke" : operation);
-        } else if (response.status === 401 || response.status === 403) {
-          setLastProgress("denied");
-        }
-      }
+      if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
+      if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
+      if (messaging) applyThread(payload.data, response.ok, response.status, operation);
       if (response.ok && operation === "revoke") delete progressKeys.current.share;
       if (response.ok && operation === "share") delete progressKeys.current.revoke;
       if (operation === "open") {
@@ -264,10 +389,16 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
             source_ref: payload.data.source_ref,
             profile: payload.data.profile,
           });
+          setLastProgress("unknown");
+          void silentClientResume();
         } else {
           applyStep(null);
           clearMedia();
           setNotice("This step is not available.");
+          setVisibility(null);
+          setCompleted(null);
+          setLastProgress("unavailable");
+          setThread({ kind: "unavailable", messages: [] });
         }
       }
       if (operation === "view-media" || operation === "withdraw-media") {
@@ -295,6 +426,11 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         clearMedia();
         setNotice("This step is not available.");
       }
+      if (["complete", "share", "revoke", "own"].includes(operation) && client) {
+        applyClientProgress(undefined, operation, false, 503);
+      }
+      if (operation === "released") applyCoachProgress(false, 503, undefined);
+      if (operation === "send" || operation === "list") applyThread(undefined, false, 503, operation);
     } finally {
       setPending(false);
     }
@@ -348,6 +484,27 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
         {action === "assign" ? "Go to test client" : "Go to test coach"}
       </a></p>
+      <section data-step-thread={thread.kind} aria-label="Assigned-step messages">
+        <h3>Step messages</h3>
+        {thread.kind === "idle" ? (
+          <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
+        ) : thread.kind === "empty" ? (
+          <p data-thread-empty="true">No step messages yet.</p>
+        ) : thread.kind === "denied" ? (
+          <p data-thread-denied="true">Step messages are not available for this session.</p>
+        ) : thread.kind === "unavailable" ? (
+          <p data-thread-unavailable="true">Step messages could not be loaded.</p>
+        ) : (
+          <ol data-thread-count={String(thread.messages.length)}>
+            {thread.messages.map(item => (
+              <li key={item.message_id} data-sender-role={item.sender_role}>
+                <strong>{senderLabel(item.sender_role, client)}</strong>
+                <span>{item.body}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
       <p><label>Step message <input value={message} maxLength={500} onChange={event => {
         retry.current = null;
         setMessage(event.target.value);
@@ -381,7 +538,10 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
           <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
         </fieldset>
       ) : (
-        <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+        <div data-coach-progress={coachProgress}>
+          <p>{coachProgressCopy(coachProgress)}</p>
+          <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+        </div>
       )}
       <details className="fixture-diagnostics">
         <summary>Test diagnostics</summary>

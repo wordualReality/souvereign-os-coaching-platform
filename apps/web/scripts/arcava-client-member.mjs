@@ -266,7 +266,7 @@ try {
   await until(() => evaluate("location.pathname === '/client/member-home' && document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client after assign");
   await clickStatus(ui01Root, "Open assigned step", ui01, 200);
   assert.equal(await evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title')"), "Breathing");
-  assert.equal(await evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "unset");
+  await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'unset'"), "current own progress after open");
   await shot("desktop-open.png");
   await clickStatus(ui01Root, "Complete step", ui01 + "/client/progress", 201);
   await until(() => evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private after complete");

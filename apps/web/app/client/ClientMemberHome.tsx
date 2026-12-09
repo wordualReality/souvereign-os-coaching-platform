@@ -9,8 +9,9 @@ export function ClientMemberHome() {
       <header>
         <h1>Member Home</h1>
         <p className="lede">
-          Open the step your coach assigned, complete it privately, and share
-          only when you choose. This local fixture is not a live client identity.
+          Open the step your coach assigned, read the current thread, complete
+          it privately, and share only when you choose. This local fixture is
+          not a live client identity.
         </p>
         <nav aria-label="Member home">
           <a href="/coach/journeys">Test coach workspace</a>
