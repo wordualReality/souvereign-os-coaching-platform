@@ -1,0 +1,9 @@
+mvn -f services/api/pom.xml -Dtest=TenantLifecycleIntegrationTest,TenantModelContractTest,OwnerGuardContractTest,ClientEnrollmentGuardedReadIntegrationTest test
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0 -- OwnerGuardContractTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0 -- ClientEnrollmentGuardedReadIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- TenantLifecycleIntegrationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- TenantModelContractTest
+[INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-09T17:36:45+01:00
+MVN_EXIT:0

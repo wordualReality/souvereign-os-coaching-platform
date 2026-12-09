@@ -1,0 +1,10 @@
+tree 4672c20776f3e18b995420abff4e43617c01efa1
+parent 7351e8fcf77177bf55b38a004570ab14e5919498
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796834300 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796834300 +0100
+
+feat(arcava): add local coach workspace and D2 append check
+
+Validate lifecycle records before durable journal writes and compose the owned-draft and PA05 fixtures into one /coach/journeys working surface.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

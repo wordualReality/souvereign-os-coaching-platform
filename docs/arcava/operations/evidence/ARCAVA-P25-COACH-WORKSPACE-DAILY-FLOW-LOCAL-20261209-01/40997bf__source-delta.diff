@@ -1,0 +1,797 @@
+diff --git a/apps/web/app/c19-fixture.tsx b/apps/web/app/c19-fixture.tsx
+index 599ab27..29d0fe3 100644
+--- a/apps/web/app/c19-fixture.tsx
++++ b/apps/web/app/c19-fixture.tsx
+@@ -263,7 +263,13 @@ function timeOutcomeText(timing: {
+   return parts.length ? " · " + parts.join(" · ") : "";
+ }
+ 
+-export function C19GoalDraftFixture() {
++export function C19GoalDraftFixture({
++  onListedDrafts,
++  onDirtyChange,
++}: {
++  onListedDrafts?: (rows: DraftRow[]) => void;
++  onDirtyChange?: (dirty: boolean) => void;
++} = {}) {
+   const [goal, setGoal] = useState("Build a calm two-source practice");
+   const [title, setTitle] = useState("Calm practice draft");
+   const [steps, setSteps] = useState<Step[]>([]);
+@@ -361,6 +367,8 @@ export function C19GoalDraftFixture() {
+   }
+ 
+   useEffect(() => { void listDrafts(); }, []);
++  useEffect(() => { onListedDrafts?.(rows); }, [rows, onListedDrafts]);
++  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+   useEffect(() => {
+     if (dirty) {
+       setPreview(null);
+diff --git a/apps/web/app/coach/CoachWorkspace.tsx b/apps/web/app/coach/CoachWorkspace.tsx
+new file mode 100644
+index 0000000..9b06820
+--- /dev/null
++++ b/apps/web/app/coach/CoachWorkspace.tsx
+@@ -0,0 +1,92 @@
++"use client";
++
++import { useState } from "react";
++import { C19GoalDraftFixture } from "../c19-fixture";
++import { Ui01Fixture } from "../ui01-fixture";
++
++type Pane = "drafts" | "client";
++type Listed = { draft_id: string; title: string; review_state: string };
++
++function attentionCopy(rows: Listed[]) {
++  const review = rows.filter(row => row.review_state !== "ACCEPTED");
++  if (rows.length === 0) {
++    return { kind: "clear" as const, text: "No owned drafts in the current list." };
++  }
++  if (review.length === 0) {
++    return { kind: "clear" as const, text: "Every draft on this list already has a local review." };
++  }
++  return {
++    kind: "review" as const,
++    text: review.length === 1
++      ? "1 owned draft on this list still needs local review."
++      : review.length + " owned drafts on this list still need local review.",
++  };
++}
++
++export function CoachWorkspace() {
++  const [pane, setPane] = useState<Pane>("drafts");
++  const [rows, setRows] = useState<Listed[]>([]);
++  const [dirty, setDirty] = useState(false);
++  const [pendingPane, setPendingPane] = useState<Pane | null>(null);
++  const attention = attentionCopy(rows);
++
++  function requestPane(next: Pane) {
++    if (next === pane) return;
++    if (dirty && next === "client") {
++      setPendingPane(next);
++      return;
++    }
++    setPendingPane(null);
++    setPane(next);
++  }
++
++  return (
++    <div className="coach-workspace" data-workspace="coach">
++      <a className="skip" href="#workspace-drafts">Skip to drafts</a>
++      <header>
++        <h1>Journey Builder</h1>
++        <p className="lede">
++          Work owned drafts, confirm local review, then open the assigned-step
++          context that this fixture already authorizes. This is not a tenant-wide
++          client roster.
++        </p>
++        <nav aria-label="Coach workspace">
++          <button type="button" data-workspace-nav="drafts"
++            aria-current={pane === "drafts" ? "page" : undefined}
++            onClick={() => requestPane("drafts")}>
++            Drafts
++          </button>
++          <button type="button" data-workspace-nav="client"
++            aria-current={pane === "client" ? "page" : undefined}
++            onClick={() => requestPane("client")}>
++            Assigned step
++          </button>
++          <a href="/client/member-home">Test client home</a>
++        </nav>
++        <p data-workspace-attention={attention.kind}>{attention.text}</p>
++      </header>
++      {pendingPane ? (
++        <div role="alertdialog" aria-label="Unsaved draft changes" data-workspace-dirty="true">
++          <p>Unsaved draft changes stay in Drafts. Switch to the assigned step anyway?</p>
++          <button type="button" data-workspace-dirty-confirm="true" onClick={() => {
++            setPane(pendingPane);
++            setPendingPane(null);
++          }}>Switch anyway</button>
++          <button type="button" data-workspace-dirty-stay="true" onClick={() => setPendingPane(null)}>
++            Stay on drafts
++          </button>
++        </div>
++      ) : null}
++      <div className="coach-panes">
++        <section id="workspace-drafts" data-workspace-pane={pane === "drafts" ? "active" : "idle"}
++          aria-label="Owned drafts">
++          <C19GoalDraftFixture onListedDrafts={setRows} onDirtyChange={setDirty} />
++        </section>
++        <section id="workspace-client" data-workspace-pane={pane === "client" ? "active" : "idle"}
++          aria-label="Assigned step context">
++          <Ui01Fixture action="assign" />
++        </section>
++      </div>
++    </div>
++  );
++}
+diff --git a/apps/web/app/coach/journeys/page.tsx b/apps/web/app/coach/journeys/page.tsx
+index 48fdb4f..eb172ec 100644
+--- a/apps/web/app/coach/journeys/page.tsx
++++ b/apps/web/app/coach/journeys/page.tsx
+@@ -1,6 +1,10 @@
+-import { C19GoalDraftFixture } from "../../c19-fixture";
+-import { Ui01Fixture } from "../../ui01-fixture";
++import { CoachWorkspace } from "../CoachWorkspace";
++import "../workspace.css";
+ 
+ export default function JourneyBuilderPage() {
+-  return <main><h1>Journey Builder</h1><p>Templates, phases, steps, branch rules, cohorts, preview and publish validation.</p><Ui01Fixture action="assign" /><C19GoalDraftFixture /></main>;
++  return (
++    <main>
++      <CoachWorkspace />
++    </main>
++  );
+ }
+diff --git a/apps/web/app/coach/workspace.css b/apps/web/app/coach/workspace.css
+new file mode 100644
+index 0000000..2bb6f62
+--- /dev/null
++++ b/apps/web/app/coach/workspace.css
+@@ -0,0 +1,166 @@
++:root {
++  --surface: #eef1f4;
++  --surface-raised: #fbfcfd;
++  --ink: #152232;
++  --ink-soft: #445266;
++  --line: #c5ced8;
++  --action: #0b5f63;
++  --action-ink: #f4fbfb;
++  --focus: #1d4e89;
++  --warn: #8a4b12;
++  --space: 0.75rem;
++  --space-lg: 1.5rem;
++  --type: "Avenir Next", "Segoe UI", sans-serif;
++  --display: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
++}
++
++html {
++  background: var(--surface);
++  color: var(--ink);
++}
++
++body {
++  margin: 0;
++  font-family: var(--type);
++  line-height: 1.45;
++}
++
++.skip {
++  position: absolute;
++  left: 0.75rem;
++  top: 0.75rem;
++  transform: translateY(-200%);
++  background: var(--ink);
++  color: var(--surface-raised);
++  padding: 0.4rem 0.7rem;
++  z-index: 2;
++}
++
++.skip:focus {
++  transform: none;
++}
++
++.coach-workspace {
++  max-width: 88rem;
++  margin: 0 auto;
++  padding: var(--space-lg);
++}
++
++.coach-workspace > header {
++  display: grid;
++  gap: 0.65rem;
++  margin-bottom: var(--space-lg);
++  padding-bottom: var(--space);
++  border-bottom: 2px solid var(--ink);
++}
++
++.coach-workspace h1 {
++  margin: 0;
++  font-family: var(--display);
++  font-size: clamp(1.8rem, 3vw, 2.4rem);
++  font-weight: 600;
++  letter-spacing: -0.02em;
++}
++
++.coach-workspace .lede {
++  margin: 0;
++  max-width: 42rem;
++  color: var(--ink-soft);
++}
++
++.coach-workspace nav {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.5rem;
++}
++
++.coach-workspace nav a,
++.coach-workspace nav button {
++  appearance: none;
++  border: 1px solid var(--line);
++  background: var(--surface-raised);
++  color: var(--ink);
++  padding: 0.45rem 0.8rem;
++  font: inherit;
++  cursor: pointer;
++  text-decoration: none;
++}
++
++.coach-workspace nav button[aria-current="page"] {
++  background: var(--ink);
++  border-color: var(--ink);
++  color: var(--surface-raised);
++}
++
++.coach-workspace :focus-visible {
++  outline: 3px solid var(--focus);
++  outline-offset: 2px;
++}
++
++[data-workspace-attention] {
++  margin: 0;
++  padding: 0.55rem 0.8rem;
++  background: var(--surface-raised);
++  border-left: 4px solid var(--action);
++}
++
++[data-workspace-attention="clear"] {
++  border-left-color: var(--line);
++  color: var(--ink-soft);
++}
++
++[data-workspace-attention="review"] {
++  border-left-color: var(--warn);
++}
++
++.coach-panes {
++  display: grid;
++  gap: var(--space-lg);
++}
++
++@media (min-width: 64rem) {
++  .coach-panes {
++    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.9fr);
++    align-items: start;
++  }
++}
++
++[data-workspace-pane] {
++  background: var(--surface-raised);
++  padding: var(--space);
++  box-shadow: inset 3px 0 0 var(--line);
++}
++
++[data-workspace-pane="active"] {
++  box-shadow: inset 3px 0 0 var(--action);
++}
++
++.coach-workspace h2,
++.coach-workspace h3 {
++  font-family: var(--display);
++  font-weight: 600;
++}
++
++.coach-workspace button,
++.coach-workspace select,
++.coach-workspace input {
++  font: inherit;
++}
++
++.coach-workspace button {
++  margin: 0.15rem 0.25rem 0.15rem 0;
++}
++
++.coach-workspace [role="alertdialog"] {
++  margin: var(--space) 0;
++  padding: var(--space);
++  border: 1px solid var(--warn);
++  background: #fff7ef;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .coach-workspace * {
++    transition: none !important;
++    scroll-behavior: auto !important;
++  }
++}
+diff --git a/apps/web/scripts/arcava-coach-workspace.mjs b/apps/web/scripts/arcava-coach-workspace.mjs
+new file mode 100644
+index 0000000..e664261
+--- /dev/null
++++ b/apps/web/scripts/arcava-coach-workspace.mjs
+@@ -0,0 +1,190 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
++import { createServer } from "node:net";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-workspace-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const shots = process.env.ARCAVA_WORKSPACE_SHOTS || join(work, "shots");
++const coach = randomUUID();
++const client = randomUUID();
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++};
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 120; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++async function service(mode) {
++  const child = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, mode]);
++  let log = "";
++  child.stdout.on("data", chunk => { log += chunk; });
++  child.stderr.pipe(process.stderr);
++  const port = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  return { child, port, version: log.match(/^VERSION (\S+)$/m)?.[1] };
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++
++async function web(servicePort, version) {
++  const child = launch(process.execPath, ["node_modules/next/dist/bin/next", "start",
++    "apps/web", "--hostname", "127.0.0.1", "--port", String(port)], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  child.stdout.pipe(process.stdout);
++  child.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++  return child;
++}
++
++let socket;
++try {
++  await mkdir(classes);
++  await mkdir(shots, { recursive: true });
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/C19GoalContext", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const backend = await service("seed");
++  await web(backend.port, backend.version);
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const debugPort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]; }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  socket = new WebSocket(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(socket, "open");
++  const commands = new Map();
++  let sequence = 0;
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    }
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async function evaluate(expression) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true });
++    assert.equal(reply.exceptionDetails, undefined);
++    return reply.result.value;
++  }
++  async function shot(name) {
++    const image = await cdp("Page.captureScreenshot", { format: "png" });
++    await writeFile(join(shots, name), Buffer.from(image.data, "base64"));
++  }
++
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys'"), "/coach/journeys");
++  await until(() => evaluate("document.querySelector('[data-workspace]') !== null"), "workspace root");
++  await until(() => evaluate("document.querySelector('[data-c19-goal]') !== null"), "c19 goal");
++  await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ') === true"), "c19 status");
++  const heading = await evaluate("document.querySelector('h1').textContent");
++  const attention = await evaluate("document.querySelector('[data-workspace-attention]').textContent");
++  const draftsNav = await evaluate("document.querySelector('[data-workspace-nav=\"drafts\"]').getAttribute('aria-current')");
++  const hasC19 = await evaluate("document.querySelector('[data-c19-workspace]') !== null");
++  const hasUi01 = await evaluate("document.querySelector('[aria-label=\"Synthetic local journey fixture\"]') !== null");
++  assert.equal(heading, "Journey Builder");
++  assert.equal(draftsNav, "page");
++  assert.equal(hasC19, true);
++  assert.equal(hasUi01, true);
++  assert.ok(attention && attention.length > 0);
++
++  await evaluate(`(() => {
++    const input = document.querySelector('[data-c19-title]');
++    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
++    setter.call(input, 'Unsaved workspace title');
++    input.dispatchEvent(new Event('input', { bubbles: true }));
++    return true;
++  })()`);
++  await evaluate("document.querySelector('[data-workspace-nav=\"client\"]').click()");
++  await until(() => evaluate("document.querySelector('[data-workspace-dirty]') !== null"), "dirty switch");
++  await evaluate("document.querySelector('[data-workspace-dirty-stay]').click()");
++  assert.equal(await evaluate("document.querySelector('[data-workspace-nav=\"drafts\"]').getAttribute('aria-current')"), "page");
++  await shot("desktop-drafts.png");
++
++  await evaluate("document.querySelector('[data-workspace-nav=\"client\"]').click()");
++  await evaluate("document.querySelector('[data-workspace-dirty-confirm]').click()");
++  await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]').getAttribute('aria-current') === 'page'"), "client pane");
++  await shot("desktop-client.png");
++
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
++  await evaluate("document.querySelector('[data-workspace-nav=\"drafts\"]').click()");
++  await shot("mobile-drafts.png");
++
++  const navColor = await evaluate("getComputedStyle(document.querySelector('[data-workspace-nav=\"drafts\"]')).color");
++  const navBg = await evaluate("getComputedStyle(document.querySelector('[data-workspace-nav=\"drafts\"]')).backgroundColor");
++  assert.ok(navColor && navBg && navColor !== navBg);
++
++  console.log(JSON.stringify({
++    result: "PASS",
++    w_d1_route: "/coach/journeys",
++    w_d2_drafts_and_pa05: true,
++    w_d3_dirty_switch: true,
++    w_d4_desktop_mobile: true,
++    attention,
++    shots,
++    test_only: true,
++  }));
++} finally {
++  socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++}
+diff --git a/docs/arcava/coach-workspace.md b/docs/arcava/coach-workspace.md
+new file mode 100644
+index 0000000..936ede8
+--- /dev/null
++++ b/docs/arcava/coach-workspace.md
+@@ -0,0 +1,62 @@
++# Coach workspace daily flow (local P25)
++
++Packet: `ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01`  
++Trace: ARC-C10 / ARC-C11 / ARC-C19 / ARC-C08; K1/K2/K3/K7.  
++Status: **IMPLEMENTED_LOCAL**. E08 remains HOLD. Not a live Client360, roster, or full T020.
++
++## Actor and outcome
++
++A coach on the existing `/coach/journeys` route orients, sees review need from the
++**current owned draft list**, opens/edits/saves/reviews/previews/reuses those
++drafts, then uses the existing PA05 assigned-step fixture for step messages and
++explicitly released progress. Returning to the overview does not leave the route.
++
++## Soll / Ist
++
++| Capability | Soll | Ist |
++| --- | --- | --- |
++| Journey Studio C19 | One owned-draft working surface | `C19GoalDraftFixture` unchanged: list/filter/edit/save/review/preview/reuse |
++| Attention ARC-C10 | Review need from actual listed draft states | Header counts current-list rows whose `review_state` is not `ACCEPTED` |
++| Client360 ARC-C10/C11 | Compact authorized PA05 context | `Ui01Fixture action="assign"` on the same page; no inferred roster |
++| Communication ARC-C08 | Step messages from the workspace | Existing UI01 send/list on the assigned-step pane |
++| Progress sharing | Released/withdrawn visibility | Existing UI01 `View released step progress` |
++
++## Flow
++
++1. Open `/coach/journeys`
++2. Read attention from the current draft list
++3. Filter/open a review-needed draft, save, local review, client preview, reuse
++4. Switch to Assigned step (dirty drafts stay; confirm before leaving visual focus)
++5. Use authorized PA05 messages, media and released progress
++6. Return via Drafts
++
++## Reuse
++
++- ADOPT: `apps/web/app/c19-fixture.tsx`, `apps/web/app/ui01-fixture.tsx`, `/api/arcava-c19`, `/api/arcava-ui01`
++- ADAPT: optional `onListedDrafts` / `onDirtyChange` on C19; workspace chrome in `CoachWorkspace.tsx`
++- ADOPT skill: `implement` (`~/.agents/skills/implement/SKILL.md`)
++- ADAPT skill: Vercel `vercel-react-best-practices` (conditional render, no barrel) and `vercel-composition-patterns` (children/slots, no boolean fixture rewrite)
++- ADAPT skill: `frontend-design` for tokens in `workspace.css` (paper/ink/celadon, not a new component kit)
++- REJECT: new API, demo store, auth, publication semantics, tenant-wide totals
++- NOT_PRESENT: Vercel `web-design-guidelines` (packet: missing skill does not block)
++
++Existing test-only origin/host/role fences stay. No new dependencies.
++
++## States
++
++Loading, empty list, adapter error and revoked/unavailable step copy remain inside
++the reused fixtures. Workspace dirty switch is an `alertdialog` that does not
++discard the draft. Denied/failed UI01 results still clear protected media/step
++payloads in the fixture.
++
++## Limits
++
++- Synthetic/local fixtures only. Not live KDB, PIAC, SQL, Hosted or a client roster.
++- Attention is the current page/filter, not tenant-wide overdue/clinical signals.
++- Full T020/T110/A09 remain NOT_ADMITTED. E08 HOLD.
++
++## Local entry
++
++Same C19/UI01 loopback as previous packets: Java `JourneyUiFixture` plus
++`next start apps/web` on 127.0.0.1. Route `/coach/journeys`. Renderer smoke still
++requires the heading `Journey Builder`.
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index f54fbe7..c9d6a42 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": "1.8",
++  "manifest_version": "1.9",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+@@ -61,12 +61,18 @@
+     "services/api/src/main/java/com/projectb/api/arcava/services/CoachClientAccessService.java": "8697aa6b342bf806824c98bc6c9f7f5a57a1c5c950380661f0bc698cea01096e",
+     "services/api/src/test/java/com/projectb/api/arcava/security/OwnerGuardContractTest.java": "205db8501abc80f03a53d7942e56f0bb029e18106f46405fbfc10ee10a1e75a7",
+     "docs/arcava/security/owner-guard-rls-binding-contract-draft.md": "3c941c6c98e1916b9febbb1ea1f17e73818c88f7fb41f194fd990ccf0343817e",
+-    "docs/arcava/tenant-lifecycle.md": "0c574ec2ec16a293c65294f483a08899fcbe7bd39d794651512830738bb4a0d5",
+-    "services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java": "f106dce6930475a302312fc0fa34323b7476a678f636c85de030d2e89801f06f",
++    "docs/arcava/tenant-lifecycle.md": "720b6f70a834e3109af82c448b1c5c311f28f508a57e099e6d92d1c0525eec35",
++    "docs/arcava/coach-workspace.md": "010814d5c99a9953caf2243453dc98c7f9a80f8e742be48e789e7f781c6d5878",
++    "apps/web/app/coach/CoachWorkspace.tsx": "1a19835c22098c5e227fd44e95e13bde0b24a8b4a267169ff6cb1377a845e984",
++    "apps/web/app/coach/workspace.css": "b8191a7029655e84b1db62c5eb13fdc90334abe81fe2de3a230779b03b71dc99",
++    "apps/web/app/coach/journeys/page.tsx": "2f2dde07453705faf769464a6f494639b5e9af753d4e2e042024466c16b9fca8",
++    "apps/web/app/c19-fixture.tsx": "e01683c01451f7cd040528be558771b4429bca3555d94b529ccba3297bb9d387",
++    "apps/web/scripts/arcava-coach-workspace.mjs": "ab799daeb63825e9e8242cbd7562da2ef7c99aca94b4f6916f17a225d45d34af",
++    "services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java": "e8aaabfb4441b41f03d81ab7bfe21c9d9b25f4e85dd47f34d381e98734ec5c0a",
+     "services/api/src/main/java/com/projectb/api/arcava/security/TenantLifecycleGuard.java": "47df887c818ec540b0124fcfad19b27e64d100aa1a2b6a1d27859f5863fcc50f",
+-    "services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java": "0689f09dff830c663ec1992474fa9401da19469c61e7d43c706643a6d89b1f35",
++    "services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java": "3bc3d81dfb8fbe59aaa622a1dd5c7921dbc62c7c0673d89f7526e8fd4791a6e9",
+     "services/api/src/main/java/com/projectb/api/arcava/services/TenantLifecycleService.java": "e0b6ba8c6141ed638a717f636260c5c67da6dcc57993d00471404c23216d346d",
+-    "services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java": "ae21c85a3f8668d7879b4b5cad3a2146a90106c455e62739fc388403766a43f4",
++    "services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java": "962cf87f7b8237e151f389e7687d439450be2b7bd5a1ba3c49b93431ce3928d6",
+     "services/api/src/main/java/com/projectb/api/arcava/domain/ClientRelationshipModel.java": "131e2a74e8f2658fedd81b74f890d94db4b6cd903d3c5353a952c7c050ac7c88",
+     "services/api/src/main/java/com/projectb/api/arcava/repositories/ClientRelationshipRepository.java": "4904abbf96dee18ddd036739d68e87f2ff3cf0878777756036567e1ab55f5fb1",
+     "services/api/src/main/java/com/projectb/api/arcava/services/ArcavaAccessService.java": "621e5514befb145ef0df9641d0cee182b6d6cee468c6d9bd9df8e77b70e7f68b",
+@@ -126,7 +132,7 @@
+     "storage": "disposable local JSONL journal, not JourneyJournal and not SQL",
+     "create": "PROVISIONING only, service-generated TenantId, unique slug",
+     "replay_binding": "length-prefixed digest of op, actor, tenant or create slug, name, expected revision, key; mismatch is REPLAY_CONFLICT without foreign receipt",
+-    "journal_integrity": "apply validates initial CREATE, unique slug/key, immutable slug/name, consecutive revision, legal transition and digest; incomplete tail discarded",
++    "journal_integrity": "prepare validates before durable append; maps mutate only after append; CREATE ACTIVE/non-1 revision/blank name rejected with unchanged bytes",
+     "writer_scope": "single local repository instance; competing same-revision commands serialize",
+     "transitions": [
+       "PROVISIONING->ACTIVE",
+@@ -143,6 +149,15 @@
+     "A09": "NOT_ADMITTED",
+     "E08": "HOLD"
+   },
++  "coach_workspace": {
++    "packet": "ARCAVA-P25-COACH-WORKSPACE-DAILY-FLOW-LOCAL-20261209-01",
++    "route": "/coach/journeys",
++    "reuse": ["C19GoalDraftFixture", "Ui01Fixture action=assign"],
++    "attention": "current listed owned draft review_state not ACCEPTED",
++    "client360": "PA05 fixture only, no roster",
++    "http_new": "NONE",
++    "E08": "HOLD"
++  },
+   "SQL_EXECUTION": "NONE",
+   "live_PIAC_KDB": "NONE",
+   "security_acceptance": "NOT_GRANTED",
+diff --git a/docs/arcava/tenant-lifecycle.md b/docs/arcava/tenant-lifecycle.md
+index faf1b28..0f75174 100644
+--- a/docs/arcava/tenant-lifecycle.md
++++ b/docs/arcava/tenant-lifecycle.md
+@@ -49,9 +49,11 @@ a multi-process or SQL race test.
+ On open, every complete interior line is checked against the same
+ transition, uniqueness, immutable slug/name, consecutive revision and digest
+ invariants used at append. A well-formed but illegal row fails closed as
+-`CORRUPT` and does not return a partial logical state. A trailing line without
+-a terminating newline is discarded as an uncommitted tail and is not treated as
+-an interior corrupt record.
++`CORRUPT` and does not return a partial logical state. Direct
++`Repository.commit` validates CREATE state, revision, name and digest before
++any durable append; in-memory maps change only after that append succeeds. A
++trailing line without a terminating newline is discarded as an uncommitted tail
++and is not treated as an interior corrupt record.
+ 
+ ## Lifecycle
+ 
+@@ -101,6 +103,9 @@ contracts:
+   invalid digest) fail closed, incomplete tail discarded, no mutation of a
+   second journal
+ - competing same-revision transitions on one repository: one receipt, one stale
++- direct `Repository.commit` of CREATE with ACTIVE, non-1 revision or blank name
++  fails before append; journal bytes and maps unchanged; reopen of the prior
++  valid CREATE succeeds
+ - `TenantModel` remains NOT_VERIFIED for every SM-ARC-01 label; OwnerGuard
+   public path still `PIAC_NOT_CONNECTED`
+ 
+diff --git a/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java b/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java
+index 98a5420..15d2a9c 100644
+--- a/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java
++++ b/services/api/src/main/java/com/projectb/api/arcava/domain/TenantLifecycleModel.java
+@@ -89,6 +89,11 @@ public final class TenantLifecycleModel {
+     return value;
+   }
+ 
++  public static String requireDisplayName(String value) {
++    text(value, 200);
++    return value;
++  }
++
+   public static String commandDigest(Command command, ActorId actor, TenantId tenantOrNull,
+                                      String slug, String displayName, long expectedRevision, CommandKey key) {
+     required(command); required(actor); required(key);
+diff --git a/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java b/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java
+index 4f98ceb..3da5117 100644
+--- a/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java
++++ b/services/api/src/main/java/com/projectb/api/arcava/repositories/TenantLifecycleRepository.java
+@@ -96,11 +96,13 @@ public final class TenantLifecycleRepository {
+         throw new Conflict(ErrorCode.REPLAY_CONFLICT, "divergent replay");
+       return existing;
+     }
++    TenantLifecycleModel.requireDisplayName(displayName);
+     String expectedDigest = TenantLifecycleModel.commandDigest(command, actor,
+         command == Command.CREATE ? null : tenantId, slug, displayName,
+         command == Command.CREATE ? 0L : revision - 1L, key);
+     if (!expectedDigest.equals(digest)) throw new Fault(ErrorCode.CORRUPT, "journal failed closed");
+     if (command == Command.CREATE) {
++      if (state != TenantState.PROVISIONING || revision != 1L) throw corrupt();
+       if (bySlug.containsKey(slug)) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate slug");
+       if (byId.containsKey(tenantId.value())) throw new Conflict(ErrorCode.DUPLICATE_SLUG, "duplicate identity");
+     } else {
+@@ -135,17 +137,22 @@ public final class TenantLifecycleRepository {
+ 
+   private void commitLine(String line) throws IOException {
+     if (line.indexOf('\n') >= 0 || line.indexOf('\r') >= 0) throw new IOException("journal record must be one line");
++    Prepared prepared = prepare(line);
+     sink.commit(path, line);
+-    apply(line);
++    install(prepared);
+   }
+ 
+   private void apply(String line) {
++    install(prepare(line));
++  }
++
++  private Prepared prepare(String line) {
+     Map<String, Object> record = JsonMini.object(JsonMini.parse(line));
+     CommandKey key = new CommandKey(JsonMini.text(record.get("key")));
+     String digest = JsonMini.text(record.get("digest"));
+     TenantId tenantId = TenantId.parse(JsonMini.text(record.get("tenant_id")));
+     String slug = TenantLifecycleModel.requireSlug(JsonMini.text(record.get("slug")));
+-    String displayName = JsonMini.text(record.get("display_name"));
++    String displayName = TenantLifecycleModel.requireDisplayName(JsonMini.text(record.get("display_name")));
+     Command command = Command.valueOf(JsonMini.text(record.get("command")));
+     TenantState state = TenantState.valueOf(JsonMini.text(record.get("state")));
+     long revision = JsonMini.integer(record.get("revision"));
+@@ -176,11 +183,17 @@ public final class TenantLifecycleRepository {
+     Instant created = previous == null ? at : previous.createdAt();
+     Snapshot snapshot = new Snapshot(tenantId, slug, displayName, state, revision, actor, decisionRef,
+         policyRef, created, at);
+-    byId.put(tenantId.value(), snapshot);
+-    bySlug.put(slug, tenantId.value());
+-    byKey.put(key.value(), receipt);
++    return new Prepared(key, slug, tenantId, receipt, snapshot);
+   }
+ 
++  private void install(Prepared prepared) {
++    byId.put(prepared.tenantId.value(), prepared.snapshot);
++    bySlug.put(prepared.slug, prepared.tenantId.value());
++    byKey.put(prepared.key.value(), prepared.receipt);
++  }
++
++  private record Prepared(CommandKey key, String slug, TenantId tenantId, Receipt receipt, Snapshot snapshot) {}
++
+   private static Fault corrupt() {
+     return new Fault(ErrorCode.CORRUPT, "journal failed closed");
+   }
+diff --git a/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java b/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java
+index fe51d11..2c2363d 100644
+--- a/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java
++++ b/services/api/src/test/java/com/projectb/api/arcava/security/TenantLifecycleIntegrationTest.java
+@@ -355,6 +355,44 @@ class TenantLifecycleIntegrationTest {
+     assertEquals(kept.slug(), reopened.require(kept.tenantId()).slug());
+   }
+ 
++  @Test void d2DirectCommitRejectsIllegalCreateBeforeAppend() throws Exception {
++    Path path = temp.resolve("direct-create.jsonl");
++    TenantLifecycleRepository repo = TenantLifecycleRepository.open(path);
++    Receipt kept = provisionWith(repo, "studio-kept", "create-kept");
++    byte[] before = Files.readAllBytes(path);
++    ActorId actor = new ActorId(ACTOR);
++    CommandKey activeKey = key("illegal-create-active");
++    TenantId ghost = new TenantId(new UUID(0, 51));
++    String digest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, "studio-illegal-active",
++        "Ghost studio", 0, activeKey);
++    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> repo.commit(activeKey, digest, ghost,
++        "studio-illegal-active", "Ghost studio", Command.CREATE, TenantState.ACTIVE, 1L, actor,
++        "synthetic-decision-CREATE", "synthetic-tenant-lifecycle-policy", NOW)).code);
++    CommandKey revisionKey = key("illegal-create-revision");
++    String revisionDigest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, "studio-illegal-rev",
++        "Ghost studio", 0, revisionKey);
++    assertEquals(ErrorCode.CORRUPT, assertThrows(Fault.class, () -> repo.commit(revisionKey, revisionDigest,
++        new TenantId(new UUID(0, 52)), "studio-illegal-rev", "Ghost studio", Command.CREATE,
++        TenantState.PROVISIONING, 2L, actor, "synthetic-decision-CREATE",
++        "synthetic-tenant-lifecycle-policy", NOW)).code);
++    CommandKey nameKey = key("illegal-create-name");
++    String nameDigest = TenantLifecycleModel.commandDigest(Command.CREATE, actor, null, "studio-illegal-name",
++        "  ", 0, nameKey);
++    assertThrows(IllegalArgumentException.class, () -> repo.commit(nameKey, nameDigest,
++        new TenantId(new UUID(0, 53)), "studio-illegal-name", "  ", Command.CREATE,
++        TenantState.PROVISIONING, 1L, actor, "synthetic-decision-CREATE",
++        "synthetic-tenant-lifecycle-policy", NOW));
++    assertArrayEquals(before, Files.readAllBytes(path));
++    assertEquals(kept.slug(), repo.require(kept.tenantId()).slug());
++    assertNull(repo.existing(activeKey));
++    assertNull(repo.existing(revisionKey));
++    assertNull(repo.existing(nameKey));
++    TenantLifecycleRepository reopened = TenantLifecycleRepository.open(path);
++    assertEquals(kept.tenantId(), reopened.require(kept.tenantId()).tenantId());
++    assertEquals(TenantState.PROVISIONING, reopened.require(kept.tenantId()).state());
++    assertNull(reopened.existing(activeKey));
++  }
++
+   @Test void d2CompetingSameRevisionTransitionsOneWins() throws Exception {
+     Receipt created = provision("studio-compete", "create-compete");
+     UUID id = created.tenantId().value();
