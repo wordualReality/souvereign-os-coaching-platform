@@ -1,0 +1,45 @@
+workspace ready; reviewed draft not assignable
+reviewed draft unpublished revision 2
+different-draft discard then goal/time/step edit
+GET config is version/client not assignment
+origin-denied assign 403
+assign receipt then duplicate assign same id
+reload assignment unknown; config version unchanged
+member plan/activity navigation
+member activity complete then share
+coach reread after withdraw is 404
+member visual 360/390/desktop
+reviewed draft mismatch is not publishable
+{"result":"PASS","reviewed_not_assignable":true,"get_config_not_assignment":true,"assign_receipt":true,"duplicate_assign":true,"reload_unknown":true,"member_nav":true,"activity_cards":true,"complete_share_withdraw":true,"different_draft_edit":true,"deny_mismatch":true,"contrast_member":13.233210869953355,"shots":"/tmp/arcava-p25-finish/member-shots","first_draft":"f3363764-8974-4f74-9f2a-d8525e4e0578","transcript":["workspace ready; reviewed draft not assignable","reviewed draft unpublished revision 2","different-draft discard then goal/time/step edit","GET config is version/client not assignment","origin-denied assign 403","assign receipt then duplicate assign same id","reload assignment unknown; config version unchanged","member plan/activity navigation","member activity complete then share","coach reread after withdraw is 404","member visual 360/390/desktop","reviewed draft mismatch is not publishable"],"test_only":true}
+{
+  "result": "PASS",
+  "reviewed_not_assignable": true,
+  "get_config_not_assignment": true,
+  "assign_receipt": true,
+  "duplicate_assign": true,
+  "reload_unknown": true,
+  "member_nav": true,
+  "activity_cards": true,
+  "complete_share_withdraw": true,
+  "different_draft_edit": true,
+  "deny_mismatch": true,
+  "contrast_member": 13.233210869953355,
+  "shots": "/tmp/arcava-p25-finish/member-shots",
+  "first_draft": "f3363764-8974-4f74-9f2a-d8525e4e0578",
+  "transcript": [
+    "workspace ready; reviewed draft not assignable",
+    "reviewed draft unpublished revision 2",
+    "different-draft discard then goal/time/step edit",
+    "GET config is version/client not assignment",
+    "origin-denied assign 403",
+    "assign receipt then duplicate assign same id",
+    "reload assignment unknown; config version unchanged",
+    "member plan/activity navigation",
+    "member activity complete then share",
+    "coach reread after withdraw is 404",
+    "member visual 360/390/desktop",
+    "reviewed draft mismatch is not publishable",
+    "{\"result\":\"PASS\",\"reviewed_not_assignable\":true,\"get_config_not_assignment\":true,\"assign_receipt\":true,\"duplicate_assign\":true,\"reload_unknown\":true,\"member_nav\":true,\"activity_cards\":true,\"complete_share_withdraw\":true,\"different_draft_edit\":true,\"deny_mismatch\":true,\"contrast_member\":13.233210869953355,\"shots\":\"/tmp/arcava-p25-finish/member-shots\",\"first_draft\":\"f3363764-8974-4f74-9f2a-d8525e4e0578\",\"transcript\":[\"workspace ready; reviewed draft not assignable\",\"reviewed draft unpublished revision 2\",\"different-draft discard then goal/time/step edit\",\"GET config is version/client not assignment\",\"origin-denied assign 403\",\"assign receipt then duplicate assign same id\",\"reload assignment unknown; config version unchanged\",\"member plan/activity navigation\",\"member activity complete then share\",\"coach reread after withdraw is 404\",\"member visual 360/390/desktop\",\"reviewed draft mismatch is not publishable\"],\"test_only\":true}"
+  ],
+  "test_only": true
+}

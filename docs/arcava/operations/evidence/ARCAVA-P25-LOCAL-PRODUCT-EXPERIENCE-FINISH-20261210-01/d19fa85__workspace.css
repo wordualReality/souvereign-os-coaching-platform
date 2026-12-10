@@ -1,0 +1,487 @@
+:root {
+  --surface: #f3f6f6;
+  --surface-raised: #ffffff;
+  --surface-mint: #e7f6f2;
+  --ink: #142d37;
+  --ink-soft: #395b64;
+  --line: #d7e8e4;
+  --action: #395b64;
+  --action-ink: #e7f6f2;
+  --accent: #a5c9ca;
+  --mint: #e7f6f2;
+  --focus: #395b64;
+  --warn: #8a4b12;
+  --space: 0.75rem;
+  --space-lg: 1.5rem;
+  --card-radius: 14px;
+  --type: "Avenir Next", "Segoe UI", sans-serif;
+  --display: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+html {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  font-family: var(--type);
+  line-height: 1.45;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  transform: translateY(-200%);
+  background: var(--ink);
+  color: var(--surface-raised);
+  padding: 0.4rem 0.7rem;
+  z-index: 2;
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.coach-workspace {
+  max-width: 88rem;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+.coach-workspace > header {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space);
+  border-bottom: 2px solid var(--ink);
+}
+
+.coach-workspace h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.coach-workspace .lede {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--ink-soft);
+}
+
+.coach-workspace nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.coach-workspace nav a,
+.coach-workspace nav button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.coach-workspace nav button[aria-current="page"],
+.coach-workspace nav button[aria-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface-raised);
+}
+
+.coach-workspace :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[data-workspace-attention] {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--surface-mint);
+  border: 1px solid var(--accent);
+  border-radius: var(--card-radius);
+}
+
+[data-workspace-attention="empty"],
+[data-workspace-attention="accepted"] {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+[data-workspace-attention="loading"] {
+  border-color: var(--accent);
+}
+
+[data-workspace-attention="review"] {
+  border-color: var(--warn);
+  background: #fff7ef;
+}
+
+[data-workspace-attention="error"],
+[data-workspace-attention="denied"],
+[data-workspace-attention="unknown"] {
+  border-color: #8a1f1f;
+}
+
+.coach-panes {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 64rem) {
+  .coach-panes {
+    grid-template-columns: minmax(0, 1.55fr) minmax(18rem, 0.9fr);
+    align-items: start;
+  }
+}
+
+[data-workspace-pane] {
+  background: var(--surface-raised);
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
+
+[data-workspace-pane="active"] {
+  border-color: var(--action);
+  background: var(--surface-mint);
+}
+
+[data-workspace-pane="idle"] {
+  display: none;
+  opacity: 1;
+}
+
+[data-workspace-pane]:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.journey-studio-layout {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+@media (min-width: 64rem) {
+  .journey-studio-layout {
+    grid-template-columns: minmax(16rem, 0.85fr) minmax(0, 1.45fr);
+    align-items: start;
+  }
+}
+
+.journey-studio-editor {
+  display: grid;
+  gap: var(--space);
+}
+
+.journey-studio-editor h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+[data-c19-steps] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+[data-c19-steps] > li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.fixture-quiet {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+[data-c19-drafts] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+[data-c19-drafts] > li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface-mint);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
+
+.coach-workspace h2,
+.coach-workspace h3 {
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.coach-workspace button,
+.coach-workspace select,
+.coach-workspace input {
+  font: inherit;
+}
+
+.coach-workspace button {
+  margin: 0.15rem 0.25rem 0.15rem 0;
+  border-radius: 10px;
+}
+
+.primary-action {
+  appearance: none;
+  background: var(--action);
+  color: var(--action-ink);
+  border: 1px solid var(--action);
+  padding: 0.5rem 0.85rem;
+}
+
+.client360 {
+  display: grid;
+  gap: var(--space);
+}
+
+.client360-head {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.client360-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.client360-glyph {
+  display: inline-block;
+  vertical-align: -0.15em;
+  margin-right: 0.35rem;
+}
+
+.client360-card,
+[data-client360-card] {
+  background: var(--surface-mint);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  padding: 0.85rem 1rem;
+}
+
+[data-delivery] h3,
+.activity-card > h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+[data-client360-attention] {
+  background: var(--surface-mint);
+  border: 1px solid var(--accent);
+}
+
+[data-client360-calendar],
+[data-client360-booking],
+[data-client360-roster] {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.coach-workspace [role="alertdialog"] {
+  margin: var(--space) 0;
+  padding: var(--space);
+  border: 1px solid var(--warn);
+  background: #fff7ef;
+}
+
+[data-step-thread] {
+  margin: 0 0 var(--space);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+[data-step-thread] h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+[data-step-thread] ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+[data-step-thread] li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+[data-step-thread] li[data-sender-role="COACH"] {
+  border-color: var(--action);
+}
+
+[data-step-thread] li[data-sender-role="CLIENT"] {
+  border-color: var(--accent);
+}
+
+.coach-workspace [data-conversation] {
+  border-color: var(--action);
+}
+
+.coach-workspace [data-assignment-status="assigned"] [data-conversation] h3 {
+  font-size: 1.35rem;
+}
+
+[data-coach-progress] {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  background: var(--surface-mint);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
+
+[data-coach-progress="released"] {
+  border-color: var(--action);
+}
+
+[data-coach-progress="denied"],
+[data-coach-progress="unavailable"] {
+  border-color: var(--warn);
+}
+
+[data-test-only] {
+  margin: 0 0 var(--space);
+  padding: 0.4rem 0.65rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.fixture-diagnostics {
+  margin-top: var(--space);
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+[data-c19-review] ol {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+[data-journey-studio] > h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+[data-journey-studio] > .lede {
+  margin: 0 0 0.75rem;
+  max-width: 40rem;
+}
+
+.fixture-diagnostics summary {
+  cursor: pointer;
+}
+
+@media (max-width: 390px) {
+  .coach-workspace {
+    padding: 0.75rem;
+  }
+
+  .coach-workspace > header {
+    margin-bottom: 0.75rem;
+    gap: 0.4rem;
+  }
+
+  .coach-workspace > header .lede,
+  .client360-head .lede {
+    display: none;
+  }
+
+  .coach-workspace[data-workspace-active="client"] > header [data-workspace-attention] {
+    display: none;
+  }
+
+  .coach-workspace h1 {
+    font-size: 1.45rem;
+  }
+
+  .client360-head {
+    gap: 0.35rem;
+  }
+
+  .client360-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  [data-client360-attention] h3,
+  [data-client360-attention-scope] {
+    display: none;
+  }
+
+  [data-client360-calendar],
+  [data-client360-roster] {
+    font-size: 0.82rem;
+  }
+
+  .client360-card,
+  [data-client360-card] {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .coach-workspace nav a,
+  .coach-workspace nav button {
+    padding: 0.35rem 0.55rem;
+  }
+
+  .primary-action {
+    display: block;
+    width: 100%;
+    margin: 0.35rem 0;
+  }
+
+  .journey-studio-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fixture-quiet {
+    display: none;
+  }
+
+  .journey-studio-editor h3 {
+    font-size: 1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-workspace * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

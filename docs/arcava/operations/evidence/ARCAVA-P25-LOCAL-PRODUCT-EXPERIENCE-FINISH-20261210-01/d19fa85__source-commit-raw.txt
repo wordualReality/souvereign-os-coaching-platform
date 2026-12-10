@@ -1,0 +1,10 @@
+tree 4cde72e9acf62096828982ab00f4c9f9b9d5154b
+parent 713d3900bc4af667ed27ed3c7e4bba826664b683
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796942575 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796942575 +0100
+
+feat(arcava): finish local product experience with focused conversation
+
+Member Home opens a dedicated conversation pane after a validated step, fail-closes messaging until that open, and purges cached hints on denied reads without new assignment or booking authority.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
