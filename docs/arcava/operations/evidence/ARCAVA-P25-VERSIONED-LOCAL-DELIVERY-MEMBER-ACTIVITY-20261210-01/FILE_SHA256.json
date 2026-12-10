@@ -1,0 +1,81 @@
+{
+  "SOURCE_SHA": "158a3b25def6d87dfc0dd6b40491b84d509d65a5",
+  "files": {
+    "158a3b2__ClientMemberHome.tsx": {
+      "sha256": "444fda5c7098290c4b8c26fc94b8f1d379c343cb52346bda7f2778f94f357f16",
+      "bytes": 4887
+    },
+    "158a3b2__CoachWorkspace.tsx": {
+      "sha256": "ba9f7f4091135b6732b01a13b8fc608dd3d93611bb0a6d2a500beb824d27bc68",
+      "bytes": 11270
+    },
+    "158a3b2__activity-card.tsx": {
+      "sha256": "e3134600b7f352d84df2e47c15372446a585825e022ea10cef185ed0f7a8a59d",
+      "bytes": 741
+    },
+    "158a3b2__activity-status.ts": {
+      "sha256": "5f1b50c30f6d893c71039d791c8fe2188d1cd5cbcfff6dd2f1d28c1ddcdc6b2c",
+      "bytes": 1254
+    },
+    "158a3b2__arcava-member-activity.mjs": {
+      "sha256": "4662a143d23abb9e8e4f70452687945fe849005f049a361952c3a880d8195386",
+      "bytes": 24944
+    },
+    "158a3b2__c19-fixture.tsx": {
+      "sha256": "464d8d0d9c7b0f2c1ad85f207613ea173c3eb17d57e8eaafa5084e21bae3f3ef",
+      "bytes": 60907
+    },
+    "158a3b2__c19-smoke.log": {
+      "sha256": "ec9cee098fb01f7c9fe020bb285279b261cee4e6e3e348a862cd4d0c254db664",
+      "bytes": 1589
+    },
+    "158a3b2__control-manifest.json": {
+      "sha256": "bfe564ba34d50d93b14b21261c418da4a2a76d2e063dc86f55f4946c09d6c051",
+      "bytes": 20373
+    },
+    "158a3b2__desktop-activity.png": {
+      "sha256": "a58cba8fa34558a3f8f98b96146848f0307e415d07a9de8bba11d45d5e9773ac",
+      "bytes": 66896
+    },
+    "158a3b2__member-activity-run.log": {
+      "sha256": "ee6e26d40348184ac1e4a4f16de3a31f8620975a1ccfcb289d89efc9c510c479",
+      "bytes": 3490
+    },
+    "158a3b2__member-activity.md": {
+      "sha256": "bc582284fdc965802eff5fd138d2c3e973c585ef371522b9f40440c8b5999038",
+      "bytes": 4323
+    },
+    "158a3b2__member-home.css": {
+      "sha256": "769194601e2e06efbede0acb826fdd97a3322c4271b48d6edf31123e26a440ff",
+      "bytes": 3840
+    },
+    "158a3b2__mobile-360-activity.png": {
+      "sha256": "ae730126cc408b22668c6b30120397659b8cc7538ef863e3f851ffa3b61d27ae",
+      "bytes": 115598
+    },
+    "158a3b2__mobile-390-activity.png": {
+      "sha256": "cfc308f5e112647b1dd56fae43aa901faac8e3f8a8fdff2fbd9b69a1e4ce144c",
+      "bytes": 118751
+    },
+    "158a3b2__renderer-smoke.log": {
+      "sha256": "385ac243c9e66524062676aaa81fcaa478d56b0a22798dbfffa3730349005460",
+      "bytes": 1343
+    },
+    "158a3b2__source-commit-raw.txt": {
+      "sha256": "cdf60d15563fcaf3388f99028f4c49f26336ae5de7b8dec2841b6636ce0fc596",
+      "bytes": 545
+    },
+    "158a3b2__source-delta.diff": {
+      "sha256": "6b78186ecc0ba4ffb7cf5d7f8fce983d63895135bb27010eb3f5954fb5dc1e0e",
+      "bytes": 57574
+    },
+    "158a3b2__ui01-fixture.tsx": {
+      "sha256": "4a845cd6e18d05fba936a51b84f68b16420c5f5f73f5473f5acec15ddf7ab33a",
+      "bytes": 28468
+    },
+    "158a3b2__ui01-smoke.log": {
+      "sha256": "e9d459bc78a09bb06e30757a646340c170a8e99926a6f950accfdf87561a7ad6",
+      "bytes": 4562
+    }
+  }
+}

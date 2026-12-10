@@ -1,0 +1,89 @@
+{
+  "RETURN_ID": "ARCAVA-P25-VERSIONED-LOCAL-DELIVERY-MEMBER-ACTIVITY-20261210-01",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 · 7/10 ACTIVE",
+  "T020": "CLOSED_SCOPED_LOCAL not reopened",
+  "WORKSPACE_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "MEMBER_HOME_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "FEEDBACK_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "CLIENT360_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "JOURNEY_STUDIO_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "E08": "HOLD",
+  "SOURCE_SHA": "158a3b25def6d87dfc0dd6b40491b84d509d65a5",
+  "SOURCE_PARENT": "c48119c0fc1a5522cc163ff8e3fed554deaeabff",
+  "SOURCE_TREE": "07896b712cd89f005c8cdbe5690e69085a40f60f",
+  "SOURCE_COMMIT_RAW_SHA256": "cdf60d15563fcaf3388f99028f4c49f26336ae5de7b8dec2841b6636ce0fc596",
+  "SOURCE_COMMIT_RAW_BYTES": 545,
+  "SOURCE_DELTA_SHA256": "6b78186ecc0ba4ffb7cf5d7f8fce983d63895135bb27010eb3f5954fb5dc1e0e",
+  "SOURCE_DELTA_BYTES": 57574,
+  "INDEPENDENT_HASH_OBJECT": "158a3b25def6d87dfc0dd6b40491b84d509d65a5",
+  "BRIDGE_BLOB": "2165b93fbc1c44312f392cbe7d2534c7cdf17503",
+  "BRIDGE_BLOB_MATCH": true,
+  "NO_PUSH": true,
+  "DRIVE_CHILD": "13FOG4TPvOhGHlH684wIjxM4FsLUCRrXK",
+  "DRIVE_URL": "https://drive.google.com/drive/folders/13FOG4TPvOhGHlH684wIjxM4FsLUCRrXK",
+  "VOLLRETURN": "https://docs.google.com/document/d/1fIgQQOybLMj9LKOUxlraZMvx01twQoGXKkHqPUxDG7M/edit",
+  "VOLLRETURN_ID": "1fIgQQOybLMj9LKOUxlraZMvx01twQoGXKkHqPUxDG7M",
+  "DRIVE_PARENT": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "PACKET_DOC": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0",
+  "SURFACES": [
+    "/client/member-home Plan and Activity",
+    "/coach/journeys assigned delivery"
+  ],
+  "PERSISTENCE": "journal current reads only; assignment cookie is binding; GET fixture config is version/client not assignment status; sessionStorage is title hint only",
+  "TESTS": {
+    "member_activity_cdp": "PASS",
+    "c19_smoke": "PASS frozen labels",
+    "ui01_smoke": "PASS",
+    "renderer_smoke": "PASS 4x200 Next 16.4.6",
+    "maven": "NOT_RERUN T020 closed",
+    "journey_studio_cdp": "NOT_RERUN no full re-QS; focused different-draft in member_activity_cdp"
+  },
+  "ACCEPTANCE": {
+    "VA-D1": "PASS reviewed C19 not assignable; frozen LOCAL TEST REVIEW, NOT PUBLISHING",
+    "VA-D2": "PASS GET config version/client; assign receipt; duplicate same id; reload unknown",
+    "VA-D3": "PASS parent-held Plan/Activity; ActivityCards; typed fetch status; idle pane hidden",
+    "VA-D4": "PASS open/complete private/share/withdraw; coach released then 404",
+    "VA-D5": "PASS different-draft Discard and switch plus goal/time/step edit; origin 403; preview mismatch",
+    "VA-D6": "PASS docs/arcava/member-activity.md and control-manifest 1.15; 360/390/desktop; contrast 13.23"
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "decision": "ADOPT"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.claude/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "decision": "ADAPT seam=existing C19/UI01 CDP plus member-activity harness"
+    },
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "decision": "ADOPT CL-ENGINEERING-REUSE-TOOLKIT"
+    },
+    {
+      "name": "frontend-design",
+      "path": "/Users/aydin/.claude/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "decision": "ADAPT v0.2 Paper/Ink/Teal/Mint member activity"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "path": "/Users/aydin/.agents/skills/vercel-composition-patterns/SKILL.md",
+      "sha256": "e38e0eaa609316b10423a9a138ed95e35099accd3f735585295c8a8f165c28a3",
+      "license": "MIT",
+      "decision": "ADAPT parent-held ActivityView; ActivityCard composition; no boolean prop proliferation"
+    },
+    {
+      "name": "loading-states",
+      "path": "/Users/aydin/.claude/skills/loading-states/SKILL.md",
+      "sha256": "96d49bdb804a010f27390699fe16a5f3546fbc7103219fca068425500581b09d",
+      "decision": "ADAPT typed idle/loading/ready/empty/error; never present error as completed activity"
+    }
+  ]
+}

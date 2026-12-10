@@ -1,0 +1,10 @@
+tree 07896b712cd89f005c8cdbe5690e69085a40f60f
+parent c48119c0fc1a5522cc163ff8e3fed554deaeabff
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796921899 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796921899 +0100
+
+feat(arcava): add versioned local delivery and member activity
+
+Compose reviewed C19 (not assignable) with existing PA-05 assign and a parent-held Member Activity pane so assignment status is never invented from GET config.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
