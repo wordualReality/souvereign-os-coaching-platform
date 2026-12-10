@@ -57,7 +57,7 @@ export function CoachWorkspace() {
   const studioRef = useRef<StudioHandle | null>(null);
   const attention = attentionCopy(list);
   const [configVersion, setConfigVersion] = useState<string | null>(null);
-  const [assignment, setAssignment] = useState<AssignmentNotice>({ kind: "unknown" });
+  const [assignment, setAssignment] = useState<AssignmentNotice>({ binding: "unknown" });
   const reviewed = list.rows.find(row => row.review_state === "ACCEPTED");
 
   function activate(next: Pane) {
@@ -209,6 +209,9 @@ export function CoachWorkspace() {
                 <Glyph label="Calendar" d="M3 5h10v8H3z M5 3v2 M11 3v2 M3 7h10" />
                 Calendar is not available in this local fixture.
               </p>
+              <p data-client360-booking="unavailable">
+                Booking is not available in this local fixture.
+              </p>
               <p data-client360-roster="unavailable">
                 <Glyph label="Roster" d="M8 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z M3.5 13c.4-2.2 2.1-3.5 4.5-3.5s4.1 1.3 4.5 3.5" />
                 A tenant-wide client roster is not available here.
@@ -232,15 +235,18 @@ export function CoachWorkspace() {
                 </p>
               </ActivityCard>
               <ActivityCard kind="delivery" data-delivery="assignment"
-                data-assignment-status={assignment.kind}
-                data-assignment-id={assignment.kind === "assigned" ? assignment.assignmentId : ""}
+                data-assignment-status={assignment.binding}
+                data-assignment-id={assignment.binding === "assigned" ? (assignment.receiptId ?? "") : ""}
+                data-assignment-receipt={assignment.receiptId ?? ""}
                 title="Assignment">
                 <p>
-                  {assignment.kind === "assigned"
-                    ? `Assignment receipt ${assignment.assignmentId} from the existing assign command.`
-                    : assignment.kind === "bound"
-                      ? "Current guarded read confirms an assignment binding. No assignment id is taken from fixture config."
-                      : "Assignment status is unknown until the existing assign command or a current guarded read."}
+                  {assignment.binding === "assigned"
+                    ? `Current assignment binding ${assignment.receiptId} from the existing assign command.`
+                    : assignment.binding === "bound"
+                      ? "Current guarded read confirms an assignment binding. Historical receipt is not current authority."
+                      : assignment.receiptId
+                        ? `Historical receipt ${assignment.receiptId} is not current binding.`
+                        : "Assignment status is unknown until the existing assign command or a current guarded read."}
                 </p>
               </ActivityCard>
             </header>

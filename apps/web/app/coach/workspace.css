@@ -296,6 +296,7 @@ body {
 }
 
 [data-client360-calendar],
+[data-client360-booking],
 [data-client360-roster] {
   margin: 0;
   color: var(--ink-soft);
@@ -361,6 +362,17 @@ body {
 [data-coach-progress="denied"],
 [data-coach-progress="unavailable"] {
   border-color: var(--warn);
+}
+
+[data-test-only] {
+  margin: 0 0 var(--space);
+  padding: 0.4rem 0.65rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
 }
 
 .fixture-diagnostics {

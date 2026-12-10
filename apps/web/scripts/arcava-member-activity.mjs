@@ -345,7 +345,7 @@ try {
   await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "client home");
   await until(() => clientSession.evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client fixture");
-  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current')"), "page");
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current')"), "page");
   assert.equal(await clientSession.evaluate("getComputedStyle(document.querySelector('[data-member-pane=\"idle\"]')).display"), "none");
   assert.equal(await clientSession.evaluate("document.querySelectorAll('[data-activity-card]').length >= 3"), true);
 

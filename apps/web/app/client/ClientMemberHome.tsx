@@ -8,20 +8,23 @@ import {
   type ActivityView,
   type FetchStatus,
   type LoadState,
+  type OpenOutcome,
 } from "../activity-status";
 import { Ui01Fixture } from "../ui01-fixture";
 
 export function ClientMemberHome() {
-  const [view, setView] = useState<ActivityView>("activity");
+  const [view, setView] = useState<ActivityView>("plan");
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [outcome, setOutcome] = useState<OpenOutcome>("idle");
   const [stepTitle, setStepTitle] = useState<string | null>(null);
+  const [hintTitle, setHintTitle] = useState<string | null>(null);
   const planRef = useRef<HTMLElement>(null);
   const activityRef = useRef<HTMLElement>(null);
   const planTabRef = useRef<HTMLButtonElement>(null);
   const activityTabRef = useRef<HTMLButtonElement>(null);
   const switched = useRef(false);
-  const status: FetchStatus = memberFetchStatus(loadState, Boolean(stepTitle));
-  const copy = memberFetchCopy(status, stepTitle);
+  const status: FetchStatus = memberFetchStatus(loadState, outcome);
+  const copy = memberFetchCopy(status, stepTitle, hintTitle);
 
   function activate(next: ActivityView) {
     setView(next);
@@ -39,19 +42,18 @@ export function ClientMemberHome() {
 
   return (
     <div className="member-home" data-member-home="true" data-member-active={view}
-      data-activity-status={status}>
-      <a className="skip" href="#member-step" onClick={event => {
+      data-activity-status={status} data-step-hint={hintTitle ?? ""}>
+      <a className="skip" href="#member-plan" onClick={event => {
         event.preventDefault();
-        activate("activity");
-      }}>Skip to assigned step</a>
+        activate("plan");
+      }}>Skip to current plan</a>
       <header>
         <p className="client360-kicker">One active task</p>
         <h1>Member Home</h1>
         <p className="lede">
-          Open the step your coach assigned, then work it in Activity: read the
-          current thread, complete it privately, and share only when you choose.
-          Return to Plan for the current home. This local fixture is not a live
-          client identity.
+          Start on Plan. Open the exact assigned step in Activity, then use the
+          conversation and permitted material. Complete privately and share only
+          when you choose. This local fixture is not a live client identity.
         </p>
         <nav aria-label="Member home" role="tablist"
           onKeyDown={event => {
@@ -93,8 +95,8 @@ export function ClientMemberHome() {
           {status === "loading" ? (
             <p data-activity-skeleton="true">Loading the current assignment.</p>
           ) : null}
-          {status === "error" ? (
-            <p data-step-notice="true">This step is not available.</p>
+          {status === "denied" || status === "unavailable" || status === "error" ? (
+            <p data-step-notice="true">{copy}</p>
           ) : null}
           <button type="button" className="primary-action" data-member-open-activity="true"
             onClick={() => activate("activity")}>
@@ -116,9 +118,13 @@ export function ClientMemberHome() {
         <Ui01Fixture
           action="open"
           onLoadState={setLoadState}
+          onHint={setHintTitle}
+          onOpenOutcome={next => {
+            setOutcome(next);
+            if (next === "validated") activate("activity");
+          }}
           onStepChange={step => {
             setStepTitle(step?.title ?? null);
-            if (step) activate("activity");
           }}
         />
       </section>

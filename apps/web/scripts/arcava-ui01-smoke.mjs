@@ -168,14 +168,27 @@ try {
     })()`);
     await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('[data-workspace-pane=\"active\"] [aria-label=\"Synthetic local journey fixture\"] button') !== null"), "assigned pane");
   }
+  async function ensureMemberActivity() {
+    const path = await evaluate("location.pathname");
+    if (path !== "/client/member-home") return;
+    await until(() => evaluate("document.querySelector('[data-member-nav=\"activity\"]') !== null"), "member nav");
+    await evaluate(`(() => {
+      const nav = document.querySelector('[data-member-nav="activity"]');
+      if (nav && nav.getAttribute("aria-current") !== "page") nav.click();
+      return true;
+    })()`);
+    await until(() => evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('#member-step [aria-label=\"Synthetic local journey fixture\"] button') !== null"), "member activity pane");
+  }
   async function navigate(path) {
     await cdp("Page.navigate", { url: origin + path });
     await until(() => evaluate("location.pathname === " + JSON.stringify(path)
       + " && document.querySelector(\"section[aria-label='Synthetic local journey fixture'] button\") !== null"), path);
     await ensureAssignedPane();
+    await ensureMemberActivity();
   }
   async function click(label, status, route = endpoint) {
     await ensureAssignedPane();
+    await ensureMemberActivity();
     const start = events.length;
     const selector = "section[aria-label='Synthetic local journey fixture'] button";
     const index = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
@@ -203,6 +216,10 @@ try {
     return body;
   }
   const stepTitle = () => evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') ?? null");
+  async function openCurrent() {
+    await ensureMemberActivity();
+    if (!(await stepTitle())) await click("Open assigned step", 200);
+  }
   const mediaNav = () => evaluate("document.querySelector('a[data-external-media]')?.getAttribute('href') ?? null");
   const mediaRel = () => evaluate("document.querySelector('a[data-external-media]')?.getAttribute('rel') ?? null");
   const mediaTarget = () => evaluate("document.querySelector('a[data-external-media]')?.getAttribute('target') ?? null");
@@ -272,6 +289,7 @@ try {
   assert.deepEqual(await readFile(journal), coachBytes);
 
   await navigate("/client/member-home");
+  await openCurrent();
   const clientRead = (await list("client")).data;
   checkBinding(clientRead);
   assert.deepEqual(clientRead.messages, [coachSent.message]);
@@ -388,6 +406,7 @@ try {
   await navigate("/coach/journeys");
   await coachView(404);
   await navigate("/client/member-home");
+  await openCurrent();
   const completed = (await complete()).data;
   checkBinding(completed);
   assert.equal(completed.step_completed, true);
@@ -506,6 +525,7 @@ try {
   assert.deepEqual((await click("Attach step media link", 201, coachMedia)).data, attachedMedia);
   assert.deepEqual(await readFile(journal), attachedMediaBytes);
   await navigate("/client/member-home");
+  await openCurrent();
   const clientMediaView = (await click("View step media link", 200, clientMedia)).data;
   assert.equal(clientMediaView.media_link.media_link_id, attachedMedia.media_link.media_link_id);
   assert.equal(clientMediaView.media_link.url, mediaUrl);

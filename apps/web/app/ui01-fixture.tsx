@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ActivityCard } from "./activity-card";
-import type { AssignmentNotice, LoadState } from "./activity-status";
+import type { AssignmentNotice, LoadState, OpenOutcome } from "./activity-status";
 
 const endpoint = "/api/arcava-ui01";
 const LOOPBACK_PROFILE = "TEST_LOOPBACK_ONLY";
@@ -225,6 +225,8 @@ export function Ui01Fixture({
   onAssignment,
   onStepChange,
   onLoadState,
+  onOpenOutcome,
+  onHint,
 }: {
   action: "assign" | "open";
   onHandle?: (handle: MemberHandle) => void;
@@ -232,10 +234,13 @@ export function Ui01Fixture({
   onAssignment?: (notice: AssignmentNotice) => void;
   onStepChange?: (step: AssignedStep | null) => void;
   onLoadState?: (state: LoadState) => void;
+  onOpenOutcome?: (outcome: OpenOutcome) => void;
+  onHint?: (title: string | null) => void;
 }) {
   const [fixture, setFixture] = useState<Fixture | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
-  const [assignmentNotice, setAssignmentNotice] = useState<AssignmentNotice>({ kind: "unknown" });
+  const [assignmentNotice, setAssignmentNotice] = useState<AssignmentNotice>({ binding: "unknown" });
+  const [titleHint, setTitleHint] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -252,7 +257,8 @@ export function Ui01Fixture({
     messages: [],
   });
   const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
-  const [projectionStale, setProjectionStale] = useState(false);
+  const [progressStale, setProgressStale] = useState(false);
+  const [threadStale, setThreadStale] = useState(false);
   const retry = useRef<{ body: string; key: string } | null>(null);
   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
   const mediaWithdrawKey = useRef<string | null>(null);
@@ -265,6 +271,8 @@ export function Ui01Fixture({
   const onAssignmentRef = useRef(onAssignment);
   const onStepChangeRef = useRef(onStepChange);
   const onLoadStateRef = useRef(onLoadState);
+  const onOpenOutcomeRef = useRef(onOpenOutcome);
+  const onHintRef = useRef(onHint);
   type FixtureOp = "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own"
     | "released" | "attach-media" | "view-media" | "withdraw-media";
   const runRef = useRef<(operation: FixtureOp) => Promise<void>>(async () => {});
@@ -273,6 +281,8 @@ export function Ui01Fixture({
   onAssignmentRef.current = onAssignment;
   onStepChangeRef.current = onStepChange;
   onLoadStateRef.current = onLoadState;
+  onOpenOutcomeRef.current = onOpenOutcome;
+  onHintRef.current = onHint;
 
   function beginGeneration() {
     generation.current += 1;
@@ -295,14 +305,20 @@ export function Ui01Fixture({
         }
         const body = await response.json() as Fixture;
         setFixture(body);
-        setAssignmentNotice({ kind: "unknown" });
-        if (action === "open") setStep(readStoredStep(body.journey_version_id));
+        setAssignmentNotice({ binding: "unknown" });
+        setStep(null);
+        const stored = action === "open" ? readStoredStep(body.journey_version_id) : null;
+        setTitleHint(stored?.title ?? null);
         setVisibility(null);
         setCompleted(null);
         setLastProgress(null);
         setThread({ kind: "idle", messages: [] });
         setCoachProgress("idle");
+        setProgressStale(false);
+        setThreadStale(false);
         setLoadState("ready");
+        onOpenOutcomeRef.current?.(stored ? "idle" : "empty");
+        onHintRef.current?.(stored?.title ?? null);
       })
       .catch(() => { setLoadState("error"); });
     return () => {
@@ -316,13 +332,14 @@ export function Ui01Fixture({
   useEffect(() => { if (fixture) onConfigRef.current?.(fixture); }, [fixture]);
   useEffect(() => { onAssignmentRef.current?.(assignmentNotice); }, [assignmentNotice]);
   useEffect(() => { onStepChangeRef.current?.(step); }, [step]);
+  useEffect(() => { onHintRef.current?.(titleHint); }, [titleHint]);
   useEffect(() => {
     onHandleRef.current?.({ openAssigned: () => { void runRef.current("open"); } });
   }, []);
 
   function applyStep(next: AssignedStep | null) {
     setStep(next);
-    storeStep(next);
+    if (next) storeStep(next);
   }
 
   function clearMedia() {
@@ -386,7 +403,8 @@ export function Ui01Fixture({
   }
 
   async function silentClientResume(seq: number, signal: AbortSignal) {
-    setProjectionStale(true);
+    setProgressStale(true);
+    setThreadStale(true);
     try {
       const [ownResponse, listResponse] = await Promise.all([
         fetch(endpoint + "/client/progress", { method: "POST", body: "own", signal }),
@@ -398,14 +416,16 @@ export function Ui01Fixture({
       if (seq !== generation.current) return;
       applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
       applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
-      setProjectionStale(false);
+      setProgressStale(false);
+      setThreadStale(false);
     } catch {
       if (seq !== generation.current) return;
       setLastProgress("unavailable");
       setVisibility(null);
       setCompleted(null);
       setThread({ kind: "unavailable", messages: [] });
-      setProjectionStale(false);
+      setProgressStale(false);
+      setThreadStale(false);
     }
   }
 
@@ -415,9 +435,8 @@ export function Ui01Fixture({
     setPending(true);
     setResult(null);
     setNotice(null);
-    if (operation === "own" || operation === "released" || operation === "list" || operation === "open") {
-      setProjectionStale(true);
-    }
+    if (operation === "own" || operation === "released" || operation === "open") setProgressStale(true);
+    if (operation === "list" || operation === "open" || operation === "send") setThreadStale(true);
     try {
       const messaging = operation === "send" || operation === "list";
       if (operation === "send" && retry.current?.body !== message) {
@@ -448,20 +467,24 @@ export function Ui01Fixture({
       else setResult({ status: response.status, error: payload.error });
       if (operation === "assign") {
         if (response.ok && typeof payload.data?.assignment_id === "string") {
-          setAssignmentNotice({ kind: "assigned", assignmentId: payload.data.assignment_id });
+          setAssignmentNotice({ binding: "assigned", receiptId: payload.data.assignment_id });
         } else {
-          setAssignmentNotice({ kind: "unknown" });
+          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
         }
       }
-      if (response.ok && (operation === "released" || operation === "open" || operation === "own")) {
-        setAssignmentNotice(current => current.kind === "unknown" ? { kind: "bound" } : current);
-      }
       if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
-      if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
+      if (operation === "released") {
+        applyCoachProgress(response.ok, response.status, payload.data);
+        if (response.ok && payload.data?.step_completed === true) {
+          setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
+        }
+      }
       if (messaging) applyThread(payload.data, response.ok, response.status, operation);
-      if (operation === "own" || operation === "released" || operation === "list"
-        || (operation === "open" && !(client && response.ok))) {
-        setProjectionStale(false);
+      if (operation === "own" || operation === "released") setProgressStale(false);
+      if (operation === "list" || operation === "send") setThreadStale(false);
+      if (operation === "open" && !(client && response.ok)) {
+        setProgressStale(false);
+        setThreadStale(false);
       }
       if (response.ok && operation === "revoke") delete progressKeys.current.share;
       if (response.ok && operation === "share") delete progressKeys.current.revoke;
@@ -476,17 +499,25 @@ export function Ui01Fixture({
             source_ref: payload.data.source_ref,
             profile: payload.data.profile,
           });
+          setTitleHint(payload.data.title);
+          setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
           setVisibility(null);
           setCompleted(null);
           setLastProgress("unknown");
           setThread({ kind: "idle", messages: [] });
           setCoachProgress("idle");
           clearMedia();
+          onOpenOutcomeRef.current?.("validated");
           void silentClientResume(seq, signal);
         } else {
           applyStep(null);
           setNotice("This step is not available.");
-          clearProtectedProjection("unavailable");
+          const denied = response.status === 401 || response.status === 403;
+          clearProtectedProjection(denied ? "denied" : "unavailable");
+          setProgressStale(false);
+          setThreadStale(false);
+          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+          onOpenOutcomeRef.current?.(denied ? "denied" : response.status === 0 ? "timeout" : "unavailable");
         }
       }
       if (operation === "view-media" || operation === "withdraw-media") {
@@ -510,10 +541,17 @@ export function Ui01Fixture({
     } catch {
       if (seq !== generation.current) return;
       setResult({ status: 503, error: { code: "FIXTURE_UNAVAILABLE" } });
+      if (operation === "assign") {
+        setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+      }
       if (operation === "open" || operation === "view-media") {
         if (operation === "open") {
           applyStep(null);
           clearProtectedProjection("unavailable");
+          setProgressStale(false);
+          setThreadStale(false);
+          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+          onOpenOutcomeRef.current?.("timeout");
         } else {
           clearMedia();
         }
@@ -521,9 +559,16 @@ export function Ui01Fixture({
       }
       if (["complete", "share", "revoke", "own"].includes(operation) && client) {
         applyClientProgress(undefined, operation, false, 503);
+        setProgressStale(false);
       }
-      if (operation === "released") applyCoachProgress(false, 503, undefined);
-      if (operation === "send" || operation === "list") applyThread(undefined, false, 503, operation);
+      if (operation === "released") {
+        applyCoachProgress(false, 503, undefined);
+        setProgressStale(false);
+      }
+      if (operation === "send" || operation === "list") {
+        applyThread(undefined, false, 503, operation);
+        setThreadStale(false);
+      }
     } finally {
       if (seq === generation.current) setPending(false);
     }
@@ -533,7 +578,8 @@ export function Ui01Fixture({
   if (loadState !== "ready" || !fixture) {
     return (
       <section aria-label="Synthetic local journey fixture"
-        data-assignment-status={assignmentNotice.kind}
+        data-assignment-status={assignmentNotice.binding}
+        data-assignment-receipt={assignmentNotice.receiptId ?? ""}
         data-ui01-loading={loadState === "loading" ? "true" : undefined}
         data-ui01-error={loadState === "error" ? "true" : undefined}>
         <p data-step-notice={loadState === "error" ? "true" : undefined}>
@@ -543,21 +589,25 @@ export function Ui01Fixture({
     );
   }
   return (
-    <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.kind}>
+    <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.binding}
+      data-assignment-receipt={assignmentNotice.receiptId ?? ""} data-step-hint={titleHint ?? ""}>
       <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
       <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
       <ActivityCard kind="context" data-client360-card="context">
         {client && step ? (
           <article data-assigned-step="active" aria-label="Assigned client step"
             data-step-id={step.step_id} data-step-version={step.journey_version_id}>
-            <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
             <h3 data-step-title={step.title}>{step.title}</h3>
             <p data-source-pin="PA-05">
               Source PA-05 · {step.source_ref.variant}
             </p>
           </article>
         ) : client ? (
-          <p data-assigned-step="empty">No assigned step is open. Open the step your coach assigned in this local fixture.</p>
+          <p data-assigned-step="empty">
+            {titleHint
+              ? "Local hint only. Open the assigned step to read the current activity."
+              : "No assigned step is open. Open the step your coach assigned in this local fixture."}
+          </p>
         ) : (
           <p data-client360-version={fixture.journey_version_id}>Published journey version: {fixture.journey_version_id}</p>
         )}
@@ -581,8 +631,8 @@ export function Ui01Fixture({
           {action === "assign" ? "Go to test client" : "Go to test coach"}
         </a></p>
       </ActivityCard>
-      <ActivityCard kind="messages" title="Step messages" data-client360-card="messages">
-        <section data-step-thread={thread.kind} data-thread-stale={projectionStale ? "true" : undefined} aria-label="Assigned-step messages">
+      <ActivityCard kind="messages" title="Step messages" data-client360-card="messages" data-conversation="true">
+        <section data-step-thread={thread.kind} data-thread-stale={threadStale ? "true" : undefined} aria-label="Assigned-step messages">
           {thread.kind === "idle" ? (
             <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
           ) : thread.kind === "empty" ? (
@@ -631,7 +681,7 @@ export function Ui01Fixture({
       {action === "open" ? (
         <ActivityCard as="fieldset" kind="progress" title="Step completion and sharing"
           data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"}
-          data-progress-kind={sharing} data-progress-stale={projectionStale ? "true" : undefined}>
+          data-progress-kind={sharing} data-progress-stale={progressStale ? "true" : undefined}>
           <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
           <button type="button" className="primary-action" onClick={() => run("own")} disabled={pending}>View my step progress</button>
@@ -640,7 +690,7 @@ export function Ui01Fixture({
         </ActivityCard>
       ) : (
         <ActivityCard kind="progress" data-client360-card="progress"
-          data-coach-progress={coachProgress} data-progress-stale={projectionStale ? "true" : undefined}>
+          data-coach-progress={coachProgress} data-progress-stale={progressStale ? "true" : undefined}>
           <p>{coachProgressCopy(coachProgress)}</p>
           <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
         </ActivityCard>
@@ -653,8 +703,11 @@ export function Ui01Fixture({
           Protocol {step?.source_ref.protocol_version_id ?? "none"}
         </p>
         <p>Test client: {fixture.client_id}</p>
-        <p data-assignment-id={assignmentNotice.kind === "assigned" ? assignmentNotice.assignmentId : ""}>
-          Assignment {assignmentNotice.kind === "assigned" ? assignmentNotice.assignmentId : assignmentNotice.kind}
+        <p data-assignment-id={assignmentNotice.binding === "assigned" ? (assignmentNotice.receiptId ?? "") : ""}>
+          Current binding {assignmentNotice.binding}
+        </p>
+        <p data-assignment-receipt={assignmentNotice.receiptId ?? ""}>
+          Historical receipt {assignmentNotice.receiptId ?? "none"}
         </p>
         <div aria-live="polite">
           {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}

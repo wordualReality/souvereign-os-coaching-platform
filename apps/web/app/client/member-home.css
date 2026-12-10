@@ -175,6 +175,25 @@
   border-radius: 10px;
 }
 
+[data-test-only] {
+  margin: 0 0 var(--space);
+  padding: 0.4rem 0.65rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+[data-conversation] ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
 .fixture-diagnostics {
   margin-top: var(--space-lg);
   color: var(--ink-soft);
@@ -199,6 +218,11 @@
     display: block;
     width: 100%;
     margin: 0.35rem 0;
+  }
+
+  [data-conversation] button:not(.primary-action) {
+    display: block;
+    width: 100%;
   }
 }
 
