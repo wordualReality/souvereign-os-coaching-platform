@@ -291,6 +291,18 @@ try {
   assert.equal(await evaluate("document.querySelector('[data-c19-budget]').value"), "45");
   note("different-draft discard then goal/time/step edit");
 
+  await fill("[data-c19-title]", "Unsaved escape title");
+  assert.equal(await evaluate("document.querySelector('[data-c19-dirty]')?.getAttribute('data-c19-dirty')"), "true");
+  await evaluate(`document.querySelector('[data-workspace-nav="client"]').click()`);
+  await until(() => evaluate("document.querySelector('[data-workspace-dirty]') !== null"), "dirty dialog");
+  await cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await until(() => evaluate("document.querySelector('[data-workspace-dirty]') === null"), "escape cancelled dirty");
+  assert.equal(await evaluate("document.querySelector('[data-workspace-nav=\"drafts\"]')?.getAttribute('aria-current')"), "page");
+  await fill("[data-c19-title]", "Second delivery draft");
+  await clickStatus(c19Root, "Save draft", c19, 201);
+  note("dirty Escape stays on drafts");
+
   await activate("client");
   await until(() => evaluate("document.querySelector('[data-delivery=\"published-version\"]') !== null"), "delivery cards");
   assert.equal(await evaluate("document.querySelector('[data-client360-booking]')?.getAttribute('data-client360-booking')"), "unavailable");
@@ -339,6 +351,7 @@ try {
   await fill(ui01Root + " input:not([data-media-url])", "Synthetic coach message");
   await clickStatus(ui01Root, "Send step message", ui01 + "/coach", 201);
   await clickStatus(ui01Root, "View step media link", ui01 + "/coach/media", 200);
+  await shot("desktop-coach.png");
   note("coach assigned, attached media, sent message");
 
   const created = await browser.cdp("Target.createTarget", { url: origin + "/client/member-home" });
@@ -358,6 +371,8 @@ try {
   assert.equal(await clientSession.evaluate("document.querySelectorAll('[data-test-only]').length"), 1);
   assert.equal(await clientSession.evaluate("getComputedStyle(document.querySelector('[data-member-pane=\"idle\"]')).display"), "none");
   assert.equal(await clientSession.evaluate("document.querySelectorAll('[data-activity-card]').length >= 3"), true);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.disabled === true"), true);
+  await shot("desktop-plan.png", clientSession);
 
   await clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]').click()");
   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "plan pane");
@@ -390,6 +405,58 @@ try {
   for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
   await until(() => clientSession.evaluate("document.querySelector('[data-thread-count]') !== null"), "delayed list complete");
   note("delayed list response kept ordered messages; paused=" + clientSession.paused.length);
+
+  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/client", requestStage: "Response" }] });
+  const heldListClick = await clientSession.evaluate(`(() => {
+    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
+      .find(candidate => candidate.textContent.trim() === "View step messages" && !candidate.disabled);
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(heldListClick, true, "held list click");
+  await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client" && item.request.method === "POST"), "held list paused");
+  const heldList = clientSession.paused.filter(item => item.request.url === ui01 + "/client" && item.request.method === "POST");
+  clientSession.paused.length = 0;
+  const newerOpen = await clientSession.evaluate(`(() => {
+    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
+      .find(candidate => candidate.textContent.trim() === "Open assigned step" && !candidate.disabled);
+    if (!button) return false;
+    button.click();
+    return true;
+  })()`);
+  assert.equal(newerOpen, true, "newer open during held list");
+  const poison = Buffer.from(JSON.stringify({
+    data: {
+      messages: [{ message_id: "poison-stale", sender_role: "COACH", sender_id: "x", body: "POISON_STALE_LIST" }],
+    },
+  })).toString("base64");
+  for (const item of heldList) {
+    try {
+      await clientSession.cdp("Fetch.fulfillRequest", {
+        requestId: item.requestId,
+        responseCode: 200,
+        responseHeaders: [{ name: "content-type", value: "application/json" }],
+        body: poison,
+      });
+    } catch (error) {
+      if (!String(error.message).includes("Invalid InterceptionId")) throw error;
+    }
+  }
+  await until(() => clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status') === 'ready'"), "open after held list");
+  await new Promise(resolve => setTimeout(resolve, 500));
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  await clientSession.cdp("Fetch.disable");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  assert.equal(await clientSession.evaluate("document.body.textContent.includes('POISON_STALE_LIST')"), false);
+  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "denied");
+  note("held list cannot restore poison after newer open");
+
+  await clientSession.evaluate("document.querySelector('[data-member-open-conversation]')?.click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.getAttribute('aria-current') === 'page'"), "conversation pane");
+  await shot("desktop-conversation.png", clientSession);
+  await clientSession.evaluate("document.querySelector('[data-member-return=\"activity\"]').click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "back to activity after conversation");
   const replyOk = await clientSession.evaluate(`(() => {
     const input = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " input")}))
       .find(candidate => candidate.closest("label")?.textContent?.includes("Step message"));
@@ -441,6 +508,36 @@ try {
   await shot("desktop-activity.png", clientSession);
   note("member activity complete then share");
 
+  await clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]').focus()");
+  await clientSession.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+  await clientSession.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page' || document.querySelector('[data-member-nav=\"conversation\"]')?.getAttribute('aria-current') === 'page'"), "keyboard moved pane");
+  note("keyboard focus moved member pane");
+
+  await clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]').click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "activity for ready mobile");
+  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await clientSession.evaluate("document.querySelector('#member-step')?.scrollIntoView({ block: 'nearest' })");
+  await shot("mobile-390-activity.png", clientSession);
+  const activityTop = await clientSession.evaluate("document.querySelector('#member-step')?.getBoundingClientRect().top");
+  assert.ok(activityTop < 640, "390 activity in view " + activityTop);
+  await clientSession.evaluate("document.querySelector('[data-member-open-conversation]')?.click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.getAttribute('aria-current') === 'page'"), "390 conversation");
+  await shot("mobile-390-conversation.png", clientSession);
+  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 2, mobile: true });
+  await clientSession.evaluate("document.querySelector('[data-member-return=\"activity\"]').click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "360 activity");
+  await shot("mobile-360-activity.png", clientSession);
+  const openTop = await clientSession.evaluate("document.querySelector('#member-step .primary-action')?.getBoundingClientRect().top");
+  assert.ok(openTop < 720, "360 primary in view " + openTop);
+  await clientSession.evaluate("document.querySelector('[data-member-open-conversation]')?.click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.getAttribute('aria-current') === 'page'"), "360 conversation");
+  await shot("mobile-360-conversation.png", clientSession);
+  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await clientSession.evaluate("document.querySelector('[data-member-return=\"activity\"]').click()");
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "desktop activity after mobile");
+  note("member visual 360/390/desktop ready");
+
   await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
   await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach released");
   assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
@@ -483,9 +580,14 @@ try {
   }
   await until(() => clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status') === 'denied'"), "denied open");
   assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "ready");
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-step-hint]')?.getAttribute('data-step-hint')"), "");
+  assert.equal(await clientSession.evaluate("sessionStorage.getItem('arcava-ui01-assigned-step')"), null);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-controls-locked]')?.getAttribute('data-controls-locked')"), "true");
+  assert.equal(await clientSession.evaluate("Array.from(document.querySelectorAll(" + JSON.stringify(ui01Root + " button") + ")).find(button => button.textContent.trim() === 'View step messages')?.disabled === true"), true);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.disabled === true"), true);
   await clientSession.cdp("Fetch.disable");
   for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
-  note("reload hint is not ready; denied open stays denied");
+  note("reload hint is not ready; denied open purges cache and locks controls");
 
   await clientSession.evaluate("document.querySelector('[data-member-return=\"plan\"]').click()");
   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "return to plan");
@@ -498,20 +600,8 @@ try {
   assert.ok(ratio >= 4.5, "member contrast " + ratio);
   const primaryVisible = await clientSession.evaluate("document.querySelector('#member-step .primary-action')?.getBoundingClientRect().height > 0");
   assert.equal(primaryVisible, true);
-
-  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  await clientSession.evaluate("document.querySelector('#member-step')?.scrollIntoView({ block: 'nearest' })");
-  await shot("mobile-390-activity.png", clientSession);
-  const activityTop = await clientSession.evaluate("document.querySelector('#member-step')?.getBoundingClientRect().top");
-  assert.ok(activityTop < 640, "390 activity in view " + activityTop);
   const idleHidden = await clientSession.evaluate("getComputedStyle(document.querySelector('[data-member-pane=\"idle\"]')).display === 'none'");
   assert.equal(idleHidden, true);
-
-  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 2, mobile: true });
-  await shot("mobile-360-activity.png", clientSession);
-  const openTop = await clientSession.evaluate("document.querySelector('#member-step .primary-action')?.getBoundingClientRect().top");
-  assert.ok(openTop < 720, "360 primary in view " + openTop);
-  note("member visual 360/390/desktop");
 
   const mismatch = await fetch(c19, {
     method: "POST",
@@ -533,6 +623,9 @@ try {
     complete_share_withdraw: true,
     progress_404_keeps_binding: true,
     denied_open: true,
+    denied_purges_cache: true,
+    held_list_invalidation: true,
+    focused_conversation: true,
     booking_unavailable: true,
     contrast_member: ratio,
     shots,

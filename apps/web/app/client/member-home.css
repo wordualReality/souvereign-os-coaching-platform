@@ -25,6 +25,63 @@
   color: var(--ink-soft);
 }
 
+.member-glyph {
+  display: inline-block;
+  vertical-align: -0.15em;
+  margin-right: 0.35rem;
+}
+
+.member-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.65rem;
+}
+
+#member-fixture-host {
+  margin-top: var(--space);
+}
+
+#member-fixture-host[hidden] {
+  display: none;
+}
+
+[data-member-fixture="activity"] [data-activity-card="messages"] {
+  display: none;
+}
+
+[data-member-fixture="conversation"] [data-activity-card="context"],
+[data-member-fixture="conversation"] [data-activity-card="progress"],
+[data-member-fixture="conversation"] [data-activity-card="material"] {
+  display: none;
+}
+
+[data-member-fixture="conversation"] [data-conversation] {
+  background: var(--surface-raised);
+  border-color: var(--action);
+  padding: 1rem 1.1rem;
+}
+
+[data-member-fixture="conversation"] [data-conversation] h3 {
+  font-size: 1.45rem;
+}
+
+.member-home nav button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#member-conversation[data-member-pane="active"] {
+  border-color: var(--action);
+}
+
+.member-home[data-member-active="activity"] #member-fixture-host .primary-action,
+.member-home[data-member-active="conversation"] #member-step .primary-action {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
 .member-home nav {
   display: flex;
   flex-wrap: wrap;

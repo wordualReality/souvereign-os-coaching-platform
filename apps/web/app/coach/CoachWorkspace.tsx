@@ -187,12 +187,11 @@ export function CoachWorkspace() {
               <p className="client360-kicker">Client360</p>
               <h2>Assigned client context</h2>
               <p className="lede">
-                Readable assigned PA-05 context, current authorized shared
-                completion, and ordered step messages. This is not a tenant-wide
-                client roster.
+                Read the assigned step, its conversation, and only the
+                completion the client has currently shared.
               </p>
-              <p data-client360-source="PA-05">
-                Source PA-05 · KDB_PROTOCOL_VERSION · local fixture only
+              <p data-client360-source="PA-05" className="fixture-quiet">
+                Source PA-05 · local fixture
               </p>
               <article className="client360-card" data-client360-attention={attention.kind}>
                 <h3>

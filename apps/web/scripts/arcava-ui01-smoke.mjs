@@ -177,7 +177,7 @@ try {
       if (nav && nav.getAttribute("aria-current") !== "page") nav.click();
       return true;
     })()`);
-    await until(() => evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('#member-step [aria-label=\"Synthetic local journey fixture\"] button') !== null"), "member activity pane");
+    await until(() => evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('[aria-label=\"Synthetic local journey fixture\"] button') !== null"), "member activity pane");
   }
   async function navigate(path) {
     await cdp("Page.navigate", { url: origin + path });
@@ -191,19 +191,15 @@ try {
     await ensureMemberActivity();
     const start = events.length;
     const selector = "section[aria-label='Synthetic local journey fixture'] button";
-    const index = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
-      .findIndex(button => button.textContent.trim() === ${JSON.stringify(label)} && !button.disabled)`);
-    assert.ok(index >= 0, "enabled control: " + label);
-    await evaluate(`document.querySelectorAll(${JSON.stringify(selector)})[${index}].scrollIntoView({block:"center"})`);
-    const button = await cdp("DOM.getDocument");
-    const { nodeIds } = await cdp("DOM.querySelectorAll", { nodeId: button.root.nodeId, selector });
-    const nodeId = nodeIds[index];
-    const { model } = await cdp("DOM.getBoxModel", { nodeId });
-    const [x1,y1,x2,, ,y3] = model.content;
-    const x = (x1 + x2) / 2;
-    const y = (y1 + y3) / 2;
-    for (const type of ["mousePressed", "mouseReleased"])
-      await cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+    const clicked = await evaluate(`(() => {
+      const button = Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
+        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
+      if (!button) return false;
+      button.scrollIntoView({ block: "center" });
+      button.click();
+      return true;
+    })()`);
+    assert.equal(clicked, true, "enabled control: " + label);
     const wire = await until(() => events.slice(start).find(event => event.response.url === route), "UI service response");
     assert.equal(wire.response.status, status);
     await until(() => evaluate("document.querySelector(\"section[aria-label='Synthetic local journey fixture'] [role=status]\")?.textContent?.startsWith('HTTP " + status + "')"), "visible HTTP status");
@@ -309,6 +305,7 @@ try {
   await until(() => evaluate("document.querySelector(\"section[aria-label='Synthetic local journey fixture'] button\") !== null && document.querySelector('pre') === null"), "message refresh");
   assert.deepEqual((await list("coach")).data, thread);
   await restart();
+  await openCurrent();
   assert.deepEqual((await list("client")).data, thread);
   await navigate("/coach/journeys");
   assert.deepEqual((await list("coach")).data, thread);
@@ -391,6 +388,7 @@ try {
   const beforeConsent = await readFile(journal);
 
   await restart("no-consent");
+  await openCurrent();
   assert.equal((await list("client", 422)).error.code, "CONSENT_REQUIRED");
   await denied(422, messagePath, coach, { body: "denied" });
   assert.deepEqual(await readFile(journal), beforeConsent);
@@ -421,6 +419,7 @@ try {
   assert.deepEqual(await readFile(journal), privateBytes);
 
   await navigate("/client/member-home");
+  await openCurrent();
   const released = (await share()).data;
   checkBinding(released);
   assert.equal(released.completion_id, completed.completion_id);
@@ -437,6 +436,7 @@ try {
   await until(() => evaluate("document.querySelector(\"section[aria-label='Synthetic local journey fixture'] button\") !== null && document.querySelector('pre') === null"), "progress refresh");
   assert.deepEqual((await coachView(200)).data, coachProjection);
   await restart("replay", true);
+  await openCurrent();
   const restored = (await own()).data;
   assert.deepEqual(restored, Object.fromEntries(Object.entries(released).filter(([key]) => key !== "event_id")));
   await navigate("/coach/journeys");
@@ -474,6 +474,7 @@ try {
   assert.equal((await coachView(422)).error.code, "CONSENT_REQUIRED");
   assert.deepEqual(await readFile(journal), releasedBytes);
   await restart();
+  await openCurrent();
   const revoked = (await revoke()).data;
   assert.equal(revoked.completion_id, completed.completion_id);
   assert.equal(revoked.visibility, "PRIVATE");
@@ -488,6 +489,7 @@ try {
   await navigate("/coach/journeys");
   await coachView(404);
   await restart();
+  await openCurrent();
   assert.equal((await own()).data.completion_id, completed.completion_id);
   await navigate("/coach/journeys");
   await coachView(404);
@@ -536,6 +538,7 @@ try {
   assert.equal(await mediaTarget(), "_blank");
   assert.equal(await mediaRel(), "noopener noreferrer");
   await restart();
+  await openCurrent();
   const restoredMedia = (await click("View step media link", 200, clientMedia)).data;
   assert.equal(restoredMedia.media_link.media_link_id, attachedMedia.media_link.media_link_id);
   assert.equal(restoredMedia.media_link.url, mediaUrl);
@@ -582,9 +585,11 @@ try {
   assert.deepEqual((await click("Withdraw step media link", 201, coachMedia)).data, withdrawnMedia);
   assert.deepEqual(await readFile(journal), withdrawnMediaBytes);
   await navigate("/client/member-home");
+  await openCurrent();
   assert.equal((await click("View step media link", 404, clientMedia)).error.code, "NOT_FOUND");
   assert.equal(await mediaNav(), null);
   await restart();
+  await openCurrent();
   assert.equal((await click("View step media link", 404, clientMedia)).error.code, "NOT_FOUND");
   assert.equal(await mediaNav(), null);
   await navigate("/coach/journeys");
@@ -607,8 +612,10 @@ try {
   assert.equal((await click("Open assigned step", 422)).error.code, "WITHDRAWN");
   assert.equal(await stepTitle(), null);
   assert.equal(await mediaNav(), null);
+  assert.equal(await evaluate("document.querySelector('[data-controls-locked]')?.getAttribute('data-controls-locked')"), "true");
+  assert.equal(await evaluate("Array.from(document.querySelectorAll(\"section[aria-label='Synthetic local journey fixture'] button\")).find(button => button.textContent.trim() === 'View step messages')?.disabled"), true);
   assert.deepEqual(await readFile(journal), withdrawn);
-  assert.equal((await list("client", 422)).error.code, "WITHDRAWN");
+  await denied(422, messagePath, client);
   await denied(422, messagePath, coach, { body: "denied" });
   await denied(422, mediaPath, client);
   await denied(422, mediaPath, coach, { url: mediaUrl, title: mediaTitle });
@@ -616,8 +623,8 @@ try {
   assert.equal((await click("Open assigned step", 422)).error.code, "WITHDRAWN");
   assert.equal(await stepTitle(), null);
   assert.equal(await mediaNav(), null);
+  assert.equal(await evaluate("document.querySelector('[data-controls-locked]')?.getAttribute('data-controls-locked')"), "true");
   assert.deepEqual(await readFile(journal), withdrawn);
-  assert.equal((await list("client", 422)).error.code, "WITHDRAWN");
   await denied(422, messagePath, client, { body: "denied" });
   assert.deepEqual(await readFile(journal), withdrawn);
   await denied(422, progress + "released", coach);

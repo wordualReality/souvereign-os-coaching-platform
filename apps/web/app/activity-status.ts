@@ -7,7 +7,7 @@ export type FetchStatus =
   | "denied"
   | "unavailable";
 
-export type ActivityView = "plan" | "activity";
+export type ActivityView = "plan" | "activity" | "conversation";
 
 export type OpenOutcome = "idle" | "validated" | "empty" | "denied" | "unavailable" | "timeout";
 

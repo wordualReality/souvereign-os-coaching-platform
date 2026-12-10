@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.16",
+  "manifest_version": "1.17",
   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
   "status": "PROPOSED_NOT_ADMITTED",
   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
@@ -63,15 +63,16 @@
     "docs/arcava/security/owner-guard-rls-binding-contract-draft.md": "3c941c6c98e1916b9febbb1ea1f17e73818c88f7fb41f194fd990ccf0343817e",
     "docs/arcava/tenant-lifecycle.md": "720b6f70a834e3109af82c448b1c5c311f28f508a57e099e6d92d1c0525eec35",
     "docs/arcava/coach-workspace.md": "b61fa3ffe6284c44be195d670df6693990ded5e287e40093cf8f01d1760e69a1",
-    "apps/web/app/coach/CoachWorkspace.tsx": "9887ff9238b1638b0998c84356087e79014342340dd4cd473dcb6a2ca8ca467a",
-    "apps/web/app/coach/workspace.css": "5b49cbaf9c3588faf269d957714dbd0ec37c7a8c6adb0d0aff05a7124e341a6f",
-    "apps/web/app/client/ClientMemberHome.tsx": "ab0640ed2ffcf98624d9a9fa811a61cd4a3f8c7f15a54f9ac39f723b8675a45d",
-    "apps/web/app/client/member-home.css": "02bccd5a720a5ba584bb0aecfb547834da6dcc654fb7ec017788ab79968cd602",
-    "apps/web/app/activity-status.ts": "f0240e5ceca237c79c0b865e035e551d81c4e95d7731eef1ddae26d0633ec735",
-    "docs/arcava/contextual-communication.md": "6f99534a2da6e0c1d40b0133fa67d81fe43d2efc062a5c33246698d421589cbb",
-    "apps/web/scripts/arcava-contextual-communication.mjs": "31861a1dc0acc724a9e720c3e0b74d747415712c73f7856beaeb817514c3e7a2",
+    "apps/web/app/coach/CoachWorkspace.tsx": "5052224bbb02bb7eebad1486601c2f9f660ed131a9b2fc864ecd51936e0d783d",
+    "apps/web/app/coach/workspace.css": "df8bc65143f61ef2c4564a9d3e321163e88d0b3d8736f9ea76061a4b67dc9f20",
+    "apps/web/app/client/ClientMemberHome.tsx": "da1f6f143f57c675b3c011a26d04505efacb949278515ac93196f3f277823563",
+    "apps/web/app/client/member-home.css": "9dad5d511986f785f66ef4dec783a8d5991b511bd5e1163a1a2bbb0899bbc47c",
+    "apps/web/app/activity-status.ts": "4376bd4bc1dde3b17509991ffe7d9fc0f04a7598023117ae525c50ec8707cb4d",
+    "docs/arcava/contextual-communication.md": "bb320de44b115b1d9cae38a44354c58d61de31f00343095eea35aafc361b8a8e",
+    "docs/arcava/local-product-experience.md": "f20087ef78efb657023663efeea1e2f5f5806687abb800ca1fe34246b124b5eb",
+    "apps/web/scripts/arcava-contextual-communication.mjs": "ae0bb6a03d1f524c0d55548f117aaeef0f5d3d1f6d66de1a53bc5e7e845e3487",
     "apps/web/scripts/arcava-member-activity.mjs": "86de262b00d514beddb1a59f9156c32ff977c45de09712b84f96021a1b68d4ba",
-    "apps/web/scripts/arcava-ui01-smoke.mjs": "856d26fe4a2573160371a76dfbd096c646c374232aedc3d6956e6b5708694215",
+    "apps/web/scripts/arcava-ui01-smoke.mjs": "6880bb389f4968ed4b35afb29ad168f666e6fb0a5aec34001653befd7aa51856",
     "apps/web/app/coach/journeys/page.tsx": "2f2dde07453705faf769464a6f494639b5e9af753d4e2e042024466c16b9fca8",
     "apps/web/app/c19-fixture.tsx": "c449eb65e73eaea297fc1dc3ac7819e8740de04b290614da336c5dfb5c785bcb",
     "apps/web/scripts/arcava-coach-workspace.mjs": "ab799daeb63825e9e8242cbd7562da2ef7c99aca94b4f6916f17a225d45d34af",
@@ -95,7 +96,7 @@
     "apps/web/scripts/arcava-journey-studio.mjs": "5f9c3a788ffb902baac08937a2592936a87bf24c2c969c1217c7eb48406b7a68",
     "docs/arcava/client360-attention.md": "128d6ce70557107661e4e3765f7d9a2623a1a1fd40b2c50fa85f0bdc0e94db7a",
     "apps/web/README.md": "37f85f1b4901cd8a364e95e66d8c7c23514638016635ad3dd5993c840dcf8f4e",
-    "apps/web/app/ui01-fixture.tsx": "2eabb0211a353839888affe037dc62969c13f7aaaceccb137b1a30ead57b2a05"
+    "apps/web/app/ui01-fixture.tsx": "edcdfdefdf9d4ee467c48e54fbe3d485239deed87edc45d1b4d12b4437bcf09b"
   },
   "gates": [
     "SESSION",
@@ -282,6 +283,26 @@
     ],
     "flow": "Plan first \u2192 validated open \u2192 conversation send/reply/read \u2192 permitted media \u2192 complete/share/withdraw",
     "rules": "sessionStorage hint is never ready; historical receipt \u2260 current binding; independent stale flags; calendar/booking unavailable; no new assignment/publication/booking authority",
+    "http_new": "NONE",
+    "T020": "CLOSED_SCOPED_LOCAL not reopened",
+    "E08": "HOLD"
+  },
+  "local_product_experience": {
+    "packet": "ARCAVA-P25-LOCAL-PRODUCT-EXPERIENCE-FINISH-20261210-01",
+    "surfaces": [
+      "/client/member-home Plan then Activity then focused Conversation",
+      "/coach/journeys assigned context and conversation"
+    ],
+    "reuse": [
+      "CoachWorkspace",
+      "ClientMemberHome",
+      "ActivityCard",
+      "Ui01Fixture",
+      "JourneyKernel",
+      "JourneyJournal"
+    ],
+    "flow": "Plan first \u2192 validated open \u2192 focused conversation pane \u2192 one primary per state \u2192 return to Plan",
+    "rules": "fail-closed until validated open; denied/mismatch purges step cache and hint; timeout \u2260 network \u2260 abort; late held RESPONSE cannot restore protected payload; calendar/booking unavailable",
     "http_new": "NONE",
     "T020": "CLOSED_SCOPED_LOCAL not reopened",
     "E08": "HOLD"

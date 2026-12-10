@@ -347,6 +347,14 @@ body {
   border-color: var(--accent);
 }
 
+.coach-workspace [data-conversation] {
+  border-color: var(--action);
+}
+
+.coach-workspace [data-assignment-status="assigned"] [data-conversation] h3 {
+  font-size: 1.35rem;
+}
+
 [data-coach-progress] {
   margin: 0;
   padding: 0.85rem 1rem;
