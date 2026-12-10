@@ -1,0 +1,1337 @@
+diff --git a/apps/web/app/activity-status.ts b/apps/web/app/activity-status.ts
+index 3995f88..1720004 100644
+--- a/apps/web/app/activity-status.ts
++++ b/apps/web/app/activity-status.ts
+@@ -9,28 +9,35 @@ export type FetchStatus =
+ 
+ export type ActivityView = "plan" | "activity";
+ 
+-export type AssignmentNotice =
+-  | { kind: "unknown" }
+-  | { kind: "bound" }
+-  | { kind: "assigned"; assignmentId: string };
++export type OpenOutcome = "idle" | "validated" | "empty" | "denied" | "unavailable" | "timeout";
++
++export type AssignmentNotice = {
++  binding: "unknown" | "bound" | "assigned";
++  receiptId?: string;
++};
+ 
+ export type LoadState = "loading" | "ready" | "error";
+ 
+-export function memberFetchStatus(loadState: LoadState, hasStep: boolean): FetchStatus {
++export function memberFetchStatus(loadState: LoadState, outcome: OpenOutcome): FetchStatus {
+   if (loadState === "loading") return "loading";
+   if (loadState === "error") return "error";
+-  if (!hasStep) return "empty";
+-  return "ready";
++  if (outcome === "validated") return "ready";
++  if (outcome === "denied") return "denied";
++  if (outcome === "unavailable" || outcome === "timeout") return "unavailable";
++  if (outcome === "empty") return "empty";
++  return "idle";
+ }
+ 
+-export function memberFetchCopy(status: FetchStatus, stepTitle: string | null): string {
++export function memberFetchCopy(status: FetchStatus, stepTitle: string | null, hintTitle: string | null): string {
+   switch (status) {
+     case "loading":
+       return "The assigned step is still loading.";
+     case "error":
+       return "This step is not available.";
+     case "empty":
+-      return "No assigned step is open. Open the step your coach assigned.";
++      return hintTitle
++        ? "Local hint only: “" + hintTitle + "”. Open the assigned step to read the current activity."
++        : "No assigned step is open. Open the step your coach assigned.";
+     case "denied":
+       return "That activity is not available for this session.";
+     case "unavailable":
+@@ -38,6 +45,8 @@ export function memberFetchCopy(status: FetchStatus, stepTitle: string | null):
+     case "ready":
+       return stepTitle ? "Current activity: " + stepTitle : "Assigned step is open.";
+     default:
+-      return "Checking the assigned step.";
++      return hintTitle
++        ? "Local hint only: “" + hintTitle + "”. Open the assigned step to confirm."
++        : "Checking the assigned step.";
+   }
+ }
+diff --git a/apps/web/app/client/ClientMemberHome.tsx b/apps/web/app/client/ClientMemberHome.tsx
+index 4869fde..9b08c3e 100644
+--- a/apps/web/app/client/ClientMemberHome.tsx
++++ b/apps/web/app/client/ClientMemberHome.tsx
+@@ -8,20 +8,23 @@ import {
+   type ActivityView,
+   type FetchStatus,
+   type LoadState,
++  type OpenOutcome,
+ } from "../activity-status";
+ import { Ui01Fixture } from "../ui01-fixture";
+ 
+ export function ClientMemberHome() {
+-  const [view, setView] = useState<ActivityView>("activity");
++  const [view, setView] = useState<ActivityView>("plan");
+   const [loadState, setLoadState] = useState<LoadState>("loading");
++  const [outcome, setOutcome] = useState<OpenOutcome>("idle");
+   const [stepTitle, setStepTitle] = useState<string | null>(null);
++  const [hintTitle, setHintTitle] = useState<string | null>(null);
+   const planRef = useRef<HTMLElement>(null);
+   const activityRef = useRef<HTMLElement>(null);
+   const planTabRef = useRef<HTMLButtonElement>(null);
+   const activityTabRef = useRef<HTMLButtonElement>(null);
+   const switched = useRef(false);
+-  const status: FetchStatus = memberFetchStatus(loadState, Boolean(stepTitle));
+-  const copy = memberFetchCopy(status, stepTitle);
++  const status: FetchStatus = memberFetchStatus(loadState, outcome);
++  const copy = memberFetchCopy(status, stepTitle, hintTitle);
+ 
+   function activate(next: ActivityView) {
+     setView(next);
+@@ -39,19 +42,18 @@ export function ClientMemberHome() {
+ 
+   return (
+     <div className="member-home" data-member-home="true" data-member-active={view}
+-      data-activity-status={status}>
+-      <a className="skip" href="#member-step" onClick={event => {
++      data-activity-status={status} data-step-hint={hintTitle ?? ""}>
++      <a className="skip" href="#member-plan" onClick={event => {
+         event.preventDefault();
+-        activate("activity");
+-      }}>Skip to assigned step</a>
++        activate("plan");
++      }}>Skip to current plan</a>
+       <header>
+         <p className="client360-kicker">One active task</p>
+         <h1>Member Home</h1>
+         <p className="lede">
+-          Open the step your coach assigned, then work it in Activity: read the
+-          current thread, complete it privately, and share only when you choose.
+-          Return to Plan for the current home. This local fixture is not a live
+-          client identity.
++          Start on Plan. Open the exact assigned step in Activity, then use the
++          conversation and permitted material. Complete privately and share only
++          when you choose. This local fixture is not a live client identity.
+         </p>
+         <nav aria-label="Member home" role="tablist"
+           onKeyDown={event => {
+@@ -93,8 +95,8 @@ export function ClientMemberHome() {
+           {status === "loading" ? (
+             <p data-activity-skeleton="true">Loading the current assignment.</p>
+           ) : null}
+-          {status === "error" ? (
+-            <p data-step-notice="true">This step is not available.</p>
++          {status === "denied" || status === "unavailable" || status === "error" ? (
++            <p data-step-notice="true">{copy}</p>
+           ) : null}
+           <button type="button" className="primary-action" data-member-open-activity="true"
+             onClick={() => activate("activity")}>
+@@ -116,9 +118,13 @@ export function ClientMemberHome() {
+         <Ui01Fixture
+           action="open"
+           onLoadState={setLoadState}
++          onHint={setHintTitle}
++          onOpenOutcome={next => {
++            setOutcome(next);
++            if (next === "validated") activate("activity");
++          }}
+           onStepChange={step => {
+             setStepTitle(step?.title ?? null);
+-            if (step) activate("activity");
+           }}
+         />
+       </section>
+diff --git a/apps/web/app/client/member-home.css b/apps/web/app/client/member-home.css
+index 77eae92..d751892 100644
+--- a/apps/web/app/client/member-home.css
++++ b/apps/web/app/client/member-home.css
+@@ -175,6 +175,25 @@
+   border-radius: 10px;
+ }
+ 
++[data-test-only] {
++  margin: 0 0 var(--space);
++  padding: 0.4rem 0.65rem;
++  font-size: 0.82rem;
++  letter-spacing: 0.04em;
++  text-transform: uppercase;
++  color: var(--ink-soft);
++  border: 1px dashed var(--line);
++  border-radius: 8px;
++}
++
++[data-conversation] ol {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  display: grid;
++  gap: 0.45rem;
++}
++
+ .fixture-diagnostics {
+   margin-top: var(--space-lg);
+   color: var(--ink-soft);
+@@ -200,6 +219,11 @@
+     width: 100%;
+     margin: 0.35rem 0;
+   }
++
++  [data-conversation] button:not(.primary-action) {
++    display: block;
++    width: 100%;
++  }
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+diff --git a/apps/web/app/coach/CoachWorkspace.tsx b/apps/web/app/coach/CoachWorkspace.tsx
+index cad3acd..f9f0893 100644
+--- a/apps/web/app/coach/CoachWorkspace.tsx
++++ b/apps/web/app/coach/CoachWorkspace.tsx
+@@ -57,7 +57,7 @@ export function CoachWorkspace() {
+   const studioRef = useRef<StudioHandle | null>(null);
+   const attention = attentionCopy(list);
+   const [configVersion, setConfigVersion] = useState<string | null>(null);
+-  const [assignment, setAssignment] = useState<AssignmentNotice>({ kind: "unknown" });
++  const [assignment, setAssignment] = useState<AssignmentNotice>({ binding: "unknown" });
+   const reviewed = list.rows.find(row => row.review_state === "ACCEPTED");
+ 
+   function activate(next: Pane) {
+@@ -209,6 +209,9 @@ export function CoachWorkspace() {
+                 <Glyph label="Calendar" d="M3 5h10v8H3z M5 3v2 M11 3v2 M3 7h10" />
+                 Calendar is not available in this local fixture.
+               </p>
++              <p data-client360-booking="unavailable">
++                Booking is not available in this local fixture.
++              </p>
+               <p data-client360-roster="unavailable">
+                 <Glyph label="Roster" d="M8 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z M3.5 13c.4-2.2 2.1-3.5 4.5-3.5s4.1 1.3 4.5 3.5" />
+                 A tenant-wide client roster is not available here.
+@@ -232,15 +235,18 @@ export function CoachWorkspace() {
+                 </p>
+               </ActivityCard>
+               <ActivityCard kind="delivery" data-delivery="assignment"
+-                data-assignment-status={assignment.kind}
+-                data-assignment-id={assignment.kind === "assigned" ? assignment.assignmentId : ""}
++                data-assignment-status={assignment.binding}
++                data-assignment-id={assignment.binding === "assigned" ? (assignment.receiptId ?? "") : ""}
++                data-assignment-receipt={assignment.receiptId ?? ""}
+                 title="Assignment">
+                 <p>
+-                  {assignment.kind === "assigned"
+-                    ? `Assignment receipt ${assignment.assignmentId} from the existing assign command.`
+-                    : assignment.kind === "bound"
+-                      ? "Current guarded read confirms an assignment binding. No assignment id is taken from fixture config."
+-                      : "Assignment status is unknown until the existing assign command or a current guarded read."}
++                  {assignment.binding === "assigned"
++                    ? `Current assignment binding ${assignment.receiptId} from the existing assign command.`
++                    : assignment.binding === "bound"
++                      ? "Current guarded read confirms an assignment binding. Historical receipt is not current authority."
++                      : assignment.receiptId
++                        ? `Historical receipt ${assignment.receiptId} is not current binding.`
++                        : "Assignment status is unknown until the existing assign command or a current guarded read."}
+                 </p>
+               </ActivityCard>
+             </header>
+diff --git a/apps/web/app/coach/workspace.css b/apps/web/app/coach/workspace.css
+index df3d6d9..1e87d1a 100644
+--- a/apps/web/app/coach/workspace.css
++++ b/apps/web/app/coach/workspace.css
+@@ -296,6 +296,7 @@ body {
+ }
+ 
+ [data-client360-calendar],
++[data-client360-booking],
+ [data-client360-roster] {
+   margin: 0;
+   color: var(--ink-soft);
+@@ -363,6 +364,17 @@ body {
+   border-color: var(--warn);
+ }
+ 
++[data-test-only] {
++  margin: 0 0 var(--space);
++  padding: 0.4rem 0.65rem;
++  font-size: 0.82rem;
++  letter-spacing: 0.04em;
++  text-transform: uppercase;
++  color: var(--ink-soft);
++  border: 1px dashed var(--line);
++  border-radius: 8px;
++}
++
+ .fixture-diagnostics {
+   margin-top: var(--space);
+   color: var(--ink-soft);
+diff --git a/apps/web/app/ui01-fixture.tsx b/apps/web/app/ui01-fixture.tsx
+index bbf301e..1602745 100644
+--- a/apps/web/app/ui01-fixture.tsx
++++ b/apps/web/app/ui01-fixture.tsx
+@@ -2,7 +2,7 @@
+ 
+ import { useEffect, useRef, useState } from "react";
+ import { ActivityCard } from "./activity-card";
+-import type { AssignmentNotice, LoadState } from "./activity-status";
++import type { AssignmentNotice, LoadState, OpenOutcome } from "./activity-status";
+ 
+ const endpoint = "/api/arcava-ui01";
+ const LOOPBACK_PROFILE = "TEST_LOOPBACK_ONLY";
+@@ -225,6 +225,8 @@ export function Ui01Fixture({
+   onAssignment,
+   onStepChange,
+   onLoadState,
++  onOpenOutcome,
++  onHint,
+ }: {
+   action: "assign" | "open";
+   onHandle?: (handle: MemberHandle) => void;
+@@ -232,10 +234,13 @@ export function Ui01Fixture({
+   onAssignment?: (notice: AssignmentNotice) => void;
+   onStepChange?: (step: AssignedStep | null) => void;
+   onLoadState?: (state: LoadState) => void;
++  onOpenOutcome?: (outcome: OpenOutcome) => void;
++  onHint?: (title: string | null) => void;
+ }) {
+   const [fixture, setFixture] = useState<Fixture | null>(null);
+   const [loadState, setLoadState] = useState<LoadState>("loading");
+-  const [assignmentNotice, setAssignmentNotice] = useState<AssignmentNotice>({ kind: "unknown" });
++  const [assignmentNotice, setAssignmentNotice] = useState<AssignmentNotice>({ binding: "unknown" });
++  const [titleHint, setTitleHint] = useState<string | null>(null);
+   const [result, setResult] = useState<Result | null>(null);
+   const [pending, setPending] = useState(false);
+   const [message, setMessage] = useState("");
+@@ -252,7 +257,8 @@ export function Ui01Fixture({
+     messages: [],
+   });
+   const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
+-  const [projectionStale, setProjectionStale] = useState(false);
++  const [progressStale, setProgressStale] = useState(false);
++  const [threadStale, setThreadStale] = useState(false);
+   const retry = useRef<{ body: string; key: string } | null>(null);
+   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
+   const mediaWithdrawKey = useRef<string | null>(null);
+@@ -265,6 +271,8 @@ export function Ui01Fixture({
+   const onAssignmentRef = useRef(onAssignment);
+   const onStepChangeRef = useRef(onStepChange);
+   const onLoadStateRef = useRef(onLoadState);
++  const onOpenOutcomeRef = useRef(onOpenOutcome);
++  const onHintRef = useRef(onHint);
+   type FixtureOp = "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own"
+     | "released" | "attach-media" | "view-media" | "withdraw-media";
+   const runRef = useRef<(operation: FixtureOp) => Promise<void>>(async () => {});
+@@ -273,6 +281,8 @@ export function Ui01Fixture({
+   onAssignmentRef.current = onAssignment;
+   onStepChangeRef.current = onStepChange;
+   onLoadStateRef.current = onLoadState;
++  onOpenOutcomeRef.current = onOpenOutcome;
++  onHintRef.current = onHint;
+ 
+   function beginGeneration() {
+     generation.current += 1;
+@@ -295,14 +305,20 @@ export function Ui01Fixture({
+         }
+         const body = await response.json() as Fixture;
+         setFixture(body);
+-        setAssignmentNotice({ kind: "unknown" });
+-        if (action === "open") setStep(readStoredStep(body.journey_version_id));
++        setAssignmentNotice({ binding: "unknown" });
++        setStep(null);
++        const stored = action === "open" ? readStoredStep(body.journey_version_id) : null;
++        setTitleHint(stored?.title ?? null);
+         setVisibility(null);
+         setCompleted(null);
+         setLastProgress(null);
+         setThread({ kind: "idle", messages: [] });
+         setCoachProgress("idle");
++        setProgressStale(false);
++        setThreadStale(false);
+         setLoadState("ready");
++        onOpenOutcomeRef.current?.(stored ? "idle" : "empty");
++        onHintRef.current?.(stored?.title ?? null);
+       })
+       .catch(() => { setLoadState("error"); });
+     return () => {
+@@ -316,13 +332,14 @@ export function Ui01Fixture({
+   useEffect(() => { if (fixture) onConfigRef.current?.(fixture); }, [fixture]);
+   useEffect(() => { onAssignmentRef.current?.(assignmentNotice); }, [assignmentNotice]);
+   useEffect(() => { onStepChangeRef.current?.(step); }, [step]);
++  useEffect(() => { onHintRef.current?.(titleHint); }, [titleHint]);
+   useEffect(() => {
+     onHandleRef.current?.({ openAssigned: () => { void runRef.current("open"); } });
+   }, []);
+ 
+   function applyStep(next: AssignedStep | null) {
+     setStep(next);
+-    storeStep(next);
++    if (next) storeStep(next);
+   }
+ 
+   function clearMedia() {
+@@ -386,7 +403,8 @@ export function Ui01Fixture({
+   }
+ 
+   async function silentClientResume(seq: number, signal: AbortSignal) {
+-    setProjectionStale(true);
++    setProgressStale(true);
++    setThreadStale(true);
+     try {
+       const [ownResponse, listResponse] = await Promise.all([
+         fetch(endpoint + "/client/progress", { method: "POST", body: "own", signal }),
+@@ -398,14 +416,16 @@ export function Ui01Fixture({
+       if (seq !== generation.current) return;
+       applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
+       applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
+-      setProjectionStale(false);
++      setProgressStale(false);
++      setThreadStale(false);
+     } catch {
+       if (seq !== generation.current) return;
+       setLastProgress("unavailable");
+       setVisibility(null);
+       setCompleted(null);
+       setThread({ kind: "unavailable", messages: [] });
+-      setProjectionStale(false);
++      setProgressStale(false);
++      setThreadStale(false);
+     }
+   }
+ 
+@@ -415,9 +435,8 @@ export function Ui01Fixture({
+     setPending(true);
+     setResult(null);
+     setNotice(null);
+-    if (operation === "own" || operation === "released" || operation === "list" || operation === "open") {
+-      setProjectionStale(true);
+-    }
++    if (operation === "own" || operation === "released" || operation === "open") setProgressStale(true);
++    if (operation === "list" || operation === "open" || operation === "send") setThreadStale(true);
+     try {
+       const messaging = operation === "send" || operation === "list";
+       if (operation === "send" && retry.current?.body !== message) {
+@@ -448,20 +467,24 @@ export function Ui01Fixture({
+       else setResult({ status: response.status, error: payload.error });
+       if (operation === "assign") {
+         if (response.ok && typeof payload.data?.assignment_id === "string") {
+-          setAssignmentNotice({ kind: "assigned", assignmentId: payload.data.assignment_id });
++          setAssignmentNotice({ binding: "assigned", receiptId: payload.data.assignment_id });
+         } else {
+-          setAssignmentNotice({ kind: "unknown" });
++          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+         }
+       }
+-      if (response.ok && (operation === "released" || operation === "open" || operation === "own")) {
+-        setAssignmentNotice(current => current.kind === "unknown" ? { kind: "bound" } : current);
+-      }
+       if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
+-      if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
++      if (operation === "released") {
++        applyCoachProgress(response.ok, response.status, payload.data);
++        if (response.ok && payload.data?.step_completed === true) {
++          setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
++        }
++      }
+       if (messaging) applyThread(payload.data, response.ok, response.status, operation);
+-      if (operation === "own" || operation === "released" || operation === "list"
+-        || (operation === "open" && !(client && response.ok))) {
+-        setProjectionStale(false);
++      if (operation === "own" || operation === "released") setProgressStale(false);
++      if (operation === "list" || operation === "send") setThreadStale(false);
++      if (operation === "open" && !(client && response.ok)) {
++        setProgressStale(false);
++        setThreadStale(false);
+       }
+       if (response.ok && operation === "revoke") delete progressKeys.current.share;
+       if (response.ok && operation === "share") delete progressKeys.current.revoke;
+@@ -476,17 +499,25 @@ export function Ui01Fixture({
+             source_ref: payload.data.source_ref,
+             profile: payload.data.profile,
+           });
++          setTitleHint(payload.data.title);
++          setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
+           setVisibility(null);
+           setCompleted(null);
+           setLastProgress("unknown");
+           setThread({ kind: "idle", messages: [] });
+           setCoachProgress("idle");
+           clearMedia();
++          onOpenOutcomeRef.current?.("validated");
+           void silentClientResume(seq, signal);
+         } else {
+           applyStep(null);
+           setNotice("This step is not available.");
+-          clearProtectedProjection("unavailable");
++          const denied = response.status === 401 || response.status === 403;
++          clearProtectedProjection(denied ? "denied" : "unavailable");
++          setProgressStale(false);
++          setThreadStale(false);
++          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
++          onOpenOutcomeRef.current?.(denied ? "denied" : response.status === 0 ? "timeout" : "unavailable");
+         }
+       }
+       if (operation === "view-media" || operation === "withdraw-media") {
+@@ -510,10 +541,17 @@ export function Ui01Fixture({
+     } catch {
+       if (seq !== generation.current) return;
+       setResult({ status: 503, error: { code: "FIXTURE_UNAVAILABLE" } });
++      if (operation === "assign") {
++        setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
++      }
+       if (operation === "open" || operation === "view-media") {
+         if (operation === "open") {
+           applyStep(null);
+           clearProtectedProjection("unavailable");
++          setProgressStale(false);
++          setThreadStale(false);
++          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
++          onOpenOutcomeRef.current?.("timeout");
+         } else {
+           clearMedia();
+         }
+@@ -521,9 +559,16 @@ export function Ui01Fixture({
+       }
+       if (["complete", "share", "revoke", "own"].includes(operation) && client) {
+         applyClientProgress(undefined, operation, false, 503);
++        setProgressStale(false);
++      }
++      if (operation === "released") {
++        applyCoachProgress(false, 503, undefined);
++        setProgressStale(false);
++      }
++      if (operation === "send" || operation === "list") {
++        applyThread(undefined, false, 503, operation);
++        setThreadStale(false);
+       }
+-      if (operation === "released") applyCoachProgress(false, 503, undefined);
+-      if (operation === "send" || operation === "list") applyThread(undefined, false, 503, operation);
+     } finally {
+       if (seq === generation.current) setPending(false);
+     }
+@@ -533,7 +578,8 @@ export function Ui01Fixture({
+   if (loadState !== "ready" || !fixture) {
+     return (
+       <section aria-label="Synthetic local journey fixture"
+-        data-assignment-status={assignmentNotice.kind}
++        data-assignment-status={assignmentNotice.binding}
++        data-assignment-receipt={assignmentNotice.receiptId ?? ""}
+         data-ui01-loading={loadState === "loading" ? "true" : undefined}
+         data-ui01-error={loadState === "error" ? "true" : undefined}>
+         <p data-step-notice={loadState === "error" ? "true" : undefined}>
+@@ -543,21 +589,25 @@ export function Ui01Fixture({
+     );
+   }
+   return (
+-    <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.kind}>
++    <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.binding}
++      data-assignment-receipt={assignmentNotice.receiptId ?? ""} data-step-hint={titleHint ?? ""}>
+       <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
+       <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
+       <ActivityCard kind="context" data-client360-card="context">
+         {client && step ? (
+           <article data-assigned-step="active" aria-label="Assigned client step"
+             data-step-id={step.step_id} data-step-version={step.journey_version_id}>
+-            <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
+             <h3 data-step-title={step.title}>{step.title}</h3>
+             <p data-source-pin="PA-05">
+               Source PA-05 · {step.source_ref.variant}
+             </p>
+           </article>
+         ) : client ? (
+-          <p data-assigned-step="empty">No assigned step is open. Open the step your coach assigned in this local fixture.</p>
++          <p data-assigned-step="empty">
++            {titleHint
++              ? "Local hint only. Open the assigned step to read the current activity."
++              : "No assigned step is open. Open the step your coach assigned in this local fixture."}
++          </p>
+         ) : (
+           <p data-client360-version={fixture.journey_version_id}>Published journey version: {fixture.journey_version_id}</p>
+         )}
+@@ -581,8 +631,8 @@ export function Ui01Fixture({
+           {action === "assign" ? "Go to test client" : "Go to test coach"}
+         </a></p>
+       </ActivityCard>
+-      <ActivityCard kind="messages" title="Step messages" data-client360-card="messages">
+-        <section data-step-thread={thread.kind} data-thread-stale={projectionStale ? "true" : undefined} aria-label="Assigned-step messages">
++      <ActivityCard kind="messages" title="Step messages" data-client360-card="messages" data-conversation="true">
++        <section data-step-thread={thread.kind} data-thread-stale={threadStale ? "true" : undefined} aria-label="Assigned-step messages">
+           {thread.kind === "idle" ? (
+             <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
+           ) : thread.kind === "empty" ? (
+@@ -631,7 +681,7 @@ export function Ui01Fixture({
+       {action === "open" ? (
+         <ActivityCard as="fieldset" kind="progress" title="Step completion and sharing"
+           data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"}
+-          data-progress-kind={sharing} data-progress-stale={projectionStale ? "true" : undefined}>
++          data-progress-kind={sharing} data-progress-stale={progressStale ? "true" : undefined}>
+           <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
+           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
+           <button type="button" className="primary-action" onClick={() => run("own")} disabled={pending}>View my step progress</button>
+@@ -640,7 +690,7 @@ export function Ui01Fixture({
+         </ActivityCard>
+       ) : (
+         <ActivityCard kind="progress" data-client360-card="progress"
+-          data-coach-progress={coachProgress} data-progress-stale={projectionStale ? "true" : undefined}>
++          data-coach-progress={coachProgress} data-progress-stale={progressStale ? "true" : undefined}>
+           <p>{coachProgressCopy(coachProgress)}</p>
+           <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+         </ActivityCard>
+@@ -653,8 +703,11 @@ export function Ui01Fixture({
+           Protocol {step?.source_ref.protocol_version_id ?? "none"}
+         </p>
+         <p>Test client: {fixture.client_id}</p>
+-        <p data-assignment-id={assignmentNotice.kind === "assigned" ? assignmentNotice.assignmentId : ""}>
+-          Assignment {assignmentNotice.kind === "assigned" ? assignmentNotice.assignmentId : assignmentNotice.kind}
++        <p data-assignment-id={assignmentNotice.binding === "assigned" ? (assignmentNotice.receiptId ?? "") : ""}>
++          Current binding {assignmentNotice.binding}
++        </p>
++        <p data-assignment-receipt={assignmentNotice.receiptId ?? ""}>
++          Historical receipt {assignmentNotice.receiptId ?? "none"}
+         </p>
+         <div aria-live="polite">
+           {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
+diff --git a/apps/web/scripts/arcava-contextual-communication.mjs b/apps/web/scripts/arcava-contextual-communication.mjs
+new file mode 100644
+index 0000000..5fd17a3
+--- /dev/null
++++ b/apps/web/scripts/arcava-contextual-communication.mjs
+@@ -0,0 +1,549 @@
++import assert from "node:assert/strict";
++import { randomUUID } from "node:crypto";
++import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
++import { createServer } from "node:net";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++
++const root = new URL("../../../", import.meta.url);
++process.chdir(fileURLToPath(root));
++const work = await mkdtemp(join(tmpdir(), "arcava-contextual-communication-"));
++const journal = join(work, "journal.ndjson");
++const classes = join(work, "classes");
++const shots = process.env.ARCAVA_CONTEXTUAL_SHOTS || join(work, "shots");
++const logPath = process.env.ARCAVA_CONTEXTUAL_LOG || join(work, "contextual-communication-cdp.log");
++const coach = randomUUID();
++const client = randomUUID();
++const env = {
++  ...process.env, NEXT_TELEMETRY_DISABLED: "1",
++  ARCAVA_UI01_COACH_BEARER: coach, ARCAVA_UI01_CLIENT_BEARER: client,
++};
++for (const key of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"]) delete env[key];
++
++const children = new Set();
++function launch(file, args, options = {}) {
++  const child = spawn(file, args, { env, ...options });
++  children.add(child);
++  child.once("exit", () => children.delete(child));
++  child.on("error", error => console.error(error.message));
++  return child;
++}
++async function stop(child, signal = "SIGTERM") {
++  if (child?.pid && child.exitCode === null && child.signalCode === null) {
++    const exited = once(child, "exit");
++    child.kill(signal);
++    await exited;
++  }
++}
++async function until(check, label) {
++  for (let i = 0; i < 150; i++) {
++    const value = await check();
++    if (value) return value;
++    await new Promise(resolve => setTimeout(resolve, 200));
++  }
++  throw new Error("Timed out: " + label);
++}
++
++async function service() {
++  const child = launch("java", ["-cp", classes, "com.projectb.api.http.JourneyUiFixture", journal, "seed"]);
++  let log = "";
++  child.stdout.on("data", chunk => { log += chunk; });
++  child.stderr.pipe(process.stderr);
++  const port = await until(() => log.match(/^PORT (\d+)$/m)?.[1], "Java listener");
++  return { child, port, version: log.match(/^VERSION (\S+)$/m)?.[1] };
++}
++
++const listener = createServer();
++listener.listen(0, "127.0.0.1");
++await once(listener, "listening");
++const port = listener.address().port;
++await new Promise(resolve => listener.close(resolve));
++const origin = "http://127.0.0.1:" + port;
++const c19 = origin + "/api/arcava-c19";
++const ui01 = origin + "/api/arcava-ui01";
++const c19Root = "[aria-label='C19 local goal draft fixture']";
++const ui01Root = "[aria-label='Synthetic local journey fixture']";
++
++async function web(servicePort, version) {
++  const child = launch(process.execPath, ["node_modules/next/dist/bin/next", "start",
++    "apps/web", "--hostname", "127.0.0.1", "--port", String(port)], {
++    env: { ...env, ARCAVA_UI01_MODE: "TEST_LOOPBACK_ONLY", ARCAVA_UI01_SERVICE_PORT: servicePort,
++      ARCAVA_UI01_VERSION: version },
++  });
++  child.stdout.pipe(process.stdout);
++  child.stderr.pipe(process.stderr);
++  await until(async () => fetch(origin).then(response => response.ok).catch(() => false), "Next listener");
++  return child;
++}
++
++function luminance(rgb) {
++  const match = String(rgb).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
++  assert.ok(match, "rgb " + rgb);
++  const channels = match.slice(1, 4).map(value => {
++    const channel = Number(value) / 255;
++    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
++  });
++  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
++}
++function contrastRatio(foreground, background) {
++  const a = luminance(foreground);
++  const b = luminance(background);
++  const [hi, lo] = a > b ? [a, b] : [b, a];
++  return (hi + 0.05) / (lo + 0.05);
++}
++
++function attach(wsUrl) {
++  const socket = new WebSocket(wsUrl);
++  const commands = new Map();
++  const events = [];
++  const paused = [];
++  let sequence = 0;
++  socket.addEventListener("message", event => {
++    const message = JSON.parse(event.data);
++    if (message.method === "Fetch.requestPaused") {
++      paused.push(message.params);
++      return;
++    }
++    const command = commands.get(message.id);
++    if (command) {
++      commands.delete(message.id);
++      if (message.error) command.reject(new Error(message.error.message));
++      else command.resolve(message.result);
++    } else if (message.method === "Network.responseReceived") events.push(message.params);
++  });
++  function cdp(method, params = {}) {
++    return new Promise((resolve, reject) => {
++      const id = ++sequence;
++      commands.set(id, { resolve, reject });
++      socket.send(JSON.stringify({ id, method, params }));
++    });
++  }
++  async function evaluate(expression, awaitPromise = false) {
++    const reply = await cdp("Runtime.evaluate", { expression, returnByValue: true, awaitPromise });
++    assert.equal(reply.exceptionDetails, undefined, expression);
++    return reply.result.value;
++  }
++  async function continueOrIgnore(item) {
++    try {
++      await cdp("Fetch.continueRequest", { requestId: item.requestId });
++    } catch (error) {
++      if (!String(error.message).includes("Invalid InterceptionId")) throw error;
++    }
++  }
++  return { socket, cdp, evaluate, events, paused, continueOrIgnore };
++}
++
++const transcript = [];
++function note(line) {
++  transcript.push(line);
++  console.log(line);
++}
++
++let coachSession;
++let clientSession;
++try {
++  await mkdir(classes);
++  await mkdir(shots, { recursive: true });
++  const src = "services/api/src/";
++  const pkg = "/java/com/projectb/api/";
++  execFileSync("javac", ["-Xlint:all", "-Werror", "-d", classes,
++    ...["domain/JourneyKernel", "domain/JourneyJournal", "domain/C19LocalReview", "domain/C19TimePlan", "domain/C19MaterialRefs", "domain/C19GoalContext", "domain/GoalProposalAdapter", "json/JsonMini",
++      "http/JourneyHttpServer", "http/JourneyProducer", "http/TrustedKdbVerifier", "http/TrustedPiacVerifier"]
++      .map(name => src + "main" + pkg + name + ".java"),
++    ...["JourneyPathTest", "JourneyUiFixture"].map(name => src + "test" + pkg + "http/" + name + ".java"),
++  ], { stdio: "inherit" });
++
++  const backend = await service();
++  await web(backend.port, backend.version);
++  const profile = join(work, "browser");
++  const chrome = launch(process.env.ARCAVA_UI01_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
++    ["--headless", "--disable-background-networking", "--disable-sync", "--no-first-run", "--remote-debugging-port=0",
++      "--user-data-dir=" + profile, "about:blank"]);
++  chrome.stderr.resume();
++  const activePort = await until(async () => {
++    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).trim(); }
++    catch { return null; }
++  }, "Chrome debugging port");
++  const [debugPort, browserPath] = activePort.split("\n");
++  const pages = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  coachSession = attach(pages.find(target => target.type === "page").webSocketDebuggerUrl);
++  await once(coachSession.socket, "open");
++  const browser = attach("ws://127.0.0.1:" + debugPort + browserPath);
++  await once(browser.socket, "open");
++
++  const { cdp, evaluate, events } = coachSession;
++  async function shot(name, session = coachSession) {
++    const image = await session.cdp("Page.captureScreenshot", { format: "png" });
++    await writeFile(join(shots, name), Buffer.from(image.data, "base64"));
++  }
++  async function fill(selector, value, session = coachSession) {
++    const ok = await session.evaluate(`(() => {
++      const input = document.querySelector(${JSON.stringify(selector)});
++      if (!input) return false;
++      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
++      setter.call(input, ${JSON.stringify(value)});
++      input.dispatchEvent(new Event("input", { bubbles: true }));
++      return true;
++    })()`);
++    assert.equal(ok, true, "fill " + selector);
++  }
++  async function clickLabel(root, label, session = coachSession) {
++    await until(() => session.evaluate(`(() => {
++      const button = Array.from(document.querySelectorAll(${JSON.stringify(root + " button")}))
++        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
++      if (!button) return false;
++      button.scrollIntoView({ block: "center" });
++      button.click();
++      return true;
++    })()`), "enabled control: " + label);
++  }
++  async function clickStatus(root, label, url, status, session = coachSession) {
++    const start = session.events.length;
++    await clickLabel(root, label, session);
++    const wire = await until(() => session.events.slice(start).find(event =>
++      event.response.url === url && event.response.status === status), label + " HTTP " + status);
++    return wire;
++  }
++  async function activate(pane) {
++    await until(() => evaluate("document.querySelector('[data-c19-status]')?.textContent?.startsWith('HTTP ')"), "c19 list");
++    await evaluate(`document.querySelector('[data-workspace-nav="${pane}"]').click()`);
++    if (pane === "client") {
++      await evaluate(`document.querySelector('[data-workspace-dirty-confirm]')?.click()`);
++    }
++    await until(() => evaluate(`document.querySelector('[data-workspace-nav="${pane}"]')?.getAttribute('aria-current') === 'page'`), pane + " pane");
++  }
++
++  await cdp("Network.enable");
++  await cdp("Page.enable");
++  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("location.pathname === '/coach/journeys' && document.querySelector('[data-workspace]') !== null"), "workspace");
++  await until(() => evaluate("document.querySelector('[data-c19-goal]') !== null"), "c19 goal present");
++  assert.equal(await evaluate("document.querySelector('[data-c19-review-label]')?.textContent"),
++    "LOCAL TEST REVIEW, NOT PUBLISHING");
++  assert.equal(await evaluate("document.querySelector('[data-c19-assignable]')?.getAttribute('data-c19-assignable')"), "false");
++  note("workspace ready; reviewed draft not assignable");
++
++  await clickStatus(c19Root, "Propose sourced outline", c19, 200);
++  await fill("[data-c19-title]", "Delivery review draft");
++  await clickStatus(c19Root, "Save draft", c19, 201);
++  const firstId = await evaluate("document.querySelector('[data-c19-review-id]')?.getAttribute('data-c19-review-id')");
++  await clickStatus(c19Root, "Confirm local review", c19, 201);
++  await until(() => evaluate("document.querySelector('[data-c19-review-state]')?.textContent === 'Review ACCEPTED'"), "reviewed");
++  assert.equal(await evaluate("document.querySelector('[data-c19-review-label]')?.textContent"),
++    "LOCAL TEST REVIEW, NOT PUBLISHING");
++  assert.equal(await evaluate("document.querySelector('[data-c19-assignable]')?.getAttribute('data-c19-assignable')"), "false");
++  const reviewedRevision = await evaluate("document.querySelector('[data-c19-revision]')?.getAttribute('data-c19-revision')");
++  note("reviewed draft unpublished revision " + reviewedRevision);
++
++  await evaluate(`document.querySelector('[data-c19-new]')?.click()`);
++  const newSwitch = await evaluate("document.querySelector('[data-c19-switch]') !== null");
++  if (newSwitch) {
++    await evaluate(`Array.from(document.querySelectorAll("[data-c19-switch] button"))
++      .find(button => button.textContent.trim() === "Discard and switch").click()`);
++  }
++  await until(() => evaluate("document.querySelector('[data-c19-review-state]')?.textContent === 'Review NONE'"), "new draft editor");
++  await fill("[data-c19-title]", "Second delivery draft");
++  await clickStatus(c19Root, "Propose sourced outline", c19, 200);
++  await clickStatus(c19Root, "Save draft", c19, 201);
++  await fill("[data-c19-title]", "Unsaved second title");
++  assert.equal(await evaluate("document.querySelector('[data-c19-dirty]')?.getAttribute('data-c19-dirty')"), "true");
++  const openedOther = await evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll("[data-c19-row] button"))
++      .find(candidate => candidate.textContent.trim() === "Open Delivery review draft" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(openedOther, true, "open other listed draft");
++  await until(() => evaluate("document.querySelector('[data-c19-switch]') !== null"), "dirty switch");
++  await evaluate(`Array.from(document.querySelectorAll("[data-c19-switch] button"))
++    .find(button => button.textContent.trim() === "Discard and switch").click()`);
++  await until(() => evaluate("document.querySelector('[data-c19-title]')?.value === 'Delivery review draft'"), "switched to first draft");
++  const openedSecond = await evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll("[data-c19-row] button"))
++      .find(candidate => candidate.textContent.trim() === "Open Second delivery draft" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(openedSecond, true, "open second listed draft");
++  await until(() => evaluate("document.querySelector('[data-c19-title]')?.value === 'Second delivery draft'"), "second draft loaded");
++  await fill("[data-c19-goal]", "Edited calm goal for delivery");
++  await fill("[data-c19-budget]", "45");
++  const stepTitleOk = await evaluate(`(() => {
++    const input = document.querySelector("[data-c19-steps] input[aria-label='Step title 1']");
++    if (!input) return false;
++    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
++    setter.call(input, "Edited breathing step");
++    input.dispatchEvent(new Event("input", { bubbles: true }));
++    return true;
++  })()`);
++  assert.equal(stepTitleOk, true, "edit step title");
++  const minutesSelector = await evaluate("document.querySelector('[data-c19-minutes]') ? '[data-c19-minutes]' : null");
++  assert.ok(minutesSelector, "step minutes field");
++  await fill(minutesSelector, "12");
++  await clickStatus(c19Root, "Save draft", c19, 201);
++  assert.equal(await evaluate("document.querySelector('[data-c19-goal]').value"), "Edited calm goal for delivery");
++  assert.equal(await evaluate("document.querySelector('[data-c19-budget]').value"), "45");
++  note("different-draft discard then goal/time/step edit");
++
++  await activate("client");
++  await until(() => evaluate("document.querySelector('[data-delivery=\"published-version\"]') !== null"), "delivery cards");
++  assert.equal(await evaluate("document.querySelector('[data-client360-booking]')?.getAttribute('data-client360-booking')"), "unavailable");
++  assert.equal(await evaluate("document.querySelector('[data-client360-calendar]')?.getAttribute('data-client360-calendar')"), "unavailable");
++  const configVersion = await evaluate("document.querySelector('[data-delivery-config-version]')?.getAttribute('data-delivery-config-version')");
++  assert.equal(configVersion, backend.version);
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "unknown");
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-id')"), "");
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"reviewed-draft\"]')?.getAttribute('data-delivery-assignable')"), "false");
++  assert.equal(await evaluate("document.querySelector('[data-delivery-revision]')?.getAttribute('data-delivery-revision')"), reviewedRevision);
++  const getBody = await (await fetch(ui01, { headers: { origin } })).json();
++  assert.equal(getBody.journey_version_id, backend.version);
++  assert.equal(getBody.client_id, "33333333-3333-4333-8333-333333333333");
++  assert.equal(Object.prototype.hasOwnProperty.call(getBody, "assignment_id"), false);
++  note("GET config is version/client not assignment");
++
++  const deniedAssign = await fetch(ui01, {
++    method: "POST",
++    headers: { origin: "http://127.0.0.1:9" },
++    body: "assign",
++  });
++  assert.equal(deniedAssign.status, 403);
++  note("origin-denied assign 403");
++
++  await clickStatus(ui01Root, "Assign published test Journey", ui01, 201);
++  const receipt = await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-id')");
++  assert.match(receipt, /^[0-9a-f-]{36}$/i);
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
++  await clickStatus(ui01Root, "Assign published test Journey", ui01, 201);
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-id')"), receipt);
++  note("assign receipt then duplicate assign same id");
++
++  await cdp("Page.navigate", { url: origin + "/coach/journeys" });
++  await until(() => evaluate("document.querySelector('[data-workspace]') !== null"), "workspace reload");
++  await activate("client");
++  await until(() => evaluate("document.querySelector('[data-delivery-config-version]')?.getAttribute('data-delivery-config-version') === " + JSON.stringify(configVersion)), "config after reload");
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "unknown");
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-id')"), "");
++  note("reload assignment unknown; config version unchanged");
++
++  await clickStatus(ui01Root, "Assign published test Journey", ui01, 201);
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-id')"), receipt);
++  await activate("client");
++  await fill("[data-media-url]", "https://www.youtube.com/watch?v=arcavaLocal");
++  await clickStatus(ui01Root, "Attach step media link", ui01 + "/coach/media", 201);
++  await fill(ui01Root + " input:not([data-media-url])", "Synthetic coach message");
++  await clickStatus(ui01Root, "Send step message", ui01 + "/coach", 201);
++  await clickStatus(ui01Root, "View step media link", ui01 + "/coach/media", 200);
++  note("coach assigned, attached media, sent message");
++
++  const created = await browser.cdp("Target.createTarget", { url: origin + "/client/member-home" });
++  const listed = await (await fetch("http://127.0.0.1:" + debugPort + "/json/list")).json();
++  const clientPage = listed.find(target => target.id === created.targetId)
++    || listed.find(target => String(target.url).includes("/client/member-home"));
++  assert.ok(clientPage?.webSocketDebuggerUrl, "client target");
++  clientSession = attach(clientPage.webSocketDebuggerUrl);
++  await once(clientSession.socket, "open");
++  await clientSession.cdp("Network.enable");
++  await clientSession.cdp("Page.enable");
++  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++  await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "client home");
++  await until(() => clientSession.evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client fixture");
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current')"), "page");
++  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "ready");
++  assert.equal(await clientSession.evaluate("document.querySelectorAll('[data-test-only]').length"), 1);
++  assert.equal(await clientSession.evaluate("getComputedStyle(document.querySelector('[data-member-pane=\"idle\"]')).display"), "none");
++  assert.equal(await clientSession.evaluate("document.querySelectorAll('[data-activity-card]').length >= 3"), true);
++
++  await clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]').click()");
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "plan pane");
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-plan-status]') !== null"), true);
++  await clientSession.evaluate("document.querySelector('[data-member-open-activity]').click()");
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "activity after continue");
++  note("member plan/activity navigation");
++
++  await clickStatus(ui01Root, "Open assigned step", ui01, 200, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "client opened");
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "ready");
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-conversation]') !== null"), true);
++  await clickStatus(ui01Root, "View step messages", ui01 + "/client", 200, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-thread-count]') !== null"), "client thread");
++  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/client", requestStage: "Response" }] });
++  const delayedList = await clientSession.evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++      .find(candidate => candidate.textContent.trim() === "View step messages" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(delayedList, true, "delayed list click");
++  await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client" && item.request.method === "POST"), "paused list");
++  const pausedList = clientSession.paused.filter(item => item.request.url === ui01 + "/client" && item.request.method === "POST");
++  clientSession.paused.length = 0;
++  await new Promise(resolve => setTimeout(resolve, 800));
++  for (const item of pausedList) await clientSession.continueOrIgnore(item);
++  await clientSession.cdp("Fetch.disable");
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  await until(() => clientSession.evaluate("document.querySelector('[data-thread-count]') !== null"), "delayed list complete");
++  note("delayed list response kept ordered messages; paused=" + clientSession.paused.length);
++  const replyOk = await clientSession.evaluate(`(() => {
++    const input = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " input")}))
++      .find(candidate => candidate.closest("label")?.textContent?.includes("Step message"));
++    if (!input) return false;
++    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
++    setter.call(input, "Synthetic client reply");
++    input.dispatchEvent(new Event("input", { bubbles: true }));
++    return true;
++  })()`);
++  assert.equal(replyOk, true, "client reply fill");
++  await clickStatus(ui01Root, "Send step message", ui01 + "/client", 201, clientSession);
++  await clickLabel(ui01Root, "View step media link", clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-external-media]') !== null"), "client media link");
++  await clickStatus(ui01Root, "View step messages", ui01 + "/coach", 200);
++  await clickStatus(ui01Root, "Withdraw step media link", ui01 + "/coach/media", 201);
++  await clickLabel(ui01Root, "View step media link", clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-external-media]') === null"), "withdrawn media hidden");
++  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01/client/media", requestStage: "Response" }] });
++  const deniedMedia = await clientSession.evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++      .find(candidate => candidate.textContent.trim() === "View step media link" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(deniedMedia, true, "denied media reread click");
++  await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client/media" && item.request.method === "POST"), "paused media");
++  const pausedMedia = clientSession.paused.filter(item => item.request.url === ui01 + "/client/media" && item.request.method === "POST");
++  clientSession.paused.length = 0;
++  const deniedMediaBody = Buffer.from(JSON.stringify({ error: { code: "ORIGIN_DENIED" } })).toString("base64");
++  for (const item of pausedMedia) {
++    await clientSession.cdp("Fetch.fulfillRequest", {
++      requestId: item.requestId,
++      responseCode: 403,
++      responseHeaders: [{ name: "content-type", value: "application/json" }],
++      body: deniedMediaBody,
++    });
++  }
++  await until(() => clientSession.evaluate("document.querySelector('[data-external-media]') === null"), "denied media cleared");
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-debug-json]')"), null);
++  await clientSession.cdp("Fetch.disable");
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  note("conversation send/reply and media attach/open/withdraw; denied reread has no payload");
++  await clickStatus(ui01Root, "Complete step", ui01 + "/client/progress", 201, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private");
++  await clickStatus(ui01Root, "Share completed status with assigned coach", ui01 + "/client/progress", 201, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "released");
++  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "error");
++  await shot("desktop-activity.png", clientSession);
++  note("member activity complete then share");
++
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach released");
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
++
++  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
++  assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
++  assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
++  note("coach reread after withdraw is 404; binding not cleared by progress 404");
++
++  await clientSession.cdp("Page.navigate", { url: origin + "/client/member-home" });
++  await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "member reload");
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "plan after reload");
++  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "ready");
++  const hint = await clientSession.evaluate("document.querySelector('[data-step-hint]')?.getAttribute('data-step-hint')");
++  assert.equal(hint, "Breathing");
++  await clientSession.evaluate("document.querySelector('[data-member-open-activity]').click()");
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "activity for denied open");
++  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01", requestStage: "Response" }] });
++  const openClick = await clientSession.evaluate(`(() => {
++    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++      .find(candidate => candidate.textContent.trim() === "Open assigned step" && !candidate.disabled);
++    if (!button) return false;
++    button.click();
++    return true;
++  })()`);
++  assert.equal(openClick, true);
++  await until(() => clientSession.paused.some(item => item.request.url === ui01 && item.request.method === "POST"), "paused open");
++  const pausedOpen = clientSession.paused.filter(item => item.request.url === ui01 && item.request.method === "POST");
++  clientSession.paused.length = 0;
++  const deniedBody = Buffer.from(JSON.stringify({ error: { code: "ORIGIN_DENIED" } })).toString("base64");
++  for (const item of pausedOpen) {
++    await clientSession.cdp("Fetch.fulfillRequest", {
++      requestId: item.requestId,
++      responseCode: 403,
++      responseHeaders: [{ name: "content-type", value: "application/json" }],
++      body: deniedBody,
++    });
++  }
++  await until(() => clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status') === 'denied'"), "denied open");
++  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "ready");
++  await clientSession.cdp("Fetch.disable");
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  note("reload hint is not ready; denied open stays denied");
++
++  await clientSession.evaluate("document.querySelector('[data-member-return=\"plan\"]').click()");
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "return to plan");
++  await clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]').click()");
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "back to activity");
++
++  const headingColor = await clientSession.evaluate("getComputedStyle(document.querySelector('.member-home h1')).color");
++  const headingBg = await clientSession.evaluate("getComputedStyle(document.documentElement).backgroundColor");
++  const ratio = contrastRatio(headingColor, headingBg);
++  assert.ok(ratio >= 4.5, "member contrast " + ratio);
++  const primaryVisible = await clientSession.evaluate("document.querySelector('#member-step .primary-action')?.getBoundingClientRect().height > 0");
++  assert.equal(primaryVisible, true);
++
++  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
++  await clientSession.evaluate("document.querySelector('#member-step')?.scrollIntoView({ block: 'nearest' })");
++  await shot("mobile-390-activity.png", clientSession);
++  const activityTop = await clientSession.evaluate("document.querySelector('#member-step')?.getBoundingClientRect().top");
++  assert.ok(activityTop < 640, "390 activity in view " + activityTop);
++  const idleHidden = await clientSession.evaluate("getComputedStyle(document.querySelector('[data-member-pane=\"idle\"]')).display === 'none'");
++  assert.equal(idleHidden, true);
++
++  await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 2, mobile: true });
++  await shot("mobile-360-activity.png", clientSession);
++  const openTop = await clientSession.evaluate("document.querySelector('#member-step .primary-action')?.getBoundingClientRect().top");
++  assert.ok(openTop < 720, "360 primary in view " + openTop);
++  note("member visual 360/390/desktop");
++
++  const mismatch = await fetch(c19, {
++    method: "POST",
++    headers: { "content-type": "application/json", origin },
++    body: JSON.stringify({ action: "preview", draft_id: firstId, expected_revision: 999 }),
++  });
++  assert.ok([409, 422, 404].includes(mismatch.status), "mismatch status " + mismatch.status);
++  note("reviewed draft mismatch is not publishable");
++
++  await clientSession.evaluate("document.querySelector('#member-step')?.focus()");
++  assert.equal(await clientSession.evaluate("document.activeElement === document.querySelector('#member-step') || document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), true);
++
++  const summary = {
++    result: "PASS",
++    plan_first: true,
++    hint_not_ready: true,
++    conversation: true,
++    media_withdraw: true,
++    complete_share_withdraw: true,
++    progress_404_keeps_binding: true,
++    denied_open: true,
++    booking_unavailable: true,
++    contrast_member: ratio,
++    shots,
++    first_draft: firstId,
++    transcript,
++    test_only: true,
++  };
++  note(JSON.stringify(summary));
++  await writeFile(logPath, transcript.join("\n") + "\n" + JSON.stringify(summary, null, 2) + "\n");
++} finally {
++  coachSession?.socket?.close();
++  clientSession?.socket?.close();
++  await Promise.all([...children].map(child => stop(child)));
++}
+diff --git a/apps/web/scripts/arcava-member-activity.mjs b/apps/web/scripts/arcava-member-activity.mjs
+index 1d5a2ad..359c33f 100644
+--- a/apps/web/scripts/arcava-member-activity.mjs
++++ b/apps/web/scripts/arcava-member-activity.mjs
+@@ -345,7 +345,7 @@ try {
+   await clientSession.cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+   await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "client home");
+   await until(() => clientSession.evaluate("document.querySelector(" + JSON.stringify(ui01Root + " button") + ") !== null"), "client fixture");
+-  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current')"), "page");
++  assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current')"), "page");
+   assert.equal(await clientSession.evaluate("getComputedStyle(document.querySelector('[data-member-pane=\"idle\"]')).display"), "none");
+   assert.equal(await clientSession.evaluate("document.querySelectorAll('[data-activity-card]').length >= 3"), true);
+ 
+diff --git a/apps/web/scripts/arcava-ui01-smoke.mjs b/apps/web/scripts/arcava-ui01-smoke.mjs
+index e320afa..ae9cb0f 100644
+--- a/apps/web/scripts/arcava-ui01-smoke.mjs
++++ b/apps/web/scripts/arcava-ui01-smoke.mjs
+@@ -168,14 +168,27 @@ try {
+     })()`);
+     await until(() => evaluate("document.querySelector('[data-workspace-nav=\"client\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('[data-workspace-pane=\"active\"] [aria-label=\"Synthetic local journey fixture\"] button') !== null"), "assigned pane");
+   }
++  async function ensureMemberActivity() {
++    const path = await evaluate("location.pathname");
++    if (path !== "/client/member-home") return;
++    await until(() => evaluate("document.querySelector('[data-member-nav=\"activity\"]') !== null"), "member nav");
++    await evaluate(`(() => {
++      const nav = document.querySelector('[data-member-nav="activity"]');
++      if (nav && nav.getAttribute("aria-current") !== "page") nav.click();
++      return true;
++    })()`);
++    await until(() => evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page' && document.querySelector('#member-step [aria-label=\"Synthetic local journey fixture\"] button') !== null"), "member activity pane");
++  }
+   async function navigate(path) {
+     await cdp("Page.navigate", { url: origin + path });
+     await until(() => evaluate("location.pathname === " + JSON.stringify(path)
+       + " && document.querySelector(\"section[aria-label='Synthetic local journey fixture'] button\") !== null"), path);
+     await ensureAssignedPane();
++    await ensureMemberActivity();
+   }
+   async function click(label, status, route = endpoint) {
+     await ensureAssignedPane();
++    await ensureMemberActivity();
+     const start = events.length;
+     const selector = "section[aria-label='Synthetic local journey fixture'] button";
+     const index = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
+@@ -203,6 +216,10 @@ try {
+     return body;
+   }
+   const stepTitle = () => evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') ?? null");
++  async function openCurrent() {
++    await ensureMemberActivity();
++    if (!(await stepTitle())) await click("Open assigned step", 200);
++  }
+   const mediaNav = () => evaluate("document.querySelector('a[data-external-media]')?.getAttribute('href') ?? null");
+   const mediaRel = () => evaluate("document.querySelector('a[data-external-media]')?.getAttribute('rel') ?? null");
+   const mediaTarget = () => evaluate("document.querySelector('a[data-external-media]')?.getAttribute('target') ?? null");
+@@ -272,6 +289,7 @@ try {
+   assert.deepEqual(await readFile(journal), coachBytes);
+ 
+   await navigate("/client/member-home");
++  await openCurrent();
+   const clientRead = (await list("client")).data;
+   checkBinding(clientRead);
+   assert.deepEqual(clientRead.messages, [coachSent.message]);
+@@ -388,6 +406,7 @@ try {
+   await navigate("/coach/journeys");
+   await coachView(404);
+   await navigate("/client/member-home");
++  await openCurrent();
+   const completed = (await complete()).data;
+   checkBinding(completed);
+   assert.equal(completed.step_completed, true);
+@@ -506,6 +525,7 @@ try {
+   assert.deepEqual((await click("Attach step media link", 201, coachMedia)).data, attachedMedia);
+   assert.deepEqual(await readFile(journal), attachedMediaBytes);
+   await navigate("/client/member-home");
++  await openCurrent();
+   const clientMediaView = (await click("View step media link", 200, clientMedia)).data;
+   assert.equal(clientMediaView.media_link.media_link_id, attachedMedia.media_link.media_link_id);
+   assert.equal(clientMediaView.media_link.url, mediaUrl);
+diff --git a/docs/arcava/contextual-communication.md b/docs/arcava/contextual-communication.md
+new file mode 100644
+index 0000000..820fec9
+--- /dev/null
++++ b/docs/arcava/contextual-communication.md
+@@ -0,0 +1,37 @@
++# Contextual member–coach communication (local P25)
++
++Packet: `ARCAVA-P25-CONTEXTUAL-MEMBER-COACH-COMMUNICATION-LOCAL-20261210-01`  
++Owner-QS predecessor: Versioned Delivery `OWNER_QS_PASS_SCOPED_LOCAL` / `PRODUCT_SUCCESSOR_READY`.  
++Trace: CAP-ARC-CHAT / CAP-ARC-ACT / CAP-ARC-PROGRESS; spec A4 booking unavailable; R10/R12 B02/B03/B05/B12; Engineering Reference v1.0 ch. 2–4.  
++Status: **IMPLEMENTED_LOCAL**. Prior increments remain ACCEPTED_LOCAL. T020 CLOSED_SCOPED_LOCAL. E08 HOLD.
++
++## Actor and outcome
++
++A member starts on Plan. A sessionStorage title is a local hint only. Activity becomes current only after a validated open of the exact PA-05 step. Member and coach share the existing assigned-step conversation and permitted media through the guarded UI01 bridge. Complete/share/withdraw stay explicit. Calendar and booking stay unavailable. No new messaging, assignment, or appointment authority.
++
++## Soll / Ist
++
++| Capability | Soll | Ist |
++| --- | --- | --- |
++| Plan first | Land on Plan; hint never ready | `data-member-active=plan`; `data-step-hint`; `data-activity-status` idle/empty until validated open |
++| Validated open | Exact version/step/source | Bound only after `sameSource` + PA-05 step; failed/denied/timeout distinct |
++| Conversation | Ordered send/reply/read | Existing `/api/arcava-ui01` coach/client messages; `data-conversation` |
++| Material | Attach/open/withdraw, no external fetch | Allowlisted href only; withdraw clears clickable link |
++| Progress | Private complete, share, withdraw | Unchanged UI01 progress; independent `data-progress-stale` / `data-thread-stale` |
++| Receipt vs binding | Historical receipt ≠ current | `data-assignment-receipt` vs `data-assignment-status`; 404 progress does not clear receipt as absence proof |
++| Booking/calendar | Unavailable | `data-client360-calendar` / `data-client360-booking` |
++| http_new | NONE | Existing UI01/C19 only |
++
++## Reuse
++
++- ADOPT: `Ui01Fixture`, bridge blob `2165b93f`, JourneyKernel, JourneyJournal
++- ADAPT: Plan-first parent, hint vs validated open, assignment receipt/binding, independent stale flags, one TEST_ONLY banner
++- REJECT: unread counts, roster, calendar, new store/API/auth/dependency
++
++## Limits
++
++Synthetic/local only. No live identity. E08 HOLD. Q1–Q4 OPEN. Visual not a final design approval.
++
++## Local entry
++
++`node apps/web/scripts/arcava-contextual-communication.mjs`
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index ce39720..830cb66 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": "1.15",
++  "manifest_version": "1.16",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+@@ -63,8 +63,15 @@
+     "docs/arcava/security/owner-guard-rls-binding-contract-draft.md": "3c941c6c98e1916b9febbb1ea1f17e73818c88f7fb41f194fd990ccf0343817e",
+     "docs/arcava/tenant-lifecycle.md": "720b6f70a834e3109af82c448b1c5c311f28f508a57e099e6d92d1c0525eec35",
+     "docs/arcava/coach-workspace.md": "b61fa3ffe6284c44be195d670df6693990ded5e287e40093cf8f01d1760e69a1",
+-    "apps/web/app/coach/CoachWorkspace.tsx": "2e363aff00551317af416d136db087fa6fcf6662b21b5d9b5443b8789bc8b6a0",
+-    "apps/web/app/coach/workspace.css": "7a85a772725d9b83918c44dde2c9f65637269ecbb9c8e3e43f924a2024264657",
++    "apps/web/app/coach/CoachWorkspace.tsx": "9887ff9238b1638b0998c84356087e79014342340dd4cd473dcb6a2ca8ca467a",
++    "apps/web/app/coach/workspace.css": "5b49cbaf9c3588faf269d957714dbd0ec37c7a8c6adb0d0aff05a7124e341a6f",
++    "apps/web/app/client/ClientMemberHome.tsx": "ab0640ed2ffcf98624d9a9fa811a61cd4a3f8c7f15a54f9ac39f723b8675a45d",
++    "apps/web/app/client/member-home.css": "02bccd5a720a5ba584bb0aecfb547834da6dcc654fb7ec017788ab79968cd602",
++    "apps/web/app/activity-status.ts": "f0240e5ceca237c79c0b865e035e551d81c4e95d7731eef1ddae26d0633ec735",
++    "docs/arcava/contextual-communication.md": "6f99534a2da6e0c1d40b0133fa67d81fe43d2efc062a5c33246698d421589cbb",
++    "apps/web/scripts/arcava-contextual-communication.mjs": "31861a1dc0acc724a9e720c3e0b74d747415712c73f7856beaeb817514c3e7a2",
++    "apps/web/scripts/arcava-member-activity.mjs": "86de262b00d514beddb1a59f9156c32ff977c45de09712b84f96021a1b68d4ba",
++    "apps/web/scripts/arcava-ui01-smoke.mjs": "856d26fe4a2573160371a76dfbd096c646c374232aedc3d6956e6b5708694215",
+     "apps/web/app/coach/journeys/page.tsx": "2f2dde07453705faf769464a6f494639b5e9af753d4e2e042024466c16b9fca8",
+     "apps/web/app/c19-fixture.tsx": "c449eb65e73eaea297fc1dc3ac7819e8740de04b290614da336c5dfb5c785bcb",
+     "apps/web/scripts/arcava-coach-workspace.mjs": "ab799daeb63825e9e8242cbd7562da2ef7c99aca94b4f6916f17a225d45d34af",
+@@ -88,7 +95,7 @@
+     "apps/web/scripts/arcava-journey-studio.mjs": "5f9c3a788ffb902baac08937a2592936a87bf24c2c969c1217c7eb48406b7a68",
+     "docs/arcava/client360-attention.md": "128d6ce70557107661e4e3765f7d9a2623a1a1fd40b2c50fa85f0bdc0e94db7a",
+     "apps/web/README.md": "37f85f1b4901cd8a364e95e66d8c7c23514638016635ad3dd5993c840dcf8f4e",
+-    "apps/web/app/ui01-fixture.tsx": "abcfdf097a3f591e734cf4ce4520270e9955a2de6d9eb27d69b2675a82d3b759"
++    "apps/web/app/ui01-fixture.tsx": "2eabb0211a353839888affe037dc62969c13f7aaaceccb137b1a30ead57b2a05"
+   },
+   "gates": [
+     "SESSION",
+@@ -254,6 +261,31 @@
+     "T020": "CLOSED_SCOPED_LOCAL not reopened",
+     "E08": "HOLD"
+   },
++  "contextual_communication": {
++    "packet": "ARCAVA-P25-CONTEXTUAL-MEMBER-COACH-COMMUNICATION-LOCAL-20261210-01",
++    "surfaces": [
++      "/client/member-home Plan then Activity conversation",
++      "/coach/journeys assigned thread and media"
++    ],
++    "reuse": [
++      "CoachWorkspace",
++      "ClientMemberHome",
++      "ActivityCard",
++      "Ui01Fixture",
++      "JourneyKernel",
++      "JourneyJournal"
++    ],
++    "capabilities": [
++      "CAP-ARC-CHAT",
++      "CAP-ARC-ACT",
++      "CAP-ARC-PROGRESS"
++    ],
++    "flow": "Plan first \u2192 validated open \u2192 conversation send/reply/read \u2192 permitted media \u2192 complete/share/withdraw",
++    "rules": "sessionStorage hint is never ready; historical receipt \u2260 current binding; independent stale flags; calendar/booking unavailable; no new assignment/publication/booking authority",
++    "http_new": "NONE",
++    "T020": "CLOSED_SCOPED_LOCAL not reopened",
++    "E08": "HOLD"
++  },
+   "SQL_EXECUTION": "NONE",
+   "live_PIAC_KDB": "NONE",
+   "security_acceptance": "NOT_GRANTED",

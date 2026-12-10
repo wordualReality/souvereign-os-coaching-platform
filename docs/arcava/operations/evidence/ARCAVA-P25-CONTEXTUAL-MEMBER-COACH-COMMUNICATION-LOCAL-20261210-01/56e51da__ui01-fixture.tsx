@@ -1,0 +1,719 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ActivityCard } from "./activity-card";
+import type { AssignmentNotice, LoadState, OpenOutcome } from "./activity-status";
+
+const endpoint = "/api/arcava-ui01";
+const LOOPBACK_PROFILE = "TEST_LOOPBACK_ONLY";
+const MEDIA_RIGHTS = "SYNTHETIC_TEST_ONLY";
+const MEDIA_USE = "EXTERNAL_NAVIGATION_ONLY";
+const PA05_STEP_ID = "66666666-6666-4666-8666-666666666666";
+const STEP_STORAGE_KEY = "arcava-ui01-assigned-step";
+const EXPECTED_SOURCE = {
+  schema_version: 1,
+  variant: "KDB_PROTOCOL_VERSION",
+  protocol_id: "05000000-0000-4000-8000-000000000009",
+  protocol_version_id: "05000000-0000-4000-8000-000000000010",
+  owning_module_id: "05000000-0000-4000-8000-000000000013",
+  taxonomy_version_id: "05000000-0000-4000-8000-000000000014",
+} as const;
+const MEDIA_HOSTS = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "youtu.be",
+  "skool.com",
+  "www.skool.com",
+]);
+
+type Fixture = { journey_version_id: string; client_id: string };
+type SourceRef = {
+  schema_version: number;
+  variant: string;
+  protocol_id: string;
+  protocol_version_id: string;
+  owning_module_id: string;
+  taxonomy_version_id: string;
+  relation_ids: unknown[];
+};
+type AssignedStep = {
+  journey_version_id: string;
+  step_id: string;
+  title: string;
+  source_ref: SourceRef;
+  profile: string;
+};
+type StepMessage = {
+  message_id: string;
+  sender_role: string;
+  sender_id: string;
+  body: string;
+};
+type Result = {
+  status: number;
+  error?: { code: string };
+  data?: {
+    assignment_id?: string;
+    journey_version_id: string;
+    status?: string;
+    title?: string;
+    step_id?: string;
+    source_ref?: Record<string, unknown>;
+    profile?: string;
+    visibility?: string;
+    step_completed?: boolean;
+    messages?: StepMessage[];
+    message?: StepMessage;
+    media_link?: {
+      url?: string;
+      title?: string;
+      rights_state?: string;
+      use?: string;
+      visibility?: string;
+    };
+  };
+};
+type ProgressKind = "unknown" | "unset" | "private" | "released" | "withdrawn" | "denied" | "unavailable";
+type ThreadKind = "idle" | "empty" | "ready" | "denied" | "unavailable";
+type CoachProgress = "idle" | "released" | "denied" | "unavailable";
+
+function sameSource(value: unknown): value is SourceRef {
+  if (!value || typeof value !== "object") return false;
+  const source = value as SourceRef;
+  return source.schema_version === EXPECTED_SOURCE.schema_version
+    && source.variant === EXPECTED_SOURCE.variant
+    && source.protocol_id === EXPECTED_SOURCE.protocol_id
+    && source.protocol_version_id === EXPECTED_SOURCE.protocol_version_id
+    && source.owning_module_id === EXPECTED_SOURCE.owning_module_id
+    && source.taxonomy_version_id === EXPECTED_SOURCE.taxonomy_version_id
+    && Array.isArray(source.relation_ids)
+    && source.relation_ids.length === 0;
+}
+
+function allowlistedMediaUrl(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length < 12 || raw.length > 2048) return null;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c <= 0x20 || raw[i] === "\\" || raw[i] === "<" || raw[i] === ">" || raw[i] === '"' || raw[i] === "'") {
+      return null;
+    }
+  }
+  if (raw.includes("@")) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:") return null;
+  if (parsed.username || parsed.password) return null;
+  if (parsed.port) return null;
+  const host = parsed.hostname;
+  if (host !== host.toLowerCase() || !MEDIA_HOSTS.has(host)) return null;
+  if ([...host].every(ch => ch === "." || (ch >= "0" && ch <= "9"))) return null;
+  const prefix = "https://" + host;
+  if (!raw.startsWith(prefix)) return null;
+  if (raw.length > prefix.length) {
+    const next = raw.charAt(prefix.length);
+    if (next !== "/" && next !== "?" && next !== "#") return null;
+  }
+  return raw;
+}
+
+function clickableMediaHref(data: Result["data"], versionId: string | undefined): string | null {
+  if (!data || !versionId) return null;
+  const media = data.media_link;
+  if (!media) return null;
+  if (data.journey_version_id !== versionId) return null;
+  if (data.step_id !== PA05_STEP_ID) return null;
+  if (data.profile !== LOOPBACK_PROFILE || !sameSource(data.source_ref)) return null;
+  if (media.rights_state !== MEDIA_RIGHTS) return null;
+  if (media.use !== MEDIA_USE) return null;
+  if (media.visibility !== "ACTIVE") return null;
+  return allowlistedMediaUrl(media.url);
+}
+
+function readStoredStep(versionId: string | undefined): AssignedStep | null {
+  if (!versionId || typeof sessionStorage === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(STEP_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AssignedStep;
+    if (parsed.journey_version_id !== versionId) return null;
+    if (parsed.step_id !== PA05_STEP_ID || parsed.profile !== LOOPBACK_PROFILE) return null;
+    if (!parsed.title || !sameSource(parsed.source_ref)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function storeStep(step: AssignedStep | null) {
+  if (typeof sessionStorage === "undefined") return;
+  if (!step) sessionStorage.removeItem(STEP_STORAGE_KEY);
+  else sessionStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(step));
+}
+
+function progressKind(
+  visibility: string | null,
+  completed: boolean | null,
+  last: string | null,
+): ProgressKind {
+  if (last === "denied") return "denied";
+  if (last === "unavailable") return "unavailable";
+  if (last === "revoke") return "withdrawn";
+  if (last === "unknown" || last === null) return "unknown";
+  if (completed === false) return "unset";
+  if (completed === true && visibility === "RELEASED") return "released";
+  if (completed === true && visibility === "PRIVATE") return "private";
+  return "unknown";
+}
+
+function progressCopy(kind: ProgressKind) {
+  switch (kind) {
+    case "released":
+      return "Completed and shared with your assigned coach. You can withdraw this.";
+    case "private":
+      return "Completed. This stays private until you share it.";
+    case "withdrawn":
+      return "Progress is private again. Your coach cannot see it.";
+    case "denied":
+      return "That progress action is not available.";
+    case "unavailable":
+      return "Current progress could not be loaded.";
+    case "unset":
+      return "Not completed yet.";
+    default:
+      return "Checking whether this step is already completed.";
+  }
+}
+
+function coachProgressCopy(kind: CoachProgress) {
+  switch (kind) {
+    case "released":
+      return "The assigned client completed this step and shared that completion.";
+    case "denied":
+      return "Released completion is not available for this session.";
+    case "unavailable":
+      return "No shared completion is available.";
+    default:
+      return "Shared completion appears only after the client explicitly shares it.";
+  }
+}
+
+function readMessages(data: Result["data"] | undefined): StepMessage[] | null {
+  if (!data) return null;
+  if (Array.isArray(data.messages)) {
+    return data.messages.filter(item => item && typeof item.body === "string" && typeof item.sender_role === "string");
+  }
+  if (data.message && typeof data.message.body === "string") return [data.message];
+  return null;
+}
+
+function senderLabel(role: string, clientView: boolean) {
+  if (role === "COACH") return clientView ? "Your coach" : "You (coach)";
+  if (role === "CLIENT") return clientView ? "You" : "Assigned client";
+  return role;
+}
+
+export type MemberHandle = { openAssigned: () => void };
+
+export function Ui01Fixture({
+  action,
+  onHandle,
+  onConfig,
+  onAssignment,
+  onStepChange,
+  onLoadState,
+  onOpenOutcome,
+  onHint,
+}: {
+  action: "assign" | "open";
+  onHandle?: (handle: MemberHandle) => void;
+  onConfig?: (fixture: Fixture) => void;
+  onAssignment?: (notice: AssignmentNotice) => void;
+  onStepChange?: (step: AssignedStep | null) => void;
+  onLoadState?: (state: LoadState) => void;
+  onOpenOutcome?: (outcome: OpenOutcome) => void;
+  onHint?: (title: string | null) => void;
+}) {
+  const [fixture, setFixture] = useState<Fixture | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [assignmentNotice, setAssignmentNotice] = useState<AssignmentNotice>({ binding: "unknown" });
+  const [titleHint, setTitleHint] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [mediaUrl, setMediaUrl] = useState("");
+  const [step, setStep] = useState<AssignedStep | null>(null);
+  const [mediaHref, setMediaHref] = useState<string | null>(null);
+  const [mediaTitle, setMediaTitle] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [visibility, setVisibility] = useState<string | null>(null);
+  const [completed, setCompleted] = useState<boolean | null>(null);
+  const [lastProgress, setLastProgress] = useState<string | null>(null);
+  const [thread, setThread] = useState<{ kind: ThreadKind; messages: StepMessage[] }>({
+    kind: "idle",
+    messages: [],
+  });
+  const [coachProgress, setCoachProgress] = useState<CoachProgress>("idle");
+  const [progressStale, setProgressStale] = useState(false);
+  const [threadStale, setThreadStale] = useState(false);
+  const retry = useRef<{ body: string; key: string } | null>(null);
+  const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
+  const mediaWithdrawKey = useRef<string | null>(null);
+  const generation = useRef(0);
+  const inFlight = useRef<AbortController | null>(null);
+  const client = action === "open";
+  const sharing = progressKind(visibility, completed, lastProgress);
+  const onHandleRef = useRef(onHandle);
+  const onConfigRef = useRef(onConfig);
+  const onAssignmentRef = useRef(onAssignment);
+  const onStepChangeRef = useRef(onStepChange);
+  const onLoadStateRef = useRef(onLoadState);
+  const onOpenOutcomeRef = useRef(onOpenOutcome);
+  const onHintRef = useRef(onHint);
+  type FixtureOp = "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own"
+    | "released" | "attach-media" | "view-media" | "withdraw-media";
+  const runRef = useRef<(operation: FixtureOp) => Promise<void>>(async () => {});
+  onHandleRef.current = onHandle;
+  onConfigRef.current = onConfig;
+  onAssignmentRef.current = onAssignment;
+  onStepChangeRef.current = onStepChange;
+  onLoadStateRef.current = onLoadState;
+  onOpenOutcomeRef.current = onOpenOutcome;
+  onHintRef.current = onHint;
+
+  function beginGeneration() {
+    generation.current += 1;
+    inFlight.current?.abort();
+    const controller = new AbortController();
+    inFlight.current = controller;
+    return { seq: generation.current, signal: controller.signal };
+  }
+
+  const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadState("loading");
+    fetch(endpoint, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) {
+          setLoadState("error");
+          return;
+        }
+        const body = await response.json() as Fixture;
+        setFixture(body);
+        setAssignmentNotice({ binding: "unknown" });
+        setStep(null);
+        const stored = action === "open" ? readStoredStep(body.journey_version_id) : null;
+        setTitleHint(stored?.title ?? null);
+        setVisibility(null);
+        setCompleted(null);
+        setLastProgress(null);
+        setThread({ kind: "idle", messages: [] });
+        setCoachProgress("idle");
+        setProgressStale(false);
+        setThreadStale(false);
+        setLoadState("ready");
+        onOpenOutcomeRef.current?.(stored ? "idle" : "empty");
+        onHintRef.current?.(stored?.title ?? null);
+      })
+      .catch(() => { setLoadState("error"); });
+    return () => {
+      controller.abort();
+      generation.current += 1;
+      inFlight.current?.abort();
+    };
+  }, [action]);
+
+  useEffect(() => { onLoadStateRef.current?.(loadState); }, [loadState]);
+  useEffect(() => { if (fixture) onConfigRef.current?.(fixture); }, [fixture]);
+  useEffect(() => { onAssignmentRef.current?.(assignmentNotice); }, [assignmentNotice]);
+  useEffect(() => { onStepChangeRef.current?.(step); }, [step]);
+  useEffect(() => { onHintRef.current?.(titleHint); }, [titleHint]);
+  useEffect(() => {
+    onHandleRef.current?.({ openAssigned: () => { void runRef.current("open"); } });
+  }, []);
+
+  function applyStep(next: AssignedStep | null) {
+    setStep(next);
+    if (next) storeStep(next);
+  }
+
+  function clearMedia() {
+    setMediaHref(null);
+    setMediaTitle(null);
+  }
+
+  function clearProtectedProjection(last = "unavailable") {
+    setVisibility(null);
+    setCompleted(null);
+    setLastProgress(last);
+    setThread({ kind: "unavailable", messages: [] });
+    setCoachProgress("unavailable");
+    clearMedia();
+  }
+
+  function applyClientProgress(data: Result["data"] | undefined, operation: string, ok: boolean, status: number) {
+    if (!ok) {
+      setLastProgress(status === 401 || status === 403 ? "denied" : "unavailable");
+      setVisibility(null);
+      setCompleted(null);
+      return;
+    }
+    const nextVisibility = typeof data?.visibility === "string" ? data.visibility : null;
+    const nextCompleted = data?.step_completed === true ? true
+      : data?.step_completed === false ? false : null;
+    setVisibility(nextVisibility);
+    setCompleted(nextCompleted);
+    setLastProgress(operation === "revoke" ? "revoke" : operation);
+  }
+
+  function applyCoachProgress(ok: boolean, status: number, data: Result["data"] | undefined) {
+    if (!ok) {
+      setCoachProgress(status === 401 || status === 403 ? "denied" : "unavailable");
+      return;
+    }
+    setCoachProgress(data?.step_completed === true ? "released" : "unavailable");
+  }
+
+  function applyThread(data: Result["data"] | undefined, ok: boolean, status: number, operation: "send" | "list") {
+    if (!ok) {
+      setThread({
+        kind: status === 401 || status === 403 ? "denied" : "unavailable",
+        messages: [],
+      });
+      return;
+    }
+    const incoming = readMessages(data);
+    if (operation === "list") {
+      const messages = incoming ?? [];
+      setThread({ kind: messages.length ? "ready" : "empty", messages });
+      return;
+    }
+    if (incoming?.[0]) {
+      setThread(current => {
+        const exists = current.messages.some(item => item.message_id === incoming[0].message_id);
+        const messages = exists ? current.messages : [...current.messages, incoming[0]];
+        return { kind: messages.length ? "ready" : "empty", messages };
+      });
+    }
+  }
+
+  async function silentClientResume(seq: number, signal: AbortSignal) {
+    setProgressStale(true);
+    setThreadStale(true);
+    try {
+      const [ownResponse, listResponse] = await Promise.all([
+        fetch(endpoint + "/client/progress", { method: "POST", body: "own", signal }),
+        fetch(endpoint + "/client", { method: "POST", body: "list", signal }),
+      ]);
+      if (seq !== generation.current) return;
+      const ownPayload = await ownResponse.json();
+      const listPayload = await listResponse.json();
+      if (seq !== generation.current) return;
+      applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
+      applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
+      setProgressStale(false);
+      setThreadStale(false);
+    } catch {
+      if (seq !== generation.current) return;
+      setLastProgress("unavailable");
+      setVisibility(null);
+      setCompleted(null);
+      setThread({ kind: "unavailable", messages: [] });
+      setProgressStale(false);
+      setThreadStale(false);
+    }
+  }
+
+  async function run(operation: "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own" | "released"
+    | "attach-media" | "view-media" | "withdraw-media") {
+    const { seq, signal } = beginGeneration();
+    setPending(true);
+    setResult(null);
+    setNotice(null);
+    if (operation === "own" || operation === "released" || operation === "open") setProgressStale(true);
+    if (operation === "list" || operation === "open" || operation === "send") setThreadStale(true);
+    try {
+      const messaging = operation === "send" || operation === "list";
+      if (operation === "send" && retry.current?.body !== message) {
+        retry.current = { body: message, key: crypto.randomUUID() };
+      }
+      const progress = ["complete", "share", "revoke", "own", "released"].includes(operation);
+      const media = operation === "attach-media" || operation === "view-media" || operation === "withdraw-media";
+      if (operation === "attach-media" && mediaRetry.current?.url !== mediaUrl) {
+        mediaRetry.current = { url: mediaUrl, title: "Synthetic test media", key: crypto.randomUUID() };
+      }
+      if (operation === "withdraw-media") mediaWithdrawKey.current ??= crypto.randomUUID();
+      const roleRoute = endpoint + (action === "assign" ? "/coach" : "/client");
+      const route = media ? roleRoute + "/media" : progress ? roleRoute + "/progress" : messaging ? roleRoute : endpoint;
+      let body: string = operation;
+      if (operation === "send") body = JSON.stringify(retry.current);
+      if (operation === "view-media") body = "list";
+      if (operation === "attach-media") body = JSON.stringify(mediaRetry.current);
+      if (operation === "withdraw-media") body = JSON.stringify({ operation: "withdraw", key: mediaWithdrawKey.current });
+      if (operation === "complete" || operation === "share" || operation === "revoke") {
+        const key = progressKeys.current[operation] ??= crypto.randomUUID();
+        body = JSON.stringify({ operation, key });
+      }
+      const response = await fetch(route, { method: "POST", body, signal });
+      if (seq !== generation.current) return;
+      const payload = await response.json();
+      if (seq !== generation.current) return;
+      if (response.ok) setResult({ ...payload, status: response.status });
+      else setResult({ status: response.status, error: payload.error });
+      if (operation === "assign") {
+        if (response.ok && typeof payload.data?.assignment_id === "string") {
+          setAssignmentNotice({ binding: "assigned", receiptId: payload.data.assignment_id });
+        } else {
+          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+        }
+      }
+      if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
+      if (operation === "released") {
+        applyCoachProgress(response.ok, response.status, payload.data);
+        if (response.ok && payload.data?.step_completed === true) {
+          setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
+        }
+      }
+      if (messaging) applyThread(payload.data, response.ok, response.status, operation);
+      if (operation === "own" || operation === "released") setProgressStale(false);
+      if (operation === "list" || operation === "send") setThreadStale(false);
+      if (operation === "open" && !(client && response.ok)) {
+        setProgressStale(false);
+        setThreadStale(false);
+      }
+      if (response.ok && operation === "revoke") delete progressKeys.current.share;
+      if (response.ok && operation === "share") delete progressKeys.current.revoke;
+      if (operation === "open") {
+        if (response.ok && payload.data?.title && payload.data.journey_version_id === fixture?.journey_version_id
+          && payload.data.step_id === PA05_STEP_ID && payload.data.profile === LOOPBACK_PROFILE
+          && sameSource(payload.data.source_ref)) {
+          applyStep({
+            journey_version_id: payload.data.journey_version_id,
+            step_id: payload.data.step_id,
+            title: payload.data.title,
+            source_ref: payload.data.source_ref,
+            profile: payload.data.profile,
+          });
+          setTitleHint(payload.data.title);
+          setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
+          setVisibility(null);
+          setCompleted(null);
+          setLastProgress("unknown");
+          setThread({ kind: "idle", messages: [] });
+          setCoachProgress("idle");
+          clearMedia();
+          onOpenOutcomeRef.current?.("validated");
+          void silentClientResume(seq, signal);
+        } else {
+          applyStep(null);
+          setNotice("This step is not available.");
+          const denied = response.status === 401 || response.status === 403;
+          clearProtectedProjection(denied ? "denied" : "unavailable");
+          setProgressStale(false);
+          setThreadStale(false);
+          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+          onOpenOutcomeRef.current?.(denied ? "denied" : response.status === 0 ? "timeout" : "unavailable");
+        }
+      }
+      if (operation === "view-media" || operation === "withdraw-media") {
+        if (client && operation === "view-media" && response.ok) {
+          const href = clickableMediaHref(payload.data, fixture?.journey_version_id);
+          if (href) {
+            setMediaHref(href);
+            setMediaTitle(typeof payload.data?.media_link?.title === "string"
+              ? payload.data.media_link.title : "External test media");
+          } else {
+            clearMedia();
+            setNotice("Step media is not available.");
+          }
+        } else {
+          clearMedia();
+          if (client && (operation === "withdraw-media" || !response.ok)) {
+            setNotice("Step media is not available.");
+          }
+        }
+      }
+    } catch {
+      if (seq !== generation.current) return;
+      setResult({ status: 503, error: { code: "FIXTURE_UNAVAILABLE" } });
+      if (operation === "assign") {
+        setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+      }
+      if (operation === "open" || operation === "view-media") {
+        if (operation === "open") {
+          applyStep(null);
+          clearProtectedProjection("unavailable");
+          setProgressStale(false);
+          setThreadStale(false);
+          setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+          onOpenOutcomeRef.current?.("timeout");
+        } else {
+          clearMedia();
+        }
+        setNotice("This step is not available.");
+      }
+      if (["complete", "share", "revoke", "own"].includes(operation) && client) {
+        applyClientProgress(undefined, operation, false, 503);
+        setProgressStale(false);
+      }
+      if (operation === "released") {
+        applyCoachProgress(false, 503, undefined);
+        setProgressStale(false);
+      }
+      if (operation === "send" || operation === "list") {
+        applyThread(undefined, false, 503, operation);
+        setThreadStale(false);
+      }
+    } finally {
+      if (seq === generation.current) setPending(false);
+    }
+  }
+  runRef.current = run;
+
+  if (loadState !== "ready" || !fixture) {
+    return (
+      <section aria-label="Synthetic local journey fixture"
+        data-assignment-status={assignmentNotice.binding}
+        data-assignment-receipt={assignmentNotice.receiptId ?? ""}
+        data-ui01-loading={loadState === "loading" ? "true" : undefined}
+        data-ui01-error={loadState === "error" ? "true" : undefined}>
+        <p data-step-notice={loadState === "error" ? "true" : undefined}>
+          {loadState === "error" ? "This step is not available." : "The assigned step is still loading."}
+        </p>
+      </section>
+    );
+  }
+  return (
+    <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.binding}
+      data-assignment-receipt={assignmentNotice.receiptId ?? ""} data-step-hint={titleHint ?? ""}>
+      <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
+      <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
+      <ActivityCard kind="context" data-client360-card="context">
+        {client && step ? (
+          <article data-assigned-step="active" aria-label="Assigned client step"
+            data-step-id={step.step_id} data-step-version={step.journey_version_id}>
+            <h3 data-step-title={step.title}>{step.title}</h3>
+            <p data-source-pin="PA-05">
+              Source PA-05 · {step.source_ref.variant}
+            </p>
+          </article>
+        ) : client ? (
+          <p data-assigned-step="empty">
+            {titleHint
+              ? "Local hint only. Open the assigned step to read the current activity."
+              : "No assigned step is open. Open the step your coach assigned in this local fixture."}
+          </p>
+        ) : (
+          <p data-client360-version={fixture.journey_version_id}>Published journey version: {fixture.journey_version_id}</p>
+        )}
+        {client && mediaHref ? (
+          <p>
+            <a
+              data-external-media="true"
+              href={mediaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open coach media{mediaTitle ? `: ${mediaTitle}` : ""}
+            </a>
+          </p>
+        ) : null}
+        {notice ? <p data-step-notice="true">{notice}</p> : null}
+        <button type="button" className="primary-action" onClick={() => run(action)} disabled={pending}>
+          {action === "assign" ? "Assign published test Journey" : "Open assigned step"}
+        </button>
+        <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
+          {action === "assign" ? "Go to test client" : "Go to test coach"}
+        </a></p>
+      </ActivityCard>
+      <ActivityCard kind="messages" title="Step messages" data-client360-card="messages" data-conversation="true">
+        <section data-step-thread={thread.kind} data-thread-stale={threadStale ? "true" : undefined} aria-label="Assigned-step messages">
+          {thread.kind === "idle" ? (
+            <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
+          ) : thread.kind === "empty" ? (
+            <p data-thread-empty="true">No step messages yet.</p>
+          ) : thread.kind === "denied" ? (
+            <p data-thread-denied="true">Step messages are not available for this session.</p>
+          ) : thread.kind === "unavailable" ? (
+            <p data-thread-unavailable="true">Step messages could not be loaded.</p>
+          ) : (
+            <ol data-thread-count={String(thread.messages.length)}>
+              {thread.messages.map(item => (
+                <li key={item.message_id} data-sender-role={item.sender_role}>
+                  <strong>{senderLabel(item.sender_role, client)}</strong>
+                  <span>{item.body}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+        <p><label>Step message <input value={message} maxLength={500} onChange={event => {
+          retry.current = null;
+          setMessage(event.target.value);
+        }} /></label></p>
+        <button type="button" onClick={() => run("send")} disabled={pending || !message.trim()}>
+          Send step message
+        </button>
+        <button type="button" className="primary-action" onClick={() => run("list")} disabled={pending}>View step messages</button>
+      </ActivityCard>
+      <ActivityCard kind="material" data-client360-card="material">
+        {action === "assign" ? (
+          <p><label>Step media URL <input data-media-url value={mediaUrl} maxLength={2048} onChange={event => {
+            mediaRetry.current = null;
+            setMediaUrl(event.target.value);
+          }} /></label></p>
+        ) : null}
+        {action === "assign" ? (
+          <button type="button" onClick={() => run("attach-media")} disabled={pending || !mediaUrl.trim()}>
+            Attach step media link
+          </button>
+        ) : null}
+        <button type="button" className="primary-action" onClick={() => run("view-media")} disabled={pending}>View step media link</button>
+        {action === "assign" ? (
+          <button type="button" onClick={() => run("withdraw-media")} disabled={pending}>Withdraw step media link</button>
+        ) : null}
+      </ActivityCard>
+      {action === "open" ? (
+        <ActivityCard as="fieldset" kind="progress" title="Step completion and sharing"
+          data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"}
+          data-progress-kind={sharing} data-progress-stale={progressStale ? "true" : undefined}>
+          <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
+          <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
+          <button type="button" className="primary-action" onClick={() => run("own")} disabled={pending}>View my step progress</button>
+          <button type="button" onClick={() => run("share")} disabled={pending}>Share completed status with assigned coach</button>
+          <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
+        </ActivityCard>
+      ) : (
+        <ActivityCard kind="progress" data-client360-card="progress"
+          data-coach-progress={coachProgress} data-progress-stale={progressStale ? "true" : undefined}>
+          <p>{coachProgressCopy(coachProgress)}</p>
+          <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
+        </ActivityCard>
+      )}
+      <details className="fixture-diagnostics">
+        <summary>Test diagnostics</summary>
+        <p data-step-id={step?.step_id ?? ""}>Step {step?.step_id ?? "none"}</p>
+        <p data-step-version={fixture.journey_version_id}>Journey version {fixture.journey_version_id}</p>
+        <p data-source-protocol={step?.source_ref.protocol_version_id ?? ""}>
+          Protocol {step?.source_ref.protocol_version_id ?? "none"}
+        </p>
+        <p>Test client: {fixture.client_id}</p>
+        <p data-assignment-id={assignmentNotice.binding === "assigned" ? (assignmentNotice.receiptId ?? "") : ""}>
+          Current binding {assignmentNotice.binding}
+        </p>
+        <p data-assignment-receipt={assignmentNotice.receiptId ?? ""}>
+          Historical receipt {assignmentNotice.receiptId ?? "none"}
+        </p>
+        <div aria-live="polite">
+          {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
+          {result?.data ? <pre data-debug-json="true">{JSON.stringify(result.data, null, 2)}</pre> : null}
+        </div>
+      </details>
+    </section>
+  );
+}

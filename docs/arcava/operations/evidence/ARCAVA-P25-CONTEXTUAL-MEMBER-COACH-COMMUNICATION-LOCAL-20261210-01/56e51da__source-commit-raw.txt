@@ -1,0 +1,10 @@
+tree dfac2540467b08fd1f561a523c7fa49492978cd1
+parent e5a772d96b347a0fad1eb14a0755aacd8fe1eadf
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796941086 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796941086 +0100
+
+feat(arcava): add contextual member-coach communication locally
+
+Plan-first member home treats stored titles as hints, keeps assignment receipts distinct from current binding, and reuses the existing UI01 thread and media actions without new messaging or booking authority.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

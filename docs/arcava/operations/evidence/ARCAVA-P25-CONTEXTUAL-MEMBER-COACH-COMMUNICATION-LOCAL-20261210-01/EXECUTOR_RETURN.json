@@ -1,0 +1,96 @@
+{
+  "RETURN_ID": "ARCAVA-P25-CONTEXTUAL-MEMBER-COACH-COMMUNICATION-LOCAL-20261210-01",
+  "STATUS": "DELIVERY_PASS / OWNER_QS_PENDING",
+  "PLAN_POSITION": "ARC-36/P25 · 8/10 ACTIVE",
+  "T020": "CLOSED_SCOPED_LOCAL not reopened",
+  "WORKSPACE_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "MEMBER_HOME_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "FEEDBACK_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "CLIENT360_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "JOURNEY_STUDIO_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "MEMBER_ACTIVITY_QS": "OWNER_QS_PASS_SCOPED_LOCAL not reopened",
+  "E08": "HOLD",
+  "SOURCE_SHA": "56e51daa5a4277a53986e5a90ad725d5fd47e0b8",
+  "SOURCE_PARENT": "e5a772d96b347a0fad1eb14a0755aacd8fe1eadf",
+  "SOURCE_TREE": "dfac2540467b08fd1f561a523c7fa49492978cd1",
+  "SOURCE_COMMIT_RAW_SHA256": "ad2de5708e56e7b77e3443557a38b0e5117171ade6b188560025b1078afc4556",
+  "SOURCE_COMMIT_RAW_BYTES": 595,
+  "SOURCE_DELTA_SHA256": "bf1e58046949b2aac8b72b9c119d8f246b6ab65896df83c06c604ceda9251307",
+  "SOURCE_DELTA_BYTES": 74130,
+  "INDEPENDENT_HASH_OBJECT": "56e51daa5a4277a53986e5a90ad725d5fd47e0b8",
+  "BRIDGE_BLOB": "2165b93fbc1c44312f392cbe7d2534c7cdf17503",
+  "BRIDGE_BLOB_MATCH": true,
+  "NO_PUSH": true,
+  "DRIVE_CHILD": "1Toi2pXj90Zi9JOEpQAzN8XCIVWXRHazG",
+  "DRIVE_URL": "https://drive.google.com/drive/folders/1Toi2pXj90Zi9JOEpQAzN8XCIVWXRHazG",
+  "VOLLRETURN": "https://docs.google.com/document/d/1x-ixrlbVJZsKyJcFoX0Z_8aQu9SMVipMdc1GROj_9Vs/edit",
+  "VOLLRETURN_ID": "1x-ixrlbVJZsKyJcFoX0Z_8aQu9SMVipMdc1GROj_9Vs",
+  "DRIVE_PARENT": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+  "PACKET_DOC": "https://docs.google.com/document/d/1LurEipJtRk8gYZGUAYAbYScZRNLreG-d9iGxFDmzeL0",
+  "SURFACES": [
+    "/client/member-home Plan then Activity conversation",
+    "/coach/journeys assigned thread and media"
+  ],
+  "PERSISTENCE": "journal current reads only; assignment cookie is binding; GET fixture config is version/client not assignment status; sessionStorage is title hint only and never ready; historical receipt is not current binding",
+  "TESTS": {
+    "contextual_communication_cdp": "PASS",
+    "member_activity_cdp": "PASS plan-first regression",
+    "c19_smoke": "PASS frozen labels",
+    "ui01_smoke": "PASS with Plan-first activity pane then open",
+    "renderer_smoke": "PASS 4x200 Next 16.4.6 bytes=1342 Drive MATCH",
+    "maven": "NOT_RERUN T020 closed"
+  },
+  "ACCEPTANCE": {
+    "CC-D1": "PASS Plan first; hint never ready; one TEST_ONLY",
+    "CC-D2": "PASS two-page send/reply/read; delayed list",
+    "CC-D3": "PASS media attach/open/withdraw; denied reread no payload",
+    "CC-D4": "PASS complete/share/withdraw; progress 404 keeps binding",
+    "CC-D5": "PASS reload hint not ready; denied open; booking unavailable",
+    "CC-D6": "PASS docs/arcava/contextual-communication.md and control-manifest 1.16; 360/390/desktop; contrast 13.23"
+  },
+  "PRIOR_MISSING_ADD_ONLY": [
+    {"name": "158a3b2__workspace.css", "drive_id": "1EvKLUboZwcALVzAyaAisMPfZMzrjQost", "sha256": "1a0c11beca1c02aff469da61c3b6aa9a13cf3e1fa9272b648ba8dce625f178ae", "bytes": 8267},
+    {"name": "e5a772d__evidence-commit-raw.txt", "drive_id": "1D3PA61duCga9CJso4LaZrK5VMyNeqtDF", "sha256": "a5e0b1471a7164f3980c6b2c4d5e2febc60da7d312058d6b898357cae6e7b5d1", "bytes": 483}
+  ],
+  "DRIVE_READBACK": {
+    "folder_parent": "14PHM8iIa-Iww60eqZKoQkiDxtcgjYqLt",
+    "source_commit_raw_bytes": 595,
+    "source_commit_raw_sha256": "ad2de5708e56e7b77e3443557a38b0e5117171ade6b188560025b1078afc4556",
+    "source_commit_raw_match": true,
+    "renderer_smoke_bytes": 1342,
+    "renderer_smoke_sha256": "be4ebddc4c7b33a5c3e5b157550a7d6569ea9c180520e2b01cf922574285cb2c",
+    "renderer_smoke_match": true
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "decision": "ADOPT"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.claude/skills/tdd/SKILL.md",
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "decision": "ADAPT seam=existing C19/UI01 CDP plus contextual harness"
+    },
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "decision": "ADOPT CL-ENGINEERING-REUSE-TOOLKIT"
+    },
+    {
+      "name": "frontend-design",
+      "path": "/Users/aydin/.claude/skills/frontend-design/SKILL.md",
+      "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "decision": "ADAPT v0.2 Paper/Ink/Teal/Mint Plan-first conversation"
+    },
+    {
+      "name": "loading-states",
+      "path": "/Users/aydin/.claude/skills/loading-states/SKILL.md",
+      "sha256": "96d49bdb804a010f27390699fe16a5f3546fbc7103219fca068425500581b09d",
+      "decision": "ADAPT hint vs validated open; denied/unavailable/timeout distinct"
+    }
+  ]
+}

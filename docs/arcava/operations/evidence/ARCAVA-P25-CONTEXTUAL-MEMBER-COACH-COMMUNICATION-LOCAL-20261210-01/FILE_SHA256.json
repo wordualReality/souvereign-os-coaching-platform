@@ -1,0 +1,28 @@
+{
+  "SOURCE_SHA": "56e51daa5a4277a53986e5a90ad725d5fd47e0b8",
+  "files": {
+    "158a3b2__workspace.css": {"sha256": "1a0c11beca1c02aff469da61c3b6aa9a13cf3e1fa9272b648ba8dce625f178ae", "bytes": 8267},
+    "56e51da__ClientMemberHome.tsx": {"sha256": "ab0640ed2ffcf98624d9a9fa811a61cd4a3f8c7f15a54f9ac39f723b8675a45d", "bytes": 5187},
+    "56e51da__CoachWorkspace.tsx": {"sha256": "9887ff9238b1638b0998c84356087e79014342340dd4cd473dcb6a2ca8ca467a", "bytes": 11642},
+    "56e51da__activity-status.ts": {"sha256": "f0240e5ceca237c79c0b865e035e551d81c4e95d7731eef1ddae26d0633ec735", "bytes": 1778},
+    "56e51da__arcava-contextual-communication.mjs": {"sha256": "31861a1dc0acc724a9e720c3e0b74d747415712c73f7856beaeb817514c3e7a2", "bytes": 33616},
+    "56e51da__arcava-member-activity.mjs": {"sha256": "86de262b00d514beddb1a59f9156c32ff977c45de09712b84f96021a1b68d4ba", "bytes": 24940},
+    "56e51da__arcava-ui01-smoke.mjs": {"sha256": "856d26fe4a2573160371a76dfbd096c646c374232aedc3d6956e6b5708694215", "bytes": 36249},
+    "56e51da__c19-smoke.log": {"sha256": "74d8a863ddb518ea7815ea5b78c6d92dc0a5a718c52f4a6660ae75bec14ad0b2", "bytes": 1591},
+    "56e51da__contextual-communication-cdp.log": {"sha256": "3ff5b648d2290e1bc2c1ce039bc5a465e7e1d9e856c286204f08552b3f8b1c2c", "bytes": 4432},
+    "56e51da__contextual-communication.md": {"sha256": "6f99534a2da6e0c1d40b0133fa67d81fe43d2efc062a5c33246698d421589cbb", "bytes": 2386},
+    "56e51da__control-manifest.json": {"sha256": "2fa70e1df3a271cbbc8cb756d36efcde6abe6849b34c2ff7a6faafcc294b4621", "bytes": 22124},
+    "56e51da__desktop-activity.png": {"sha256": "7afae12f14466ae696f1854848948e388fa02d527fa269fb730a6e24a80b7a8d", "bytes": 66077},
+    "56e51da__member-activity-run.log": {"sha256": "dae4491321cef9e1e24a80b7388e7723f8e91a4109391b04af0fa8758e01015f", "bytes": 3502},
+    "56e51da__member-home.css": {"sha256": "02bccd5a720a5ba584bb0aecfb547834da6dcc654fb7ec017788ab79968cd602", "bytes": 4278},
+    "56e51da__mobile-360-activity.png": {"sha256": "d32e22cb7a069da689d33644818d19d686c0547fb92400aee51c4f0370a28a4b", "bytes": 115715},
+    "56e51da__mobile-390-activity.png": {"sha256": "c2282a6475c62ba8d29a557beac50356059dc385e22c3cbaef903544cc63f8df", "bytes": 125975},
+    "56e51da__renderer-smoke.log": {"sha256": "be4ebddc4c7b33a5c3e5b157550a7d6569ea9c180520e2b01cf922574285cb2c", "bytes": 1342},
+    "56e51da__source-commit-raw.txt": {"sha256": "ad2de5708e56e7b77e3443557a38b0e5117171ade6b188560025b1078afc4556", "bytes": 595},
+    "56e51da__source-delta.diff": {"sha256": "bf1e58046949b2aac8b72b9c119d8f246b6ab65896df83c06c604ceda9251307", "bytes": 74130},
+    "56e51da__ui01-fixture.tsx": {"sha256": "2eabb0211a353839888affe037dc62969c13f7aaaceccb137b1a30ead57b2a05", "bytes": 30936},
+    "56e51da__ui01-smoke.log": {"sha256": "74b120c83dd2044b6682634376127bf293485f314edebe8063063782a14cafae", "bytes": 4544},
+    "56e51da__workspace.css": {"sha256": "5b49cbaf9c3588faf269d957714dbd0ec37c7a8c6adb0d0aff05a7124e341a6f", "bytes": 8529},
+    "e5a772d__evidence-commit-raw.txt": {"sha256": "a5e0b1471a7164f3980c6b2c4d5e2febc60da7d312058d6b898357cae6e7b5d1", "bytes": 483}
+  }
+}
