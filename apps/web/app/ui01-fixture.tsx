@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ActivityCard } from "./activity-card";
+import type { AssignmentNotice, LoadState } from "./activity-status";
 
 const endpoint = "/api/arcava-ui01";
 const LOOPBACK_PROFILE = "TEST_LOOPBACK_ONLY";
@@ -214,9 +216,26 @@ function senderLabel(role: string, clientView: boolean) {
   return role;
 }
 
-export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
+export type MemberHandle = { openAssigned: () => void };
+
+export function Ui01Fixture({
+  action,
+  onHandle,
+  onConfig,
+  onAssignment,
+  onStepChange,
+  onLoadState,
+}: {
+  action: "assign" | "open";
+  onHandle?: (handle: MemberHandle) => void;
+  onConfig?: (fixture: Fixture) => void;
+  onAssignment?: (notice: AssignmentNotice) => void;
+  onStepChange?: (step: AssignedStep | null) => void;
+  onLoadState?: (state: LoadState) => void;
+}) {
   const [fixture, setFixture] = useState<Fixture | null>(null);
-  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [assignmentNotice, setAssignmentNotice] = useState<AssignmentNotice>({ kind: "unknown" });
   const [result, setResult] = useState<Result | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -241,6 +260,19 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
   const inFlight = useRef<AbortController | null>(null);
   const client = action === "open";
   const sharing = progressKind(visibility, completed, lastProgress);
+  const onHandleRef = useRef(onHandle);
+  const onConfigRef = useRef(onConfig);
+  const onAssignmentRef = useRef(onAssignment);
+  const onStepChangeRef = useRef(onStepChange);
+  const onLoadStateRef = useRef(onLoadState);
+  type FixtureOp = "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own"
+    | "released" | "attach-media" | "view-media" | "withdraw-media";
+  const runRef = useRef<(operation: FixtureOp) => Promise<void>>(async () => {});
+  onHandleRef.current = onHandle;
+  onConfigRef.current = onConfig;
+  onAssignmentRef.current = onAssignment;
+  onStepChangeRef.current = onStepChange;
+  onLoadStateRef.current = onLoadState;
 
   function beginGeneration() {
     generation.current += 1;
@@ -263,6 +295,7 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         }
         const body = await response.json() as Fixture;
         setFixture(body);
+        setAssignmentNotice({ kind: "unknown" });
         if (action === "open") setStep(readStoredStep(body.journey_version_id));
         setVisibility(null);
         setCompleted(null);
@@ -278,6 +311,14 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       inFlight.current?.abort();
     };
   }, [action]);
+
+  useEffect(() => { onLoadStateRef.current?.(loadState); }, [loadState]);
+  useEffect(() => { if (fixture) onConfigRef.current?.(fixture); }, [fixture]);
+  useEffect(() => { onAssignmentRef.current?.(assignmentNotice); }, [assignmentNotice]);
+  useEffect(() => { onStepChangeRef.current?.(step); }, [step]);
+  useEffect(() => {
+    onHandleRef.current?.({ openAssigned: () => { void runRef.current("open"); } });
+  }, []);
 
   function applyStep(next: AssignedStep | null) {
     setStep(next);
@@ -405,6 +446,16 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       if (seq !== generation.current) return;
       if (response.ok) setResult({ ...payload, status: response.status });
       else setResult({ status: response.status, error: payload.error });
+      if (operation === "assign") {
+        if (response.ok && typeof payload.data?.assignment_id === "string") {
+          setAssignmentNotice({ kind: "assigned", assignmentId: payload.data.assignment_id });
+        } else {
+          setAssignmentNotice({ kind: "unknown" });
+        }
+      }
+      if (response.ok && (operation === "released" || operation === "open" || operation === "own")) {
+        setAssignmentNotice(current => current.kind === "unknown" ? { kind: "bound" } : current);
+      }
       if (progress && client) applyClientProgress(payload.data, operation, response.ok, response.status);
       if (operation === "released") applyCoachProgress(response.ok, response.status, payload.data);
       if (messaging) applyThread(payload.data, response.ok, response.status, operation);
@@ -477,10 +528,12 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
       if (seq === generation.current) setPending(false);
     }
   }
+  runRef.current = run;
 
   if (loadState !== "ready" || !fixture) {
     return (
       <section aria-label="Synthetic local journey fixture"
+        data-assignment-status={assignmentNotice.kind}
         data-ui01-loading={loadState === "loading" ? "true" : undefined}
         data-ui01-error={loadState === "error" ? "true" : undefined}>
         <p data-step-notice={loadState === "error" ? "true" : undefined}>
@@ -490,17 +543,17 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
     );
   }
   return (
-    <section aria-label="Synthetic local journey fixture">
+    <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.kind}>
       <h2>{client ? "Your assigned step" : "Synthetic local PA-05 fixture"}</h2>
       <p data-test-only="true">TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
-      <article className="client360-card" data-client360-card="context">
+      <ActivityCard kind="context" data-client360-card="context">
         {client && step ? (
           <article data-assigned-step="active" aria-label="Assigned client step"
             data-step-id={step.step_id} data-step-version={step.journey_version_id}>
             <p data-test-only="true">TEST_ONLY · NO_LIVE_KDB · source pin PA-05</p>
             <h3 data-step-title={step.title}>{step.title}</h3>
             <p data-source-pin="PA-05">
-              Source PA-05 · {step.source_ref.variant} · {step.source_ref.protocol_version_id}
+              Source PA-05 · {step.source_ref.variant}
             </p>
           </article>
         ) : client ? (
@@ -527,10 +580,9 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
           {action === "assign" ? "Go to test client" : "Go to test coach"}
         </a></p>
-      </article>
-      <article className="client360-card" data-client360-card="messages">
+      </ActivityCard>
+      <ActivityCard kind="messages" title="Step messages" data-client360-card="messages">
         <section data-step-thread={thread.kind} data-thread-stale={projectionStale ? "true" : undefined} aria-label="Assigned-step messages">
-          <h3>Step messages</h3>
           {thread.kind === "idle" ? (
             <p data-thread-empty="pending">Open the current thread to see messages for this assigned step.</p>
           ) : thread.kind === "empty" ? (
@@ -558,8 +610,8 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
           Send step message
         </button>
         <button type="button" className="primary-action" onClick={() => run("list")} disabled={pending}>View step messages</button>
-      </article>
-      <article className="client360-card" data-client360-card="material">
+      </ActivityCard>
+      <ActivityCard kind="material" data-client360-card="material">
         {action === "assign" ? (
           <p><label>Step media URL <input data-media-url value={mediaUrl} maxLength={2048} onChange={event => {
             mediaRetry.current = null;
@@ -575,27 +627,35 @@ export function Ui01Fixture({ action }: { action: "assign" | "open" }) {
         {action === "assign" ? (
           <button type="button" onClick={() => run("withdraw-media")} disabled={pending}>Withdraw step media link</button>
         ) : null}
-      </article>
+      </ActivityCard>
       {action === "open" ? (
-        <fieldset className="client360-card" data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"} data-progress-kind={sharing} data-progress-stale={projectionStale ? "true" : undefined}>
-          <legend>Step completion and sharing</legend>
+        <ActivityCard as="fieldset" kind="progress" title="Step completion and sharing"
+          data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"}
+          data-progress-kind={sharing} data-progress-stale={projectionStale ? "true" : undefined}>
           <p data-member-progress={sharing}>{progressCopy(sharing)}</p>
           <button type="button" onClick={() => run("complete")} disabled={pending}>Complete step</button>
           <button type="button" className="primary-action" onClick={() => run("own")} disabled={pending}>View my step progress</button>
           <button type="button" onClick={() => run("share")} disabled={pending}>Share completed status with assigned coach</button>
           <button type="button" onClick={() => run("revoke")} disabled={pending}>Withdraw progress sharing</button>
-        </fieldset>
+        </ActivityCard>
       ) : (
-        <div className="client360-card" data-client360-card="progress" data-coach-progress={coachProgress} data-progress-stale={projectionStale ? "true" : undefined}>
+        <ActivityCard kind="progress" data-client360-card="progress"
+          data-coach-progress={coachProgress} data-progress-stale={projectionStale ? "true" : undefined}>
           <p>{coachProgressCopy(coachProgress)}</p>
           <button type="button" className="primary-action" onClick={() => run("released")} disabled={pending}>View released step progress</button>
-        </div>
+        </ActivityCard>
       )}
       <details className="fixture-diagnostics">
         <summary>Test diagnostics</summary>
         <p data-step-id={step?.step_id ?? ""}>Step {step?.step_id ?? "none"}</p>
         <p data-step-version={fixture.journey_version_id}>Journey version {fixture.journey_version_id}</p>
+        <p data-source-protocol={step?.source_ref.protocol_version_id ?? ""}>
+          Protocol {step?.source_ref.protocol_version_id ?? "none"}
+        </p>
         <p>Test client: {fixture.client_id}</p>
+        <p data-assignment-id={assignmentNotice.kind === "assigned" ? assignmentNotice.assignmentId : ""}>
+          Assignment {assignmentNotice.kind === "assigned" ? assignmentNotice.assignmentId : assignmentNotice.kind}
+        </p>
         <div aria-live="polite">
           {result && <p role="status">HTTP {result.status}{result.error && " " + result.error.code}</p>}
           {result?.data ? <pre data-debug-json="true">{JSON.stringify(result.data, null, 2)}</pre> : null}

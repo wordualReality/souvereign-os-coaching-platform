@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ActivityCard } from "../activity-card";
+import type { AssignmentNotice } from "../activity-status";
 import { C19GoalDraftFixture, type DraftListState, type StudioHandle } from "../c19-fixture";
 import { Ui01Fixture } from "../ui01-fixture";
 
@@ -54,6 +56,9 @@ export function CoachWorkspace() {
   const switched = useRef(false);
   const studioRef = useRef<StudioHandle | null>(null);
   const attention = attentionCopy(list);
+  const [configVersion, setConfigVersion] = useState<string | null>(null);
+  const [assignment, setAssignment] = useState<AssignmentNotice>({ kind: "unknown" });
+  const reviewed = list.rows.find(row => row.review_state === "ACCEPTED");
 
   function activate(next: Pane) {
     setPendingPane(null);
@@ -208,8 +213,42 @@ export function CoachWorkspace() {
                 <Glyph label="Roster" d="M8 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z M3.5 13c.4-2.2 2.1-3.5 4.5-3.5s4.1 1.3 4.5 3.5" />
                 A tenant-wide client roster is not available here.
               </p>
+              <ActivityCard kind="delivery" data-delivery="reviewed-draft" data-delivery-assignable="false"
+                data-delivery-revision={reviewed ? String(reviewed.revision) : ""}
+                title="Reviewed draft">
+                <p>
+                  {reviewed
+                    ? `Reviewed draft “${reviewed.title}” revision ${reviewed.revision} is not eligible for assignment.`
+                    : "No locally reviewed draft is eligible for assignment. Review stays unpublished."}
+                </p>
+              </ActivityCard>
+              <ActivityCard kind="delivery" data-delivery="published-version"
+                data-delivery-config-version={configVersion ?? ""}
+                title="Prepublished test version">
+                <p>
+                  {configVersion
+                    ? `Prepublished local test version ${configVersion}. Fixture GET is version and client, not assignment status.`
+                    : "Prepublished test version is still loading."}
+                </p>
+              </ActivityCard>
+              <ActivityCard kind="delivery" data-delivery="assignment"
+                data-assignment-status={assignment.kind}
+                data-assignment-id={assignment.kind === "assigned" ? assignment.assignmentId : ""}
+                title="Assignment">
+                <p>
+                  {assignment.kind === "assigned"
+                    ? `Assignment receipt ${assignment.assignmentId} from the existing assign command.`
+                    : assignment.kind === "bound"
+                      ? "Current guarded read confirms an assignment binding. No assignment id is taken from fixture config."
+                      : "Assignment status is unknown until the existing assign command or a current guarded read."}
+                </p>
+              </ActivityCard>
             </header>
-            <Ui01Fixture action="assign" />
+            <Ui01Fixture
+              action="assign"
+              onConfig={fixture => setConfigVersion(fixture.journey_version_id)}
+              onAssignment={setAssignment}
+            />
           </div>
         </section>
       </div>

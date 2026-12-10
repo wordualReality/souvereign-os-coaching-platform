@@ -284,6 +284,12 @@ body {
   padding: 0.85rem 1rem;
 }
 
+[data-delivery] h3,
+.activity-card > h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
 [data-client360-attention] {
   background: var(--surface-mint);
   border: 1px solid var(--accent);

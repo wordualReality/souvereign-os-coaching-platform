@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.14",
+  "manifest_version": "1.15",
   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
   "status": "PROPOSED_NOT_ADMITTED",
   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
@@ -230,6 +230,26 @@
     "flow": "attention Open review draft \u2192 goal/time \u2192 steps/materials \u2192 exact preview \u2192 local review \u2192 reuse or list",
     "visual": "v0.2 Paper/Ink/Teal/Mint compact list+editor; diagnostics in details; hashes secondary",
     "rules": "expectedRevision, review invalidation, exact immutable preview, idempotent reuse, private material; reviewed \u2260 published assignment",
+    "http_new": "NONE",
+    "T020": "CLOSED_SCOPED_LOCAL not reopened",
+    "E08": "HOLD"
+  },
+  "member_activity": {
+    "packet": "ARCAVA-P25-VERSIONED-LOCAL-DELIVERY-MEMBER-ACTIVITY-20261210-01",
+    "surfaces": [
+      "/client/member-home Plan and Activity",
+      "/coach/journeys assigned delivery"
+    ],
+    "reuse": [
+      "Ui01Fixture",
+      "C19GoalDraftFixture",
+      "CoachWorkspace",
+      "JourneyKernel",
+      "JourneyJournal"
+    ],
+    "flow": "reviewed C19 not assignable \u2192 GET config version \u2192 existing assign receipt \u2192 member Activity cards \u2192 private complete/share/withdraw \u2192 reload unknown",
+    "visual": "v0.2 Paper/Ink/Teal/Mint; one active mobile task; IDs in details",
+    "rules": "GET config is version/client not assignment; cookie binding only; no new assignment authority; error is not a completed activity",
     "http_new": "NONE",
     "T020": "CLOSED_SCOPED_LOCAL not reopened",
     "E08": "HOLD"

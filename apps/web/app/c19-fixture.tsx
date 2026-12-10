@@ -1164,9 +1164,11 @@ export function C19GoalDraftFixture({
           Saved revision {draft.revision} · status {draft.status} · {draft.publication_state}
         </p>
       ) : <p data-c19-revision="">No draft saved in this local fixture.</p>}
-      <aside aria-label="C19 local draft review" data-c19-review="true" data-c19-dirty={dirty ? "true" : "false"}>
+      <aside aria-label="C19 local draft review" data-c19-review="true" data-c19-dirty={dirty ? "true" : "false"}
+        data-c19-assignable="false">
         <p data-c19-review-label="true">LOCAL TEST REVIEW, NOT PUBLISHING</p>
         <p data-c19-review-state={draft?.review_state ?? "NONE"}>Review {draft?.review_state ?? "NONE"}</p>
+        <p data-c19-assignable="false">Not eligible for assignment. Use the published test Journey command instead.</p>
         <details className="fixture-diagnostics">
           <summary>Review identifiers</summary>
           <p data-c19-review-id={draft?.draft_id ?? ""}>Draft {draft?.draft_id ?? "unsaved"}</p>
