@@ -1,0 +1,71 @@
+workspace ready; reviewed draft not assignable
+reviewed draft unpublished revision 2
+different-draft discard then goal/time/step edit
+dirty Escape stays on drafts
+GET config is version/client not assignment
+origin-denied assign 403
+assign receipt then duplicate assign same id
+reload assignment unknown; config version unchanged
+coach assigned, attached media, sent message
+member plan/activity navigation
+pending re-open hides protected state until validated
+delayed list response kept ordered messages; paused=0
+held list late body ignored by seq; poison not painted
+conversation send/reply and media attach/open/withdraw; denied reread has no payload
+member activity complete then share
+keyboard focus moved member pane member-conversation
+member visual 360/390/desktop ready
+coach reread after withdraw is 404; binding not cleared by progress 404
+reload hint is not ready; denied open purges cache and locks controls
+malformed 200 open does not expose payload
+open timeout distinct from network
+network fail is unavailable not timeout
+reviewed draft mismatch is not publishable
+{"result":"PASS","plan_first":true,"hint_not_ready":true,"conversation":true,"media_withdraw":true,"complete_share_withdraw":true,"progress_404_keeps_binding":true,"denied_open":true,"denied_purges_cache":true,"pending_reopen_hides":true,"malformed_open_no_payload":true,"timeout_vs_network":true,"held_list_invalidation":true,"focused_conversation":true,"booking_unavailable":true,"contrast_member":13.233210869953355,"shots":"/tmp/arcava-p25-r1/shots","first_draft":"a80d800d-5b76-4d00-ad44-172b072ec41f","transcript":["workspace ready; reviewed draft not assignable","reviewed draft unpublished revision 2","different-draft discard then goal/time/step edit","dirty Escape stays on drafts","GET config is version/client not assignment","origin-denied assign 403","assign receipt then duplicate assign same id","reload assignment unknown; config version unchanged","coach assigned, attached media, sent message","member plan/activity navigation","pending re-open hides protected state until validated","delayed list response kept ordered messages; paused=0","held list late body ignored by seq; poison not painted","conversation send/reply and media attach/open/withdraw; denied reread has no payload","member activity complete then share","keyboard focus moved member pane member-conversation","member visual 360/390/desktop ready","coach reread after withdraw is 404; binding not cleared by progress 404","reload hint is not ready; denied open purges cache and locks controls","malformed 200 open does not expose payload","open timeout distinct from network","network fail is unavailable not timeout","reviewed draft mismatch is not publishable"],"test_only":true}
+{
+  "result": "PASS",
+  "plan_first": true,
+  "hint_not_ready": true,
+  "conversation": true,
+  "media_withdraw": true,
+  "complete_share_withdraw": true,
+  "progress_404_keeps_binding": true,
+  "denied_open": true,
+  "denied_purges_cache": true,
+  "pending_reopen_hides": true,
+  "malformed_open_no_payload": true,
+  "timeout_vs_network": true,
+  "held_list_invalidation": true,
+  "focused_conversation": true,
+  "booking_unavailable": true,
+  "contrast_member": 13.233210869953355,
+  "shots": "/tmp/arcava-p25-r1/shots",
+  "first_draft": "a80d800d-5b76-4d00-ad44-172b072ec41f",
+  "transcript": [
+    "workspace ready; reviewed draft not assignable",
+    "reviewed draft unpublished revision 2",
+    "different-draft discard then goal/time/step edit",
+    "dirty Escape stays on drafts",
+    "GET config is version/client not assignment",
+    "origin-denied assign 403",
+    "assign receipt then duplicate assign same id",
+    "reload assignment unknown; config version unchanged",
+    "coach assigned, attached media, sent message",
+    "member plan/activity navigation",
+    "pending re-open hides protected state until validated",
+    "delayed list response kept ordered messages; paused=0",
+    "held list late body ignored by seq; poison not painted",
+    "conversation send/reply and media attach/open/withdraw; denied reread has no payload",
+    "member activity complete then share",
+    "keyboard focus moved member pane member-conversation",
+    "member visual 360/390/desktop ready",
+    "coach reread after withdraw is 404; binding not cleared by progress 404",
+    "reload hint is not ready; denied open purges cache and locks controls",
+    "malformed 200 open does not expose payload",
+    "open timeout distinct from network",
+    "network fail is unavailable not timeout",
+    "reviewed draft mismatch is not publishable",
+    "{\"result\":\"PASS\",\"plan_first\":true,\"hint_not_ready\":true,\"conversation\":true,\"media_withdraw\":true,\"complete_share_withdraw\":true,\"progress_404_keeps_binding\":true,\"denied_open\":true,\"denied_purges_cache\":true,\"pending_reopen_hides\":true,\"malformed_open_no_payload\":true,\"timeout_vs_network\":true,\"held_list_invalidation\":true,\"focused_conversation\":true,\"booking_unavailable\":true,\"contrast_member\":13.233210869953355,\"shots\":\"/tmp/arcava-p25-r1/shots\",\"first_draft\":\"a80d800d-5b76-4d00-ad44-172b072ec41f\",\"transcript\":[\"workspace ready; reviewed draft not assignable\",\"reviewed draft unpublished revision 2\",\"different-draft discard then goal/time/step edit\",\"dirty Escape stays on drafts\",\"GET config is version/client not assignment\",\"origin-denied assign 403\",\"assign receipt then duplicate assign same id\",\"reload assignment unknown; config version unchanged\",\"coach assigned, attached media, sent message\",\"member plan/activity navigation\",\"pending re-open hides protected state until validated\",\"delayed list response kept ordered messages; paused=0\",\"held list late body ignored by seq; poison not painted\",\"conversation send/reply and media attach/open/withdraw; denied reread has no payload\",\"member activity complete then share\",\"keyboard focus moved member pane member-conversation\",\"member visual 360/390/desktop ready\",\"coach reread after withdraw is 404; binding not cleared by progress 404\",\"reload hint is not ready; denied open purges cache and locks controls\",\"malformed 200 open does not expose payload\",\"open timeout distinct from network\",\"network fail is unavailable not timeout\",\"reviewed draft mismatch is not publishable\"],\"test_only\":true}"
+  ],
+  "test_only": true
+}

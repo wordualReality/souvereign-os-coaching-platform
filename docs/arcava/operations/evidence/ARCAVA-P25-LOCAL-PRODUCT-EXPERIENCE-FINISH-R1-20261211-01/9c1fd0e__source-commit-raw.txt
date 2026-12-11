@@ -1,0 +1,10 @@
+tree 69900bced7df3d66d2eb0c271f84604ec600ea84
+parent 7494c296375bfaaa9dae4f83705faf70dc4fcad8
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796989764 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796989764 +0100
+
+feat(arcava): close local product experience with fail-closed actions
+
+Bound R1 corrections: pending re-open hides protected state, malformed open exposes no payload, timeout is distinct from network, and late held list bodies cannot restore a thread.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

@@ -1,0 +1,26 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:58378
+- Network:       http://127.0.0.1:58378
+✓ Ready in 162ms
+✓ Running next.config.mjs took 13ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:58378
+- Network:       http://127.0.0.1:58378
+✓ Ready in 112ms
+✓ Running next.config.mjs took 16ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:58378
+- Network:       http://127.0.0.1:58378
+✓ Ready in 165ms
+✓ Running next.config.mjs took 8ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:58378
+- Network:       http://127.0.0.1:58378
+✓ Ready in 81ms
+✓ Running next.config.mjs took 10ms
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:58378
+- Network:       http://127.0.0.1:58378
+✓ Ready in 83ms
+✓ Running next.config.mjs took 11ms
+{"result":"PASS","draft_id":"647214cd-179f-48b9-a1be-af1047f0119f","revision":3,"title":"Edited calm draft","steps":2,"a1_preview":true,"a2_edit_save":true,"a3_restart":true,"a3_title_restored":true,"a3_save_after_restart":true,"a7_adapter_error":true,"a7_fetch_timeout":true,"a7_browser_fetch_rejected":true,"r01_review":true,"r02_restart":true,"r03_unsaved_and_invalidate":true,"r07_review_fetch_rejected":true,"w01_list":true,"w02_search":true,"w08_dirty_switch":true,"w09_restart":true,"w10_workspace_ui":true,"p01_three_owned":true,"p03_nav_banner":true,"p04_dirty_deny":true,"p07_error_clears":true,"p09_restart_preview":true,"p10_workspace_regressed":true,"ru01_copy":true,"ru03_cancel_dirty":true,"ru06_origin_extra":true,"ru07_timeout":true,"loading_failed":"inspector","test_only":true,"no_live_kdb":true}
