@@ -229,7 +229,7 @@ export function CoachWorkspace() {
                 title="Prepublished test version">
                 <p>
                   {configVersion
-                    ? `Prepublished local test version ${configVersion}. Fixture GET is version and client, not assignment status.`
+                    ? "Prepublished local test version is loaded."
                     : "Prepublished test version is still loading."}
                 </p>
               </ActivityCard>
@@ -240,11 +240,11 @@ export function CoachWorkspace() {
                 title="Assignment">
                 <p>
                   {assignment.binding === "assigned"
-                    ? `Current assignment binding ${assignment.receiptId} from the existing assign command.`
+                    ? "This client is assigned in the current session."
                     : assignment.binding === "bound"
-                      ? "Current guarded read confirms an assignment binding. Historical receipt is not current authority."
+                      ? "A current guarded read confirms an assignment binding."
                       : assignment.receiptId
-                        ? `Historical receipt ${assignment.receiptId} is not current binding.`
+                        ? "A historical receipt is present. It is not current binding."
                         : "Assignment status is unknown until the existing assign command or a current guarded read."}
                 </p>
               </ActivityCard>

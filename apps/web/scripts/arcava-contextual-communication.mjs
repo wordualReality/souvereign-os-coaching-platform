@@ -176,7 +176,8 @@ try {
 
   const { cdp, evaluate, events } = coachSession;
   async function shot(name, session = coachSession) {
-    const image = await session.cdp("Page.captureScreenshot", { format: "png" });
+    await session.evaluate("window.scrollTo(0, 0)");
+    const image = await session.cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
     await writeFile(join(shots, name), Buffer.from(image.data, "base64"));
   }
   async function fill(selector, value, session = coachSession) {
@@ -193,12 +194,23 @@ try {
   async function clickLabel(root, label, session = coachSession) {
     await until(() => session.evaluate(`(() => {
       const button = Array.from(document.querySelectorAll(${JSON.stringify(root + " button")}))
-        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(label)} && !candidate.disabled);
+        .find(candidate => {
+          if (candidate.textContent.trim() !== ${JSON.stringify(label)} || candidate.disabled) return false;
+          const box = candidate.getBoundingClientRect();
+          return box.height > 0 && box.width > 0;
+        });
       if (!button) return false;
       button.scrollIntoView({ block: "center" });
       button.click();
       return true;
-    })()`), "enabled control: " + label);
+    })()`), "visible control: " + label);
+  }
+  async function memberPane(name) {
+    if (name === "conversation") {
+      await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]') && !document.querySelector('[data-member-nav=\"conversation\"]').disabled"), "conversation enabled");
+    }
+    await clientSession.evaluate(`document.querySelector('[data-member-nav="${name}"]').click()`);
+    await until(() => clientSession.evaluate(`document.querySelector('[data-member-nav="${name}"]')?.getAttribute('aria-current') === 'page'`), name + " pane");
   }
   async function clickStatus(root, label, url, status, session = coachSession) {
     const start = session.events.length;
@@ -385,17 +397,28 @@ try {
   await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "client opened");
   assert.equal(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "ready");
   assert.equal(await clientSession.evaluate("document.querySelector('[data-conversation]') !== null"), true);
+
+  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01", requestStage: "Response" }] });
+  await clickLabel(ui01Root, "Open assigned step", clientSession);
+  await until(() => clientSession.paused.some(item => item.request.url === ui01 && item.request.method === "POST"), "pending open paused");
+  const pendingOpen = clientSession.paused.filter(item => item.request.url === ui01 && item.request.method === "POST");
+  clientSession.paused.length = 0;
+  await until(() => clientSession.evaluate("document.querySelector('[data-pending-open]')?.getAttribute('data-pending-open') === 'true'"), "pending open flag");
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-step-title]')"), null);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-controls-locked]')?.getAttribute('data-controls-locked')"), "true");
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-open-outcome]')?.getAttribute('data-open-outcome')"), "idle");
+  for (const item of pendingOpen) await clientSession.cdp("Fetch.continueRequest", { requestId: item.requestId });
+  await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "open after pending");
+  await clientSession.cdp("Fetch.disable");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  note("pending re-open hides protected state until validated");
+
+  await memberPane("conversation");
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-conversation]') !== null"), true);
   await clickStatus(ui01Root, "View step messages", ui01 + "/client", 200, clientSession);
   await until(() => clientSession.evaluate("document.querySelector('[data-thread-count]') !== null"), "client thread");
   await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/client", requestStage: "Response" }] });
-  const delayedList = await clientSession.evaluate(`(() => {
-    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
-      .find(candidate => candidate.textContent.trim() === "View step messages" && !candidate.disabled);
-    if (!button) return false;
-    button.click();
-    return true;
-  })()`);
-  assert.equal(delayedList, true, "delayed list click");
+  await clickLabel(ui01Root, "View step messages", clientSession);
   await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client" && item.request.method === "POST"), "paused list");
   const pausedList = clientSession.paused.filter(item => item.request.url === ui01 + "/client" && item.request.method === "POST");
   clientSession.paused.length = 0;
@@ -407,41 +430,24 @@ try {
   note("delayed list response kept ordered messages; paused=" + clientSession.paused.length);
 
   await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/client", requestStage: "Response" }] });
-  const heldListClick = await clientSession.evaluate(`(() => {
-    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
-      .find(candidate => candidate.textContent.trim() === "View step messages" && !candidate.disabled);
-    if (!button) return false;
-    button.click();
-    return true;
-  })()`);
-  assert.equal(heldListClick, true, "held list click");
+  await clickLabel(ui01Root, "View step messages", clientSession);
   await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client" && item.request.method === "POST"), "held list paused");
   const heldList = clientSession.paused.filter(item => item.request.url === ui01 + "/client" && item.request.method === "POST");
   clientSession.paused.length = 0;
-  const newerOpen = await clientSession.evaluate(`(() => {
-    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
-      .find(candidate => candidate.textContent.trim() === "Open assigned step" && !candidate.disabled);
-    if (!button) return false;
-    button.click();
-    return true;
-  })()`);
-  assert.equal(newerOpen, true, "newer open during held list");
+  await memberPane("activity");
+  await clickLabel(ui01Root, "Open assigned step", clientSession);
   const poison = Buffer.from(JSON.stringify({
     data: {
       messages: [{ message_id: "poison-stale", sender_role: "COACH", sender_id: "x", body: "POISON_STALE_LIST" }],
     },
   })).toString("base64");
   for (const item of heldList) {
-    try {
-      await clientSession.cdp("Fetch.fulfillRequest", {
-        requestId: item.requestId,
-        responseCode: 200,
-        responseHeaders: [{ name: "content-type", value: "application/json" }],
-        body: poison,
-      });
-    } catch (error) {
-      if (!String(error.message).includes("Invalid InterceptionId")) throw error;
-    }
+    await clientSession.cdp("Fetch.fulfillRequest", {
+      requestId: item.requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: "content-type", value: "application/json" }],
+      body: poison,
+    });
   }
   await until(() => clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status') === 'ready'"), "open after held list");
   await new Promise(resolve => setTimeout(resolve, 500));
@@ -450,16 +456,17 @@ try {
   for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
   assert.equal(await clientSession.evaluate("document.body.textContent.includes('POISON_STALE_LIST')"), false);
   assert.notEqual(await clientSession.evaluate("document.querySelector('[data-activity-status]')?.getAttribute('data-activity-status')"), "denied");
-  note("held list cannot restore poison after newer open");
+  note("held list late body ignored by seq; poison not painted");
 
-  await clientSession.evaluate("document.querySelector('[data-member-open-conversation]')?.click()");
-  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.getAttribute('aria-current') === 'page'"), "conversation pane");
+  await memberPane("conversation");
   await shot("desktop-conversation.png", clientSession);
-  await clientSession.evaluate("document.querySelector('[data-member-return=\"activity\"]').click()");
-  await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "back to activity after conversation");
   const replyOk = await clientSession.evaluate(`(() => {
     const input = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " input")}))
-      .find(candidate => candidate.closest("label")?.textContent?.includes("Step message"));
+      .find(candidate => {
+        if (!candidate.closest("label")?.textContent?.includes("Step message")) return false;
+        const box = candidate.getBoundingClientRect();
+        return box.height > 0 && box.width > 0;
+      });
     if (!input) return false;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
     setter.call(input, "Synthetic client reply");
@@ -468,6 +475,7 @@ try {
   })()`);
   assert.equal(replyOk, true, "client reply fill");
   await clickStatus(ui01Root, "Send step message", ui01 + "/client", 201, clientSession);
+  await memberPane("activity");
   await clickLabel(ui01Root, "View step media link", clientSession);
   await until(() => clientSession.evaluate("document.querySelector('[data-external-media]') !== null"), "client media link");
   await clickStatus(ui01Root, "View step messages", ui01 + "/coach", 200);
@@ -475,14 +483,7 @@ try {
   await clickLabel(ui01Root, "View step media link", clientSession);
   await until(() => clientSession.evaluate("document.querySelector('[data-external-media]') === null"), "withdrawn media hidden");
   await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01/client/media", requestStage: "Response" }] });
-  const deniedMedia = await clientSession.evaluate(`(() => {
-    const button = Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
-      .find(candidate => candidate.textContent.trim() === "View step media link" && !candidate.disabled);
-    if (!button) return false;
-    button.click();
-    return true;
-  })()`);
-  assert.equal(deniedMedia, true, "denied media reread click");
+  await clickLabel(ui01Root, "View step media link", clientSession);
   await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client/media" && item.request.method === "POST"), "paused media");
   const pausedMedia = clientSession.paused.filter(item => item.request.url === ui01 + "/client/media" && item.request.method === "POST");
   clientSession.paused.length = 0;
@@ -500,6 +501,9 @@ try {
   await clientSession.cdp("Fetch.disable");
   for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
   note("conversation send/reply and media attach/open/withdraw; denied reread has no payload");
+  await memberPane("activity");
+  await clickStatus(ui01Root, "Open assigned step", ui01, 200, clientSession);
+  await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "reopen after denied media");
   await clickStatus(ui01Root, "Complete step", ui01 + "/client/progress", 201, clientSession);
   await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private");
   await clickStatus(ui01Root, "Share completed status with assigned coach", ui01 + "/client/progress", 201, clientSession);
@@ -512,7 +516,9 @@ try {
   await clientSession.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
   await clientSession.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page' || document.querySelector('[data-member-nav=\"conversation\"]')?.getAttribute('aria-current') === 'page'"), "keyboard moved pane");
-  note("keyboard focus moved member pane");
+  const focusedPane = await clientSession.evaluate("document.activeElement && document.activeElement.id");
+  assert.ok(["member-step", "member-conversation"].includes(focusedPane), "keyboard pane " + focusedPane);
+  note("keyboard focus moved member pane " + focusedPane);
 
   await clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]').click()");
   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "activity for ready mobile");
@@ -585,9 +591,63 @@ try {
   assert.equal(await clientSession.evaluate("document.querySelector('[data-controls-locked]')?.getAttribute('data-controls-locked')"), "true");
   assert.equal(await clientSession.evaluate("Array.from(document.querySelectorAll(" + JSON.stringify(ui01Root + " button") + ")).find(button => button.textContent.trim() === 'View step messages')?.disabled === true"), true);
   assert.equal(await clientSession.evaluate("document.querySelector('[data-member-nav=\"conversation\"]')?.disabled === true"), true);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-debug-json]')"), null);
   await clientSession.cdp("Fetch.disable");
   for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
   note("reload hint is not ready; denied open purges cache and locks controls");
+
+  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01", requestStage: "Response" }] });
+  await clickLabel(ui01Root, "Open assigned step", clientSession);
+  await until(() => clientSession.paused.some(item => item.request.url === ui01 && item.request.method === "POST"), "paused malformed open");
+  const malformedOpen = clientSession.paused.filter(item => item.request.url === ui01 && item.request.method === "POST");
+  clientSession.paused.length = 0;
+  const forgedBody = Buffer.from(JSON.stringify({
+    data: {
+      title: "Forged",
+      journey_version_id: backend.version,
+      step_id: "00000000-0000-4000-8000-000000000000",
+      profile: "TEST_LOOPBACK_ONLY",
+      source_ref: { schema_version: 1, variant: "KDB_PROTOCOL_VERSION" },
+    },
+  })).toString("base64");
+  for (const item of malformedOpen) {
+    await clientSession.cdp("Fetch.fulfillRequest", {
+      requestId: item.requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: "content-type", value: "application/json" }],
+      body: forgedBody,
+    });
+  }
+  await until(() => clientSession.evaluate("document.querySelector('[data-open-outcome]')?.getAttribute('data-open-outcome') === 'unavailable'"), "malformed open");
+  assert.equal(await clientSession.evaluate("document.body.textContent.includes('Forged')"), false);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-debug-json]')"), null);
+  assert.equal(await clientSession.evaluate("document.querySelector('[data-controls-locked]')?.getAttribute('data-controls-locked')"), "true");
+  await clientSession.cdp("Fetch.disable");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  note("malformed 200 open does not expose payload");
+
+  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01", requestStage: "Response" }] });
+  await clickLabel(ui01Root, "Open assigned step", clientSession);
+  await until(() => clientSession.paused.some(item => item.request.url === ui01 && item.request.method === "POST"), "paused timeout open");
+  clientSession.paused.splice(0);
+  await new Promise(resolve => setTimeout(resolve, 3500));
+  await until(() => clientSession.evaluate("document.querySelector('[data-open-outcome]')?.getAttribute('data-open-outcome') === 'timeout'"), "timeout open");
+  await clientSession.cdp("Fetch.disable");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  note("open timeout distinct from network");
+
+  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: "*/api/arcava-ui01", requestStage: "Response" }] });
+  await clickLabel(ui01Root, "Open assigned step", clientSession);
+  await until(() => clientSession.paused.some(item => item.request.url === ui01 && item.request.method === "POST"), "paused network open");
+  const networkOpen = clientSession.paused.filter(item => item.request.url === ui01 && item.request.method === "POST");
+  clientSession.paused.length = 0;
+  for (const item of networkOpen) {
+    await clientSession.cdp("Fetch.failRequest", { requestId: item.requestId, errorReason: "ConnectionFailed" });
+  }
+  await until(() => clientSession.evaluate("document.querySelector('[data-open-outcome]')?.getAttribute('data-open-outcome') === 'unavailable'"), "network open");
+  await clientSession.cdp("Fetch.disable");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  note("network fail is unavailable not timeout");
 
   await clientSession.evaluate("document.querySelector('[data-member-return=\"plan\"]').click()");
   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "return to plan");
@@ -624,6 +684,9 @@ try {
     progress_404_keeps_binding: true,
     denied_open: true,
     denied_purges_cache: true,
+    pending_reopen_hides: true,
+    malformed_open_no_payload: true,
+    timeout_vs_network: true,
     held_list_invalidation: true,
     focused_conversation: true,
     booking_unavailable: true,

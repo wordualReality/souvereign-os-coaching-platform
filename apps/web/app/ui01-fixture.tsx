@@ -288,10 +288,18 @@ export function Ui01Fixture({
 
   function beginGeneration() {
     generation.current += 1;
-    inFlight.current?.abort();
     const controller = new AbortController();
     inFlight.current = controller;
     return { seq: generation.current, signal: controller.signal };
+  }
+
+  function exposeDiagnostic(status: number, payload: { error?: { code: string }; data?: Result["data"] }, allowData: boolean) {
+    if (allowData && payload.data) setResult({ status, error: payload.error, data: payload.data });
+    else setResult({ status, error: payload.error });
+  }
+
+  function isContextDenied(status: number) {
+    return status === 401 || status === 403;
   }
 
   const progressKeys = useRef<Partial<Record<"complete" | "share" | "revoke", string>>>({});
@@ -355,7 +363,7 @@ export function Ui01Fixture({
     clearProtectedProjection(progressLast);
   }
 
-  function timedFetchSignal(userSignal: AbortSignal, ms = 8000) {
+  function timedFetchSignal(userSignal: AbortSignal, ms = 3000) {
     const timeout = AbortSignal.timeout(ms);
     const combined = typeof AbortSignal.any === "function"
       ? AbortSignal.any([userSignal, timeout])
@@ -478,8 +486,21 @@ export function Ui01Fixture({
     setActiveOp(operation);
     setResult(null);
     setNotice(null);
+    setProgressStale(false);
+    setThreadStale(false);
     if (operation === "own" || operation === "released" || operation === "open") setProgressStale(true);
     if (operation === "list" || operation === "open" || operation === "send") setThreadStale(true);
+    if (operation === "open") {
+      stepRef.current = null;
+      setStep(null);
+      setThread({ kind: "idle", messages: [] });
+      setVisibility(null);
+      setCompleted(null);
+      setLastProgress("unknown");
+      setCoachProgress("idle");
+      clearMedia();
+      onOpenOutcomeRef.current?.("idle");
+    }
     try {
       const messaging = operation === "send" || operation === "list";
       if (operation === "send" && retry.current?.body !== message) {
@@ -506,8 +527,17 @@ export function Ui01Fixture({
       if (seq !== generation.current) return;
       const payload = await response.json();
       if (seq !== generation.current) return;
-      if (response.ok) setResult({ ...payload, status: response.status });
-      else setResult({ status: response.status, error: payload.error });
+      if (client && operation !== "open" && operation !== "assign" && isContextDenied(response.status)) {
+        purgeCurrent("denied");
+        setNotice("This step is not available.");
+        setProgressStale(false);
+        setThreadStale(false);
+        setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+        onOpenOutcomeRef.current?.("denied");
+        exposeDiagnostic(response.status, payload, false);
+        return;
+      }
+      if (operation !== "open") exposeDiagnostic(response.status, payload, response.ok);
       if (operation === "assign") {
         if (response.ok && typeof payload.data?.assignment_id === "string") {
           setAssignmentNotice({ binding: "assigned", receiptId: payload.data.assignment_id });
@@ -551,15 +581,17 @@ export function Ui01Fixture({
           setCoachProgress("idle");
           clearMedia();
           onOpenOutcomeRef.current?.("validated");
+          exposeDiagnostic(response.status, payload, true);
           void silentClientResume(seq, signal);
         } else {
-          const denied = response.status === 401 || response.status === 403;
+          const denied = isContextDenied(response.status);
           purgeCurrent(denied ? "denied" : "unavailable");
           setNotice("This step is not available.");
           setProgressStale(false);
           setThreadStale(false);
           setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
           onOpenOutcomeRef.current?.(denied ? "denied" : "unavailable");
+          exposeDiagnostic(response.status, payload, false);
         }
       }
       if ((operation === "view-media" || operation === "withdraw-media") && clientUnlocked()) {
@@ -635,22 +667,24 @@ export function Ui01Fixture({
     );
   }
   const locked = client && !step;
+  const pendingOpen = activeOp === "open";
+  const canComplete = !!step && sharing !== "released";
+  const canShare = !!step && sharing === "private";
+  const canWithdrawProgress = !!step && sharing === "released";
+  const progressPrimary = canWithdrawProgress ? "revoke" : canShare ? "share" : "complete";
   return (
     <section aria-label="Synthetic local journey fixture" data-assignment-status={assignmentNotice.binding}
       data-assignment-receipt={assignmentNotice.receiptId ?? ""} data-step-hint={titleHint ?? ""}
       data-open-eligible={client ? (step ? "true" : "false") : "n/a"}
       data-controls-locked={locked ? "true" : undefined}
+      data-pending-open={pendingOpen ? "true" : undefined}
       data-current-open={step ? "validated" : "none"}>
-      <h2>{client ? "Your assigned step" : "Assigned client step"}</h2>
       <p data-test-only="true">TEST_ONLY. Local fixture only.</p>
       <ActivityCard kind="context" data-client360-card="context">
         {client && step ? (
           <article data-assigned-step="active" aria-label="Assigned client step"
             data-step-id={step.step_id} data-step-version={step.journey_version_id}>
             <h3 data-step-title={step.title}>{step.title}</h3>
-            <p data-source-pin="PA-05">
-              Source PA-05 · {step.source_ref.variant}
-            </p>
           </article>
         ) : client ? (
           <p data-assigned-step="empty">
@@ -659,7 +693,7 @@ export function Ui01Fixture({
               : "No assigned step is open. Open the step your coach assigned in this local fixture."}
           </p>
         ) : (
-          <p data-client360-version={fixture.journey_version_id}>Published journey version: {fixture.journey_version_id}</p>
+          <p data-client360-version={fixture.journey_version_id}>Published journey version is loaded.</p>
         )}
         {client && step && mediaHref ? (
           <p>
@@ -681,9 +715,6 @@ export function Ui01Fixture({
           onClick={() => run(action)} disabled={activeOp === action}>
           {action === "assign" ? "Assign published test Journey" : "Open assigned step"}
         </button>
-        <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
-          {action === "assign" ? "Go to test client" : "Go to test coach"}
-        </a></p>
       </ActivityCard>
       <ActivityCard kind="messages" title="Conversation" data-client360-card="messages" data-conversation="true">
         <section data-step-thread={thread.kind} data-thread-stale={threadStale ? "true" : undefined} aria-label="Assigned-step messages">
@@ -739,10 +770,19 @@ export function Ui01Fixture({
           data-client360-card="progress" data-progress-visibility={visibility ?? "UNSET"}
           data-progress-kind={sharing} data-progress-stale={progressStale ? "true" : undefined}>
           <p data-member-progress={sharing}>{locked ? "Open the assigned step to update progress." : progressCopy(sharing)}</p>
-          <button type="button" onClick={() => run("complete")} disabled={pending || locked}>Complete step</button>
+          {canComplete ? (
+            <button type="button" className={progressPrimary === "complete" ? "primary-action" : undefined}
+              onClick={() => run("complete")} disabled={pending || locked}>Complete step</button>
+          ) : null}
           <button type="button" onClick={() => run("own")} disabled={pending || locked}>View my step progress</button>
-          <button type="button" onClick={() => run("share")} disabled={pending || locked}>Share completed status with assigned coach</button>
-          <button type="button" onClick={() => run("revoke")} disabled={pending || locked}>Withdraw progress sharing</button>
+          {canShare ? (
+            <button type="button" className={progressPrimary === "share" ? "primary-action" : undefined}
+              onClick={() => run("share")} disabled={pending || locked}>Share completed status with assigned coach</button>
+          ) : null}
+          {canWithdrawProgress ? (
+            <button type="button" className={progressPrimary === "revoke" ? "primary-action" : undefined}
+              onClick={() => run("revoke")} disabled={pending || locked}>Withdraw progress sharing</button>
+          ) : null}
         </ActivityCard>
       ) : (
         <ActivityCard kind="progress" data-client360-card="progress"
@@ -754,6 +794,10 @@ export function Ui01Fixture({
       <details className="fixture-diagnostics">
         <summary>Test diagnostics</summary>
         <p>TEST_ONLY. NO_LIVE_KDB. TrustedKdbVerifier=NONE. {LOOPBACK_PROFILE}.</p>
+        <p><a href={action === "assign" ? "/client/member-home" : "/coach/journeys"}>
+          {action === "assign" ? "Go to test client" : "Test coach workspace"}
+        </a></p>
+        <p data-source-pin="PA-05">Source PA-05</p>
         <p data-step-id={step?.step_id ?? ""}>Step {step?.step_id ?? "none"}</p>
         <p data-step-version={fixture.journey_version_id}>Journey version {fixture.journey_version_id}</p>
         <p data-source-protocol={step?.source_ref.protocol_version_id ?? ""}>

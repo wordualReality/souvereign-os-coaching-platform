@@ -80,7 +80,7 @@ export function ClientMemberHome() {
 
   return (
     <div className="member-home" data-member-home="true" data-member-active={view}
-      data-activity-status={status} data-step-hint={hintTitle ?? ""}>
+      data-activity-status={status} data-open-outcome={outcome} data-step-hint={hintTitle ?? ""}>
       <a className="skip" href="#member-plan" onClick={event => {
         event.preventDefault();
         activate("plan");
@@ -133,7 +133,6 @@ export function ClientMemberHome() {
             <Glyph label="Conversation" d="M3 4h10v7H6l-3 3z" />
             Conversation
           </button>
-          <a href="/coach/journeys">Test coach workspace</a>
         </nav>
       </header>
       <section id="member-plan" className="member-task" tabIndex={-1}
@@ -167,8 +166,6 @@ export function ClientMemberHome() {
             Return to plan
           </button>
         </p>
-        <h2>{stepTitle ?? "Assigned activity"}</h2>
-        <p>{copy}</p>
         {conversationReady ? (
           <button type="button" className="primary-action" data-member-open-conversation="true"
             onClick={() => activate("conversation")}>
@@ -195,8 +192,6 @@ export function ClientMemberHome() {
             Return to plan
           </button>
         </p>
-        <h2>Conversation</h2>
-        <p>Only the thread for the currently open assigned step.</p>
       </section>
       <div id="member-fixture-host"
         hidden={view === "plan" ? true : undefined}

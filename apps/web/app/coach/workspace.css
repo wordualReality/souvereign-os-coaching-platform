@@ -240,7 +240,12 @@ body {
 }
 
 .coach-workspace button {
+  appearance: none;
   margin: 0.15rem 0.25rem 0.15rem 0;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 0.45rem 0.8rem;
   border-radius: 10px;
 }
 
