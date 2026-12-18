@@ -1,0 +1,105 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { newId, newToken, now, write } from "@/lib/store";
+import { youtubeId } from "@/lib/youtube";
+
+const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+
+export async function createClient(form: FormData) {
+  const name = text(form, "name");
+  if (!name) return;
+  const id = newId();
+  await write(s => {
+    s.clients.push({ id, name, email: text(form, "email"), goal: text(form, "goal"),
+      access_token: newToken(), created_at: now() });
+  });
+  redirect("/coach/clients/" + id);
+}
+
+export async function createProgram(form: FormData) {
+  const title = text(form, "title");
+  if (!title) return;
+  const id = newId();
+  await write(s => {
+    s.programs.push({ id, title, description: text(form, "description"), steps: [], created_at: now() });
+  });
+  redirect("/coach/programs/" + id);
+}
+
+export async function addStep(form: FormData) {
+  const programId = text(form, "program_id");
+  const title = text(form, "title");
+  if (!title) return;
+  const url = text(form, "video_url");
+  const minutes = Number(text(form, "minutes"));
+  await write(s => {
+    const p = s.programs.find(x => x.id === programId);
+    if (!p) throw new Error("Programm nicht gefunden");
+    p.steps.push({ id: newId(), title, body: text(form, "body"),
+      video_url: url && youtubeId(url) ? url : url || null,
+      minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null });
+  });
+  revalidatePath("/coach/programs/" + programId);
+}
+
+export async function removeStep(form: FormData) {
+  const programId = text(form, "program_id");
+  const stepId = text(form, "step_id");
+  await write(s => {
+    const p = s.programs.find(x => x.id === programId);
+    if (p) p.steps = p.steps.filter(st => st.id !== stepId);
+  });
+  revalidatePath("/coach/programs/" + programId);
+}
+
+export async function assignProgram(form: FormData) {
+  const clientId = text(form, "client_id");
+  const programId = text(form, "program_id");
+  if (!programId) return;
+  await write(s => {
+    if (!s.clients.some(c => c.id === clientId) || !s.programs.some(p => p.id === programId)) return;
+    if (s.assignments.some(a => a.client_id === clientId && a.program_id === programId)) return;
+    s.assignments.push({ id: newId(), client_id: clientId, program_id: programId, assigned_at: now() });
+  });
+  revalidatePath("/coach/clients/" + clientId);
+}
+
+export async function sendCoachMessage(form: FormData) {
+  const clientId = text(form, "client_id");
+  const body = text(form, "body");
+  if (!body) return;
+  await write(s => {
+    s.messages.push({ id: newId(), client_id: clientId, author: "coach", body, sent_at: now() });
+  });
+  revalidatePath("/coach/clients/" + clientId);
+}
+
+// Klientenseite: Zugriff nur über den persönlichen Link-Token.
+export async function toggleStep(form: FormData) {
+  const token = text(form, "token");
+  const programId = text(form, "program_id");
+  const stepId = text(form, "step_id");
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    if (!c || !s.assignments.some(a => a.client_id === c.id && a.program_id === programId)) return;
+    const i = s.step_completions.findIndex(x => x.client_id === c.id && x.program_id === programId && x.step_id === stepId);
+    if (i >= 0) s.step_completions.splice(i, 1);
+    else s.step_completions.push({ client_id: c.id, program_id: programId, step_id: stepId,
+      completed_at: now(), note: text(form, "note") });
+  });
+  revalidatePath("/k/" + token);
+}
+
+export async function sendClientMessage(form: FormData) {
+  const token = text(form, "token");
+  const body = text(form, "body");
+  if (!body) return;
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    if (!c) return;
+    s.messages.push({ id: newId(), client_id: c.id, author: "client", body, sent_at: now() });
+  });
+  revalidatePath("/k/" + token);
+}

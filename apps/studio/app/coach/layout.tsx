@@ -1,0 +1,14 @@
+import Link from "next/link";
+
+export default function CoachLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <nav className="top" aria-label="Coach">
+        <span className="brand">Arcava Studio</span>
+        <Link href="/coach">Klienten</Link>
+        <Link href="/coach/programs">Programme</Link>
+      </nav>
+      <main className="shell">{children}</main>
+    </>
+  );
+}
