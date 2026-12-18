@@ -63,3 +63,18 @@ input[type=range] { padding: 0; accent-color: var(--soft); }
 .pill.S { background: #fbe9d7; color: var(--warn); }
 .ratings { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .6rem; align-items: center; }
 .ratings button { padding: .35rem .7rem; font-size: .85rem; }
+.akut { background: #fbe9d7; color: var(--warn); }
+.scale { border: 0; padding: 0; margin: 0; }
+.scale legend { font-weight: 600; color: var(--soft); margin-bottom: .4rem; }
+.scale-row { display: grid; grid-template-columns: repeat(11, 1fr); gap: .25rem; }
+.scale-row label { display: block; text-align: center; }
+.scale-row input { position: absolute; opacity: 0; }
+.scale-row span { display: block; padding: .45rem 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-weight: 600; cursor: pointer; }
+.scale-row input:checked + span { background: var(--soft); color: var(--mint); border-color: var(--soft); }
+.scale-row input:focus-visible + span { outline: 2px solid var(--soft); }
+.scale-ends { display: flex; justify-content: space-between; font-size: .8rem; margin-top: .25rem; }
+.choice { display: flex; gap: .7rem; align-items: start; flex-direction: row; font-weight: 400; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .9rem; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--soft); background: var(--mint); }
+.acute-steps { display: grid; gap: .7rem; padding-left: 1.3rem; font-size: 1.05rem; }
+.crisis { font-size: .85rem; color: var(--soft); margin-top: 1.5rem; padding: .8rem 1rem; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+details.card summary { cursor: pointer; }

@@ -27,6 +27,7 @@ export default async function CoachHome() {
                     <div className="muted">{first ? first.program.title : "Kein Programm zugewiesen"}</div>
                   </div>
                   {!ob && <span className="pill">Assessment offen</span>}
+                  {s.acute_uses.some(u => u.client_id === c.id && !u.seen_by_coach) && <span className="pill S">Akut genutzt</span>}
                   {unread && <span className="pill">Neue Nachricht</span>}
                   {p && (
                     <div title={p.count + " von " + p.total + " Schritten"}>

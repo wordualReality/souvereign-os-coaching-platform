@@ -148,3 +148,54 @@ export async function resetOnboarding(form: FormData) {
   await write(s => { s.onboarding_sessions = s.onboarding_sessions.filter(o => o.client_id !== clientId); });
   revalidatePath("/coach/clients/" + clientId);
 }
+
+export async function saveProtocol(form: FormData) {
+  const title = text(form, "title");
+  if (!title) return;
+  const id = text(form, "id") || newId();
+  const steps = text(form, "steps").split("\n").map(x => x.trim()).filter(Boolean);
+  await write(s => {
+    const p = { id, title, when: text(form, "when"), steps, video_url: text(form, "video_url") || null,
+      kdb_ref: text(form, "kdb_ref") || null };
+    const i = s.acute_protocols.findIndex(x => x.id === id);
+    if (i >= 0) s.acute_protocols[i] = p; else s.acute_protocols.push(p);
+  });
+  revalidatePath("/coach/akut");
+}
+
+export async function deleteProtocol(form: FormData) {
+  const id = text(form, "id");
+  await write(s => { s.acute_protocols = s.acute_protocols.filter(p => p.id !== id); });
+  revalidatePath("/coach/akut");
+}
+
+export async function startAcute(form: FormData) {
+  const token = text(form, "token");
+  const protocolId = text(form, "protocol_id");
+  const id = newId();
+  const ok = await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    if (!c || !s.acute_protocols.some(p => p.id === protocolId)) return false;
+    s.acute_uses.push({ id, client_id: c.id, protocol_id: protocolId, started_at: now(),
+      before: clamp(form.get("before"), 0, 10), after: null, note: "", seen_by_coach: false });
+    return true;
+  });
+  if (ok) redirect("/k/" + token + "/akut?use=" + id);
+}
+
+export async function finishAcute(form: FormData) {
+  const token = text(form, "token");
+  const useId = text(form, "use_id");
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    const u = c && s.acute_uses.find(x => x.id === useId && x.client_id === c.id);
+    if (u) { u.after = clamp(form.get("after"), 0, 10); u.note = text(form, "note"); }
+  });
+  redirect("/k/" + token + "/akut?use=" + useId + "&fertig=1");
+}
+
+export async function markAcuteSeen(form: FormData) {
+  const clientId = text(form, "client_id");
+  await write(s => { s.acute_uses.forEach(u => { if (u.client_id === clientId) u.seen_by_coach = true; }); });
+  revalidatePath("/coach/clients/" + clientId);
+}

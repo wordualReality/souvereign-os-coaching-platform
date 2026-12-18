@@ -28,7 +28,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
   }
   return (
     <>
-      <nav className="top"><span className="brand">Arcava</span><span>Hallo {c.name.split(" ")[0]}</span></nav>
+      <nav className="top"><span className="brand">Arcava</span><span>Hallo {c.name.split(" ")[0]}</span><a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a></nav>
       <main className="shell">
         <div className="grid">
           <section>

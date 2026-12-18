@@ -7,6 +7,7 @@ export default function CoachLayout({ children }: { children: React.ReactNode })
         <span className="brand">Arcava Studio</span>
         <Link href="/coach">Klienten</Link>
         <Link href="/coach/programs">Programme</Link>
+        <Link href="/coach/akut">Akut-Protokolle</Link>
       </nav>
       <main className="shell">{children}</main>
     </>

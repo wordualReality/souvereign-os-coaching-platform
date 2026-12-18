@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { assignProgram, resetOnboarding, sendCoachMessage } from "../../../actions";
+import { assignProgram, markAcuteSeen, resetOnboarding, sendCoachMessage } from "../../../actions";
 import { AREAS, areaPhase, assignedPrograms, progressFor, read } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const msgs = s.messages.filter(m => m.client_id === c.id);
   const ob = s.onboarding_sessions.find(o => o.client_id === c.id);
   const label = (k: string) => AREAS.find(a => a.key === k)?.label ?? k;
+  const uses = s.acute_uses.filter(u => u.client_id === c.id).reverse();
   const RL: Record<string, string> = { leicht: "leicht", passend: "passend", zu_viel: "zu viel" };
   return (
     <>
@@ -104,7 +105,31 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             ) : null}
           </div>
         </section>
-        <section className="card" aria-labelledby="chat">
+        <section>
+        {uses.length > 0 && (
+          <div className="card" aria-labelledby="ak" style={{ marginBottom: "1.25rem" }}>
+            <h2 id="ak">Akut-Nutzungen</h2>
+            <ul className="list">
+              {uses.map(u => (
+                <li key={u.id}>
+                  <span>
+                    <strong>{s.acute_protocols.find(p => p.id === u.protocol_id)?.title ?? "Protokoll"}</strong>
+                    <span className="muted"> · {fmt(u.started_at)}</span>
+                    {u.note && <><br />{u.note}</>}
+                  </span>
+                  <span className={"pill" + (u.seen_by_coach ? "" : " S")}>{u.before} → {u.after ?? "abgebrochen"}</span>
+                </li>
+              ))}
+            </ul>
+            {uses.some(u => !u.seen_by_coach) && (
+              <form action={markAcuteSeen}>
+                <input type="hidden" name="client_id" value={c.id} />
+                <button type="submit" className="ghost">Gesehen</button>
+              </form>
+            )}
+          </div>
+        )}
+        <div className="card" aria-labelledby="chat">
           <h2 id="chat">Nachrichten</h2>
           <div className="chat">
             {msgs.length === 0 && <p className="muted">Noch keine Nachrichten.</p>}
@@ -119,6 +144,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             <textarea name="body" required placeholder={"Nachricht an " + c.name} />
             <button type="submit">Senden</button>
           </form>
+        </div>
         </section>
       </div>
     </>

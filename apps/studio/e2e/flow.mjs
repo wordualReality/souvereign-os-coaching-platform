@@ -75,14 +75,30 @@ await client.click("button:has-text('Senden')"); await client.waitForSelector(".
 ok(await client.isVisible("text=1 von 2 Schritten erledigt"), "Fortschritt beim Klienten");
 await shot(client, "06-klient-schritt-erledigt");
 
+await client.click("nav >> text=Akut");
+await client.waitForSelector("h1:has-text('Was ist gerade los?')");
+ok(await client.isVisible("text=0800 111 0 111"), "Krisennummer sichtbar");
+await client.click(".scale-row label:has-text('8')");
+await shot(client, "09-akut-auswahl");
+await client.click("button:has-text('Los geht')");
+await client.waitForSelector("ol.acute-steps");
+await client.click(".scale-row label:has-text('4')");
+await client.fill("textarea[name=note]", "Hat geholfen, Kopf ist ruhiger.");
+await shot(client, "10-akut-protokoll");
+await client.click("button:has-text('Fertig')");
+await client.waitForSelector("text=Vorher 8, jetzt 4");
+ok(true, "Akut-Protokoll durchlaufen, 8 nach 4");
+
 await coach.goto(base + "/coach");
+ok(await coach.isVisible("text=Akut genutzt"), "Coach sieht Akut-Hinweis");
 ok(await coach.isVisible("text=1/2 erledigt"), "Coach sieht Fortschritt");
 ok(await coach.isVisible("text=Neue Nachricht"), "Coach sieht neue Nachricht");
 await shot(coach, "07-coach-sieht-fortschritt");
 await coach.click("text=Lena Hoffmann"); await coach.waitForSelector("h2:has-text('Assessment')");
 ok(await coach.isVisible("text=Rechnungen stapeln sich."), "Coach sieht Assessment-Notiz");
-ok(await coach.locator(".pill.S").count() === 2, "Coach sieht 2 Bereiche in Phase S");
+ok(await coach.locator(".arearow .pill.S").count() === 2, "Coach sieht 2 Bereiche in Phase S");
 ok(await coach.isVisible("text=Tagesrhythmus und Schlaf, Finanzen") || await coach.isVisible("text=Finanzen, Tagesrhythmus und Schlaf"), "Coach sieht Fokus");
 ok(await coach.isVisible("text=· passend"), "Coach sieht Bewertung");
+ok(await coach.isVisible("text=Hat geholfen, Kopf ist ruhiger."), "Coach sieht Akut-Notiz");
 await shot(coach, "08-coach-sieht-assessment");
 await b.close();

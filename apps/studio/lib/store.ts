@@ -97,10 +97,47 @@ export type Store = {
   step_completions: StepCompletion[];
   messages: Message[];
   onboarding_sessions: OnboardingSession[];
+  acute_protocols: AcuteProtocol[];
+  acute_uses: AcuteUse[];
 };
 
+/** Akut-Protokoll, optional mit Verweis auf ein KDB-Protokoll (kdb_ref). */
+export type AcuteProtocol = {
+  id: string;
+  title: string;
+  when: string;
+  steps: string[];
+  video_url: string | null;
+  kdb_ref: string | null;
+};
+
+export type AcuteUse = {
+  id: string;
+  client_id: string;
+  protocol_id: string;
+  started_at: string;
+  before: number;
+  after: number | null;
+  note: string;
+  seen_by_coach: boolean;
+};
+
+export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
+  { id: "akut-atem", title: "Wenn alles zu viel wird", when: "Druck, Unruhe, Gedankenkreisen",
+    steps: ["Stell beide Füße auf den Boden und spür den Kontakt.",
+      "Atme 4 Sekunden ein, halte 4, atme 6 Sekunden aus. Fünfmal.",
+      "Nenne leise 5 Dinge, die du siehst, 4 die du hörst, 3 die du spürst.",
+      "Schreib einen Satz: Was ist jetzt der nächste kleine Schritt?"],
+    video_url: null, kdb_ref: null },
+  { id: "akut-abend", title: "Ich komme abends nicht runter", when: "Spät noch wach, Bildschirm, Grübeln",
+    steps: ["Leg das Handy außer Reichweite.", "Dimm das Licht und trink ein Glas Wasser.",
+      "Schreib drei Dinge auf, die heute erledigt sind, und eins für morgen.",
+      "Lies 10 Minuten etwas auf Papier."],
+    video_url: null, kdb_ref: null },
+];
+
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [] };
+const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [] };
 
 let queue: Promise<unknown> = Promise.resolve();
 
