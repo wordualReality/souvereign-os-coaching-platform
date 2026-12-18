@@ -18,6 +18,7 @@ export default async function CoachHome() {
               const ap = assignedPrograms(s, c.id);
               const first = ap[0];
               const p = first ? progressFor(s, c.id, first.program) : null;
+              const ob = s.onboarding_sessions.find(o => o.client_id === c.id);
               const unread = s.messages.filter(m => m.client_id === c.id).at(-1)?.author === "client";
               return (
                 <li key={c.id}>
@@ -25,6 +26,7 @@ export default async function CoachHome() {
                     <Link href={"/coach/clients/" + c.id}><strong>{c.name}</strong></Link>
                     <div className="muted">{first ? first.program.title : "Kein Programm zugewiesen"}</div>
                   </div>
+                  {!ob && <span className="pill">Assessment offen</span>}
                   {unread && <span className="pill">Neue Nachricht</span>}
                   {p && (
                     <div title={p.count + " von " + p.total + " Schritten"}>

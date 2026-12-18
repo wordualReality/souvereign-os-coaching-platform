@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { sendClientMessage, toggleStep } from "../../actions";
-import { assignedPrograms, progressFor, read } from "@/lib/store";
+import { rateStep, sendClientMessage, toggleStep } from "../../actions";
+import { AREAS, assignedPrograms, progressFor, read } from "@/lib/store";
+import { Onboarding } from "./Onboarding";
 import { Video } from "../../video";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,17 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
   if (!c) notFound();
   const ap = assignedPrograms(s, c.id);
   const msgs = s.messages.filter(m => m.client_id === c.id);
+  const onboarded = s.onboarding_sessions.some(o => o.client_id === c.id);
+  if (!onboarded) {
+    return (
+      <>
+        <nav className="top"><span className="brand">Arcava</span><span>Erste Schritte</span></nav>
+        <main className="shell" style={{ maxWidth: "40rem" }}>
+          <Onboarding token={token} name={c.name.split(" ")[0]} goal={c.goal} areas={AREAS.map(a => ({ key: a.key, label: a.label }))} />
+        </main>
+      </>
+    );
+  }
   return (
     <>
       <nav className="top"><span className="brand">Arcava</span><span>Hallo {c.name.split(" ")[0]}</span></nav>
@@ -47,6 +59,23 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                           <input type="hidden" name="step_id" value={st.id} />
                           <button type="submit" className={isDone ? "done" : ""}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</button>
                         </form>
+                        {isDone && (() => {
+                          const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
+                          return (
+                            <div className="ratings">
+                              <span className="muted">Wie war es?</span>
+                              {([["leicht", "Leicht"], ["passend", "Passend"], ["zu_viel", "Zu viel"]] as const).map(([v, l]) => (
+                                <form key={v} action={rateStep}>
+                                  <input type="hidden" name="token" value={token} />
+                                  <input type="hidden" name="program_id" value={program.id} />
+                                  <input type="hidden" name="step_id" value={st.id} />
+                                  <input type="hidden" name="rating" value={v} />
+                                  <button type="submit" className={comp?.rating === v ? "" : "ghost"}>{l}</button>
+                                </form>
+                              ))}
+                            </div>
+                          );
+                        })()}
                       </article>
                     );
                   })}

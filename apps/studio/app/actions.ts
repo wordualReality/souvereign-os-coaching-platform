@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { newId, newToken, now, write } from "@/lib/store";
+import { AREAS, newId, newToken, now, write, type AreaKey, type Rating } from "@/lib/store";
 import { youtubeId } from "@/lib/youtube";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -102,4 +102,49 @@ export async function sendClientMessage(form: FormData) {
     s.messages.push({ id: newId(), client_id: c.id, author: "client", body, sent_at: now() });
   });
   revalidatePath("/k/" + token);
+}
+
+const clamp = (v: unknown, lo: number, hi: number) => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
+};
+
+export async function rateStep(form: FormData) {
+  const token = text(form, "token");
+  const rating = text(form, "rating") as Rating;
+  if (!["leicht", "passend", "zu_viel"].includes(rating)) return;
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    const comp = c && s.step_completions.find(x => x.client_id === c.id
+      && x.program_id === text(form, "program_id") && x.step_id === text(form, "step_id"));
+    if (comp) comp.rating = rating;
+  });
+  revalidatePath("/k/" + token);
+}
+
+export async function completeOnboarding(form: FormData) {
+  const token = text(form, "token");
+  const areas = AREAS.map(a => ({
+    key: a.key,
+    satisfaction: clamp(form.get("sat_" + a.key), 1, 10),
+    load: clamp(form.get("load_" + a.key), 1, 5),
+    note: text(form, "note_" + a.key),
+  }));
+  const keys = new Set<string>(AREAS.map(a => a.key));
+  const focus = form.getAll("focus").map(String).filter(k => keys.has(k)).slice(0, 3) as AreaKey[];
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    if (!c) return;
+    s.onboarding_sessions = s.onboarding_sessions.filter(o => o.client_id !== c.id);
+    s.onboarding_sessions.push({ client_id: c.id, completed_at: now(), wish: text(form, "wish"),
+      areas, focus_areas: focus, daily_minutes: clamp(form.get("daily_minutes"), 5, 240),
+      best_time: text(form, "best_time"), support_style: text(form, "support_style") });
+  });
+  redirect("/k/" + token);
+}
+
+export async function resetOnboarding(form: FormData) {
+  const clientId = text(form, "client_id");
+  await write(s => { s.onboarding_sessions = s.onboarding_sessions.filter(o => o.client_id !== clientId); });
+  revalidatePath("/coach/clients/" + clientId);
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { assignProgram, sendCoachMessage } from "../../../actions";
-import { assignedPrograms, progressFor, read } from "@/lib/store";
+import { assignProgram, resetOnboarding, sendCoachMessage } from "../../../actions";
+import { AREAS, areaPhase, assignedPrograms, progressFor, read } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const ap = assignedPrograms(s, c.id);
   const open = s.programs.filter(p => !ap.some(a => a.program.id === p.id));
   const msgs = s.messages.filter(m => m.client_id === c.id);
+  const ob = s.onboarding_sessions.find(o => o.client_id === c.id);
+  const label = (k: string) => AREAS.find(a => a.key === k)?.label ?? k;
+  const RL: Record<string, string> = { leicht: "leicht", passend: "passend", zu_viel: "zu viel" };
   return (
     <>
       <p className="muted"><Link href="/coach">Klienten</Link> / {c.name}</p>
@@ -30,6 +33,37 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             <p className="muted">Persönlicher Link für den Klienten:</p>
             <p className="copy" data-testid="client-link">{link}</p>
             <a className="btn" href={"/k/" + c.access_token} target="_blank" rel="noreferrer">Als Klient ansehen</a>
+          </div>
+          <div className="card" aria-labelledby="ob">
+            <h2 id="ob">Assessment</h2>
+            {!ob ? (
+              <p className="empty">Noch nicht ausgefüllt. {c.name.split(" ")[0]} startet damit automatisch beim ersten Öffnen des Links.</p>
+            ) : (
+              <>
+                <p className="muted">Ausgefüllt {fmt(ob.completed_at)} · {ob.daily_minutes} Min pro Tag · {ob.best_time} · Unterstützung: {ob.support_style}</p>
+                {ob.wish && <p><strong>Wunsch:</strong> {ob.wish}</p>}
+                <p><strong>Fokus:</strong> {ob.focus_areas.length ? ob.focus_areas.map(label).join(", ") : "keiner gewählt"}</p>
+                <div className="areas">
+                  <div className="arearow muted"><span>Bereich</span><span>Zufriedenheit</span><span>Last</span><span>Phase</span></div>
+                  {[...ob.areas].sort((a, b) => (areaPhase(a) === "S" ? 0 : 1) - (areaPhase(b) === "S" ? 0 : 1) || a.satisfaction - b.satisfaction).map(a => (
+                    <div key={a.key} className="arearow" title={a.note}>
+                      <span>{label(a.key)}{ob.focus_areas.includes(a.key) ? " ★" : ""}</span>
+                      <div className="bar"><span style={{ width: a.satisfaction * 10 + "%" }} /></div>
+                      <span>{a.load} von 5</span>
+                      <span className={"pill " + areaPhase(a)}>{areaPhase(a)}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="muted">S heißt stabilisieren (Zufriedenheit bis 3 oder Last ab 4), zuerst angehen. W heißt wachsen. ★ = Fokus des Klienten.</p>
+                {ob.areas.some(a => a.note) && (
+                  <ul className="list">{ob.areas.filter(a => a.note).map(a => <li key={a.key}><span><strong>{label(a.key)}:</strong> {a.note}</span></li>)}</ul>
+                )}
+                <form action={resetOnboarding}>
+                  <input type="hidden" name="client_id" value={c.id} />
+                  <button type="submit" className="ghost">Assessment neu anfordern</button>
+                </form>
+              </>
+            )}
           </div>
           <div className="card">
             <h2>Programme und Fortschritt</h2>
@@ -46,7 +80,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                       return (
                         <li key={st.id}>
                           <span>{st.title}</span>
-                          <span className="pill">{comp ? "erledigt " + fmt(comp.completed_at) : "offen"}</span>
+                          <span className="pill">{comp ? "erledigt " + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span>
                         </li>
                       );
                     })}

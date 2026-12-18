@@ -43,7 +43,44 @@ export type StepCompletion = {
   step_id: string;
   completed_at: string;
   note: string;
+  rating?: Rating | null;
+  active_minutes?: number | null;
 };
+
+export type Rating = "leicht" | "passend" | "zu_viel";
+
+export const AREAS = [
+  { key: "finance", label: "Finanzen" },
+  { key: "admin", label: "Alltag und Pflichten" },
+  { key: "body", label: "Körper und Gesundheit" },
+  { key: "mind", label: "Kopf und Gefühle" },
+  { key: "relationships", label: "Beziehungen" },
+  { key: "rhythm", label: "Tagesrhythmus und Schlaf" },
+  { key: "spirit", label: "Sinn und Spiritualität" },
+  { key: "home", label: "Zuhause" },
+  { key: "work", label: "Arbeit" },
+] as const;
+
+export type AreaKey = (typeof AREAS)[number]["key"];
+
+export type AreaAnswer = { key: AreaKey; satisfaction: number; load: number; note: string };
+
+/** Entspricht project_b.onboarding_sessions. */
+export type OnboardingSession = {
+  client_id: string;
+  completed_at: string;
+  wish: string;
+  areas: AreaAnswer[];
+  focus_areas: AreaKey[];
+  daily_minutes: number;
+  best_time: string;
+  support_style: string;
+};
+
+/** Phase je Bereich: S = stabilisieren (Alarm), W = wachsen. */
+export function areaPhase(a: AreaAnswer): "S" | "W" {
+  return a.satisfaction <= 3 || a.load >= 4 ? "S" : "W";
+}
 
 export type Message = {
   id: string;
@@ -59,10 +96,11 @@ export type Store = {
   assignments: Assignment[];
   step_completions: StepCompletion[];
   messages: Message[];
+  onboarding_sessions: OnboardingSession[];
 };
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [] };
+const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [] };
 
 let queue: Promise<unknown> = Promise.resolve();
 

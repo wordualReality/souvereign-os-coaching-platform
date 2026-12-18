@@ -18,7 +18,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 - `/coach/programs` Programme anlegen
 - `/coach/programs/[id]` Schritte mit Anleitung, YouTube-Link, Minuten
 - `/coach/clients/[id]` Programm zuweisen, Fortschritt je Schritt, Chat, Klientenlink
-- `/k/[token]` Klientenansicht (mobil): Programm, Videos, abhaken, Chat
+- `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach Programm, Videos, abhaken mit Bewertung leicht/passend/zu viel, Chat
 
 ## Durchklick-Test
 
@@ -28,6 +28,6 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 ## Bewusst noch nicht drin
 
 Login (Klient kommt über geheimen Link, Coach-Bereich ist offen, also nur lokal
-betreiben), Assessment/Onboarding, Akut-Funktion mit KDB-Protokoll, Hosting.
+betreiben), Akut-Funktion mit KDB-Protokoll, Hosting.
 Datenmodell-Namen folgen `database/migrations/001` (client_profiles, assignments,
 step_completions, messages), damit später auf Postgres umgestellt werden kann.
