@@ -178,6 +178,7 @@ export const PROBLEME: Problem[] = [
   { id: "wohnen_unsicher", area: "home", l: "Wohnen unsicher", icon: "⌂", erleichterung: ["Beratung anfragen", "Unterlagen sammeln", "einen sicheren Plan B aufschreiben"] },
   { id: "keine_praxis", area: "spirit", l: "Keine Praxis mehr", icon: "☼", erleichterung: ["3 Min Stille am Morgen", "eine alte Praxis einmal wiederholen", "Natur 10 Min ohne Handy"] },
   { id: "leere", area: "spirit", l: "Innere Leere", icon: "○", erleichterung: ["aufschreiben, was früher Sinn gab", "einen Menschen treffen, der gut tut", "eine kleine Sache für andere tun"] },
+  { id: "richtung_fehlt", area: "work", l: "Keine Richtung im Job", icon: "△", erleichterung: ["aufschreiben, was mir an der Arbeit Energie gibt", "ein Gespräch mit jemandem aus einem anderen Beruf", "eine Stellenanzeige lesen, die mich reizt"] }, // SOV fc31433
   { id: "kein_wofuer", area: "spirit", l: "kein Wofür", icon: "☼", erleichterung: ["5 Min Stille am Morgen", "aufschreiben, was heute gut war", "eine Sache für jemand anderen tun"] },
 ];
 
