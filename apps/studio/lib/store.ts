@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
+import * as K from "./katalog";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
 // journeys/journey_steps, assignments, step_completions, messages.
@@ -99,7 +100,64 @@ export type Store = {
   onboarding_sessions: OnboardingSession[];
   acute_protocols: AcuteProtocol[];
   acute_uses: AcuteUse[];
+  assessments: Assessment[];
+  coach_notes: CoachNote[];
 };
+
+/** Assessment nach Methode 05 und Doc 75 v2.0 (ARC-C01 bis C06, C54, C65). */
+export type AreaAntwort = {
+  g1: string; g2: string; g3: string; g4: string; g5: string;
+  selbstphase: "" | "alarm" | "stabil" | "wachstum";
+  last: number | null;
+  impulse: Record<string, string>;
+  teilen: boolean;
+  beantwortet: boolean;
+};
+export type CoachArea = { phase: "" | "S" | "O" | "W"; begruendung: string; vision_3j: string };
+export type Ziel = {
+  id: string; area: K.AreaKey; ziel: string; warum: string; horizont: "akut" | "quartal" | "vision";
+  domain: string; module: string; voraussetzung: string; unterstuetzung: string; konflikt: string;
+  zeit_pro_woche_min: number; entscheidung: "aktiv" | "spaeter" | "verworfen";
+  status_tag: "USER_REPORTED" | "VERIFIED" | "UNKNOWN"; created_at: string;
+};
+export type Assessment = {
+  client_id: string;
+  katalog_version: string;
+  status: "in_arbeit" | "abgeschlossen" | "freigegeben";
+  schritt: number;
+  started_at: string; updated_at: string; completed_at: string | null; freigegeben_at: string | null;
+  journey_program_id: string | null;
+  e0: { rolle: string; einwilligung: boolean; gesundheitsdaten: boolean; teilen_standard: boolean };
+  e1: { wohnort: string; zeitzone: string; kaelte: string; hitze: string };
+  e2: {
+    zustand: Record<string, number>; zustand_satz: string; ausgangslage: string; ueberleben: string;
+    stressoren: string[]; schlaf_bett: string; schlaf_auf: string; schlaf_qualitaet: number | null;
+    beschwerden: string; warnzeichen: string; behandlung: string;
+  };
+  areas: Record<K.AreaKey, AreaAntwort>;
+  e4: { wochenzeit_min: number | null; non_negotiables: string; praeferenzen: string; veraenderungstyp: string };
+  coach: Record<K.AreaKey, CoachArea>;
+  ziele: Ziel[];
+};
+export type CoachNote = { id: string; client_id: string; body: string; created_at: string };
+
+export function emptyAssessment(clientId: string): Assessment {
+  const t = new Date().toISOString();
+  const areas = Object.fromEntries(K.AREAS.map(a => [a.key, { g1: "", g2: "", g3: "", g4: "", g5: "", selbstphase: "", last: null, impulse: {}, teilen: true, beantwortet: false }])) as Record<K.AreaKey, AreaAntwort>;
+  const coach = Object.fromEntries(K.AREAS.map(a => [a.key, { phase: "", begruendung: "", vision_3j: "" }])) as Record<K.AreaKey, CoachArea>;
+  return {
+    client_id: clientId, katalog_version: K.KATALOG_VERSION, status: "in_arbeit", schritt: 0,
+    started_at: t, updated_at: t, completed_at: null, freigegeben_at: null, journey_program_id: null,
+    e0: { rolle: "", einwilligung: false, gesundheitsdaten: false, teilen_standard: true },
+    e1: { wohnort: "", zeitzone: "Europe/Berlin", kaelte: "", hitze: "" },
+    e2: { zustand: {}, zustand_satz: "", ausgangslage: "", ueberleben: "", stressoren: [], schlaf_bett: "", schlaf_auf: "", schlaf_qualitaet: null, beschwerden: "", warnzeichen: "", behandlung: "" },
+    areas, e4: { wochenzeit_min: null, non_negotiables: "", praeferenzen: "", veraenderungstyp: "" },
+    coach, ziele: [],
+  };
+}
+
+/** Schrittfolge des Klienten-Durchlaufs. */
+export const SCHRITTE: string[] = ["e0", "e1", "e2a", "e2b", ...K.AREAS.map(a => "area:" + a.key), "e4", "fertig"];
 
 /** Akut-Protokoll, optional mit Verweis auf ein KDB-Protokoll (kdb_ref). */
 export type AcuteProtocol = {
@@ -137,7 +195,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [] };
+const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [] };
 
 let queue: Promise<unknown> = Promise.resolve();
 

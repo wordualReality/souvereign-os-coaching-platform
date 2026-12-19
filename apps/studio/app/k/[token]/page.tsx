@@ -1,7 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, toggleStep } from "../../actions";
-import { AREAS, assignedPrograms, progressFor, read } from "@/lib/store";
-import { Onboarding } from "./Onboarding";
+import { assignedPrograms, progressFor, read } from "@/lib/store";
 import { Video } from "../../video";
 
 export const dynamic = "force-dynamic";
@@ -15,17 +14,9 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
   if (!c) notFound();
   const ap = assignedPrograms(s, c.id);
   const msgs = s.messages.filter(m => m.client_id === c.id);
-  const onboarded = s.onboarding_sessions.some(o => o.client_id === c.id);
-  if (!onboarded) {
-    return (
-      <>
-        <nav className="top"><span className="brand">Arcava</span><span>Erste Schritte</span></nav>
-        <main className="shell" style={{ maxWidth: "40rem" }}>
-          <Onboarding token={token} name={c.name.split(" ")[0]} goal={c.goal} areas={AREAS.map(a => ({ key: a.key, label: a.label }))} />
-        </main>
-      </>
-    );
-  }
+  // Assessment nach Doc 75 v2.0 ersetzt das frühere Kurz-Onboarding (Onboarding.tsx bleibt als Vorversion im Repo).
+  const assessment = s.assessments.find(x => x.client_id === c.id);
+  if (!assessment || assessment.status === "in_arbeit") redirect("/k/" + token + "/assessment");
   return (
     <>
       <nav className="top"><span className="brand">Arcava</span><span>Hallo {c.name.split(" ")[0]}</span><a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a></nav>
@@ -33,7 +24,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
         <div className="grid">
           <section>
             {ap.length === 0 && (
-              <div className="card"><h1>Willkommen</h1><p className="empty">Dein Coach stellt gerade dein Programm zusammen. Schau bald wieder vorbei.</p></div>
+              <div className="card" data-testid="warte-auf-coach"><h1>Danke, {c.name.split(" ")[0]}</h1><p className="empty">Dein Assessment ist bei deinem Coach. Dein Coach wertet es aus und stellt deine erste Journey zusammen. Du bekommst hier Bescheid.</p></div>
             )}
             {ap.map(({ program }) => {
               const pr = progressFor(s, c.id, program);

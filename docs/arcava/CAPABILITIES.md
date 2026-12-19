@@ -13,12 +13,12 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 
 | ID | Fähigkeit | Quelle | Release | Ist | Gültigkeit |
 |---|---|---|---|---|---|
-| ARC-C01 (B-008) | Onboarding: Willkommen, Einwilligung und Datenschutz, dann Assessment; überspringbar und fortsetzbar | Matrix B-008, CL-001 bis CL-003; 75 v2.0 Etappe 0 | K1 | TEIL (Willkommen, feste Fragen; Einwilligung fehlt) | GILT_MIT_ÄNDERUNG |
-| ARC-C02 | Assessment nach Methode 05: je Area vier Grundfragen wörtlich (Wunsch 3 Jahre, Problem, Ressourcen, Grenzen) plus Area-Impuls, höchstens 10 Minuten je Area | Methode 05 §6; 75 v2.0 Etappe 3 | K1 | ABWEICHEND (gebaut: Zufriedenheit 1 bis 10, Last 1 bis 5) | GILT_MIT_ÄNDERUNG |
-| ARC-C03 | Coach setzt Phase S/O/W je Area mit einem Satz Begründung und Vision 3 Jahre | Methode 05 §4, §5B | K1 | OFFEN (gebaut nur S/W automatisch) | GILT |
-| ARC-C04 | Ziel-Kandidaten je Area: Ziel, Warum, Horizont, Domain, Module, Cross-Area muss/hilft/stört, Zeit pro Woche, Entscheidung aktiv/später/verworfen; höchstens 3 aktiv je Area; Phasenregel | Methode 05 §5 | K1 | TEIL (Fokus max. 3) | GILT |
-| ARC-C05 | Kapazitätsrechnung: Wochenzeit aller aktiven Ziele unter freier Zeit minus 20 Prozent | Methode 05 §5F | K1 | TEIL (Minuten pro Tag) | GILT |
-| ARC-C06 | Coach-Freigabe des Assessments; Ergebnis wird erste JourneyVersion | Methode 05 §8, ONBOARDING_SPEC | K1 | OFFEN | GILT |
+| ARC-C01 (B-008) | Onboarding: Willkommen, Einwilligung und Datenschutz, dann Assessment; überspringbar und fortsetzbar | Matrix B-008, CL-001 bis CL-003; 75 v2.0 Etappe 0 | K1 | GEBAUT 19.12. (Willkommen, Einwilligung Pflicht, Gesundheitsangaben freiwillig, Rolle, Teilen-Standard; jede Seite gespeichert, fortsetzbar; E2E) | GILT_MIT_ÄNDERUNG |
+| ARC-C02 | Assessment nach Methode 05: je Area vier Grundfragen wörtlich (Wunsch 3 Jahre, Problem, Ressourcen, Grenzen) plus Area-Impuls, höchstens 10 Minuten je Area | Methode 05 §6; 75 v2.0 Etappe 3 | K1 | GEBAUT 19.12. (Etappen 0 bis 4, eine Area je Bildschirm, G1 bis G6 wörtlich, Impulse optional, Last 0 bis 10 je Area; Etappen 5 und 6 OFFEN) | GILT_MIT_ÄNDERUNG |
+| ARC-C03 | Coach setzt Phase S/O/W je Area mit einem Satz Begründung und Vision 3 Jahre | Methode 05 §4, §5B | K1 | GEBAUT 19.12. (Coach setzt S/O/W, Begründung, Vision 3J; Vorschlag aus Selbstbild und Last) | GILT |
+| ARC-C04 | Ziel-Kandidaten je Area: Ziel, Warum, Horizont, Domain, Module, Cross-Area muss/hilft/stört, Zeit pro Woche, Entscheidung aktiv/später/verworfen; höchstens 3 aktiv je Area; Phasenregel | Methode 05 §5 | K1 | GEBAUT 19.12. (alle Felder, Cross-Area als Text; max. 3 aktiv und W-Minimalziel serverseitig geprüft) | GILT |
+| ARC-C05 | Kapazitätsrechnung: Wochenzeit aller aktiven Ziele unter freier Zeit minus 20 Prozent | Methode 05 §5F | K1 | GEBAUT 19.12. (Wochenzeit minus 20 Prozent, Freigabe blockiert bei Überbuchung) | GILT |
+| ARC-C06 | Coach-Freigabe des Assessments; Ergebnis wird erste JourneyVersion | Methode 05 §8, ONBOARDING_SPEC | K1 | GEBAUT 19.12. (Freigabe erzeugt Journey v1, S vor O vor W, und weist sie zu) | GILT |
 | ARC-C07 | Assessment und Fortschritt aus SOV übernehmen, wenn der Klient SOV nutzt und zustimmt | SOV-C06, SOV-C29 | K2, durch ARC-C65 Import auf K1 vorgezogen | OFFEN | GILT_MIT_ÄNDERUNG |
 | ARC-C08 | Fragebögen und Formulare, die der Coach selbst baut (Intake, Zwischencheck, Abschluss) | ADM-006; Muster Practice Better | K2 | OFFEN | GILT |
 
@@ -27,9 +27,9 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 | ID | Fähigkeit | Quelle | Release | Ist | Gültigkeit |
 |---|---|---|---|---|---|
 | ARC-C09 (B-003) | Coach-Dashboard: Tagesübersicht, wer braucht mich heute, neue Nachrichten, Risiken | CS-001 | K1 | TEIL (Liste mit Fortschritt, Hinweise) | GILT |
-| ARC-C10 (B-024) | Klientenliste mit Filter nach Status, Phase, Risiko; Klient-Detail mit Reitern Überblick, Assessment (alle Antworten je Area), Ziele, Journey, Aktivität, Nachrichten, Notizen, Zeitleiste | CS-005, CS-006 | K1 | TEIL | GILT |
+| ARC-C10 (B-024) | Klientenliste mit Filter nach Status, Phase, Risiko; Klient-Detail mit Reitern Überblick, Assessment (alle Antworten je Area), Ziele, Journey, Aktivität, Nachrichten, Notizen, Zeitleiste | CS-005, CS-006 | K1 | TEIL (Reiter Überblick, Assessment, Ziele, Journey, Nachrichten, Notizen gebaut 19.12.; Filter, Aktivität, Zeitleiste OFFEN) | GILT |
 | ARC-C11 | Aktivitätsdaten des Klienten im Coach-Dashboard (erledigt, wann, Bewertung, Akut, Reflexionen), daraus einen Ablauf starten; nur im Umfang der Freigabe aus ARC-C54 | Aydin „coach auf die aktivitätsdaten zugreifen“ | K1 | TEIL (Fortschritt je Schritt) | GILT |
-| ARC-C12 | Coach-Notizen und Sitzungsprotokolle je Klient, privat für den Coach | Practice Better, CoachAccountable | K1 | OFFEN | GILT |
+| ARC-C12 | Coach-Notizen und Sitzungsprotokolle je Klient, privat für den Coach | Practice Better, CoachAccountable | K1 | TEIL (private Notizen 19.12.; Sitzungsprotokolle OFFEN) | GILT |
 | ARC-C13 (B-010) | Journey-Bibliothek und Builder: Phasen, Schritte, Kadenz, Entwurf, Veröffentlicht, Version, Vorlage klonen, Prüfung vor Veröffentlichen (inkl. ARC-C55) | CS-007 bis CS-009, JH-US-005 | K1 | TEIL (Programm mit Schritten) | GILT |
 | ARC-C14 | Verzweigte Journeys | JH-US-008 bis 010 | K2 | OFFEN | GILT |
 | ARC-C15 | KI stellt Journey-Entwürfe aus Katalog und KDB zusammen, Coach gibt frei | DB Architekt; E5 | K2 | OFFEN | GILT |
@@ -93,7 +93,7 @@ Register-IDs je Fähigkeit stehen in 73B Abschnitt 2 und im Sheet 73B_ABDECKUNG 
 | ID | Fähigkeit | Quelle (Register) | Release | Ist | Gültigkeit |
 |---|---|---|---|---|---|
 | ARC-C53 | Zustands-Impuls: Klient, auch Free-Version ohne Konto, wählt Zustand per Knopf (z. B. Lost, Motivated, Overstimulated, Tired but Wired, In the Zone, Need Direction), dann Bedarf, bekommt höchstens drei passende Inhalte mit Dauer aus Bibliothek und KDB, Schnellreaktion, auf Wunsch kostenloser Tagesimpuls | A2854, GB2:G036@Z71, Z72, Z75 bis Z78, Z81, GB2:G041/U1@Z82 | K2 | OFFEN | GILT_MIT_ÄNDERUNG (Zustand nach 75 v2.0 §4.3 in Alltagssprache, Abschnitt 8) |
-| ARC-C54 | Sichtbarkeit: Klient legt je Bereich fest, was der Coach sieht; Reflexionen standardmäßig privat mit sichtbarem Hinweis; jederzeit änderbar | GB1:G007@Z66, GB3:G084@Z95, GB3:G089@Z103; 75 v2.0 E0.2, E0.4 | K1 | OFFEN | GILT |
+| ARC-C54 | Sichtbarkeit: Klient legt je Bereich fest, was der Coach sieht; Reflexionen standardmäßig privat mit sichtbarem Hinweis; jederzeit änderbar | GB1:G007@Z66, GB3:G084@Z95, GB3:G089@Z103; 75 v2.0 E0.2, E0.4 | K1 | TEIL (Teilen je Area im Assessment, nicht geteilte Area für Coach verborgen, 19.12.; Reflexionen privat in Schritten OFFEN) | GILT |
 | ARC-C55 | Gegenanzeige-Prüfung beim Veröffentlichen gegen Grenzen und Gegenanzeigen des Klienten; Kennzeichen „KDB-Protokoll“ und „keine Gegenanzeige“ im Builder; Hinweis an Coach bei Treffer | GB3:G079@Z87, GB3:G089@Z98, Z100; 75 v2.0 J2, E2.10 bis E2.12 | K1 | OFFEN | GILT |
 | ARC-C56 | Zuweisungsgebundener Zugriff: Coach sieht nur zugeordnete Klienten und Journeys; Vertretung je Klient; sensible Daten nur über diese Prüfung | GB3:G089@Z99, GB4:G194@Z112, GB5:G244@Z116 | K1 | OFFEN | GILT |
 | ARC-C57 | Ernährungsbaustein: Rezepte und Essenspläne aus der KDB nach Saison, Region, Tradition, als Schritt zuweisbar, Rückmeldung über Mahlzeiten-Tagebuch | GB1:G007@Z68, GB5:G244@Z114 | K2 | OFFEN | GILT |
@@ -104,7 +104,7 @@ Register-IDs je Fähigkeit stehen in 73B Abschnitt 2 und im Sheet 73B_ABDECKUNG 
 | ARC-C62 | Nachricht zum Schritt: Bezug zum Schritt, erscheint im Chat und am Schritt | GB4:G168@Z110 | K1 | TEIL (Chat gebaut, Schrittbezug fehlt in apps/studio; laut Archiv in apps/web lokal gebaut) | GILT |
 | ARC-C63 | Linsen im Assessment (Psychologie, Rhythmus und Saison, Ayurveda, TCM, Kontext und Ressourcen) mit Evidenzklasse; Fragen G5 Muster und G6 Freude | 73B nach 75 v1.1 NEU-A1 | K1 Fragen, K2 Auswertung | OFFEN | ABGELÖST durch 75 v2.0 NEU-B1, NEU-B2 (Abschnitt 8) |
 | ARC-C64 | Korrektur-Modus: Vorbefüllung zeigen, fragen was nicht mehr stimmt und was fehlt, bei Widerspruch welche Angabe heute gilt, nur leere Felder neu; Wiederholungstakt täglich, wöchentlich, 14 Tage, 90 Tage | 75 NEU-A2 | K1 | OFFEN | GILT_MIT_ÄNDERUNG (Vorbefüllung aus Archiv, Takt nach 75 v2.0 §12) |
-| ARC-C65 | Assessment-Import mit Teilen-Schaltern: ein Durchlauf ist SOV-Einrichtung und Arcava-Onboarding; Teilen je Area einzeln schaltbar; Selbstbild und Coach-Bild beide gespeichert; nur Zusammenfassung, nie Rohdaten; Widerruf sperrt sofort | 75 NEU-A3; 75 v2.0 §10 | K1 (zieht ARC-C07 vor) | OFFEN | GILT_MIT_ÄNDERUNG (Schalter je Area, „je Linse“ entfällt) |
+| ARC-C65 | Assessment-Import mit Teilen-Schaltern: ein Durchlauf ist SOV-Einrichtung und Arcava-Onboarding; Teilen je Area einzeln schaltbar; Selbstbild und Coach-Bild beide gespeichert; nur Zusammenfassung, nie Rohdaten; Widerruf sperrt sofort | 75 NEU-A3; 75 v2.0 §10 | K1 (zieht ARC-C07 vor) | TEIL (Doppelrolle wählbar, Teilen je Area, 19.12.; Import aus SOV und Widerruf OFFEN) | GILT_MIT_ÄNDERUNG (Schalter je Area, „je Linse“ entfällt) |
 | ARC-C66 | Deterministische Journey-Auswahl mit Begründungssatz; Coach gibt frei; Grundlage der ersten JourneyVersion (ARC-C06) | 75 NEU-A4 | K1 | OFFEN | GILT_MIT_ÄNDERUNG (Regeln J1 bis J12 und Größen nach 75 v2.0 §8, Abschnitt 8) |
 | ARC-C67 | Basis-Check und Screening: WHO-5, PHQ-4, Last je Area, Energie, Zustand, Schlaf, Chronotyp; nur Hinweis an Coach; Krisenpfad immer aktiv | 73B nach 75 v1.1 NEU-A6 | K1 | TEIL (Krisennummern im Akut-Bereich) | ABGELÖST in Teilen durch 75 v2.0 NEU-A6 (Abschnitt 8) |
 | ARC-C68 | Coach-Assistent: Coach fragt, wie er mit einem Klienten umgehen soll; Antwort verweist auf Aktivität und Risikosignal und schlägt eine Nachricht vor; Coach entscheidet und sendet | GB6 G321/U1024, U1026 | K2 | OFFEN | GILT |
@@ -138,3 +138,10 @@ Register-IDs je Fähigkeit stehen in 73B Abschnitt 2 und im Sheet 73B_ABDECKUNG 
 ## 9 Bauschritt 1 nach diesem Stand
 
 ARC-C01, C02, C03, C04, C05, C06 mit den Inhalten aus Abschnitt 7 (Etappen 0 bis 3 und 6, Kernfragen G1 bis G6), dazu ARC-C54 (Sichtbarkeit, Standard privat) und ARC-C65 (Teilen je Area). Abnahme: Playwright-Durchlauf auf 390 Pixel und Desktop mit Screenshot je Schritt, unabhängige QS, eine Zeile Return-Log.
+
+## 10 Stand Bauschritt 1 (19.12.2026)
+
+Zweig claude/arcava-studio, apps/studio. E2E apps/studio/e2e/flow.mjs: 32 von 32 Prüfungen grün (Klient 390 px, Coach 1280 px).
+Noch nicht gebaut aus 75 v2.0: Prakriti-Fragebogen (NEU-B1, wartet auf KDB-Scoring; erhoben werden Wohnort, Zeitzone, Kälte, Hitze),
+Zustandsfragen 7 und 8 aus §4.3 (6 von 8 gebaut), Guna-Vorschlag mit Bestätigung, Etappe 5 Muster, Etappe 6 Sprint und Kalender.
+Vorversion Kurz-Onboarding (Onboarding.tsx, onboarding_sessions) bleibt im Code und wird beim Coach als Vorversion angezeigt.
