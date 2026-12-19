@@ -167,6 +167,17 @@ export const PROBLEME: Problem[] = [
   { id: "konflikt", area: "relationships", l: "Streit oder Konflikt", icon: "⚡", erleichterung: ["eine Pause vereinbaren", "einen Satz aufschreiben, was ich brauche", "Gespräch mit Unterstützung"] },
   { id: "arbeit_zuviel", area: "work", l: "zu viel Arbeit", icon: "▲", erleichterung: ["eine Aufgabe abgeben oder streichen", "feste Feierabendzeit", "Prioritäten mit Vorgesetzten klären"] },
   { id: "einkommen", area: "work", l: "kein Einkommen", icon: "△", erleichterung: ["eine Bewerbung oder Anfrage pro Tag", "Amt oder Beratung kontaktieren", "Wochenziel festlegen"] },
+  // Ergänzt 19.12. aus SOV docs/contracts/problem_tiles_v1.md, damit jede Area mindestens 3 Kacheln hat
+  { id: "konzentration", area: "mind", l: "kann mich nicht konzentrieren", icon: "◌", erleichterung: ["25 Min Fokus, 5 Min Pause", "Handy in anderen Raum", "eine Aufgabe zur Zeit"] },
+  { id: "aufschieben", area: "mind", l: "schiebe alles auf", icon: "↷", erleichterung: ["2-Minuten-Start", "kleinsten Schritt aufschreiben", "fester Startzeitpunkt"] },
+  { id: "schulden", area: "finance", l: "Schulden", icon: "€", erleichterung: ["alle Forderungen auflisten", "Schuldnerberatung anfragen", "eine Rate klären"] },
+  { id: "kein_ueberblick", area: "finance", l: "kein Überblick über Geld", icon: "€", erleichterung: ["Kontoauszüge eines Monats ansehen", "Fixkosten aufschreiben", "eine Budgetzahl festlegen"] },
+  { id: "behoerde", area: "admin", l: "Behörde oder Amt offen", icon: "✉", erleichterung: ["Termin oder Rückruf vereinbaren", "fehlende Unterlage besorgen", "Frist im Kalender eintragen"] },
+  { id: "vertraege", area: "admin", l: "Verträge und Abos unklar", icon: "✉", erleichterung: ["Abos auflisten", "einen Vertrag kündigen", "Unterlagen in einen Ordner"] },
+  { id: "kaputt", area: "home", l: "etwas ist kaputt", icon: "⚒", erleichterung: ["Reparatur anfragen", "Ersatzlösung für diese Woche", "Vermieter informieren"] },
+  { id: "wohnen_unsicher", area: "home", l: "Wohnen unsicher", icon: "⌂", erleichterung: ["Beratung anfragen", "Unterlagen sammeln", "einen sicheren Plan B aufschreiben"] },
+  { id: "keine_praxis", area: "spirit", l: "keine Praxis mehr", icon: "☼", erleichterung: ["3 Min Stille am Morgen", "eine alte Praxis einmal wiederholen", "Natur 10 Min ohne Handy"] },
+  { id: "leere", area: "spirit", l: "innere Leere", icon: "○", erleichterung: ["aufschreiben, was früher Sinn gab", "einen Menschen treffen, der gut tut", "eine kleine Sache für andere tun"] },
   { id: "kein_wofuer", area: "spirit", l: "kein Wofür", icon: "☼", erleichterung: ["5 Min Stille am Morgen", "aufschreiben, was heute gut war", "eine Sache für jemand anderen tun"] },
 ];
 
