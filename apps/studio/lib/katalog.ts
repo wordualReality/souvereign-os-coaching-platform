@@ -94,3 +94,96 @@ export const ETAPPEN = [
 export const KAPAZITAET_PUFFER = 0.2; // Methode 05 §5F [D0373]
 export const MAX_AKTIVE_ZIELE_JE_AREA = 3; // [D0251]
 export const W_MINIMALZIEL_MIN_PRO_TAG = 15; // Methode 05 §4
+
+// ---------------------------------------------------------------------------
+// Einstieg nach Doc 75A v1.1: Ausgangslage, vier Zweige, nur Antippen.
+// ---------------------------------------------------------------------------
+export type Ausgangslage = "ziel" | "baseline" | "alarm" | "halten";
+export const AUSGANGSLAGEN: { v: Ausgangslage; buchstabe: string; titel: string; beispiel: string; icon: string }[] = [
+  { v: "ziel", buchstabe: "A", titel: "Ziele erreichen", beispiel: "z. B. 100 Klimmzüge in drei Monaten", icon: "◎" },
+  { v: "baseline", buchstabe: "B", titel: "Zurück auf meine Baseline", beispiel: "Ich war schon mal stabiler", icon: "↺" },
+  { v: "alarm", buchstabe: "C", titel: "Raus aus dem Alarm", beispiel: "Gerade brennt es", icon: "!" },
+  { v: "halten", buchstabe: "D", titel: "Meinen Stand halten", beispiel: "Läuft gut, soll so bleiben", icon: "=" },
+];
+export const ALARM_SCHWELLE = 7; // 75A §2 [ERG], im Pilot kalibrieren
+
+// Zustand als Feld Energie mal angenehm, 5 mal 5 [D0216].
+export const FELD_STUFEN = 5;
+// Was meldet der Körper (75 v2.0 §4.3 Somatik) und Körperkarte (75A §2) [D0226] [D0631].
+export const KOERPER_SIGNAL = ["Schmerz", "Kälte", "Schwere", "nichts", "frisch"] as const;
+export const KOERPER_KARTE = ["Kopf", "Nacken", "Schultern", "Brust", "Bauch", "Rücken", "Hüfte", "Beine"] as const;
+
+export const GUNA_REGEL_VERSION = "guna-v0-2026-12-19"; // 75 v2.0 §4.4 [ERG], versioniert [D0261]
+/** Ableitung v0 aus dem Feld und dem Körpersignal. Ohne eindeutige Lage kein Guna, sondern Rückfrage [D0260]. */
+export function gunaVorschlag(feld: { energie: number; angenehm: number } | null, koerper: string[]): "Sattva" | "Rajas" | "Tamas" | "" {
+  if (!feld) return "";
+  const { energie: e, angenehm: a } = feld;
+  if (e >= 3 && a <= 1) return "Rajas";
+  if (e <= 1 && (a <= 2 || koerper.includes("Schwere"))) return "Tamas";
+  if (e >= 1 && e <= 3 && a >= 3 && !koerper.includes("Schmerz")) return "Sattva";
+  return "";
+}
+
+// Zweig A Ziel [D0070] [D0038] [D0100] [D0505] [D0078]
+export const ZIEL_BEISPIELE = [
+  { area: "body" as AreaKey, text: "Klimmzüge schaffen", einheit: "Wiederholungen" },
+  { area: "body" as AreaKey, text: "Laufen", einheit: "km am Stück" },
+  { area: "body" as AreaKey, text: "Gewicht", einheit: "kg" },
+  { area: "rhythm" as AreaKey, text: "Früher schlafen", einheit: "Uhr" },
+  { area: "finance" as AreaKey, text: "Rücklage aufbauen", einheit: "Euro" },
+  { area: "work" as AreaKey, text: "Projekt fertigstellen", einheit: "Prozent" },
+  { area: "mind" as AreaKey, text: "Etwas lernen", einheit: "Stunden pro Woche" },
+  { area: "spirit" as AreaKey, text: "Tägliche Praxis", einheit: "Minuten am Tag" },
+];
+export const ZEITRAUM_WOCHEN = [4, 8, 12, 26] as const;
+
+// Zweig B Baseline [D0191] [D0587] [D0570]
+export const BASELINE_KACHELN = [
+  { v: "schlaf", l: "Schlaf", icon: "☾", area: "rhythm" as AreaKey },
+  { v: "energie", l: "Energie", icon: "⚡", area: "body" as AreaKey },
+  { v: "form", l: "Form", icon: "♥", area: "body" as AreaKey },
+  { v: "ruhe", l: "Ruhe", icon: "≈", area: "mind" as AreaKey },
+  { v: "struktur", l: "Struktur", icon: "▦", area: "rhythm" as AreaKey },
+];
+export const BASELINE_WANN = ["vor ein paar Monaten", "vor etwa einem Jahr", "vor mehreren Jahren"] as const;
+export const BASELINE_GETRAGEN = ["feste Schlafzeit", "Sport", "Morgenroutine", "gesund kochen", "Meditation", "Natur", "Wochenplanung", "weniger Handy"] as const;
+
+// Zweig C Alarm: Problemliste nach Areas [D0171] [D0010] [D0014] [D0040] [D0152] [D0125] [D0105] [D0044] [D0168] [D0051] [D0106] [D0148]
+export type Problem = { id: string; area: AreaKey; l: string; icon: string; erleichterung: string[] };
+export const PROBLEME: Problem[] = [
+  { id: "rhythmus_fehlt", area: "rhythm", l: "kein Tagesrhythmus", icon: "◐", erleichterung: ["feste Aufstehzeit an 3 Tagen", "ein fester Block am Vormittag", "Abend ohne Termin"] },
+  { id: "schlaf_schlecht", area: "rhythm", l: "schlafe schlecht", icon: "☾", erleichterung: ["Bildschirm aus 30 Min vor dem Schlafen", "feste Bettzeit an 4 Abenden", "Abend-Atmung 5 Min"] },
+  { id: "abend_scrollen", area: "rhythm", l: "Scrollen oder Spiele am Abend", icon: "▢", erleichterung: ["Handy ab 22 Uhr außer Reichweite", "Ersatz: 10 Min lesen", "App-Limit setzen"] },
+  { id: "schmerzen", area: "body", l: "Schmerzen", icon: "✚", erleichterung: ["Arzttermin machen", "täglich 10 Min sanfte Bewegung", "Wärme am Abend"] },
+  { id: "heisshunger", area: "body", l: "Heißhunger", icon: "◒", erleichterung: ["warmes Frühstück", "regelmäßige Mahlzeiten", "Süßes nicht im Haus"] },
+  { id: "erschoepft", area: "body", l: "erschöpft", icon: "▽", erleichterung: ["20 Min draußen am Tag", "ein Mittagstief-Nickerchen", "eine Sache weniger pro Tag"] },
+  { id: "unruhe", area: "mind", l: "innere Unruhe", icon: "≋", erleichterung: ["Akut-Atmung bei Bedarf", "Spaziergang ohne Handy", "2 Min Atmen vor jeder Aufgabe"] },
+  { id: "kopf_voll", area: "mind", l: "Kopf voll", icon: "✦", erleichterung: ["abends alles auf einen Zettel", "eine Hauptsache pro Tag", "Brain Dump am Morgen"] },
+  { id: "geld_knapp", area: "finance", l: "Geld wird knapp", icon: "€", erleichterung: ["Kontostand und Fixkosten aufschreiben", "eine offene Rechnung klären", "Beratungstermin machen"] },
+  { id: "post_fristen", area: "admin", l: "Post und Fristen liegen", icon: "✉", erleichterung: ["alle Briefe auf einen Stapel", "die eine dringendste Frist erledigen", "15 Min Post am Montag"] },
+  { id: "wohnung", area: "home", l: "Wohnung im Chaos", icon: "⌂", erleichterung: ["eine Fläche frei räumen", "10 Min Aufräumen am Abend", "Schlafzimmer zuerst"] },
+  { id: "allein", area: "relationships", l: "allein", icon: "○", erleichterung: ["eine Person anrufen", "ein Treffen verabreden", "unter Menschen arbeiten"] },
+  { id: "kind_umgang", area: "relationships", l: "Kind und Umgang", icon: "∞", erleichterung: ["nächsten Termin klären", "eine ruhige Zeit mit dem Kind", "Beratung anfragen"] },
+  { id: "konflikt", area: "relationships", l: "Streit oder Konflikt", icon: "⚡", erleichterung: ["eine Pause vereinbaren", "einen Satz aufschreiben, was ich brauche", "Gespräch mit Unterstützung"] },
+  { id: "arbeit_zuviel", area: "work", l: "zu viel Arbeit", icon: "▲", erleichterung: ["eine Aufgabe abgeben oder streichen", "feste Feierabendzeit", "Prioritäten mit Vorgesetzten klären"] },
+  { id: "einkommen", area: "work", l: "kein Einkommen", icon: "△", erleichterung: ["eine Bewerbung oder Anfrage pro Tag", "Amt oder Beratung kontaktieren", "Wochenziel festlegen"] },
+  { id: "kein_wofuer", area: "spirit", l: "kein Wofür", icon: "☼", erleichterung: ["5 Min Stille am Morgen", "aufschreiben, was heute gut war", "eine Sache für jemand anderen tun"] },
+];
+
+// Zweig D Halten [D0174] [D0191] [D0618]
+export const HALTEN_GUT = ["Schlaf", "Sport", "Ernährung", "Arbeit", "Beziehungen", "Finanzen", "Praxis", "Ordnung"] as const;
+export const FRUEHWARN = ["schlafe schlechter", "lasse Sport ausfallen", "mehr Handy", "mehr Kaffee", "gereizt", "Post bleibt liegen", "ziehe mich zurück", "esse unregelmäßig"] as const;
+
+// Etappe 5 Muster (schonend, freiwillig) 75 v2.0 E5.1 bis E5.10
+export const MUSTER = [
+  { id: "fallen", frage: "Welche inneren Fallen kennst du? Etwa Selbstabwertung, Perfektionismus, Ausweichen ins Spirituelle." },
+  { id: "ausweichen", frage: "Wohin weichst du aus, wenn es zu viel wird (Spiele, Grübeln, Einkaufen)? Was vermutest du dahinter?" },
+  { id: "beduerfnis", frage: "Welches Bedürfnis steckt hinter einer Gewohnheit, die du loswerden willst? Was belohnt dich wirklich?" },
+  { id: "schleifen", frage: "Welche Schleifen hast du abends?" },
+  { id: "trigger", frage: "Was bringt dich schnell aus dem Gleichgewicht?" },
+  { id: "glaubenssaetze", frage: "Welche Sätze über dich selbst hörst du oft, auch über deine Energie?" },
+  { id: "aengste", frage: "Wovor hast du im Kern Angst, und wie siehst du dich selbst?" },
+  { id: "staerken", frage: "Was sind deine Stärken, wie sieht ein idealer Tag aus?" },
+  { id: "anker", frage: "Worauf freust du dich morgen, und in zwei bis drei Wochen?" },
+  { id: "beduerfnisse", frage: "Was brauchst du selbst, unabhängig von anderen?" },
+] as const;

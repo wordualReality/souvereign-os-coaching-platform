@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { AREAS, newId, newToken, now, write, type AreaKey, type Rating } from "@/lib/store";
 import { youtubeId } from "@/lib/youtube";
 import * as K from "@/lib/katalog";
-import { emptyAssessment, SCHRITTE, type Assessment, type Ziel } from "@/lib/store";
+import * as KDB from "@/lib/kdb/konstitution";
+import * as P from "@/lib/profile";
+import { emptyAssessment, schritteFuer, SCHRITTE, type Assessment, type Ziel } from "@/lib/store";
 
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -220,26 +222,101 @@ function assessmentFor(s: { assessments: Assessment[] }, clientId: string): Asse
   return a;
 }
 
+const alle = (f: FormData, k: string, erlaubt: readonly string[]) => f.getAll(k).map(String).filter(x => erlaubt.includes(x));
+
 /** Speichert einen Schritt des Klienten-Durchlaufs und geht weiter. Jeder Schritt wird sofort gesichert (fortsetzbar). */
 export async function saveAssessmentStep(form: FormData) {
   const token = text(form, "token");
-  const schritt = Number(text(form, "schritt"));
-  const richtung = text(form, "richtung"); // weiter | zurueck | abschicken
-  const key = SCHRITTE[schritt];
+  const key = text(form, "schritt_key");
+  const richtung = text(form, "richtung"); // weiter | zurueck | abschicken | vollversion | kurz
   let fehler = "";
   const ok = await write(s => {
     const c = s.clients.find(x => x.access_token === token);
-    if (!c || !key) return false;
+    if (!c) return false;
     const a = assessmentFor(s, c.id);
     if (a.status !== "in_arbeit") return true;
+    const zurueck = richtung === "zurueck";
     if (key === "e0") {
       a.e0 = { rolle: text(form, "rolle"), einwilligung: form.get("einwilligung") === "on",
         gesundheitsdaten: form.get("gesundheitsdaten") === "on", teilen_standard: form.get("teilen_standard") === "on" };
-      if (!a.e0.einwilligung && richtung !== "zurueck") { fehler = "einwilligung"; return true; }
+      if (!a.e0.einwilligung && !zurueck) { fehler = "einwilligung"; return true; }
       for (const ar of K.AREAS) if (!a.areas[ar.key].beantwortet) a.areas[ar.key].teilen = a.e0.teilen_standard;
+    } else if (key === "profil") {
+      a.profil.satz = text(form, "satz");
+      if (richtung === "vorschlag") {
+        const v = P.profilVorschlag(a.profil.satz);
+        a.profil = { ...a.profil, lebensphase: v.lebensphase || a.profil.lebensphase, arbeitsmodell: v.arbeitsmodell || a.profil.arbeitsmodell,
+          lage: [...new Set([...a.profil.lage, ...v.lage])], quelle: "regel", vorschlag_gezeigt: true };
+        a.updated_at = now(); return true;
+      }
+      const lp = text(form, "lebensphase");
+      a.profil.lebensphase = P.LEBENSPHASEN.some(x => x.v === lp) ? lp as P.Lebensphase : "";
+      a.profil.arbeitsmodell = text(form, "arbeitsmodell");
+      a.profil.alter = text(form, "alter");
+      a.profil.lage = alle(form, "lage", P.LEBENSLAGE);
+      if (!a.profil.quelle) a.profil.quelle = "hand";
+      if (!a.profil.lebensphase && !zurueck) { fehler = "profil"; return true; }
+    } else if (key === "fach") {
+      for (const q of P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? [])) {
+        const v = q.art === "mehr" ? form.getAll("f_" + q.id).map(String).join(", ") : text(form, "f_" + q.id);
+        if (v) a.fach[q.id] = v; else delete a.fach[q.id];
+      }
+    } else if (key === "start") {
+      const v = text(form, "ausgangslage");
+      if (K.AUSGANGSLAGEN.some(x => x.v === v)) a.ausgangslage = v as K.Ausgangslage;
+      else if (!zurueck) { fehler = "ausgangslage"; return true; }
+      if (a.ausgangslage === "alarm") a.vollversion = false;
+    } else if (key === "lage") {
+      a.belastung = num(form, "belastung", 0, 10);
+      const [fe, fa] = text(form, "feld").split("-").map(Number);
+      a.feld = Number.isInteger(fe) && Number.isInteger(fa) && fe >= 0 && fa >= 0 && fe < K.FELD_STUFEN && fa < K.FELD_STUFEN ? { energie: fe, angenehm: fa } : null;
+      a.koerper_signal = alle(form, "koerper_signal", K.KOERPER_SIGNAL);
+      a.koerper_karte = alle(form, "koerper_karte", K.KOERPER_KARTE);
+      a.alarm_angeboten = a.ausgangslage !== "alarm" && (a.belastung ?? 0) >= K.ALARM_SCHWELLE;
+    } else if (key === "wechsel_alarm") {
+      a.ausgangslage = "alarm"; a.vollversion = false; a.alarm_angeboten = false;
+      a.schritt_key = "ort"; a.updated_at = now(); return true;
+    } else if (key === "angebot_ablehnen") {
+      a.alarm_angeboten = false; a.updated_at = now(); return true;
+    } else if (key === "ort") {
+      a.e1.wohnort = text(form, "wohnort");
+      a.e1.zeitzone = text(form, "zeitzone") || "Europe/Berlin";
+      a.e1.kaelte = text(form, "kaelte"); a.e1.hitze = text(form, "hitze");
+      const w = text(form, "wetter");
+      a.wetter_erlaubt = w === "ja" ? true : w === "nein" ? false : null;
+    } else if (key === "dosha_kurz" || key === "dosha_voll") {
+      for (const f of KDB.PRAKRITI) {
+        if (key === "dosha_kurz" ? !f.kurz : f.kurz) continue;
+        const v = text(form, f.id);
+        if (v === "vata" || v === "pitta" || v === "kapha") a.prakriti[f.id] = v; else delete a.prakriti[f.id];
+      }
+      if (key === "dosha_voll") for (const q of KDB.VIKRITI) { const v = num(form, q.id, 0, 3); if (v !== null) a.vikriti[q.id] = v; }
+    } else if (key === "zweig_ziel") {
+      const area = text(form, "area");
+      a.zweig_ziel = { text: text(form, "ziel_text") || text(form, "ziel_beispiel"), area: K.AREAS.some(x => x.key === area) ? area as K.AreaKey : "",
+        einheit: text(form, "einheit"), wochen: num(form, "wochen", 1, 104), start: text(form, "start"), ziel: text(form, "zielwert"), tage: num(form, "tage", 1, 7) };
+      if (!a.zweig_ziel.text && !zurueck) { fehler = "ziel"; return true; }
+    } else if (key === "zweig_baseline") {
+      a.zweig_baseline = { besser: alle(form, "besser", K.BASELINE_KACHELN.map(x => x.v)), wann: text(form, "wann"),
+        getragen: alle(form, "getragen", K.BASELINE_GETRAGEN), notiz: text(form, "notiz") };
+    } else if (key === "probleme") {
+      a.zweig_alarm.probleme = alle(form, "problem", [...K.PROBLEME, ...P.PROFIL_PROBLEME].map(x => x.id));
+      a.zweig_alarm.top = a.zweig_alarm.top.filter(x => a.zweig_alarm.probleme.includes(x));
+      if (!a.zweig_alarm.probleme.length && !zurueck) { fehler = "probleme"; return true; }
+    } else if (key === "top3") {
+      const top = [1, 2, 3].map(i => text(form, "rang" + i)).filter(x => a.zweig_alarm.probleme.includes(x));
+      a.zweig_alarm.top = [...new Set(top)];
+      if (!a.zweig_alarm.top.length && !zurueck) { fehler = "top"; return true; }
+    } else if (key === "erleichterung") {
+      for (const id of a.zweig_alarm.top) { const v = text(form, "e_" + id) || text(form, "eigen_" + id); if (v) a.zweig_alarm.erleichterung[id] = v; }
+    } else if (key === "zweig_halten") {
+      a.zweig_halten = { gut: alle(form, "gut", K.HALTEN_GUT), non_negotiables: text(form, "non_negotiables"), fruehwarn: alle(form, "fruehwarn", K.FRUEHWARN) };
+      if (a.zweig_halten.non_negotiables && !a.e4.non_negotiables) a.e4.non_negotiables = a.zweig_halten.non_negotiables;
+    } else if (key === "vertiefen") {
+      if (richtung === "vollversion") a.vollversion = true;
+      if (richtung === "kurz") a.vollversion = false;
     } else if (key === "e1") {
-      a.e1 = { wohnort: text(form, "wohnort"), zeitzone: text(form, "zeitzone") || "Europe/Berlin",
-        kaelte: text(form, "kaelte"), hitze: text(form, "hitze") };
+      a.e1 = { wohnort: text(form, "wohnort"), zeitzone: text(form, "zeitzone") || "Europe/Berlin", kaelte: text(form, "kaelte"), hitze: text(form, "hitze") };
     } else if (key === "e2a") {
       const z: Record<string, number> = {};
       for (const q of K.ZUSTAND) { const v = num(form, "z_" + q.id, 0, q.stufen.length - 1); if (v !== null) z[q.id] = v; }
@@ -247,7 +324,7 @@ export async function saveAssessmentStep(form: FormData) {
       a.e2.zustand_satz = text(form, "zustand_satz");
       a.e2.ausgangslage = text(form, "ausgangslage");
       a.e2.ueberleben = text(form, "ueberleben");
-      a.e2.stressoren = form.getAll("stressoren").map(String).filter(x => (K.STRESSOREN as readonly string[]).includes(x));
+      a.e2.stressoren = alle(form, "stressoren", K.STRESSOREN);
     } else if (key === "e2b") {
       for (const ar of K.AREAS) a.areas[ar.key].last = num(form, "last_" + ar.key, 0, 10);
       a.e2.schlaf_bett = text(form, "schlaf_bett");
@@ -260,7 +337,8 @@ export async function saveAssessmentStep(form: FormData) {
       }
     } else if (key.startsWith("area:")) {
       const ak = key.slice(5) as K.AreaKey;
-      const def = K.AREAS.find(x => x.key === ak)!;
+      const def = K.AREAS.find(x => x.key === ak);
+      if (!def) return false;
       const t = a.areas[ak];
       t.g1 = text(form, "g1"); t.g2 = text(form, "g2"); t.g3 = text(form, "g3"); t.g4 = text(form, "g4"); t.g5 = text(form, "g5");
       const sp = text(form, "selbstphase");
@@ -271,31 +349,63 @@ export async function saveAssessmentStep(form: FormData) {
     } else if (key === "e4") {
       a.e4 = { wochenzeit_min: num(form, "wochenzeit_min", 0, 3000), non_negotiables: text(form, "non_negotiables"),
         praeferenzen: text(form, "praeferenzen"), veraenderungstyp: text(form, "veraenderungstyp") };
+    } else if (key === "e5") {
+      a.muster = Object.fromEntries(K.MUSTER.map(m => [m.id, text(form, "m_" + m.id)]).filter(([, v]) => v));
     }
+    const liste = schritteFuer(a, P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? []).length > 0);
     if (richtung === "abschicken" && key === "fertig") {
       a.status = "abgeschlossen"; a.completed_at = now();
+      zieleAusZweig(a);
+      // Generative Composition, deterministisch: Modul-Vorschlag aus den KDB-Familien des Coach-Profils [D0321] [D0433]
+      const fach = P.fachDefs(s.coach_profil?.fachrichtungen ?? []);
+      for (const z of a.ziele) if (!z.module) z.module = fach.find(f => f.areas.includes(z.area))?.familien[0] ?? "";
     } else {
-      a.schritt = Math.max(0, Math.min(SCHRITTE.length - 1, schritt + (richtung === "zurueck" ? -1 : 1)));
+      const i = Math.max(0, liste.indexOf(key));
+      a.schritt_key = liste[Math.max(0, Math.min(liste.length - 1, i + (zurueck ? -1 : 1)))];
+      a.schritt = liste.indexOf(a.schritt_key);
     }
     a.updated_at = now();
     return true;
   });
   if (!ok) return;
   revalidatePath("/k/" + token);
-  if (fehler) redirect("/k/" + token + "/assessment?s=" + schritt + "&fehler=" + fehler);
+  if (fehler) redirect("/k/" + token + "/assessment?fehler=" + fehler);
   redirect("/k/" + token + (richtung === "abschicken" ? "" : "/assessment"));
+}
+
+/** Aus dem Zweig entstehen Ziel-Kandidaten für den Coach (vorbefüllt, Coach entscheidet). */
+function zieleAusZweig(a: Assessment) {
+  if (a.ziele.length) return;
+  const z = (area: K.AreaKey, ziel: string, warum: string, horizont: Ziel["horizont"], min: number): Ziel => ({
+    id: newId(), area, ziel, warum, horizont, domain: "", module: "", voraussetzung: "", unterstuetzung: "", konflikt: "",
+    zeit_pro_woche_min: min, entscheidung: "aktiv", status_tag: "USER_REPORTED", created_at: now() });
+  if (a.ausgangslage === "alarm") {
+    for (const id of a.zweig_alarm.top) {
+      const p = [...K.PROBLEME, ...P.PROFIL_PROBLEME].find(x => x.id === id); if (!p) continue;
+      a.ziele.push(z(p.area, a.zweig_alarm.erleichterung[id] || "Erleichterung für: " + p.l, p.l, "akut", 35));
+    }
+  } else if (a.ausgangslage === "ziel" && a.zweig_ziel.text) {
+    const g = a.zweig_ziel;
+    const mess = g.start || g.ziel ? " von " + (g.start || "?") + " auf " + (g.ziel || "?") + (g.einheit ? " " + g.einheit : "") : "";
+    a.ziele.push(z(g.area || "body", g.text + mess + (g.wochen ? " in " + g.wochen + " Wochen" : ""), "Ausgangslage A: Ziel erreichen", "quartal", (g.tage ?? 3) * 20));
+  } else if (a.ausgangslage === "baseline") {
+    for (const v of a.zweig_baseline.besser.slice(0, 3)) {
+      const k = K.BASELINE_KACHELN.find(x => x.v === v)!;
+      a.ziele.push(z(k.area, "Zurück zu: " + k.l + (a.zweig_baseline.getragen.length ? " (früher trug: " + a.zweig_baseline.getragen.join(", ") + ")" : ""), "Baseline " + (a.zweig_baseline.wann || ""), "quartal", 70));
+    }
+  } else if (a.ausgangslage === "halten" && a.zweig_halten.non_negotiables) {
+    a.ziele.push(z("rhythm", "Halten: " + a.zweig_halten.non_negotiables, "Frühwarnzeichen: " + a.zweig_halten.fruehwarn.join(", "), "vision", 30));
+  }
 }
 
 /** Klient springt gezielt zu einem Schritt (Übersicht im Durchlauf). */
 export async function gotoAssessmentStep(form: FormData) {
   const token = text(form, "token");
-  const schritt = Number(text(form, "schritt"));
+  const key = text(form, "schritt_key");
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assessments.find(x => x.client_id === c.id);
-    if (a && a.status === "in_arbeit" && schritt >= 0 && schritt < SCHRITTE.length) {
-      if (schritt === 0 || a.e0.einwilligung) a.schritt = schritt;
-    }
+    if (a && a.status === "in_arbeit" && schritteFuer(a, P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? []).length > 0).includes(key) && (key === "e0" || a.e0.einwilligung)) a.schritt_key = key;
   });
   redirect("/k/" + token + "/assessment");
 }
@@ -370,9 +480,11 @@ export async function freigebenAssessment(form: FormData) {
     if (!aktiv.length) { fehler = "keineziele"; return; }
     const kap = Math.floor((a.e4.wochenzeit_min ?? 0) * (1 - K.KAPAZITAET_PUFFER));
     const last = aktiv.reduce((n, z) => n + z.zeit_pro_woche_min, 0);
-    if (last > kap) { fehler = "kapazitaet"; return; }
+    if (a.e4.wochenzeit_min !== null && last > kap) { fehler = "kapazitaet"; return; }
     const order = (z: Ziel) => (a.coach[z.area].phase === "S" ? 0 : a.coach[z.area].phase === "O" ? 1 : 2) * 10 + K.AREAS.findIndex(x => x.key === z.area);
-    const steps = [...aktiv].sort((x, y) => order(x) - order(y)).map(z => ({
+    // Im Alarm gilt die Reihenfolge des Klienten (Platz 1 zuerst) [D0152]; sonst S vor O vor W.
+    const sortiert = a.ausgangslage === "alarm" ? aktiv : [...aktiv].sort((x, y) => order(x) - order(y));
+    const steps = sortiert.map(z => ({
       id: newId(), title: z.ziel,
       body: [K.AREAS.find(x => x.key === z.area)!.label + " · Phase " + (a.coach[z.area].phase || "offen"), z.warum && "Warum: " + z.warum, z.unterstuetzung && "Unterstützung: " + z.unterstuetzung].filter(Boolean).join("\n"),
       video_url: null, minutes: z.zeit_pro_woche_min ? Math.max(1, Math.round(z.zeit_pro_woche_min / 7)) : null,
@@ -389,7 +501,7 @@ export async function reopenAssessment(form: FormData) {
   const clientId = text(form, "client_id");
   await write(s => {
     const a = s.assessments.find(x => x.client_id === clientId);
-    if (a && a.status === "abgeschlossen") { a.status = "in_arbeit"; a.schritt = SCHRITTE.length - 1; a.updated_at = now(); }
+    if (a && a.status === "abgeschlossen") { a.status = "in_arbeit"; a.schritt_key = "fertig"; a.schritt = SCHRITTE.length - 1; a.updated_at = now(); }
   });
   revalidatePath("/coach/clients/" + clientId);
 }
@@ -401,4 +513,16 @@ export async function addCoachNote(form: FormData) {
   if (!body) return;
   await write(s => { s.coach_notes.push({ id: newId(), client_id: clientId, body, created_at: now() }); });
   redirect("/coach/clients/" + clientId + "?tab=notizen");
+}
+
+/** P1 Coach-Profil speichern (Doc 75A v1.2). */
+export async function saveCoachProfil(form: FormData) {
+  const fr = form.getAll("fachrichtung").map(String).filter(x => P.FACHRICHTUNGEN.some(f => f.v === x)) as P.Fachrichtung[];
+  if (!fr.length) redirect("/coach/profil?fehler=fach");
+  await write(s => {
+    s.coach_profil = { name: text(form, "name"), praxis: text(form, "praxis"), fachrichtungen: fr,
+      zielgruppen: form.getAll("zielgruppe").map(String), zielgruppe_text: text(form, "zielgruppe_text"),
+      methoden: text(form, "methoden"), tabellen_version: P.PROFIL_VERSION, updated_at: now() };
+  });
+  redirect("/coach/profil?gespeichert=1");
 }

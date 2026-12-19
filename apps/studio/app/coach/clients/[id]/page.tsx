@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { addCoachNote, assignProgram, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import * as K from "@/lib/katalog";
+import * as KDB from "@/lib/kdb/konstitution";
+import * as P from "@/lib/profile";
 import { AREAS as ALT_AREAS, assignedPrograms, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +89,14 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const kap = a ? Math.floor((a.e4.wochenzeit_min ?? 0) * (1 - K.KAPAZITAET_PUFFER)) : 0;
   const aktivMin = a ? a.ziele.filter(z => z.entscheidung === "aktiv").reduce((n, z) => n + z.zeit_pro_woche_min, 0) : 0;
   const offeneAkut = uses.filter(u => !u.seen_by_coach).length;
+  const fr = s.coach_profil?.fachrichtungen ?? [];
+  const heilkunde = P.darfHeilkunde(fr);
+  const alleProbleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME];
+  const zweig = a ? K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage) : undefined;
+  const prak = a ? KDB.prakritiAuswerten(a.prakriti) : null;
+  const vik = a && Object.keys(a.vikriti).length ? KDB.vikritiAuswerten(a.vikriti) : null;
+  const guna = a ? K.gunaVorschlag(a.feld, a.koerper_signal) : "";
+  const fachFragenAlle = P.FACHRICHTUNGEN.flatMap(f => f.fragen);
 
   return (
     <>
@@ -111,13 +121,15 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
             <a className="btn" href={"/k/" + c.access_token} target="_blank" rel="noreferrer">Als Klient ansehen</a>
             <h2 style={{ marginTop: "1.25rem" }}>Nächster Schritt</h2>
             <p>{!a || a.status === "in_arbeit" ? vor + " füllt das Assessment aus" + (a ? " (zuletzt " + fmt(a.updated_at) + ")." : ". Schick den Link.")
-              : a.status === "abgeschlossen" ? "Assessment auswerten: Phase je Bereich setzen, Ziele wählen, freigeben."
+              : a.status === "abgeschlossen" ? (a.ausgangslage === "alarm" ? "Drei Akutprobleme prüfen und Woche 1 im Reiter Ziele freigeben." : "Assessment auswerten: Ziele prüfen, bei ausführlicher Fassung Phase je Bereich setzen, freigeben.")
               : "Journey begleiten, Rückmeldungen lesen."}</p>
             {a?.status === "abgeschlossen" && <Link className="btn" href={"/coach/clients/" + c.id + "?tab=assessment"}>Assessment auswerten</Link>}
           </section>
           <section className="card">
+            {a && zweig && <p data-testid="ueberblick-zweig"><span className="pill">{zweig.buchstabe} {zweig.titel}</span> {a.belastung !== null && <span className={"pill" + (a.belastung >= K.ALARM_SCHWELLE ? " S" : "")}>Belastung {a.belastung}</span>} {guna && <span className="pill">Vorschlag {guna}</span>}</p>}
+            {a?.ausgangslage === "alarm" && a.zweig_alarm.top.length > 0 && <ol>{a.zweig_alarm.top.map(id => <li key={id}>{alleProbleme.find(p => p.id === id)?.l}: {a.zweig_alarm.erleichterung[id] ?? "offen"}</li>)}</ol>}
             <h2>Last je Bereich</h2>
-            {!a ? <p className="empty">Noch keine Angaben.</p> : (
+            {!a || !a.vollversion ? <p className="empty">Last je Bereich kommt mit der ausführlichen Fassung.</p> : (
               <>
                 {K.AREAS.map(ar => {
                   const t = a.areas[ar.key]; const ph = a.coach[ar.key].phase;
@@ -154,8 +166,37 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {tab === "assessment" && (
         !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : (
           <>
-            {a.status === "in_arbeit" && <p className="warn">Noch in Arbeit. Du siehst den Zwischenstand, gespeichert bis Schritt {a.schritt + 1}.</p>}
-            <div className="grid">
+            {a.status === "in_arbeit" && <p className="warn">Noch in Arbeit. Du siehst den Zwischenstand.</p>}
+            <section className="card" data-testid="einstieg" style={{ marginBottom: "1.25rem" }}>
+              <h2>Einstieg</h2>
+              <div className="grid">
+                <dl>
+                  <QA q="Profil" a={[P.LEBENSPHASEN.find(x => x.v === a.profil.lebensphase)?.l, a.profil.arbeitsmodell, a.profil.alter, ...a.profil.lage].filter(Boolean).join(", ")} />
+                  <QA q="In eigenen Worten" a={a.profil.satz} />
+                  <QA q="Ausgangslage" a={zweig ? zweig.buchstabe + " " + zweig.titel : ""} />
+                  <QA q="Belastung" a={a.belastung !== null ? a.belastung + " von 10" : ""} />
+                  <QA q="Zustand (Energie, angenehm)" a={a.feld ? "Energie " + a.feld.energie + " von 4, angenehm " + a.feld.angenehm + " von 4" + (guna ? ". Vorschlag " + guna + " (Regel " + K.GUNA_REGEL_VERSION + ", vom Klienten noch nicht bestätigt)" : ". Kein eindeutiger Guna, im Gespräch klären.") : ""} />
+                  <QA q="Körper" a={[...a.koerper_signal, ...a.koerper_karte.map(x => "zieht: " + x)].join(", ")} />
+                  <QA q="Ort, Wetter" a={a.e1.wohnort ? a.e1.wohnort + (a.wetter_erlaubt ? ", Wetter erlaubt" : a.wetter_erlaubt === false ? ", Wetter nicht erlaubt" : "") : ""} />
+                  <QA q="Kälte, Hitze" a={[a.e1.kaelte, a.e1.hitze].filter(Boolean).join(" / ")} />
+                </dl>
+                <dl>
+                  <QA q={"Konstitution (" + (prak?.beantwortet ?? 0) + " von 30 Fragen, Tradition, keine Diagnose)"} a={prak && prak.beantwortet ? (prak.typ ? prak.typ + ": " : "noch kein Typ, zu wenige Antworten: ") + "Vata " + prak.anteil.vata + " %, Pitta " + prak.anteil.pitta + " %, Kapha " + prak.anteil.kapha + " %" : ""} />
+                  {vik && <QA q="Gerade aus dem Gleichgewicht" a={vik.erhoeht.length ? vik.erhoeht.map(d => KDB.DOSHA_LABEL[d]).join(", ") : "nichts deutlich erhöht"} />}
+                  {a.ausgangslage === "alarm" && <QA q="Drei Akutprobleme mit Wochenschritt" a={a.zweig_alarm.top.map((id, i) => (i + 1) + ". " + (alleProbleme.find(p => p.id === id)?.l ?? id) + ": " + (a.zweig_alarm.erleichterung[id] ?? "offen")).join("\n")} />}
+                  {a.ausgangslage === "alarm" && <QA q="Weitere Probleme" a={a.zweig_alarm.probleme.filter(id => !a.zweig_alarm.top.includes(id)).map(id => alleProbleme.find(p => p.id === id)?.l ?? id).join(", ")} />}
+                  {a.ausgangslage === "ziel" && <QA q="Ziel" a={[a.zweig_ziel.text, a.zweig_ziel.start || a.zweig_ziel.ziel ? "von " + (a.zweig_ziel.start || "?") + " auf " + (a.zweig_ziel.ziel || "?") + " " + a.zweig_ziel.einheit : "", a.zweig_ziel.wochen ? a.zweig_ziel.wochen + " Wochen" : "", a.zweig_ziel.tage ? a.zweig_ziel.tage + " Tage pro Woche" : ""].filter(Boolean).join(", ")} />}
+                  {a.ausgangslage === "baseline" && <QA q="Früher besser" a={[a.zweig_baseline.besser.join(", "), a.zweig_baseline.wann, a.zweig_baseline.getragen.length ? "trug: " + a.zweig_baseline.getragen.join(", ") : ""].filter(Boolean).join("; ")} />}
+                  {a.ausgangslage === "halten" && <QA q="Halten" a={["läuft gut: " + a.zweig_halten.gut.join(", "), "nicht wegbrechen: " + a.zweig_halten.non_negotiables, "Frühwarnzeichen: " + a.zweig_halten.fruehwarn.join(", ")].join("\n")} />}
+                  {Object.entries(a.fach).map(([id, v]) => {
+                    const q = fachFragenAlle.find(x => x.id === id);
+                    return <QA key={id} q={"Fachfrage: " + (q?.frage ?? id)} a={q?.heilkunde && !heilkunde ? "beantwortet, nur mit Heilkunde-Zulassung sichtbar" : v} />;
+                  })}
+                  {Object.keys(a.muster).length > 0 && K.MUSTER.filter(m => a.muster[m.id]).map(m => <QA key={m.id} q={"Muster: " + m.frage} a={a.muster[m.id]} />)}
+                </dl>
+              </div>
+            </section>
+            {a.vollversion && <div className="grid">
               <section className="card">
                 <h2>Etappe 0 bis 2: Rahmen und Zustand</h2>
                 <dl>
@@ -169,13 +210,18 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                   <QA q="Aufbau oder Feuerlöschen" a={a.e2.ueberleben} />
                   <QA q="Stressoren" a={a.e2.stressoren.join(", ")} />
                   <QA q="Schlaf" a={a.e2.schlaf_bett || a.e2.schlaf_auf ? "Bett " + (a.e2.schlaf_bett || "?") + ", auf " + (a.e2.schlaf_auf || "?") + (a.e2.schlaf_qualitaet !== null ? ", Erholung " + a.e2.schlaf_qualitaet + " von 10" : "") : ""} />
-                  {a.e0.gesundheitsdaten ? (
+                  {!a.e0.gesundheitsdaten ? <QA q="Gesundheitsangaben" a="vom Klienten nicht freigegeben" /> : heilkunde ? (
                     <>
                       <QA q="Beschwerden" a={a.e2.beschwerden} />
                       <QA q="Vorsicht, Kontraindikation" a={a.e2.warnzeichen} />
                       <QA q="Behandlung" a={a.e2.behandlung} />
                     </>
-                  ) : <QA q="Gesundheitsangaben" a="vom Klienten nicht freigegeben" />}
+                  ) : (
+                    <>
+                      <QA q="Vorsicht, Kontraindikation" a={a.e2.warnzeichen} />
+                      <QA q="Beschwerden und Behandlung" a={a.e2.beschwerden || a.e2.behandlung ? "Angaben vorhanden. Nur mit Heilkunde-Zulassung sichtbar. Bitte ärztlich abklären lassen." : ""} />
+                    </>
+                  )}
                 </dl>
               </section>
               <section className="card">
@@ -186,9 +232,11 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                   <QA q="Lernvorlieben" a={a.e4.praeferenzen} />
                   <QA q="Veränderungstyp" a={a.e4.veraenderungstyp} />
                 </dl>
-                {a.status === "abgeschlossen" && <form action={reopenAssessment} style={{ marginTop: "1rem" }}><input type="hidden" name="client_id" value={c.id} /><button type="submit" className="ghost">Zur Ergänzung an {vor} zurückgeben</button></form>}
               </section>
-            </div>
+            </div>}
+            {a.status === "abgeschlossen" && <form action={reopenAssessment} style={{ marginBottom: "1rem" }}><input type="hidden" name="client_id" value={c.id} /><button type="submit" className="ghost">Zur Ergänzung an {vor} zurückgeben</button></form>}
+            {!a.vollversion && <p className="muted" data-testid="keine-vollversion">Die ausführliche Fassung mit allen neun Bereichen hat {vor} noch nicht ausgefüllt. Sie folgt, wenn es ruhiger ist.</p>}
+            {a.vollversion && <>
             <h2 style={{ marginTop: "1.5rem" }}>Etappe 3: die neun Bereiche</h2>
             <p className="muted">Antworten wörtlich. Setz je Bereich die Phase mit Begründung und die Vision für drei Jahre. Der Vorschlag kommt aus Selbsteinschätzung und Last, du entscheidest.</p>
             {K.AREAS.map(ar => {
@@ -224,6 +272,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 </article>
               );
             })}
+            </>}
             {altOb && (
               <details className="card"><summary>Vorversion: Kurz-Onboarding vom {fmt(altOb.completed_at)}</summary>
                 <ul className="list">{altOb.areas.map(x => <li key={x.key}><span>{ALT_AREAS.find(y => y.key === x.key)?.label ?? x.key}{x.note ? ": " + x.note : ""}</span><span className="pill">Zufriedenheit {x.satisfaction}, Last {x.load} von 5</span></li>)}</ul>
@@ -239,7 +288,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
             <div className="card">
               <h2>Kapazität</h2>
               <div className="cap" data-testid="kapazitaet">
-                <div><span className="muted">Angegeben pro Woche</span><strong>{a.e4.wochenzeit_min ?? 0} Min</strong></div>
+                <div><span className="muted">Angegeben pro Woche</span><strong>{a.e4.wochenzeit_min === null ? "nicht erhoben" : a.e4.wochenzeit_min + " Min"}</strong></div>
                 <div><span className="muted">Planbar (minus 20 Prozent)</span><strong>{kap} Min</strong></div>
                 <div className={aktivMin > kap ? "over" : ""}><span className="muted">Aktive Ziele</span><strong>{aktivMin} Min</strong></div>
                 <div><span className="muted">Frei</span><strong>{kap - aktivMin} Min</strong></div>

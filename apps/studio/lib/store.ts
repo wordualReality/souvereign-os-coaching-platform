@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
+import type { Fachrichtung, Lebensphase } from "./profile";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
 // journeys/journey_steps, assignments, step_completions, messages.
@@ -102,6 +103,13 @@ export type Store = {
   acute_uses: AcuteUse[];
   assessments: Assessment[];
   coach_notes: CoachNote[];
+  coach_profil: CoachProfil | null;
+};
+
+/** P1 Coach-Profil (Doc 75A v1.2): Fachrichtung grenzt KDB-Familien, Module und Vertiefungsfragen ein. */
+export type CoachProfil = {
+  name: string; praxis: string; fachrichtungen: Fachrichtung[]; zielgruppen: string[]; zielgruppe_text: string;
+  methoden: string; tabellen_version: string; updated_at: string;
 };
 
 /** Assessment nach Methode 05 und Doc 75 v2.0 (ARC-C01 bis C06, C54, C65). */
@@ -138,6 +146,25 @@ export type Assessment = {
   e4: { wochenzeit_min: number | null; non_negotiables: string; praeferenzen: string; veraenderungstyp: string };
   coach: Record<K.AreaKey, CoachArea>;
   ziele: Ziel[];
+  // Einstieg nach Doc 75A v1.1
+  ausgangslage: K.Ausgangslage | "";
+  belastung: number | null;
+  alarm_angeboten: boolean;
+  feld: { energie: number; angenehm: number } | null;
+  koerper_signal: string[];
+  koerper_karte: string[];
+  wetter_erlaubt: boolean | null;
+  prakriti: Record<string, "vata" | "pitta" | "kapha">;
+  vikriti: Record<string, number>;
+  zweig_ziel: { text: string; area: K.AreaKey | ""; einheit: string; wochen: number | null; start: string; ziel: string; tage: number | null };
+  zweig_baseline: { besser: string[]; wann: string; getragen: string[]; notiz: string };
+  zweig_alarm: { probleme: string[]; top: string[]; erleichterung: Record<string, string> };
+  zweig_halten: { gut: string[]; non_negotiables: string; fruehwarn: string[] };
+  muster: Record<string, string>;
+  vollversion: boolean;
+  schritt_key: string;
+  profil: { satz: string; lebensphase: Lebensphase | ""; arbeitsmodell: string; alter: string; lage: string[]; quelle: "regel" | "llm" | "hand" | ""; vorschlag_gezeigt: boolean };
+  fach: Record<string, string>;
 };
 export type CoachNote = { id: string; client_id: string; body: string; created_at: string };
 
@@ -153,10 +180,48 @@ export function emptyAssessment(clientId: string): Assessment {
     e2: { zustand: {}, zustand_satz: "", ausgangslage: "", ueberleben: "", stressoren: [], schlaf_bett: "", schlaf_auf: "", schlaf_qualitaet: null, beschwerden: "", warnzeichen: "", behandlung: "" },
     areas, e4: { wochenzeit_min: null, non_negotiables: "", praeferenzen: "", veraenderungstyp: "" },
     coach, ziele: [],
+    ...einstiegLeer(),
   };
 }
 
-/** Schrittfolge des Klienten-Durchlaufs. */
+export function einstiegLeer() {
+  return {
+    ausgangslage: "" as const, belastung: null, alarm_angeboten: false, feld: null, koerper_signal: [], koerper_karte: [],
+    wetter_erlaubt: null, prakriti: {}, vikriti: {},
+    zweig_ziel: { text: "", area: "" as const, einheit: "", wochen: null, start: "", ziel: "", tage: null },
+    zweig_baseline: { besser: [], wann: "", getragen: [], notiz: "" },
+    zweig_alarm: { probleme: [], top: [], erleichterung: {} },
+    zweig_halten: { gut: [], non_negotiables: "", fruehwarn: [] },
+    muster: {}, vollversion: false, schritt_key: "e0",
+    profil: { satz: "", lebensphase: "" as const, arbeitsmodell: "", alter: "", lage: [], quelle: "" as const, vorschlag_gezeigt: false },
+    fach: {},
+  };
+}
+
+/** Ältere Datensätze bekommen die neuen Felder, ohne dass etwas verloren geht. */
+export function normalisiere(a: Assessment): Assessment {
+  const leer = einstiegLeer();
+  for (const [k, v] of Object.entries(leer)) if ((a as Record<string, unknown>)[k] === undefined) (a as Record<string, unknown>)[k] = v;
+  return a;
+}
+
+/** Schrittfolge nach Doc 75A v1.1: gemeinsamer Einstieg, Zweig, Vollversion nur auf Wunsch und nie im Alarm. */
+export function schritteFuer(a: Assessment, fachFragen = false): string[] {
+  const s = ["e0", "profil", "start", "lage", "ort", "dosha_kurz"];
+  if (a.ausgangslage === "ziel") s.push("zweig_ziel");
+  if (a.ausgangslage === "baseline") s.push("zweig_baseline");
+  if (a.ausgangslage === "alarm") s.push("probleme", "top3", "erleichterung");
+  if (a.ausgangslage === "halten") s.push("zweig_halten");
+  if (a.ausgangslage && a.ausgangslage !== "alarm" && fachFragen) s.push("fach");
+  if (a.ausgangslage && a.ausgangslage !== "alarm") {
+    s.push("vertiefen");
+    if (a.vollversion) s.push("e2a", "e2b", ...K.AREAS.map(x => "area:" + x.key), "e4", "e5", "dosha_voll");
+  }
+  s.push("fertig");
+  return s;
+}
+
+/** Schrittfolge der Vollversion (Doc 75 v2.0), Stand Bauschritt 1. Gilt weiter als Teil von schritteFuer. */
 export const SCHRITTE: string[] = ["e0", "e1", "e2a", "e2b", ...K.AREAS.map(a => "area:" + a.key), "e4", "fertig"];
 
 /** Akut-Protokoll, optional mit Verweis auf ein KDB-Protokoll (kdb_ref). */
@@ -195,14 +260,16 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [] };
+const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profil: null };
 
 let queue: Promise<unknown> = Promise.resolve();
 
 export async function read(): Promise<Store> {
   try {
     const raw = await fs.readFile(file, "utf8");
-    return { ...empty, ...(JSON.parse(raw) as Partial<Store>) };
+    const st = { ...empty, ...(JSON.parse(raw) as Partial<Store>) };
+    st.assessments.forEach(normalisiere);
+    return st;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return structuredClone(empty);
     throw error;

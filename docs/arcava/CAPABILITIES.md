@@ -145,3 +145,21 @@ Zweig claude/arcava-studio, apps/studio. E2E apps/studio/e2e/flow.mjs: 32 von 32
 Noch nicht gebaut aus 75 v2.0: Prakriti-Fragebogen (NEU-B1, wartet auf KDB-Scoring; erhoben werden Wohnort, Zeitzone, Kälte, Hitze),
 Zustandsfragen 7 und 8 aus §4.3 (6 von 8 gebaut), Guna-Vorschlag mit Bestätigung, Etappe 5 Muster, Etappe 6 Sprint und Kalender.
 Vorversion Kurz-Onboarding (Onboarding.tsx, onboarding_sessions) bleibt im Code und wird beim Coach als Vorversion angezeigt.
+
+## 11 Stand Profil und Einstieg (19.12.2026, Doc 75A v1.2)
+
+Gebaut und im E2E geprüft (apps/studio/e2e/flow.mjs, 56 von 56 grün):
+- P1 Coach-Profil (/coach/profil, Pflicht vor der Klientenliste): Fachrichtung (11 Kacheln, Mehrfachwahl), Zielgruppe, eigene Methoden.
+  Feste versionierte Tabelle apps/studio/lib/profile.ts (profil-tabelle-2026-12-19.1): Fachrichtung bestimmt KDB-Protokollfamilien,
+  Schwerpunkt-Areas und Vertiefungsfragen. Heilkunde-Grenze [ERG, rechtlich prüfen]: Heilkundefragen und Beschwerden nur bei Heilpraktiker, TCM, Psychologie.
+- P2 Personenprofil des Klienten: ein Satz, regelbasierter Vorschlag (Rückfall ohne LLM), Kacheln Lebensphase, Arbeitszeiten, Alter, Lebenslage.
+  Profil wählt zusätzliche Problemkacheln (z. B. Schicht, Büro, Schule, Eltern).
+- Ausgangslage A Ziel, B Baseline, C Alarm, D Halten; Belastung 0 bis 10, ab 7 Alarm-Angebot ohne Zwang; Feld Energie mal angenehm,
+  Körpersignal und Körperkarte; Guna-Vorschlag nach Regel guna-v0 (für den Coach, Bestätigung durch Klient OFFEN).
+- Ort mit Wetterfreigabe, Kälte und Hitze in 4 Stufen; Dosha-Kurzform 10 Fragen; komplette 30 Fragen plus Vikriti 5 in der ausführlichen Fassung.
+  KDB-Wissen apps/studio/lib/kdb/konstitution.ts (kdb-prakriti-2026-12-19.1, kdb-vikriti-2026-12-19.1), Übernahme in die KDB offen.
+- Zweig C: Problemliste nach Areas, drei wichtigste mit Rang, Erleichterung je Problem; Journey Woche 1 in Rangfolge des Klienten.
+- Zweig A, B, D erzeugen vorbefüllte Ziel-Kandidaten; Modul-Vorschlag aus den KDB-Familien des Coach-Profils (deterministisch).
+- Ausführliche Fassung (Doc 75 v2.0 Etappen 2 bis 5) nur auf Wunsch und nie im Alarm.
+OFFEN: LLM-Vorschlag für das Personenprofil (braucht API-Schlüssel), Inhalte der KDB-Familien, Admin-Dashboard, Notion-Anbindung,
+Klienten-Web-Dashboard, tägliche Kurzabfrage und 7-Tage-Mustervorschlag (75A §3), Bestätigung des Guna-Vorschlags durch den Klienten.

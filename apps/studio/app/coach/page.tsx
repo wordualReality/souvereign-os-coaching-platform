@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "../actions";
 import { assignedPrograms, progressFor, read } from "@/lib/store";
 
@@ -6,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CoachHome() {
   const s = await read();
+  if (!s.coach_profil) redirect("/coach/profil");
   return (
     <div className="grid">
       <section className="card" aria-labelledby="k">

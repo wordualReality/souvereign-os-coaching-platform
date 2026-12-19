@@ -112,3 +112,23 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 .lastbar .bar > span.hoch { background: var(--warn); }
 @media (max-width: 30rem) { .lastbar { grid-template-columns: 7rem 1fr 2rem 2rem; } .scale-row span { padding: .4rem 0; font-size: .85rem; } }
 .top a.akut { color: var(--warn); }
+/* Einstieg nach Doc 75A v1.1 */
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.kacheln.klein { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+.kachel { position: relative; display: grid; gap: .2rem; justify-items: start; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); cursor: pointer; font-weight: 400; min-height: 7rem; }
+.kachel input { position: absolute; opacity: 0; }
+.kachel .k-icon { font-size: 1.6rem; line-height: 1; color: var(--soft); }
+.kachel:has(input:checked) { border-color: var(--soft); background: var(--mint); box-shadow: inset 0 0 0 2px var(--soft); }
+.kachel:has(input:focus-visible) { outline: 2px solid var(--soft); }
+.feld { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: .3rem .5rem; }
+.feld-y { writing-mode: vertical-rl; transform: rotate(180deg); font-size: .8rem; color: var(--soft); text-align: center; }
+.feld-x { grid-column: 2; font-size: .8rem; color: var(--soft); text-align: center; }
+.feld-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: linear-gradient(to right, #f4d9c6, #e7f6f2), linear-gradient(to top, #dfe6ea, #fff); }
+.feld-zelle { position: relative; display: block; cursor: pointer; }
+.feld-zelle input { position: absolute; opacity: 0; }
+.feld-zelle span { display: block; width: 100%; height: 100%; border-radius: 6px; background: rgba(255,255,255,.35); }
+.feld-zelle:hover span { background: rgba(57,91,100,.2); }
+.feld-zelle input:checked + span { background: var(--soft); }
+.choice.small { padding: .5rem .7rem; font-size: .92rem; }
+.angebot { background: #fbe9d7; border-color: #f0c9a4; margin-bottom: 1rem; }
+.schrittinfo { margin: 0 0 .3rem; }

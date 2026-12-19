@@ -8,6 +8,7 @@ export default function CoachLayout({ children }: { children: React.ReactNode })
         <Link href="/coach">Klienten</Link>
         <Link href="/coach/programs">Programme</Link>
         <Link href="/coach/akut">Akut-Protokolle</Link>
+        <Link href="/coach/profil">Mein Profil</Link>
       </nav>
       <main className="shell">{children}</main>
     </>

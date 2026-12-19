@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { gotoAssessmentStep, saveAssessmentStep } from "../../../actions";
 import * as K from "@/lib/katalog";
-import { emptyAssessment, read, SCHRITTE } from "@/lib/store";
+import * as KDB from "@/lib/kdb/konstitution";
+import * as P from "@/lib/profile";
+import { emptyAssessment, read, schritteFuer } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -40,34 +42,44 @@ export default async function AssessmentPage({ params, searchParams }: { params:
   if (!c) notFound();
   const a = s.assessments.find(x => x.client_id === c.id) ?? emptyAssessment(c.id);
   if (a.status !== "in_arbeit") redirect("/k/" + token);
-  const schritt = a.schritt;
-  const key = SCHRITTE[schritt];
+  const fachFragen = P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? []);
+  const liste = schritteFuer(a, fachFragen.length > 0);
+  const probleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME.filter(p => a.profil.lebensphase && p.fuer.includes(a.profil.lebensphase as P.Lebensphase))];
+  const key = liste.includes(a.schritt_key) ? a.schritt_key : liste[0];
+  const schritt = liste.indexOf(key);
   const vor = c.name.split(" ")[0];
   const areaKey = key.startsWith("area:") ? (key.slice(5) as K.AreaKey) : null;
   const areaIdx = areaKey ? K.AREAS.findIndex(x => x.key === areaKey) : -1;
-  const etappe = key === "e0" ? 0 : key === "e1" ? 1 : key.startsWith("e2") ? 2 : areaKey ? 3 : 4;
-  const pct = Math.round((schritt / (SCHRITTE.length - 1)) * 100);
+  const pct = Math.round((schritt / (liste.length - 1)) * 100);
   const area = areaKey ? K.AREAS[areaIdx] : null;
   const t = areaKey ? a.areas[areaKey] : null;
+  const zweig = K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage);
+  const label = (k: string) => ({ e0: "Start", profil: "Profil", fach: "Fachfragen", start: "Ausgangslage", lage: "Zustand", ort: "Ort", dosha_kurz: "Konstitution", zweig_ziel: "Ziel", zweig_baseline: "Baseline", probleme: "Probleme", top3: "Drei wichtigste", erleichterung: "Erleichterung", zweig_halten: "Halten", vertiefen: "Vertiefen", e2a: "Zustand ausführlich", e2b: "Last und Schlaf", e4: "Zeit", e5: "Muster", dosha_voll: "Konstitution komplett", fertig: "Abschluss" } as Record<string, string>)[k] ?? K.AREAS.find(x => "area:" + x.key === k)?.label ?? k;
+  const topProbleme = a.zweig_alarm.top.map(id => probleme.find(p => p.id === id)!).filter(Boolean);
 
   return (
     <>
       <nav className="top"><span className="brand">Arcava</span><span>Erste Schritte</span>{a.e0.einwilligung && <a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a>}</nav>
       <main className="shell assessment" style={{ maxWidth: "40rem" }}>
-        <div className="etappen" aria-label="Fortschritt">
-          {K.ETAPPEN.map(e => <span key={e.n} className={e.n === etappe ? "on" : e.n < etappe ? "done" : ""}>{e.n}</span>)}
-          <span className="muted">Etappe {etappe}: {K.ETAPPEN[etappe].titel}</span>
-        </div>
+        <p className="muted schrittinfo">{zweig ? zweig.buchstabe + " " + zweig.titel + " · " : ""}{label(key)} · {schritt + 1} von {liste.length}</p>
         <div className="bar" style={{ marginBottom: "1rem" }}><span style={{ width: pct + "%" }} /></div>
+        {a.alarm_angeboten && (
+          <div className="card angebot" data-testid="alarm-angebot">
+            <p><strong>Deine Belastung ist hoch.</strong> Willst du lieber mit „Raus aus dem Alarm“ starten? Dann geht es nur um das, was gerade brennt.</p>
+            <div className="row">
+              <form action={saveAssessmentStep}><input type="hidden" name="token" value={token} /><input type="hidden" name="schritt_key" value="angebot_ablehnen" /><button type="submit" className="ghost">Nein, weiter so</button></form>
+              <form action={saveAssessmentStep}><input type="hidden" name="token" value={token} /><input type="hidden" name="schritt_key" value="wechsel_alarm" /><button type="submit">Zu Alarm wechseln</button></form>
+            </div>
+          </div>
+        )}
         <form action={saveAssessmentStep} className="card stack" data-testid={"schritt-" + key}>
           <input type="hidden" name="token" value={token} />
-          <input type="hidden" name="schritt" value={schritt} />
+          <input type="hidden" name="schritt_key" value={key} />
 
           {key === "e0" && (
             <>
               <h1>Willkommen, {vor}</h1>
-              <p>Bevor dein Coach mit dir arbeitet, lernt ihr euch hier kennen. Du gehst neun Lebensbereiche durch, einen nach dem anderen. Es gibt keine falschen Antworten, und du kannst jederzeit unterbrechen. Jede Seite wird gespeichert, sobald du weitergehst.</p>
-              <p className="muted">Rechne mit etwa 45 bis 60 Minuten, gern verteilt auf mehrere Tage.</p>
+              <p className="muted">Ein paar Fragen zum Antippen, etwa 5 Minuten. Jede Seite wird gespeichert, du kannst jederzeit aufhören.</p>
               <fieldset className="scale"><legend>Wie nutzt du Arcava?</legend>
                 <div className="stack">
                   <label className="choice"><input type="radio" name="rolle" value="klient" defaultChecked={a.e0.rolle !== "klient_und_selbst"} /><span><strong>Als Klient</strong><br /><span className="muted">Dein Coach begleitet dich.</span></span></label>
@@ -78,6 +90,228 @@ export default async function AssessmentPage({ params, searchParams }: { params:
               <label className="choice"><input type="checkbox" name="einwilligung" defaultChecked={a.e0.einwilligung} /><span>Ich bin einverstanden, dass meine Antworten gespeichert werden und mein Coach sie für unsere Zusammenarbeit nutzt. Arcava ersetzt keine ärztliche oder therapeutische Behandlung.</span></label>
               <label className="choice"><input type="checkbox" name="gesundheitsdaten" defaultChecked={a.e0.gesundheitsdaten} /><span>Ich möchte auch Angaben zu Beschwerden und Behandlungen machen. Freiwillig, du kannst es später ändern.</span></label>
               <label className="choice"><input type="checkbox" name="teilen_standard" defaultChecked={a.e0.teilen_standard} /><span>Meine Antworten standardmäßig mit meinem Coach teilen. Du kannst das bei jedem Bereich einzeln ändern.</span></label>
+            </>
+          )}
+
+          {key === "profil" && (
+            <>
+              <h1>Wer bist du?</h1>
+              {fehler === "profil" && <p className="warn" role="alert">Tipp deine Lebensphase an.</p>}
+              <label>Erzähl in einem Satz, wer du bist und was du machst<textarea name="satz" defaultValue={a.profil.satz} placeholder="z. B. Ich bin 38, arbeite im Büro und habe zwei Kinder." /></label>
+              <button type="submit" name="richtung" value="vorschlag" className="ghost" formNoValidate>Vorschlag aus meinem Satz</button>
+              {a.profil.vorschlag_gezeigt && <p className="muted" data-testid="profil-vorschlag">Vorschlag eingetragen. Prüf und korrigier mit einem Tipp.</p>}
+              <fieldset className="scale"><legend>Lebensphase</legend>
+                <div className="kacheln klein">
+                  {P.LEBENSPHASEN.map(x => <label key={x.v} className="kachel"><input type="radio" name="lebensphase" value={x.v} defaultChecked={a.profil.lebensphase === x.v} /><span className="k-icon">{x.icon}</span><strong>{x.l}</strong></label>)}
+                </div>
+              </fieldset>
+              <fieldset className="scale"><legend>Arbeitszeiten</legend>
+                <Chips name="arbeitsmodell" value={a.profil.arbeitsmodell} options={P.ARBEITSMODELL.map(v => ({ v, l: v }))} />
+              </fieldset>
+              <fieldset className="scale"><legend>Alter</legend>
+                <Chips name="alter" value={a.profil.alter} options={P.ALTER.map(v => ({ v, l: v }))} />
+              </fieldset>
+              <fieldset className="scale"><legend>Gerade besonders (freiwillig)</legend>
+                <Chips name="lage" multi value={a.profil.lage} options={P.LEBENSLAGE.map(v => ({ v, l: v }))} />
+              </fieldset>
+            </>
+          )}
+
+          {key === "fach" && (
+            <>
+              <h1>Fragen deines Coaches</h1>
+              <p className="muted">Passend zu {s.coach_profil?.praxis || "deinem Coach"}. Alles freiwillig.</p>
+              {fachFragen.map(q => (
+                q.art === "text"
+                  ? <label key={q.id}>{q.frage}<input name={"f_" + q.id} defaultValue={a.fach[q.id] ?? ""} /></label>
+                  : <fieldset key={q.id} className="scale"><legend>{q.frage}</legend>
+                      <Chips name={"f_" + q.id} multi={q.art === "mehr"} value={q.art === "mehr" ? (a.fach[q.id] ?? "").split(", ") : a.fach[q.id] ?? ""} options={(q.optionen ?? []).map(v => ({ v, l: v }))} />
+                    </fieldset>
+              ))}
+            </>
+          )}
+
+          {key === "start" && (
+            <>
+              <h1>Was willst du gerade?</h1>
+              {fehler === "ausgangslage" && <p className="warn" role="alert">Tipp eine Kachel an.</p>}
+              <div className="kacheln">
+                {K.AUSGANGSLAGEN.map(x => (
+                  <label key={x.v} className="kachel"><input type="radio" name="ausgangslage" value={x.v} defaultChecked={a.ausgangslage === x.v} />
+                    <span className="k-icon">{x.icon}</span><strong>{x.titel}</strong><span className="muted">{x.beispiel}</span></label>
+                ))}
+              </div>
+            </>
+          )}
+
+          {key === "lage" && (
+            <>
+              <h1>Wie geht es dir?</h1>
+              <Scale name="belastung" value={a.belastung} legend="Wie belastet bist du gerade?" lo="gar nicht" hi="am Limit" />
+              <fieldset className="scale"><legend>Tipp, wo du gerade bist</legend>
+                <div className="feld" role="radiogroup" aria-label="Energie und angenehm">
+                  <span className="feld-y">Energie ↑</span>
+                  <div className="feld-grid">
+                    {Array.from({ length: K.FELD_STUFEN }, (_, r) => K.FELD_STUFEN - 1 - r).map(e => Array.from({ length: K.FELD_STUFEN }, (_, an) => (
+                      <label key={e + "-" + an} className="feld-zelle" title={"Energie " + e + ", angenehm " + an}>
+                        <input type="radio" name="feld" value={e + "-" + an} defaultChecked={a.feld?.energie === e && a.feld?.angenehm === an} /><span />
+                      </label>
+                    )))}
+                  </div>
+                  <span className="feld-x">unangenehm ← → angenehm</span>
+                </div>
+              </fieldset>
+              <fieldset className="scale"><legend>Was meldet dein Körper?</legend>
+                <Chips name="koerper_signal" multi value={a.koerper_signal} options={K.KOERPER_SIGNAL.map(v => ({ v, l: v }))} />
+              </fieldset>
+              <fieldset className="scale"><legend>Wo zieht es?</legend>
+                <Chips name="koerper_karte" multi value={a.koerper_karte} options={K.KOERPER_KARTE.map(v => ({ v, l: v }))} />
+              </fieldset>
+            </>
+          )}
+
+          {key === "ort" && (
+            <>
+              <h1>Wo lebst du?</h1>
+              <label>Stadt oder Region<input name="wohnort" defaultValue={a.e1.wohnort} placeholder="z. B. Köln" /></label>
+              <input type="hidden" name="zeitzone" value={a.e1.zeitzone || "Europe/Berlin"} />
+              <fieldset className="scale"><legend>Darf die App das Wetter dort nutzen?</legend>
+                <Chips name="wetter" value={a.wetter_erlaubt === null ? "" : a.wetter_erlaubt ? "ja" : "nein"} options={[{ v: "ja", l: "ja" }, { v: "nein", l: "nein" }]} />
+              </fieldset>
+              <fieldset className="scale"><legend>Kälte</legend>
+                <Chips name="kaelte" value={a.e1.kaelte} options={["mag ich", "geht", "friere schnell", "halte ich kaum aus"].map(v => ({ v, l: v }))} />
+              </fieldset>
+              <fieldset className="scale"><legend>Hitze</legend>
+                <Chips name="hitze" value={a.e1.hitze} options={["mag ich", "geht", "wird mir schnell zu viel", "halte ich kaum aus"].map(v => ({ v, l: v }))} />
+              </fieldset>
+            </>
+          )}
+
+          {(key === "dosha_kurz" || key === "dosha_voll") && (
+            <>
+              <h1>{key === "dosha_kurz" ? "Deine Konstitution" : "Konstitution komplett"}</h1>
+              <p className="muted">{key === "dosha_kurz" ? "10 Fragen. " : "Die übrigen 20 Fragen und 5 zum Gleichgewicht. "}Wie bist du meistens, über dein Leben gesehen?</p>
+              {KDB.PRAKRITI.filter(f => (key === "dosha_kurz") === f.kurz).map(f => (
+                <fieldset key={f.id} className="scale"><legend>{f.frage}</legend>
+                  <div className="stack">
+                    {(["vata", "pitta", "kapha"] as const).map(d => (
+                      <label key={d} className="choice small"><input type="radio" name={f.id} value={d} defaultChecked={a.prakriti[f.id] === d} /><span>{f.antworten[d]}</span></label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+              {key === "dosha_voll" && (
+                <>
+                  <h2>Was ist gerade aus dem Gleichgewicht?</h2>
+                  {KDB.VIKRITI.map(q => (
+                    <fieldset key={q.id} className="scale"><legend>{q.frage}</legend>
+                      <Chips name={q.id} value={String(a.vikriti[q.id] ?? "")} options={["gar nicht", "etwas", "deutlich", "stark"].map((l, i) => ({ v: String(i), l }))} />
+                    </fieldset>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+
+          {key === "zweig_ziel" && (
+            <>
+              <h1>Dein Ziel</h1>
+              {fehler === "ziel" && <p className="warn" role="alert">Tipp ein Beispiel an oder schreib dein Ziel.</p>}
+              <fieldset className="scale"><legend>Antippen oder eingeben</legend>
+                <Chips name="ziel_beispiel" value={K.ZIEL_BEISPIELE.some(x => x.text === a.zweig_ziel.text) ? a.zweig_ziel.text : ""} options={K.ZIEL_BEISPIELE.map(x => ({ v: x.text, l: x.text }))} />
+              </fieldset>
+              <label>Eigenes Ziel<input name="ziel_text" defaultValue={K.ZIEL_BEISPIELE.some(x => x.text === a.zweig_ziel.text) ? "" : a.zweig_ziel.text} placeholder="z. B. 100 Klimmzüge" /></label>
+              <label>Bereich<select name="area" defaultValue={a.zweig_ziel.area || "body"}>{K.AREAS.map(x => <option key={x.key} value={x.key}>{x.label}</option>)}</select></label>
+              <div className="row">
+                <label>Heute<input name="start" defaultValue={a.zweig_ziel.start} placeholder="z. B. 5" /></label>
+                <label>Ziel<input name="zielwert" defaultValue={a.zweig_ziel.ziel} placeholder="z. B. 100" /></label>
+                <label>Einheit<input name="einheit" defaultValue={a.zweig_ziel.einheit} placeholder="Wiederholungen" /></label>
+              </div>
+              <fieldset className="scale"><legend>In wie vielen Wochen?</legend>
+                <Chips name="wochen" value={String(a.zweig_ziel.wochen ?? "")} options={K.ZEITRAUM_WOCHEN.map(w => ({ v: String(w), l: w + " Wochen" }))} />
+              </fieldset>
+              <fieldset className="scale"><legend>Wie viele Tage pro Woche hast du dafür?</legend>
+                <Chips name="tage" value={String(a.zweig_ziel.tage ?? "")} options={[1, 2, 3, 4, 5, 6, 7].map(d => ({ v: String(d), l: String(d) }))} />
+              </fieldset>
+            </>
+          )}
+
+          {key === "zweig_baseline" && (
+            <>
+              <h1>Was war früher besser?</h1>
+              <div className="kacheln klein">
+                {K.BASELINE_KACHELN.map(x => <label key={x.v} className="kachel"><input type="checkbox" name="besser" value={x.v} defaultChecked={a.zweig_baseline.besser.includes(x.v)} /><span className="k-icon">{x.icon}</span><strong>{x.l}</strong></label>)}
+              </div>
+              <fieldset className="scale"><legend>Wann war das?</legend>
+                <Chips name="wann" value={a.zweig_baseline.wann} options={K.BASELINE_WANN.map(v => ({ v, l: v }))} />
+              </fieldset>
+              <fieldset className="scale"><legend>Was hat damals getragen?</legend>
+                <Chips name="getragen" multi value={a.zweig_baseline.getragen} options={K.BASELINE_GETRAGEN.map(v => ({ v, l: v }))} />
+              </fieldset>
+            </>
+          )}
+
+          {key === "probleme" && (
+            <>
+              <h1>Was belastet dich gerade?</h1>
+              <p className="muted">Tipp alles an, was zutrifft.</p>
+              {fehler === "probleme" && <p className="warn" role="alert">Tipp mindestens ein Problem an.</p>}
+              {K.AREAS.filter(ar => probleme.some(p => p.area === ar.key)).map(ar => (
+                <fieldset key={ar.key} className="scale"><legend>{ar.icon} {ar.label}</legend>
+                  <Chips name="problem" multi value={a.zweig_alarm.probleme} options={probleme.filter(p => p.area === ar.key).map(p => ({ v: p.id, l: p.icon + " " + p.l }))} />
+                </fieldset>
+              ))}
+            </>
+          )}
+
+          {key === "top3" && (
+            <>
+              <h1>Was brennt am meisten?</h1>
+              <p className="muted">Wähl bis zu drei, das Wichtigste zuerst.</p>
+              {fehler === "top" && <p className="warn" role="alert">Wähl mindestens eins.</p>}
+              {[1, 2, 3].map(i => (
+                <fieldset key={i} className="scale"><legend>Platz {i}</legend>
+                  <Chips name={"rang" + i} value={a.zweig_alarm.top[i - 1] ?? ""} options={a.zweig_alarm.probleme.map(id => { const p = probleme.find(x => x.id === id)!; return { v: id, l: p.icon + " " + p.l }; })} />
+                </fieldset>
+              ))}
+            </>
+          )}
+
+          {key === "erleichterung" && (
+            <>
+              <h1>Was wäre diese Woche schon Erleichterung?</h1>
+              {topProbleme.map((p, i) => (
+                <fieldset key={p.id} className="scale"><legend>{i + 1}. {p.icon} {p.l}</legend>
+                  <Chips name={"e_" + p.id} value={p.erleichterung.includes(a.zweig_alarm.erleichterung[p.id] ?? "") ? a.zweig_alarm.erleichterung[p.id] : ""} options={p.erleichterung.map(v => ({ v, l: v }))} />
+                  <input name={"eigen_" + p.id} placeholder="oder eigener Schritt" defaultValue={p.erleichterung.includes(a.zweig_alarm.erleichterung[p.id] ?? "") ? "" : a.zweig_alarm.erleichterung[p.id] ?? ""} style={{ marginTop: ".5rem", width: "100%" }} />
+                </fieldset>
+              ))}
+            </>
+          )}
+
+          {key === "zweig_halten" && (
+            <>
+              <h1>Was läuft gut?</h1>
+              <Chips name="gut" multi value={a.zweig_halten.gut} options={K.HALTEN_GUT.map(v => ({ v, l: v }))} />
+              <label>Was soll auf keinen Fall wegbrechen?<input name="non_negotiables" defaultValue={a.zweig_halten.non_negotiables} placeholder="z. B. Training 3 mal pro Woche" /></label>
+              <fieldset className="scale"><legend>Woran merkst du früh, dass es kippt?</legend>
+                <Chips name="fruehwarn" multi value={a.zweig_halten.fruehwarn} options={K.FRUEHWARN.map(v => ({ v, l: v }))} />
+              </fieldset>
+            </>
+          )}
+
+          {key === "vertiefen" && (
+            <>
+              <h1>Das reicht für den Start</h1>
+              <p className="muted">Du kannst jetzt abschicken. Oder du gehst alle neun Lebensbereiche ausführlich durch, etwa 45 Minuten, auch später möglich.</p>
+            </>
+          )}
+
+          {key === "e5" && (
+            <>
+              <h1>Muster (freiwillig)</h1>
+              <p className="muted">Nur was du teilen magst. Leer lassen ist in Ordnung.</p>
+              {K.MUSTER.map(m => <label key={m.id}>{m.frage}<textarea name={"m_" + m.id} defaultValue={a.muster[m.id] ?? ""} /></label>)}
             </>
           )}
 
@@ -171,23 +405,32 @@ export default async function AssessmentPage({ params, searchParams }: { params:
 
           {key === "fertig" && (
             <>
-              <h1>Fast geschafft</h1>
-              <p>Prüf kurz, ob alles drin ist. Du kannst jeden Bereich noch einmal öffnen.</p>
+              <h1>Fertig für den Start</h1>
               <ul className="list">
-                {K.AREAS.map(ar => (
+                {zweig && <li><span>Ausgangslage</span><span className="pill">{zweig.buchstabe} {zweig.titel}</span></li>}
+                {a.belastung !== null && <li><span>Belastung</span><span className={"pill" + (a.belastung >= K.ALARM_SCHWELLE ? " S" : "")}>{a.belastung} von 10</span></li>}
+                {topProbleme.map((p, i) => <li key={p.id}><span>{i + 1}. {p.l}</span><span className="pill">{a.zweig_alarm.erleichterung[p.id] ?? "offen"}</span></li>)}
+                {a.ausgangslage === "ziel" && <li><span>Ziel</span><span className="pill">{a.zweig_ziel.text}</span></li>}
+                {Object.keys(a.prakriti).length > 0 && <li><span>Konstitution</span><span className="pill">{Object.keys(a.prakriti).length} von 30 Fragen</span></li>}
+                {a.vollversion && K.AREAS.map(ar => (
                   <li key={ar.key}>
                     <span>{ar.icon} {ar.label} {!a.areas[ar.key].teilen && <span className="pill">nicht geteilt</span>}</span>
                     <span className={"pill" + (a.areas[ar.key].beantwortet ? "" : " S")}>{a.areas[ar.key].beantwortet ? "beantwortet" : "offen"}</span>
                   </li>
                 ))}
               </ul>
-              <p className="muted">Mit dem Abschicken geht alles an deinen Coach. Danach stellt dein Coach deine erste Journey zusammen.</p>
+              <p className="muted">Mit dem Abschicken geht alles an deinen Coach. Danach stellt dein Coach deine erste Woche zusammen.</p>
             </>
           )}
 
           <div className="row nav-row">
             {schritt > 0 && <button type="submit" name="richtung" value="zurueck" className="ghost" formNoValidate>Zurück</button>}
-            {key === "fertig"
+            {key === "vertiefen" ? (
+              <>
+                <button type="submit" name="richtung" value="vollversion" className="ghost">Ausführlich weitermachen</button>
+                <button type="submit" name="richtung" value="kurz">Weiter zum Abschicken</button>
+              </>
+            ) : key === "fertig"
               ? <button type="submit" name="richtung" value="abschicken">An meinen Coach schicken</button>
               : <button type="submit" name="richtung" value="weiter">{areaKey ? "Speichern und weiter" : "Weiter"}</button>}
           </div>
@@ -196,15 +439,12 @@ export default async function AssessmentPage({ params, searchParams }: { params:
           <details className="card">
             <summary>Zu einem Abschnitt springen</summary>
             <div className="chips" style={{ marginTop: ".7rem" }}>
-              {SCHRITTE.map((k, i) => {
-                const l = k === "e0" ? "Willkommen" : k === "e1" ? "Ort" : k === "e2a" ? "Zustand" : k === "e2b" ? "Last und Schlaf" : k === "e4" ? "Zeit" : k === "fertig" ? "Abschluss" : K.AREAS.find(x => "area:" + x.key === k)!.label;
-                return (
-                  <form key={k} action={gotoAssessmentStep}>
-                    <input type="hidden" name="token" value={token} /><input type="hidden" name="schritt" value={i} />
-                    <button type="submit" className={i === schritt ? "" : "ghost"}>{l}</button>
-                  </form>
-                );
-              })}
+              {liste.map(k => (
+                <form key={k} action={gotoAssessmentStep}>
+                  <input type="hidden" name="token" value={token} /><input type="hidden" name="schritt_key" value={k} />
+                  <button type="submit" className={k === key ? "" : "ghost"}>{label(k)}</button>
+                </form>
+              ))}
             </div>
             <p className="muted">Ungespeicherte Eingaben auf dieser Seite gehen beim Springen verloren. Nutze vorher Weiter.</p>
           </details>
