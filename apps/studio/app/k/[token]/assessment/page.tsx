@@ -42,9 +42,12 @@ export default async function AssessmentPage({ params, searchParams }: { params:
   if (!c) notFound();
   const a = s.assessments.find(x => x.client_id === c.id) ?? emptyAssessment(c.id);
   if (a.status !== "in_arbeit") redirect("/k/" + token);
-  const fachFragen = P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? []);
+  const fachFragen = P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []);
   const liste = schritteFuer(a, fachFragen.length > 0);
-  const probleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME.filter(p => a.profil.lebensphase && p.fuer.includes(a.profil.lebensphase as P.Lebensphase))];
+  const pp = a.person_profile;
+  const zuerst = P.problemeZuerst(pp);
+  const probleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME.filter(p => p.fuer.some(f => pp.life_phase.includes(f)))]
+    .sort((x, y) => (zuerst.includes(x.id) ? 0 : 1) - (zuerst.includes(y.id) ? 0 : 1));
   const key = liste.includes(a.schritt_key) ? a.schritt_key : liste[0];
   const schritt = liste.indexOf(key);
   const vor = c.name.split(" ")[0];
@@ -97,30 +100,28 @@ export default async function AssessmentPage({ params, searchParams }: { params:
             <>
               <h1>Wer bist du?</h1>
               {fehler === "profil" && <p className="warn" role="alert">Tipp deine Lebensphase an.</p>}
-              <label>Erzähl in einem Satz, wer du bist und was du machst<textarea name="satz" defaultValue={a.profil.satz} placeholder="z. B. Ich bin 38, arbeite im Büro und habe zwei Kinder." /></label>
+              <label>Erzähl in einem Satz, wer du bist und was du machst<textarea name="satz" defaultValue={pp.self_description ?? ""} placeholder="z. B. Ich bin 38, arbeite im Büro und habe zwei Kinder." /></label>
               <button type="submit" name="richtung" value="vorschlag" className="ghost" formNoValidate>Vorschlag aus meinem Satz</button>
-              {a.profil.vorschlag_gezeigt && <p className="muted" data-testid="profil-vorschlag">Vorschlag eingetragen. Prüf und korrigier mit einem Tipp.</p>}
-              <fieldset className="scale"><legend>Lebensphase</legend>
+              {a.profil_vorschlag_gezeigt && <p className="muted" data-testid="profil-vorschlag">Vorschlag eingetragen. Prüf und korrigier mit einem Tipp.</p>}
+              <fieldset className="scale"><legend>Lebensphase (bis zu zwei)</legend>
                 <div className="kacheln klein">
-                  {P.LEBENSPHASEN.map(x => <label key={x.v} className="kachel"><input type="radio" name="lebensphase" value={x.v} defaultChecked={a.profil.lebensphase === x.v} /><span className="k-icon">{x.icon}</span><strong>{x.l}</strong></label>)}
+                  {P.LEBENSPHASEN.map(x => <label key={x.id} className="kachel"><input type="checkbox" name="life_phase" value={x.id} defaultChecked={pp.life_phase.includes(x.id)} /><span className="k-icon">{x.icon}</span><strong>{x.label}</strong></label>)}
                 </div>
               </fieldset>
-              <fieldset className="scale"><legend>Arbeitszeiten</legend>
-                <Chips name="arbeitsmodell" value={a.profil.arbeitsmodell} options={P.ARBEITSMODELL.map(v => ({ v, l: v }))} />
-              </fieldset>
-              <fieldset className="scale"><legend>Alter</legend>
-                <Chips name="alter" value={a.profil.alter} options={P.ALTER.map(v => ({ v, l: v }))} />
-              </fieldset>
-              <fieldset className="scale"><legend>Gerade besonders (freiwillig)</legend>
-                <Chips name="lage" multi value={a.profil.lage} options={P.LEBENSLAGE.map(v => ({ v, l: v }))} />
-              </fieldset>
+              <fieldset className="scale"><legend>Arbeitszeiten</legend><Chips name="work_model" value={pp.work_model} options={P.WORK_MODEL} /></fieldset>
+              <fieldset className="scale"><legend>Arbeitstage</legend><Chips name="work_days" multi value={pp.work_days} options={P.WORK_DAYS} /></fieldset>
+              <fieldset className="scale"><legend>Tagsüber meist</legend><Chips name="day_place" value={pp.day_place} options={P.DAY_PLACE} /></fieldset>
+              <fieldset className="scale"><legend>Freie Zeit am ehesten</legend><Chips name="free_windows" multi value={pp.free_windows} options={P.FREE_WINDOWS} /></fieldset>
+              <fieldset className="scale"><legend>Du lebst</legend><Chips name="household" value={pp.household} options={P.HOUSEHOLD} /></fieldset>
+              <fieldset className="scale"><legend>Alter</legend><Chips name="age_range" value={pp.age_range} options={P.AGE_RANGE} /></fieldset>
+              <fieldset className="scale"><legend>Gerade besonders</legend><Chips name="life_event" value={pp.life_event ?? ""} options={P.LIFE_EVENT} /></fieldset>
             </>
           )}
 
           {key === "fach" && (
             <>
               <h1>Fragen deines Coaches</h1>
-              <p className="muted">Passend zu {s.coach_profil?.praxis || "deinem Coach"}. Alles freiwillig.</p>
+              <p className="muted">Passend zu {s.coach_profile?.praxis || "deinem Coach"}. Alles freiwillig.</p>
               {fachFragen.map(q => (
                 q.art === "text"
                   ? <label key={q.id}>{q.frage}<input name={"f_" + q.id} defaultValue={a.fach[q.id] ?? ""} /></label>

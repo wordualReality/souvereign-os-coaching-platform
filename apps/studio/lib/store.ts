@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
-import type { Fachrichtung, Lebensphase } from "./profile";
+import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
 // journeys/journey_steps, assignments, step_completions, messages.
@@ -103,7 +103,7 @@ export type Store = {
   acute_uses: AcuteUse[];
   assessments: Assessment[];
   coach_notes: CoachNote[];
-  coach_profil: CoachProfil | null;
+  coach_profile: CoachProfil | null;
 };
 
 /** P1 Coach-Profil (Doc 75A v1.2): Fachrichtung grenzt KDB-Familien, Module und Vertiefungsfragen ein. */
@@ -163,7 +163,8 @@ export type Assessment = {
   muster: Record<string, string>;
   vollversion: boolean;
   schritt_key: string;
-  profil: { satz: string; lebensphase: Lebensphase | ""; arbeitsmodell: string; alter: string; lage: string[]; quelle: "regel" | "llm" | "hand" | ""; vorschlag_gezeigt: boolean };
+  person_profile: PersonProfile;
+  profil_vorschlag_gezeigt: boolean;
   fach: Record<string, string>;
 };
 export type CoachNote = { id: string; client_id: string; body: string; created_at: string };
@@ -193,7 +194,7 @@ export function einstiegLeer() {
     zweig_alarm: { probleme: [], top: [], erleichterung: {} },
     zweig_halten: { gut: [], non_negotiables: "", fruehwarn: [] },
     muster: {}, vollversion: false, schritt_key: "e0",
-    profil: { satz: "", lebensphase: "" as const, arbeitsmodell: "", alter: "", lage: [], quelle: "" as const, vorschlag_gezeigt: false },
+    person_profile: leeresPersonProfile(), profil_vorschlag_gezeigt: false,
     fach: {},
   };
 }
@@ -260,7 +261,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profil: null };
+const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null };
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -269,6 +270,9 @@ export async function read(): Promise<Store> {
     const raw = await fs.readFile(file, "utf8");
     const st = { ...empty, ...(JSON.parse(raw) as Partial<Store>) };
     st.assessments.forEach(normalisiere);
+    // Vorversion hieß coach_profile, wird übernommen statt verworfen
+    const alt = st as Store & { coach_profile?: CoachProfil | null };
+    if (!st.coach_profile && alt.coach_profile) st.coach_profile = alt.coach_profile;
     return st;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return structuredClone(empty);

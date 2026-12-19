@@ -242,22 +242,27 @@ export async function saveAssessmentStep(form: FormData) {
       if (!a.e0.einwilligung && !zurueck) { fehler = "einwilligung"; return true; }
       for (const ar of K.AREAS) if (!a.areas[ar.key].beantwortet) a.areas[ar.key].teilen = a.e0.teilen_standard;
     } else if (key === "profil") {
-      a.profil.satz = text(form, "satz");
+      const pp = a.person_profile;
+      pp.self_description = text(form, "satz") || null;
       if (richtung === "vorschlag") {
-        const v = P.profilVorschlag(a.profil.satz);
-        a.profil = { ...a.profil, lebensphase: v.lebensphase || a.profil.lebensphase, arbeitsmodell: v.arbeitsmodell || a.profil.arbeitsmodell,
-          lage: [...new Set([...a.profil.lage, ...v.lage])], quelle: "regel", vorschlag_gezeigt: true };
-        a.updated_at = now(); return true;
+        const v = P.profilVorschlag(pp.self_description ?? "");
+        a.person_profile = { ...pp, ...v, life_phase: v.life_phase?.length ? v.life_phase : pp.life_phase, suggested_by: "rule" };
+        a.profil_vorschlag_gezeigt = true; a.updated_at = now(); return true;
       }
-      const lp = text(form, "lebensphase");
-      a.profil.lebensphase = P.LEBENSPHASEN.some(x => x.v === lp) ? lp as P.Lebensphase : "";
-      a.profil.arbeitsmodell = text(form, "arbeitsmodell");
-      a.profil.alter = text(form, "alter");
-      a.profil.lage = alle(form, "lage", P.LEBENSLAGE);
-      if (!a.profil.quelle) a.profil.quelle = "hand";
-      if (!a.profil.lebensphase && !zurueck) { fehler = "profil"; return true; }
+      const wahl = <T extends string>(k: string, erlaubt: readonly { v: T }[]) => { const x = text(form, k); return erlaubt.some(e => e.v === x) ? x as T : ""; };
+      pp.life_phase = alle(form, "life_phase", P.LEBENSPHASEN.map(x => x.id)).slice(0, 2) as P.LifePhase[];
+      pp.work_model = wahl("work_model", P.WORK_MODEL);
+      pp.age_range = wahl("age_range", P.AGE_RANGE);
+      pp.day_place = wahl("day_place", P.DAY_PLACE);
+      pp.household = wahl("household", P.HOUSEHOLD);
+      const le = wahl("life_event", P.LIFE_EVENT); pp.life_event = le || null;
+      pp.free_windows = alle(form, "free_windows", P.FREE_WINDOWS.map(x => x.v));
+      pp.work_days = alle(form, "work_days", P.WORK_DAYS.map(x => x.v));
+      if (!a.profil_vorschlag_gezeigt) pp.suggested_by = "manual";
+      if (!pp.life_phase.length && !zurueck) { fehler = "profil"; return true; }
+      if (!zurueck) pp.confirmed_at = now();
     } else if (key === "fach") {
-      for (const q of P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? [])) {
+      for (const q of P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? [])) {
         const v = q.art === "mehr" ? form.getAll("f_" + q.id).map(String).join(", ") : text(form, "f_" + q.id);
         if (v) a.fach[q.id] = v; else delete a.fach[q.id];
       }
@@ -352,12 +357,12 @@ export async function saveAssessmentStep(form: FormData) {
     } else if (key === "e5") {
       a.muster = Object.fromEntries(K.MUSTER.map(m => [m.id, text(form, "m_" + m.id)]).filter(([, v]) => v));
     }
-    const liste = schritteFuer(a, P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? []).length > 0);
+    const liste = schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0);
     if (richtung === "abschicken" && key === "fertig") {
       a.status = "abgeschlossen"; a.completed_at = now();
       zieleAusZweig(a);
       // Generative Composition, deterministisch: Modul-Vorschlag aus den KDB-Familien des Coach-Profils [D0321] [D0433]
-      const fach = P.fachDefs(s.coach_profil?.fachrichtungen ?? []);
+      const fach = P.fachDefs(s.coach_profile?.fachrichtungen ?? []);
       for (const z of a.ziele) if (!z.module) z.module = fach.find(f => f.areas.includes(z.area))?.familien[0] ?? "";
     } else {
       const i = Math.max(0, liste.indexOf(key));
@@ -405,7 +410,7 @@ export async function gotoAssessmentStep(form: FormData) {
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assessments.find(x => x.client_id === c.id);
-    if (a && a.status === "in_arbeit" && schritteFuer(a, P.fachFragenFuer(s.coach_profil?.fachrichtungen ?? []).length > 0).includes(key) && (key === "e0" || a.e0.einwilligung)) a.schritt_key = key;
+    if (a && a.status === "in_arbeit" && schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0).includes(key) && (key === "e0" || a.e0.einwilligung)) a.schritt_key = key;
   });
   redirect("/k/" + token + "/assessment");
 }
@@ -520,7 +525,7 @@ export async function saveCoachProfil(form: FormData) {
   const fr = form.getAll("fachrichtung").map(String).filter(x => P.FACHRICHTUNGEN.some(f => f.v === x)) as P.Fachrichtung[];
   if (!fr.length) redirect("/coach/profil?fehler=fach");
   await write(s => {
-    s.coach_profil = { name: text(form, "name"), praxis: text(form, "praxis"), fachrichtungen: fr,
+    s.coach_profile = { name: text(form, "name"), praxis: text(form, "praxis"), fachrichtungen: fr,
       zielgruppen: form.getAll("zielgruppe").map(String), zielgruppe_text: text(form, "zielgruppe_text"),
       methoden: text(form, "methoden"), tabellen_version: P.PROFIL_VERSION, updated_at: now() };
   });

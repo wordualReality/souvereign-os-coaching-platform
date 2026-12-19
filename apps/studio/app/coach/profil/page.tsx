@@ -10,7 +10,7 @@ const ZIELGRUPPEN = ["Männer nach Trennung", "Burnout", "Regulation und Stress"
 export default async function CoachProfil({ searchParams }: { searchParams: Promise<{ fehler?: string; gespeichert?: string }> }) {
   const sp = await searchParams;
   const s = await read();
-  const p = s.coach_profil;
+  const p = s.coach_profile;
   const fr = p?.fachrichtungen ?? [];
   const fragen = P.fachFragenFuer(fr);
   return (

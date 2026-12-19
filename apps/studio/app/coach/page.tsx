@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CoachHome() {
   const s = await read();
-  if (!s.coach_profil) redirect("/coach/profil");
+  if (!s.coach_profile) redirect("/coach/profil");
   return (
     <div className="grid">
       <section className="card" aria-labelledby="k">

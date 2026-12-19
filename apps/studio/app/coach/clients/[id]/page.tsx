@@ -89,7 +89,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const kap = a ? Math.floor((a.e4.wochenzeit_min ?? 0) * (1 - K.KAPAZITAET_PUFFER)) : 0;
   const aktivMin = a ? a.ziele.filter(z => z.entscheidung === "aktiv").reduce((n, z) => n + z.zeit_pro_woche_min, 0) : 0;
   const offeneAkut = uses.filter(u => !u.seen_by_coach).length;
-  const fr = s.coach_profil?.fachrichtungen ?? [];
+  const fr = s.coach_profile?.fachrichtungen ?? [];
   const heilkunde = P.darfHeilkunde(fr);
   const alleProbleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME];
   const zweig = a ? K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage) : undefined;
@@ -171,8 +171,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
               <h2>Einstieg</h2>
               <div className="grid">
                 <dl>
-                  <QA q="Profil" a={[P.LEBENSPHASEN.find(x => x.v === a.profil.lebensphase)?.l, a.profil.arbeitsmodell, a.profil.alter, ...a.profil.lage].filter(Boolean).join(", ")} />
-                  <QA q="In eigenen Worten" a={a.profil.satz} />
+                  <QA q={"Profil (" + (a.person_profile.suggested_by === "rule" ? "aus Satz vorgeschlagen, bestätigt" : "von Hand") + ")"} a={[...a.person_profile.life_phase.map(id => P.LEBENSPHASEN.find(x => x.id === id)?.label), P.WORK_MODEL.find(x => x.v === a.person_profile.work_model)?.l, P.DAY_PLACE.find(x => x.v === a.person_profile.day_place)?.l, P.HOUSEHOLD.find(x => x.v === a.person_profile.household)?.l, P.AGE_RANGE.find(x => x.v === a.person_profile.age_range)?.l, a.person_profile.life_event && a.person_profile.life_event !== "none" ? P.LIFE_EVENT.find(x => x.v === a.person_profile.life_event)?.l : ""].filter(Boolean).join(", ")} />
+                  <QA q="In eigenen Worten" a={a.person_profile.self_description} />
                   <QA q="Ausgangslage" a={zweig ? zweig.buchstabe + " " + zweig.titel : ""} />
                   <QA q="Belastung" a={a.belastung !== null ? a.belastung + " von 10" : ""} />
                   <QA q="Zustand (Energie, angenehm)" a={a.feld ? "Energie " + a.feld.energie + " von 4, angenehm " + a.feld.angenehm + " von 4" + (guna ? ". Vorschlag " + guna + " (Regel " + K.GUNA_REGEL_VERSION + ", vom Klienten noch nicht bestätigt)" : ". Kein eindeutiger Guna, im Gespräch klären.") : ""} />
