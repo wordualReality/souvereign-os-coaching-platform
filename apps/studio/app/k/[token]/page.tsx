@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, toggleStep } from "../../actions";
 import { assignedPrograms, progressFor, read } from "@/lib/store";
+import { hatSchritte, naechsteAktion } from "@/lib/fortschritt";
 import { Video } from "../../video";
+import styles from "./klient.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +19,45 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
   // Assessment nach Doc 75 v2.0 ersetzt das frühere Kurz-Onboarding (Onboarding.tsx bleibt als Vorversion im Repo).
   const assessment = s.assessments.find(x => x.client_id === c.id);
   if (!assessment || assessment.status === "in_arbeit") redirect("/k/" + token + "/assessment");
+  const next = naechsteAktion(ap, s.step_completions, c.id);
+  const fortschrittHref = "/k/" + token + "/fortschritt";
   return (
     <>
-      <nav className="top"><span className="brand">Arcava</span><span>Hallo {c.name.split(" ")[0]}</span><a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a></nav>
+      <nav className={"top " + styles.top}>
+        <span className="brand">Arcava</span>
+        <span>Hallo {c.name.split(" ")[0]}</span>
+        <a className={styles.navLink} href={fortschrittHref}>Fortschritt</a>
+        <a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a>
+      </nav>
       <main className="shell">
+        {ap.length > 0 && (
+          <section className={"card " + styles.naechstes} data-testid="als-naechstes" aria-labelledby="als-naechstes">
+            <h1 id="als-naechstes">Als Nächstes</h1>
+            {next ? (
+              <>
+                <p className={styles.schrittTitel}>{next.title}</p>
+                <div className={styles.zeile}>
+                  <span className="muted">{next.programTitle}</span>
+                  {next.minutes != null && <span className="pill">{next.minutes} Min</span>}
+                </div>
+                {next.body && <p>{next.body}</p>}
+                <form action={toggleStep}>
+                  <input type="hidden" name="token" value={token} />
+                  <input type="hidden" name="program_id" value={next.programId} />
+                  <input type="hidden" name="step_id" value={next.stepId} />
+                  <button type="submit" className={styles.knopf} data-testid="naechstes-erledigt">Als erledigt markieren</button>
+                </form>
+              </>
+            ) : hatSchritte(ap) ? (
+              <>
+                <p data-testid="alles-erledigt">Alles erledigt. Gut gemacht.</p>
+                <a className={"btn " + styles.knopf} href={fortschrittHref} data-testid="link-fortschritt">Zum Fortschritt</a>
+              </>
+            ) : (
+              <p className="empty" data-testid="ohne-schritte">Dein Programm hat noch keine Schritte.</p>
+            )}
+          </section>
+        )}
         <div className="grid">
           <section>
             {ap.length === 0 && (
@@ -28,14 +65,14 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             )}
             {ap.map(({ program }) => {
               const pr = progressFor(s, c.id, program);
-              const next = program.steps.find(st => !pr.done.has(st.id));
+              const open = program.steps.find(st => !pr.done.has(st.id));
               return (
                 <div key={program.id}>
                   <div className="card">
                     <h1>{program.title}</h1>
                     {program.description && <p>{program.description}</p>}
                     <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
-                    <p className="muted">{pr.count} von {pr.total} Schritten erledigt{next ? " · Als Nächstes: " + next.title : " · Alles erledigt"}</p>
+                    <p className="muted">{pr.count} von {pr.total} Schritten erledigt{open ? " · Als Nächstes: " + open.title : pr.total ? " · Alles erledigt" : ""}</p>
                   </div>
                   {program.steps.map((st, i) => {
                     const isDone = pr.done.has(st.id);
@@ -48,7 +85,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                           <input type="hidden" name="token" value={token} />
                           <input type="hidden" name="program_id" value={program.id} />
                           <input type="hidden" name="step_id" value={st.id} />
-                          <button type="submit" className={isDone ? "done" : ""}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</button>
+                          <button type="submit" className={(isDone ? "done " : "") + styles.knopf}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</button>
                         </form>
                         {isDone && (() => {
                           const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
@@ -61,7 +98,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                                   <input type="hidden" name="program_id" value={program.id} />
                                   <input type="hidden" name="step_id" value={st.id} />
                                   <input type="hidden" name="rating" value={v} />
-                                  <button type="submit" className={comp?.rating === v ? "" : "ghost"}>{l}</button>
+                                  <button type="submit" className={(comp?.rating === v ? "" : "ghost ") + styles.knopf}>{l}</button>
                                 </form>
                               ))}
                             </div>
@@ -87,7 +124,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             <form action={sendClientMessage} className="stack">
               <input type="hidden" name="token" value={token} />
               <textarea name="body" required placeholder="Frage oder kurze Rückmeldung" />
-              <button type="submit">Senden</button>
+              <button type="submit" className={styles.knopf}>Senden</button>
             </form>
           </section>
         </div>
