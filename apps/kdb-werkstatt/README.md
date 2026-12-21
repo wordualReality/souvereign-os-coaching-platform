@@ -20,7 +20,7 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum.
 3. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.
 
-Heikle Bereiche bleiben Entwurf, bis eine Fachperson und danach eine zweite Person freigibt. Alle anderen Entwürfe gehen auch gesammelt, wenn vorher jeder fünfte gelesen ist. Freigaben landen als Dateien in `kdb/katalog/quelle/` und werden wie Code committet. Vorher exportieren, sonst meldet die CI eine veraltete Ausgabe.
+Heikle Bereiche bleiben Entwurf, bis eine Fachperson und danach eine zweite Person freigibt. Alle anderen Entwürfe gehen auch gesammelt, wenn vorher jeder fünfte gelesen ist. Ändert sich danach ein Eintrag, verwirfst du die Stichprobe und ziehst neu. Freigaben landen als Dateien in `kdb/katalog/quelle/` und werden wie Code committet. Vorher exportieren, sonst meldet die CI eine veraltete Ausgabe.
 
 ## Grenze
 

@@ -35,13 +35,16 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     # Zurückgezogene bleiben drin, damit SOV und Arcava sie bei sich ausblenden können.
     auswahl, version = bestand.auswahl(mit_entwuerfen), bestand.version()
     felder = _v1_felder()
+    v1_1 = {"schema": SCHEMA_V1_1, "version": version, "protokolle": [hebe_an(p) for p in auswahl]}
+    fehler = pruefe_protokolle(bestand.katalog, v1_1, "protokolle.v1_1.json")
+    if fehler:
+        raise Pruefung("\n".join(fehler))
     dateien = {
         "katalog.json": als_bytes(bestand.katalog),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
         "protokolle.json": als_bytes({"schema": SCHEMA_V1, "version": version,
                                       "protokolle": [{f: p[f] for f in felder} for p in auswahl]}),
-        "protokolle.v1_1.json": als_bytes({"schema": SCHEMA_V1_1, "version": version,
-                                           "protokolle": [hebe_an(p) for p in auswahl]}),
+        "protokolle.v1_1.json": als_bytes(v1_1),
     }
     versionen = {"katalog.json": bestand.katalog["version"]}
     dateien["manifest.json"] = als_bytes({

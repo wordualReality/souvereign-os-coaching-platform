@@ -116,6 +116,24 @@ class RegelTest(unittest.TestCase):
     def test_heilkunde_ohne_fachfreigabe(self):
         self.rot(geprueft(heilkunde_bezug=True), "braucht fachfreigabe_von")
 
+    def test_heilkunde_braucht_beratungssatz_in_jeder_domain(self):
+        fach = {"heilkunde_bezug": True, "fachfreigabe_von": "Erfundene Fachperson", "fachfreigabe_am": "2026-01-01"}
+        self.assertFalse(regeln.ist_heikel(KATALOG, BEISPIEL))
+        self.rot(geprueft(**fach, hinweis=None), regeln.BERATUNGSSATZ)
+        self.gruen(geprueft(**fach, hinweis=regeln.BERATUNGSSATZ))
+
+    def test_nur_leerzeichen_gilt_als_leer(self):
+        for feld in ("titel", "haeufigkeit", "voraussetzung", "gegenanzeige", "hinweis", "quelle"):
+            with self.subTest(feld):
+                self.rot({**BEISPIEL, feld: " \n"}, f"{feld}: darf nicht leer sein")
+        self.rot({**BEISPIEL, "schritte": ["Erster Schritt", "  "]}, "schritte[1]: darf nicht leer sein")
+        self.rot(self.mit_aussage(text="  "), "text: darf nicht leer sein")
+        self.rot(self.mit_quelle(titel="  "), "titel: darf nicht leer sein")
+
+    def test_freigabe_nicht_vor_fachfreigabe(self):
+        self.rot(body(geprueft_am="2020-01-01"), "nicht vor der Fachfreigabe")
+        self.gruen(body(geprueft_am="2026-01-01"))
+
     def test_ernaehrungsaussage_ohne_claim(self):
         nahrung = body(modul="NUTRITION_OS")
         self.rot(nahrung, "Claim-Kennung")

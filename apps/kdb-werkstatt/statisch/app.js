@@ -236,7 +236,7 @@ async function bearbeiten(id, themaId) {
   }
   p = structuredClone(p);
   const pflichtsatz = () => {
-    const saetze = [p.area === "BODY" && S.saetze.body, heikel(p.area, p.modul) && S.saetze.beratung].filter(Boolean);
+    const saetze = [p.area === "BODY" && S.saetze.body, (heikel(p.area, p.modul) || p.heilkunde_bezug) && S.saetze.beratung].filter(Boolean);
     return saetze.filter((s) => !(p.hinweis || "").includes(s.replace(/\.$/, "")));
   };
   const app = h("div"), hinweisHilfe = h("span", { class: "leise" }), fehler = h("div"), schritte = h("div", { class: "felder" }), quellen = h("div", { class: "felder" }), aussagen = h("div", { class: "felder" }), stufen = h("div", { class: "zwei" });
@@ -285,7 +285,7 @@ async function bearbeiten(id, themaId) {
         h("div", {}, knopf("Entfernen", "trash-2", () => { p.aussagen.splice(i, 1); geaendert = true; zeigeAussagen(); })));
     }), h("div", {}, knopf("Aussage", "plus", () => { p.aussagen.push({ text: "", quelle_id: p.quellen.length === 1 ? p.quellen[0].id : "", fundstelle: "" }); geaendert = true; zeigeAussagen(); })));
   }
-  const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; } });
+  const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; zeige(); } });
   heil.checked = p.heilkunde_bezug;
   zeigeSchritte(); zeigeStufen(); zeigeQuellen(); zeigeAussagen(); zeige();
   const form = h("form", { novalidate: true, onsubmit: async (ev) => {
@@ -393,6 +393,12 @@ function pruefen() {
   return [
     kopf("Prüfen", "Entwurf öffnen, Fundstellen lesen, freigeben. Mehrere Entwürfe gehen zusammen mit einer Stichprobe."),
     S.stichproben.map((s) => {
+      if (s.veraltet.length) {
+        const ort = h("div");
+        return h("section", { class: "karte" }, h("h2", {}, `Stichprobe vom ${datum(s.erstellt_am)} gilt nicht mehr`),
+          h("p", {}, `Seit dem Ziehen geändert oder einzeln freigegeben: ${s.veraltet.map(titelVon).join(", ")}. Verwirf die Stichprobe und zieh neu.`), ort,
+          h("div", {}, knopf("Stichprobe verwerfen", "x", () => versuche(ort, "Das ging nicht", async () => { await api("stichprobe_verwerfen", { sid: s.id }); await neuLaden(); melde("Stichprobe verworfen"); }))));
+      }
       const u = unterschrift(), ort = h("div"), fertig = s.gezogen.every((i) => s.gelesen[i]);
       return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(ort, "Die Sammelfreigabe wurde abgelehnt", async () => { const r = await api("sammelfreigabe", { sid: s.id, ...u.werte() }); await neuLaden(); melde(`${mehr(r.anzahl, "Eintrag", "Einträge")} freigegeben`); }); } },
         h("h2", {}, `Stichprobe vom ${datum(s.erstellt_am)}: ${s.gezogen.length} von ${Object.keys(s.eintraege).length} lesen`),

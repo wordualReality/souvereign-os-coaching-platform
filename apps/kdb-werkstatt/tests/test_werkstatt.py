@@ -163,6 +163,24 @@ class AblageTest(Basis):
         self.a.speichern({**BEISPIEL, "titel": "Nachträglich geändert"}, self.stand(pid))
         self.abgelehnt("nach dem Ziehen geändert", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
 
+    def test_veraltete_stichprobe_laesst_sich_verwerfen(self):
+        ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(5)]
+        s = self.a.stichprobe_ziehen(ids)
+        self.assertEqual(self.a.stand()["stichproben"][0]["veraltet"], [])
+        self.abgelehnt("gilt noch", self.a.stichprobe_verwerfen, s["id"])  # sonst ließe sich eine bequemere ziehen
+        self.frei(ids[0])
+        self.assertEqual(self.a.stand()["stichproben"][0]["veraltet"], [ids[0]])
+        self.a.stichprobe_verwerfen(s["id"])
+        self.assertEqual(self.a.stand()["stichproben"], [])
+        self.assertTrue((self.quelle / f"stichproben/{s['id']}.json").exists())
+        self.abgelehnt("wurde verworfen", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+        self.assertNotEqual(self.a.stichprobe_ziehen(ids[1:])["id"], s["id"])
+
+    def test_abgelegter_entwurf_mit_leerem_schritt(self):
+        pfad = self.quelle / "entwuerfe/beispiel-tagesfokus.json"
+        pfad.write_bytes(kdb.als_bytes(kdb.huelle({**BEISPIEL, "schritte": ["Echter Schritt", "   "]})))
+        self.abgelehnt("darf nicht leer sein", self.frei, BEISPIEL["id"])
+
     # Listen und Anzeige
     def test_thema_wird_mit_protokoll_geschlossen(self):
         t = self.a.thema("Größere Pause", "Wie lang?", "WORK", None, "breite")

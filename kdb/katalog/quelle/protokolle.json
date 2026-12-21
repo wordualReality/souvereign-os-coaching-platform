@@ -34,7 +34,7 @@
       "dauer_min": 5,
       "haeufigkeit": "einmal, nur zum Testen",
       "voraussetzung": null,
-      "gegenanzeige": null,
+      "gegenanzeige": "Erfundenes Beispiel, keine echte Gegenanzeige.",
       "hinweis": "Erfundenes Beispiel. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
       "evidenzklasse": "erfahrung",
       "quelle": null,

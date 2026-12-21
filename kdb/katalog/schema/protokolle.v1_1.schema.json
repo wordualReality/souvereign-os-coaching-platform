@@ -66,7 +66,8 @@
         },
         "titel": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "area": {
           "type": "string",
@@ -84,7 +85,8 @@
           "minItems": 1,
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "\\S"
           }
         },
         "dauer_min": {
@@ -93,28 +95,32 @@
         },
         "haeufigkeit": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "voraussetzung": {
           "type": [
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "gegenanzeige": {
           "type": [
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "hinweis": {
           "type": [
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "evidenzklasse": {
           "enum": [
@@ -130,6 +136,7 @@
             "null"
           ],
           "minLength": 1,
+          "pattern": "\\S",
           "description": "Lesbare Kurzfassung der Liste quellen, für Leser von v1"
         },
         "version": {
@@ -149,7 +156,8 @@
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "geprueft_am": {
           "type": [
@@ -217,7 +225,8 @@
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "fachfreigabe_am": {
           "type": [
@@ -248,7 +257,8 @@
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "zurueckgezogen_am": {
           "type": [
@@ -263,7 +273,8 @@
             "string",
             "null"
           ],
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         }
       }
     },
@@ -286,7 +297,8 @@
         },
         "titel": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "typ": {
           "enum": [
@@ -361,7 +373,8 @@
       "properties": {
         "text": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "\\S"
         },
         "quelle_id": {
           "type": "string"

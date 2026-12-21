@@ -138,6 +138,22 @@ async function main() {
     pruefe("Heikler Eintrag ohne Fachfreigabe wird abgelehnt", true);
     await bild("11_heikel");
 
+    // Veraltete Stichprobe
+    await geh("pruefen", "Prüfen");
+    await seite.getByLabel("Erfundener Eintrag 1 auswählen").check();
+    await seite.getByRole("button", { name: "Stichprobe ziehen (1 von 1)" }).click();
+    await seite.getByRole("heading", { name: /1 von 1 lesen/ }).waitFor();
+    await geh("bearbeiten/erfunden-1", "Protokoll bearbeiten");
+    await seite.getByLabel("Häufigkeit").fill("jeden zweiten Tag");
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Erfundener Eintrag 1" }).waitFor();
+    await geh("pruefen", "Prüfen");
+    await seite.getByRole("heading", { name: /gilt nicht mehr/ }).waitFor();
+    await bild("12a_stichprobe_veraltet");
+    await seite.getByRole("button", { name: "Stichprobe verwerfen" }).click();
+    await seite.getByRole("heading", { name: /gilt nicht mehr/ }).waitFor({ state: "detached" });
+    pruefe("Veraltete Stichprobe lässt sich verwerfen, die Datei bleibt", fs.readdirSync(path.join(quelle, "stichproben")).length === 1);
+
     // Sammelfreigabe
     await geh("pruefen", "Prüfen");
     for (let i = 1; i <= 6; i++) await seite.getByLabel(`Erfundener Eintrag ${i} auswählen`).check();

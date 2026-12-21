@@ -46,7 +46,7 @@ def _satz(fehler):
     art, soll = fehler.validator, fehler.validator_value
     if art == "required":
         return "Feld fehlt: " + ", ".join(sorted(set(soll) - set(fehler.instance)))
-    if art in ("minLength", "minItems"):
+    if art in ("minLength", "minItems") or (art, soll) == ("pattern", r"\S"):
         return "darf nicht leer sein"
     if art == "maxItems":
         return f"höchstens {soll} Einträge"
@@ -258,9 +258,9 @@ class Bestand:
         fehler += self._listen_fehler()
         if fehler:
             return fehler
-        for pid in self.revisionen:
+        for pid in self.ids():
             p = self.gueltig(pid)
-            if p and "evidenz" in p:
-                fehler += pruefe_protokolle(self.katalog, huelle(p), "freigegeben")
+            if p:  # Auch v1-Einträge gehen als v1.1 hinaus und brauchen dann Quellen und Aussagen.
+                fehler += pruefe_protokolle(self.katalog, huelle(hebe_an(p)), "freigegeben")
                 fehler += [f"freigegeben: {pid}: {text}" for text in self._stichprobe_fehler(p)]
         return fehler

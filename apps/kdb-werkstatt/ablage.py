@@ -163,7 +163,8 @@ class Ablage:
             quellen = {q["id"]: q for q in bestand.quellen["quellen"]}
             return {"katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
                     "themen": [{**t, "offen": t["id"] not in fertig} for t in bestand.themen["themen"]],
-                    "stichproben": [s for s in bestand.stichproben.values() if s["freigegeben_am"] is None],
+                    "stichproben": [{**s, "veraltet": self._geaendert(bestand, s)} for s in bestand.stichproben.values()
+                                    if s["freigegeben_am"] is None and not s.get("verworfen_am")],
                     "saetze": {"body": regeln.BODY_HINWEIS + ".", "beratung": regeln.BERATUNGSSATZ},
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
 
@@ -284,7 +285,7 @@ class Ablage:
             if fehler:
                 raise Abgelehnt(*fehler)
             for s in bestand.stichproben.values():  # Wer neu zieht, bekommt keine bequemere Auswahl.
-                if s["eintraege"] == eintraege and s["freigegeben_am"] is None:
+                if s["eintraege"] == eintraege and s["freigegeben_am"] is None and not s.get("verworfen_am"):
                     return s
             anzahl = -(-len(eintraege) // kdb.STICHPROBE_ANTEIL)
             heute = datetime.date.today()
@@ -301,11 +302,32 @@ class Ablage:
             raise Abgelehnt("Diese Stichprobe gibt es nicht")
         if s["freigegeben_am"]:
             raise Abgelehnt("Diese Stichprobe ist schon abgeschlossen")
+        if s.get("verworfen_am"):
+            raise Abgelehnt("Diese Stichprobe wurde verworfen")
         return s
 
+    def _geaendert(self, bestand, s):
+        """Einträge, die seit dem Ziehen bearbeitet oder einzeln freigegeben wurden."""
+        def gleich(pid, summe):
+            try:
+                return bestand.entwurf(pid) is not None and kdb.pruefsumme(kdb.inhalt(self._aktuell(bestand, pid))) == summe
+            except (KeyError, IndexError, TypeError, AttributeError):  # Der Entwurf ist inzwischen kaputt.
+                return False
+        return [pid for pid, summe in s["eintraege"].items() if not gleich(pid, summe)]
+
     def _unveraendert(self, bestand, s, pid):
-        if bestand.entwurf(pid) is None or kdb.pruefsumme(kdb.inhalt(self._aktuell(bestand, pid))) != s["eintraege"][pid]:
-            raise Abgelehnt(f"{pid} wurde nach dem Ziehen geändert. Bitte neu ziehen", konflikt=True)
+        if pid in self._geaendert(bestand, s):
+            raise Abgelehnt(f"{pid} wurde nach dem Ziehen geändert. Bitte die Stichprobe verwerfen und neu ziehen", konflikt=True)
+
+    def stichprobe_verwerfen(self, sid):
+        """Die Datei bleibt als Beleg liegen. Nur möglich, wenn die Freigabe nicht mehr gehen kann."""
+        with self.sperre:
+            bestand = self._bestand()
+            s = self._stichprobe(bestand, sid)
+            if not self._geaendert(bestand, s):
+                raise Abgelehnt("Diese Stichprobe gilt noch. Bitte lesen statt neu ziehen")
+            self._schreibe(f"stichproben/{sid}.json", {**s, "verworfen_am": datetime.date.today().isoformat()})
+            return {"id": sid}
 
     def stichprobe_gelesen(self, sid, pid):
         with self.sperre:

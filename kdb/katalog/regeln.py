@@ -125,6 +125,8 @@ def _freigabe_fehler(p, heikel):
         if not leer(p["fachfreigabe_von"]) and not leer(p["geprueft_von"]) \
                 and p["fachfreigabe_von"].strip().casefold() == p["geprueft_von"].strip().casefold():
             fehler.append("heikler Bereich: Fachfreigabe und Freigabe brauchen zwei verschiedene Personen")
+        if not leer(p["fachfreigabe_am"]) and not leer(p["geprueft_am"]) and p["geprueft_am"] < p["fachfreigabe_am"]:
+            fehler.append("heikler Bereich: Die Freigabe darf nicht vor der Fachfreigabe liegen")
         if p["freigabe_art"] == "stichprobe":
             fehler.append("heikler Bereich: keine Sammelfreigabe")
     return fehler
@@ -149,7 +151,7 @@ def protokoll_fehler(katalog, p, v1_1):
         hinweis = p["hinweis"] or ""
         if p["area"] == "BODY" and BODY_HINWEIS not in hinweis:
             fehler.append(f"Area BODY braucht im hinweis: {BODY_HINWEIS}")
-        if heikel and BERATUNGSSATZ not in hinweis:
+        if (heikel or (v1_1 and p["heilkunde_bezug"])) and BERATUNGSSATZ not in hinweis:
             fehler.append(f"heikler Bereich braucht im hinweis: {BERATUNGSSATZ}")
         if v1_1 and p["area"] == "BODY" and leer(p["gegenanzeige"]):
             fehler.append("Area BODY braucht eine gegenanzeige")
