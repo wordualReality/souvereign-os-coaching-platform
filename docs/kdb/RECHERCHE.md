@@ -47,6 +47,7 @@ REGELN
 - Tradition nie als Wirkung formulieren, sondern als "überliefert".
 - Aussagen über Lebensmittel oder Nährstoffe: ernaehrung true und claim_kennung aus dem EU-Register. Ohne Eintrag im Register die Aussage weglassen.
 - heilkunde_bezug true, sobald es um Krankheit, Medikamente, Schwangerschaft oder Nahrungsergänzung in Wirkdosis geht.
+- Steht keine gegenanzeige in einer Quelle, schreibe die naheliegende Vorsicht hin und ergänze "Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie."
 - Area BODY: gegenanzeige ist Pflicht, hinweis enthält "Kein Ersatz für ärztlichen Rat.".
 - Heikle Domain (Feld heikel in kdb/katalog/quelle/katalog.json) oder heilkunde_bezug true: hinweis enthält "Ersetzt keine Beratung durch eine Fachperson.".
 - Schritte kurz, in Alltagssprache, einzeln machbar. Deutsch, keine Gedankenstriche.

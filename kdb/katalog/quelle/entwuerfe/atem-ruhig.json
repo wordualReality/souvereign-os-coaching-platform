@@ -1,0 +1,109 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnis (12 Studien, 785 Erwachsene, g = -0.35): \"showing breathwork was associated with lower levels of stress than control conditions.\"",
+          "quelle_id": "fincham-meta-2023",
+          "text": "Über zwölf randomisierte Studien hinweg hing Atemarbeit mit weniger Stress zusammen als die Vergleichsgruppen."
+        },
+        {
+          "fundstelle": "\"Most studies were deemed as being at moderate risk of bias\"; \"we urge caution and advocate for nuanced research approaches with low risk-of-bias study designs.\"",
+          "quelle_id": "fincham-meta-2023",
+          "text": "Die Autoren mahnen zur Vorsicht, weil viele Studien ein mittleres Risiko für Verzerrung haben."
+        },
+        {
+          "fundstelle": "Abstract (drei Übungen, \"daily 5-min\", \"over 1 month\"): \"breathwork, especially the exhale-focused cyclic sighing, produces greater improvement in mood (p < 0.05).\"",
+          "quelle_id": "balban-2023",
+          "text": "Fünf Minuten Atemübung am Tag, besonders mit langem Ausatmen, hoben die Stimmung über einen Monat stärker als Achtsamkeitsmeditation."
+        },
+        {
+          "fundstelle": "Ergebnisteil: \"There were no differences between the two groups in state anxiety and negative affect changes.\"",
+          "quelle_id": "balban-2023",
+          "text": "Bei momentaner Angst und schlechten Gefühlen gab es in dieser Studie keinen Unterschied zur Meditation."
+        },
+        {
+          "fundstelle": "Abstract (400 Erwachsene, etwa 10 Minuten am Tag, 4 Wochen): \"we found no measurable effect of coherent breathing over and above a well-designed breathwork placebo.\"",
+          "quelle_id": "fincham-placebo-2023",
+          "text": "Gegenbeleg: Langsames, gleichmäßiges Atmen wirkte in einem Versuch mit 400 Erwachsenen nicht messbar besser als eine Scheinübung."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "D",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht ohne fachlichen Rat bei mittleren bis schweren psychischen oder körperlichen Erkrankungen. Solche Personen waren in der Studie zu dieser Übung ausgeschlossen.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "einmal am Tag",
+      "heilkunde_bezug": true,
+      "hinweis": "Ob die Atemtechnik selbst mehr bringt als eine ruhige Pause, ist offen. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "atem-ruhig",
+      "modul": "AUTONOMIC_REGULATION_OS",
+      "quelle": "Fincham, Strauss, Montero-Marin, Cavanagh: Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials. Scientific Reports (2023, doi 10.1038/s41598-022-27247-y); Balban u. a.: Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine (2023, doi 10.1016/j.xcrm.2022.100895); Fincham, Strauss, Cavanagh: Effect of coherent breathing on mental health and wellbeing: a randomised placebo-controlled trial. Scientific Reports (2023, doi 10.1038/s41598-023-49279-8)",
+      "quellen": [
+        {
+          "id": "fincham-meta-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1038/s41598-022-27247-y"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Fincham, Strauss, Montero-Marin, Cavanagh: Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials. Scientific Reports",
+          "typ": "review"
+        },
+        {
+          "id": "balban-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.xcrm.2022.100895"
+          },
+          "lizenz": "cc-by-nc-nd",
+          "nutzung": "zusammenfassen",
+          "titel": "Balban u. a.: Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Reports Medicine",
+          "typ": "rct"
+        },
+        {
+          "id": "fincham-placebo-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1038/s41598-023-49279-8"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Fincham, Strauss, Cavanagh: Effect of coherent breathing on mental health and wellbeing: a randomised placebo-controlled trial. Scientific Reports",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Setz dich bequem hin.",
+        "Atme langsam ein.",
+        "Atme oben noch einmal kurz nach, bis die Lunge voll ist.",
+        "Atme langsam und vollständig aus.",
+        "Wiederhole das fünf Minuten lang.",
+        "Hör auf, wenn dir schwindlig oder unwohl wird."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ruhiger Atem",
+      "version": "0.1.0",
+      "voraussetzung": "Ein ruhiger Platz",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

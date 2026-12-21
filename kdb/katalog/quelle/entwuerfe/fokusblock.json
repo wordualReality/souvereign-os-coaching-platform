@@ -39,16 +39,16 @@
           "text": "In Laborstudien verkürzten Hilfen gegen die Folgen von Unterbrechungen die Zeit bis zum Wiedereinstieg."
         },
         {
-          "fundstelle": "Pressemitteilung (27 Manager, zwei Wochen Tagebuch): \"steigert die Qualität von und die Zufriedenheit mit anspruchsvollen Arbeiten deutlich\"; zur Länge: \"nicht wirklich von Bedeutung\".",
-          "quelle_id": "uni-saarland-2013",
-          "text": "In einer Tagebuchstudie mit 27 Führungskräften beschrieben die Teilnehmenden anspruchsvolle Arbeit mit einer stillen Stunde als besser und befriedigender. Ob es eine oder eine halbe Stunde ist, war laut dem Studienleiter kaum wichtig."
+          "fundstelle": "Abstract (zwei Wochen Tagebuch, Führungskräfte): \"overall performance was higher on days with a quiet hour than on days without one.\"",
+          "quelle_id": "koenig-2013",
+          "text": "In einer zweiwöchigen Tagebuchstudie mit Führungskräften war die Leistung an Tagen mit stiller Stunde höher als an Tagen ohne."
         }
       ],
       "dauer_min": 60,
       "evidenz": {
         "herkunft": "forschung",
         "note": "D",
-        "stufe_cebm": 4
+        "stufe_cebm": 3
       },
       "evidenzklasse": "forschung",
       "fachfreigabe_am": null,
@@ -62,7 +62,7 @@
       "hinweis": "Eine beste Länge ist nicht belegt. 25 bis 50 Minuten sind ein Startwert zum Ausprobieren. Wer für Notfälle erreichbar sein muss, lässt diesen einen Weg offen.",
       "id": "fokusblock",
       "modul": "ATTENTION_OS",
-      "quelle": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences (2025, doi 10.3390/bs15070861); Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology (2023, doi 10.1111/bjep.12593); Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE (2022, doi 10.1371/journal.pone.0272460); Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance (2015, doi 10.1037/xhp0000100); Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics (2021, doi 10.1016/j.apergo.2021.103506); Universität des Saarlandes: Psychologe der Saar-Uni belegt in Studie den Nutzen der Stillen Stunde im Büro. Pressemitteilung zur Studie von König u. a. (2013, url https://idw-online.de/de/news522989)",
+      "quelle": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences (2025, doi 10.3390/bs15070861); Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology (2023, doi 10.1111/bjep.12593); Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE (2022, doi 10.1371/journal.pone.0272460); Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance (2015, doi 10.1037/xhp0000100); Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics (2021, doi 10.1016/j.apergo.2021.103506); König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology (2013, doi 10.1016/j.erap.2012.12.003)",
       "quellen": [
         {
           "id": "smits-2025",
@@ -125,16 +125,16 @@
           "typ": "review"
         },
         {
-          "id": "uni-saarland-2013",
+          "id": "koenig-2013",
           "jahr": 2013,
           "kennung": {
-            "art": "url",
-            "wert": "https://idw-online.de/de/news522989"
+            "art": "doi",
+            "wert": "10.1016/j.erap.2012.12.003"
           },
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen",
-          "titel": "Universität des Saarlandes: Psychologe der Saar-Uni belegt in Studie den Nutzen der Stillen Stunde im Büro. Pressemitteilung zur Studie von König u. a.",
-          "typ": "webseite"
+          "titel": "König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology",
+          "typ": "studie"
         }
       ],
       "rueckzug_grund": null,
