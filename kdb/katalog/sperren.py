@@ -10,16 +10,17 @@ from bestand import hebe_an, inhalt, lade, pruefsumme, schema_fehler
 
 SCHEMA_PRUEFUNG, SCHEMA_BELEGE = "sperren.v1", "belege.v1"
 ORDNER = "sperren"
-# Genau die Sperren, nach denen SOV fragt. Dazu die Wörter, die im Text der Gegenanzeige dafür stehen.
+# Genau die Sperren, nach denen SOV fragt. Dazu die Wörter, die im Text des Protokolls dafür stehen.
 SPERREN = {
     "knie": ("Knie", r"knie"),
     "handgelenk": ("Handgelenk", r"handgelenk"),
     "schulter": ("Schulter", r"schulter"),
-    "huefte": ("Hüfte", r"hüft"),
+    "huefte": ("Hüfte", r"hüft|hueft"),
     "laufen": ("Laufen", r"\b(?:laufen|joggen|rennen)\b"),
-    "ueberkopf": ("Kopf nach unten", r"über\s*kopf|kopfüber|kopf nach unten"),
+    "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber\s*kopf|kopf(?:ü|ue)ber|kopf nach unten|kopfstand|handstand|umkehrhaltung"),
 }
 KLASSE = {"forschung": "FORSCHUNG", "tradition": "TRADITION", "erfahrung": "COACH"}
+TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jedem dieser Felder stehen.
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
 
 
@@ -37,10 +38,13 @@ def pruefung_fehler(katalog, p, d):
             fehler.append("Gegenanzeigen: Heikler Bereich, erst die Fachfreigabe, dann diese Prüfung")
         elif p["fachfreigabe_von"].strip().casefold() != d["geprueft_von"].strip().casefold():
             fehler.append("Gegenanzeigen: Heikler Bereich, diese Prüfung braucht dieselbe Fachperson wie die Fachfreigabe")
+        elif not regeln.leer(p["fachfreigabe_am"]) and d["geprueft_am"] < p["fachfreigabe_am"]:
+            fehler.append("Gegenanzeigen: Diese Prüfung darf nicht vor der Fachfreigabe liegen")
     if not d["sperre"] and regeln.leer(d["begruendung"]):
         fehler.append("Gegenanzeigen: Keine Sperre braucht eine Begründung")
+    text = regeln.sichtbar(" ".join(p[f] or "" for f in TEXTE))
     for key, (name, muster) in SPERREN.items():
-        if key not in d["sperre"] and re.search(muster, p["gegenanzeige"] or "", re.IGNORECASE):
+        if key not in d["sperre"] and re.search(muster, text, re.IGNORECASE):
             fehler.append(f"Gegenanzeigen: Der Text nennt {name}, die Sperre dafür fehlt")
     if d["schritt_sekunden"] and len(d["schritt_sekunden"]) != len(p["schritte"]):
         fehler.append("Gegenanzeigen: Sekunden für jeden Schritt oder für keinen")
@@ -97,8 +101,9 @@ class Sperren:
                            "ocebm": p["evidenz"]["stufe_cebm"], "aussagen": [],
                            **{k: d[k] for k in ("indirekt", "art", "familie", "sperre", "alternative", "schritt_sekunden",
                                                 "begruendung", "geprueft_von", "geprueft_am")}})
-        dabei = {b["protokoll"] for b in belege}
-        for b in belege:  # Eine Alternative, die selbst gesperrt ist, hilft niemandem.
-            b["alternative"] = b["alternative"] if b["alternative"] in dabei else None
+        sperre = {b["protokoll"]: set(b["sperre"]) for b in belege}
+        for b in belege:  # Eine Alternative hilft nur, wenn sie selbst einen Beleg hat und keine dieser Sperren teilt.
+            if b["alternative"] not in sperre or sperre[b["alternative"]] & set(b["sperre"]):
+                b["alternative"] = None
         # Aussagen und Quellen stehen einmal, in protokolle.v1_1.json.
         return {"schema": SCHEMA_BELEGE, "version": self.version(), "belege": belege, "quellen": [], "ungeprueft": ungeprueft}

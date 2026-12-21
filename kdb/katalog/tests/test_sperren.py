@@ -2,6 +2,7 @@ import json
 import re
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -101,6 +102,29 @@ class SperrenTest(unittest.TestCase):
                 self.assertEqual(self.exportiere()["belege"][0]["sperre"], [key])
         self.assertIsNone(re.search(sperren.SPERREN["laufen"][1], "Bei Kreislauferkrankung oder laufender Behandlung", re.I))
 
+    def test_abgleich_liest_jedes_warnfeld_und_jede_schreibweise(self):
+        faelle = [{f: "Nicht bei Knieschmerzen."} for f in ("gegenanzeige", "hinweis", "voraussetzung")]
+        faelle += [{"gegenanzeige": t} for t in (unicodedata.normalize("NFD", "Hüftoperation"), "Hueftschmerz", "Kn\u200bie", "Kein Kopfstand",
+                                                 unicodedata.normalize("NFD", "Nicht über Kopf"))]
+        for felder in faelle:
+            with self.subTest(felder):
+                self.pruefung(self.protokoll(**felder), sperre=[], begruendung="Erfunden")
+                self.ohne_beleg("die Sperre dafür fehlt")
+
+    def test_unsichtbare_zeichen_zaehlen_nicht(self):
+        p = self.protokoll()
+        self.pruefung(p, sperre=[], begruendung="\u200b")
+        self.ohne_beleg("braucht eine Begründung")
+        self.pruefung(p, geprueft_von="Cl\u200baude")
+        self.ohne_beleg("Nur ein Mensch")
+        self.protokoll(**{**HEIKEL, "fachfreigabe_von": "Test\u200bperson"})
+        with self.assertRaisesRegex(export.Pruefung, "zwei verschiedene Personen"):
+            self.exportiere()
+
+    def test_pruefung_nicht_vor_der_fachfreigabe(self):
+        self.pruefung(self.protokoll(**HEIKEL), geprueft_von="Fachperson", geprueft_am="2026-01-01")
+        self.ohne_beleg("nicht vor der Fachfreigabe")
+
     def test_nur_ein_mensch_und_bei_heiklem_nur_die_fachperson(self):
         self.pruefung(self.protokoll(), geprueft_von="Claude")
         self.ohne_beleg("Nur ein Mensch")
@@ -115,6 +139,8 @@ class SperrenTest(unittest.TestCase):
         zwei = self.protokoll(id="erfunden-zwei")
         self.assertIsNone(self.exportiere()["belege"][0]["alternative"])
         self.pruefung(zwei)
+        self.assertIsNone(self.exportiere()["belege"][0]["alternative"])  # Beide sperren bei Knie.
+        self.pruefung(zwei, sperre=["schulter"])
         self.assertEqual(self.exportiere()["belege"][0]["alternative"], "erfunden-zwei")
 
     def test_zurueckgezogen_hat_keinen_beleg_und_entwurf_nur_im_testexport(self):

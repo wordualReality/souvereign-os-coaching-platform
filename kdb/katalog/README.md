@@ -64,9 +64,9 @@ Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Proto
 - **Nicht geprüft heißt nicht „keine Gegenanzeige“.** Ein Protokoll ohne gültige Prüfung fehlt in `belege` und steht mit Grund in `ungeprueft`. Leser müssen es gesperrt lassen.
 - `sperre: []` steht nur dort, wo ein Mensch das ausdrücklich so entschieden und in `begruendung` begründet hat.
 - Eine Prüfung gilt für genau einen Inhalt. Ändert sich das Protokoll, zählt sie nicht mehr.
-- Nennt der Text eine der sechs Stellen, muss die Sperre dabei sein.
+- Nennen `gegenanzeige`, `hinweis` oder `voraussetzung` eine der sechs Stellen, muss die Sperre dabei sein. Der Abgleich sucht nur nach Wörtern. Was er nicht kennt, muss der prüfende Mensch erkennen.
 - In heiklen Bereichen prüft dieselbe Fachperson, die fachlich freigegeben hat.
-- `alternative` ist leer, solange das andere Protokoll selbst keinen Beleg hat.
+- `alternative` ist leer, solange das andere Protokoll selbst keinen Beleg hat oder dieselbe Sperre trägt.
 
 `aussagen` und `quellen` sind in `belege.json` immer leer. Sie stehen in `protokolle.v1_1.json`.
 
