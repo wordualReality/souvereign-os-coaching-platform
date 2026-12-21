@@ -355,22 +355,44 @@ function sperren(d) {
   const art = auswahl(EINHEIT, "", "Bitte wählen"), familie = auswahl(FAMILIE, "", "Bitte wählen"), indirekt = h("input", { type: "checkbox" });
   const alternative = auswahl(Object.fromEntries(S.eintraege.filter((e) => e.id !== p.id).map((e) => [e.id, e.titel])), "", "Keine");
   const sekunden = p.schritte.map((s, i) => h("input", { type: "number", min: 1, inputmode: "numeric", "aria-label": `Sekunden für Schritt ${i + 1}` }));
+  // Je Teil des Textes die Schlüssel, nach denen SOV fragt. Der Wortabgleich schlägt nur vor und setzt nie ein Häkchen.
+  const FELDNAME = { gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", voraussetzung: "Voraussetzung" };
+  const teile = d.gegenanzeigen.map((t) => {
+    const wahl = new Map(), ort = h("div", { class: "felder" });
+    const dazu = (key, an) => {
+      if (wahl.has(key)) return;
+      const x = h("input", { type: "checkbox" }), s = S.schluessel[key];
+      x.checked = an;
+      wahl.set(key, x);
+      ort.append(h("label", { class: "haken" }, x, h("span", {}, s.name, h("span", { class: "leise" }, s.frage ? ` SOV fragt: ${s.frage}` : " Sperre beim Einrichten des Ziels"))));
+    };
+    t.vorschlag.forEach((key) => dazu(key, false));
+    const mehrere = auswahl(Object.fromEntries(Object.entries(S.schluessel).map(([key, s]) => [key, s.name])), "", "Anderen Schlüssel wählen");
+    mehrere.setAttribute("aria-label", `Schlüssel für ${t.text}`);
+    mehrere.addEventListener("change", () => { if (mehrere.value) { dazu(mehrere.value, true); wahl.get(mehrere.value).checked = true; mehrere.value = ""; } });
+    return { ansicht: h("div", { class: "block" }, h("h3", {}, t.text), h("p", { class: "leise" }, `Aus: ${FELDNAME[t.feld]}`), ort, mehrere), werte: () => ({ feld: t.feld, text: t.text, schluessel: [...wahl].filter(([, x]) => x.checked).map(([key]) => key) }) };
+  });
+  const unbekannt = g ? d.gegenanzeigen.filter((t) => !t.schluessel.length).map((t) => t.text) : [];
   const wartet = d.fachpruefung && !p.fachfreigabe_von;
   const tue = async () => {
-    const sperre = haken.filter(([, , x]) => x.checked).map(([key]) => key);
+    const zuordnung = teile.map((t) => t.werte());
+    const sperre = [...new Set([...haken.filter(([, , x]) => x.checked).map(([key]) => key), ...zuordnung.flatMap((t) => t.schluessel).filter((key) => key in S.sperren)])];
     if (keine.checked === sperre.length > 0) throw { fehler: ["Bitte entweder Sperren wählen oder „Keine davon“"] };
     if (!art.value || !familie.value) throw { fehler: ["Bitte Art und Familie wählen"] };
     if (sekunden.some((x) => x.value) && !sekunden.every((x) => x.value)) throw { fehler: ["Sekunden für jeden Schritt oder für keinen"] };
-    await nachher(await api("sperren_pruefen", { pid: p.id, stand: d.stand, ...u.werte(), sperre, begruendung: grund.value, art: art.value, familie: familie.value, alternative: alternative.value || null, schritt_sekunden: sekunden.filter((x) => x.value).map((x) => +x.value), indirekt: indirekt.checked }), "Prüfung der Gegenanzeigen gespeichert");
+    await nachher(await api("sperren_pruefen", { pid: p.id, stand: d.stand, ...u.werte(), sperre, begruendung: grund.value, art: art.value, familie: familie.value, alternative: alternative.value || null, schritt_sekunden: sekunden.filter((x) => x.value).map((x) => +x.value), indirekt: indirekt.checked, zuordnung }), "Prüfung der Gegenanzeigen gespeichert");
   };
   return h("section", { class: "karte", id: "sperren" }, h("h2", {}, "Gegenanzeigen für die App"),
     g ? [h("p", {}, marker(g.sperre.length ? `Gesperrt bei: ${g.sperre.map((s) => S.sperren[s]).join(", ")}` : "Geprüft, keine Sperre nötig", g.sperre.length ? "shield-alert" : "check", g.sperre.length ? "warn" : "gut")),
       h("p", { class: "leise" }, `Geprüft von ${g.geprueft_von} am ${datum(g.geprueft_am)}.${g.begruendung ? ` ${g.begruendung}` : ""}`)]
       : [h("p", {}, marker("Nicht geprüft, in SOV gesperrt", "shield-alert", "warn")), h("p", { class: "leise" }, `Grund: ${d.sperren_grund}.`)],
+    unbekannt.length > 0 && h("div", { class: "hinweis" }, h("strong", {}, sym("shield-alert"), " Bleibt in SOV gesperrt"), h("p", {}, `Ohne passenden Schlüssel: ${unbekannt.join(", ")}.`)),
+    g && d.gegenanzeigen.some((t) => t.schluessel.length) && h("ul", {}, d.gegenanzeigen.filter((t) => t.schluessel.length).map((t) => h("li", {}, `${t.text}: ${t.schluessel.map((key) => S.schluessel[key].name).join(", ")}`))),
     p.gegenanzeige && h("p", {}, h("strong", {}, "Text im Protokoll: "), p.gegenanzeige),
     wartet ? h("p", { class: "leise" }, "Heikler Bereich: Erst die Fachfreigabe, danach prüft dieselbe Fachperson hier.")
-      : h("details", {}, h("summary", {}, g ? "Neu prüfen" : "Gegenanzeigen prüfen"), aktion("Bei welchen Beschwerden soll die App sperren?", "SOV kennt nur diese sechs. Alles andere zeigt die App nur als Text.", [
+      : h("details", {}, h("summary", {}, g ? "Neu prüfen" : "Gegenanzeigen prüfen"), aktion("Bei welchen Beschwerden soll die App sperren?", "Nach diesen sechs fragt SOV beim Einrichten eines Ziels.", [
         haken.map(([, name, x]) => h("label", { class: "haken" }, x, name)), h("label", { class: "haken" }, keine, "Keine davon"),
+        teile.length > 0 && [h("h3", {}, "Welche Frage passt zu welchem Teil?"), h("p", { class: "leise" }, "Setz nur Häkchen, wenn ein Nein auf die Frage den Teil wirklich ausschließt. Ohne Häkchen bleibt der Eintrag in SOV gesperrt."), teile.map((t) => t.ansicht)],
         feld("Begründung", grund, "Pflicht, wenn keine Sperre nötig ist."),
         h("div", { class: "zwei" }, feld("Art", art), feld("Familie", familie), feld("Alternative bei Sperre", alternative)),
         h("details", {}, h("summary", {}, "Sekunden je Schritt"), h("div", { class: "felder" }, p.schritte.map((s, i) => feld(s, sekunden[i])))),

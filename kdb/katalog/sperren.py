@@ -2,11 +2,12 @@
 
 Grundsatz: Nicht geprüft ist nicht dasselbe wie keine Gegenanzeige. Nur ein Eintrag mit gültiger Prüfung
 bekommt einen Beleg. Alle anderen fehlen in `belege` und stehen mit Grund in `ungeprueft`.
+Dasselbe gilt, solange ein Teil der Gegenanzeige keinen Schlüssel hat, nach dem die App fragen kann.
 """
 import re
 
 import regeln
-from bestand import hebe_an, inhalt, lade, pruefsumme, schema_fehler
+from bestand import BASIS, hebe_an, inhalt, lade, pruefsumme, schema_fehler
 
 SCHEMA_PRUEFUNG, SCHEMA_BELEGE = "sperren.v1", "belege.v1"
 ORDNER = "sperren"
@@ -17,15 +18,57 @@ SPERREN = {
     "schulter": ("Schulter", r"schulter"),
     "huefte": ("Hüfte", r"hüft|hueft"),
     "laufen": ("Laufen", r"\b(?:laufen|joggen|rennen)\b"),
-    "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber\s*kopf|kopf(?:ü|ue)ber|kopf nach unten|kopfstand|handstand|umkehrhaltung"),
+    "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber[\s\-‐–]*kopf|kopf(?:ü|ue)ber|kopf nach unten|(?:kopf|hand)st(?:a|ä|ae)nd|umkehrhaltung"),
 }
+# Kopie von shared/gesundheitsfragen.json aus SOV-kern, Byte für Byte. Geändert wird sie nur dort.
+TABELLE = lade(BASIS / "gesundheitsfragen.json")
+FRAGEN = {f["key"]: f for f in TABELLE["fragen"]}
+SCHLUESSEL = {**{k: {"name": n, "frage": None} for k, (n, _) in SPERREN.items()},
+              **{k: {"name": f["label"], "frage": f["frage"]} for k, f in FRAGEN.items()}}
 KLASSE = {"forschung": "FORSCHUNG", "tradition": "TRADITION", "erfahrung": "COACH"}
 TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jedem dieser Felder stehen.
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
+UNBEKANNT = "Gegenanzeige ohne passenden Schlüssel: "
 
 
 def summe(p):
     return pruefsumme(inhalt(hebe_an(p)))
+
+
+def vorschlag(text):
+    """Schlüssel, deren Wörter im Text stehen. Nur ein Vorschlag, gesetzt werden sie von der prüfenden Person."""
+    text = regeln.sichtbar(text)
+    return [k for k, (_, muster) in SPERREN.items() if re.search(muster, text, re.IGNORECASE)] \
+        + [k for k, f in FRAGEN.items() if any(m in text.lower() for m in f["muster"])]
+
+
+def teile(p):
+    """Zerlegt die Warnungen wie der Leser in SOV. Aus hinweis und voraussetzung zählt nur, was nach einer Warnung klingt."""
+    gefunden = []
+    for feld in TEXTE:
+        for text in re.split(r"[.;,:]| oder | und ", regeln.sichtbar(p[feld]), flags=re.IGNORECASE):
+            if text.strip() and (feld == "gegenanzeige" or vorschlag(text)):
+                gefunden.append({"feld": feld, "text": text.strip()})
+    return gefunden
+
+
+def zuordnung(p, d=None):
+    """Jeder Teil mit seinen Schlüsseln. Ohne Prüfung oder ohne Häkchen bleibt die Liste leer, der Teil ist dann unbekannt."""
+    return (d or {}).get("gegenanzeigen") or [{**t, "schluessel": []} for t in teile(p)]
+
+
+def _zuordnung_fehler(p, d):
+    liste, fehler = zuordnung(p, d), []
+    if [{"feld": g["feld"], "text": g["text"]} for g in liste] != teile(p):
+        return ["Gegenanzeigen: Die Zuordnung passt nicht zum Text, bitte neu prüfen"]
+    for g in liste:
+        fehler += [f"Gegenanzeigen: Unbekannter Schlüssel {k}" for k in g["schluessel"] if k not in SCHLUESSEL]
+        # Wer einen Teil zuordnet, muss ihn ganz zuordnen. Sonst öffnet die Antwort auf eine Frage auch den Rest.
+        fehlt = [SCHLUESSEL[k]["name"] for k in vorschlag(g["text"]) if k not in g["schluessel"]] if g["schluessel"] else []
+        fehler += [f"Gegenanzeigen: „{g['text']}“ nennt auch {name}" for name in fehlt]
+        fehler += [f"Gegenanzeigen: „{g['text']}“ braucht die Sperre {SPERREN[k][0]}" for k in g["schluessel"]
+                   if k in SPERREN and k not in d["sperre"]]
+    return fehler
 
 
 def pruefung_fehler(katalog, p, d):
@@ -48,6 +91,7 @@ def pruefung_fehler(katalog, p, d):
             fehler.append(f"Gegenanzeigen: Der Text nennt {name}, die Sperre dafür fehlt")
     if d["schritt_sekunden"] and len(d["schritt_sekunden"]) != len(p["schritte"]):
         fehler.append("Gegenanzeigen: Sekunden für jeden Schritt oder für keinen")
+    fehler += _zuordnung_fehler(p, d)
     if d["alternative"] == p["id"]:
         fehler.append("Gegenanzeigen: Die Alternative muss ein anderes Protokoll sein")
     return fehler
@@ -94,11 +138,13 @@ class Sperren:
             if p["status"] == "zurueckgezogen":
                 continue
             d, grund = self.fuer(p)
-            if d is None:
-                ungeprueft.append({"protokoll": p["id"], "grund": grund})
+            gegenanzeigen = zuordnung(p, d)
+            unbekannt = [g["text"] for g in gegenanzeigen if not g["schluessel"]]
+            if d is None or unbekannt:
+                ungeprueft.append({"protokoll": p["id"], "grund": grund or UNBEKANNT + ", ".join(unbekannt), "gegenanzeigen": gegenanzeigen})
                 continue
             belege.append({"protokoll": p["id"], "klasse": KLASSE[p["evidenz"]["herkunft"]], "note": p["evidenz"]["note"],
-                           "ocebm": p["evidenz"]["stufe_cebm"], "aussagen": [],
+                           "ocebm": p["evidenz"]["stufe_cebm"], "aussagen": [], "gegenanzeigen": gegenanzeigen,
                            **{k: d[k] for k in ("indirekt", "art", "familie", "sperre", "alternative", "schritt_sekunden",
                                                 "begruendung", "geprueft_von", "geprueft_am")}})
         sperre = {b["protokoll"]: set(b["sperre"]) for b in belege}
@@ -106,4 +152,5 @@ class Sperren:
             if b["alternative"] not in sperre or sperre[b["alternative"]] & set(b["sperre"]):
                 b["alternative"] = None
         # Aussagen und Quellen stehen einmal, in protokolle.v1_1.json.
-        return {"schema": SCHEMA_BELEGE, "version": self.version(), "belege": belege, "quellen": [], "ungeprueft": ungeprueft}
+        return {"schema": SCHEMA_BELEGE, "version": self.version(), "fragen_version": TABELLE["version"], "belege": belege,
+                "quellen": [], "ungeprueft": ungeprueft}

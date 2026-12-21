@@ -304,7 +304,11 @@ class SperrenTest(Basis):
         self.abgelehnt("dieselbe Fachperson", self.pruefe, pid)
         self.pruefe(pid, name="Fachperson")
         self.frei(pid)
-        self.assertEqual(self.belege()[0], {pid: ["knie"]})
+        self.assertEqual(self.belege(), ({}, [pid]))  # Der Text "Erfunden" hat noch keinen Schlüssel.
+        self.assertEqual(self.a.protokoll(pid)["gegenanzeigen"], [{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": [], "vorschlag": []}])
+        self.pruefe(pid, name="Fachperson", zuordnung=[{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": ["knie", "akut"]}])
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
+        self.abgelehnt("passt nicht zum Text", self.pruefe, pid, name="Fachperson", zuordnung=[{"feld": "gegenanzeige", "text": "Anderes", "schluessel": ["knie"]}])
 
 
 class BaumTest(Basis):

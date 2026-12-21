@@ -1,0 +1,29 @@
+{
+  "schema": "gesundheitsfragen.v1",
+  "version": "2026-12-21",
+  "herkunft": "Eigene Ja/Nein-Fragen, angelehnt an PAR-Q+. Kein Zitat, keine offizielle oder geprüfte Fassung des PAR-Q+. Wellness-Zweck: SOV stellt keine Diagnose und gibt keine Dosis.",
+  "gueltig_monate": 12,
+  "regel": "Ein Ja öffnet nie. Nur wenn jede Frage, die die Gegenanzeige eines Eintrags berührt, mit Nein beantwortet ist und kein Teil unbekannt bleibt, öffnet der Eintrag. Die vier Gelenke laufen über die Sperren der Werkstatt (sperren.SPERREN), sie werden beim Einrichten eines Ziels abgefragt.",
+  "einwilligung": "Ich willige ausdrücklich ein, dass SOV meine Antworten zu Gesundheitsfragen nur auf diesem Gerät verschlüsselt speichert, um Übungen für mich zu sperren oder freizugeben (Art. 9 Abs. 2 lit. a DSGVO), und kann das jederzeit widerrufen.",
+  "fragen": [
+    { "key": "blutdruck", "label": "Blutdruck", "frage": "Hat dir eine Ärztin oder ein Arzt gesagt, dass dein Blutdruck zu hoch ist?", "muster": ["blutdruck", "bluthochdruck"] },
+    { "key": "herz", "label": "Herz und Kreislauf", "frage": "Hast du eine Erkrankung von Herz oder Kreislauf, oder Schmerzen in der Brust, in Ruhe oder bei Belastung?", "muster": ["herz", "kreislauf", "schmerzen in der brust", "brustschmerz"] },
+    { "key": "schwindel", "label": "Schwindel", "frage": "Wird dir manchmal schwindlig oder verlierst du kurz das Bewusstsein?", "muster": ["schwindel", "schwindlig", "ohnmacht"] },
+    { "key": "krampf", "label": "Krampfanfälle", "frage": "Hattest du je einen Krampfanfall oder eine Epilepsie?", "muster": ["krampfanf", "epilep"] },
+    { "key": "augen", "label": "Augen", "frage": "Hast du eine Augenerkrankung mit erhöhtem Augendruck, zum Beispiel ein Glaukom?", "muster": ["augenerkrankung", "augendruck", "glaukom", "grüner star"] },
+    { "key": "schwangerschaft", "label": "Schwangerschaft", "frage": "Bist du schwanger oder hast du in den letzten sechs Monaten entbunden?", "muster": ["schwanger", "entbunden"] },
+    { "key": "nacken", "label": "Nacken", "frage": "Hast du Beschwerden oder eine Verletzung an Nacken oder Halswirbelsäule?", "muster": ["nacken", "halswirbel"] },
+    { "key": "ellbogen", "label": "Ellbogen", "frage": "Hast du Beschwerden oder eine Verletzung am Ellbogen?", "muster": ["ellbogen", "ellenbogen"] },
+    { "key": "operation", "label": "Operation oder Verletzung an Knie, Hüfte, Schulter", "frage": "Hattest du einen Meniskusschaden, eine Operation an Knie oder Hüfte oder eine ausgekugelte Schulter?", "muster": ["meniskus", "operation", "ausgekugelt", "vorgeschichte"] },
+    { "key": "akut", "label": "Akute Erkrankung oder Schmerzen", "frage": "Bist du gerade akut krank oder hast du gerade akute Schmerzen?", "muster": ["akut"] }
+  ],
+  "sperren": [
+    { "key": "knie", "label": "Knie", "abfrage": "beim Einrichten des Ziels" },
+    { "key": "handgelenk", "label": "Handgelenk", "abfrage": "beim Einrichten des Ziels" },
+    { "key": "schulter", "label": "Schulter", "abfrage": "beim Einrichten des Ziels" },
+    { "key": "huefte", "label": "Hüfte", "abfrage": "beim Einrichten des Ziels" },
+    { "key": "laufen", "label": "Laufen", "abfrage": "beim Einrichten des Ziels" },
+    { "key": "ueberkopf", "label": "Kopf nach unten", "abfrage": "beim Einrichten des Ziels" }
+  ],
+  "anweisungen": ["bei druck"]
+}

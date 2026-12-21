@@ -59,7 +59,7 @@ Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Proto
 
 ## Gegenanzeigen als Sperren
 
-`gegenanzeige` im Protokoll ist Text für Menschen. Damit eine App selbst sperren kann, hält ein Mensch zusätzlich fest, bei welchen Beschwerden sie sperrt: `knie`, `handgelenk`, `schulter`, `huefte`, `laufen`, `ueberkopf`. Das sind genau die Sperren, nach denen SOV fragt. Alles andere, zum Beispiel eine Herzkrankheit, sperrt keine App. Es erscheint nur als Text. Die Regeln stehen in `sperren.py`:
+`gegenanzeige` im Protokoll ist Text für Menschen. Damit eine App selbst sperren kann, hält ein Mensch zusätzlich fest, bei welchen Beschwerden sie sperrt: `knie`, `handgelenk`, `schulter`, `huefte`, `laufen`, `ueberkopf`. Das sind genau die Sperren, nach denen SOV fragt. Alles andere, zum Beispiel eine Herzkrankheit, bekommt einen Schlüssel aus den Gesundheitsfragen (siehe unten). Die Regeln stehen in `sperren.py`:
 
 - **Nicht geprüft heißt nicht „keine Gegenanzeige“.** Ein Protokoll ohne gültige Prüfung fehlt in `belege` und steht mit Grund in `ungeprueft`. Leser müssen es gesperrt lassen.
 - `sperre: []` steht nur dort, wo ein Mensch das ausdrücklich so entschieden und in `begruendung` begründet hat.
@@ -67,6 +67,16 @@ Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Proto
 - Nennen `gegenanzeige`, `hinweis` oder `voraussetzung` eine der sechs Stellen, muss die Sperre dabei sein. Der Abgleich sucht nur nach Wörtern. Was er nicht kennt, muss der prüfende Mensch erkennen.
 - In heiklen Bereichen prüft dieselbe Fachperson, die fachlich freigegeben hat.
 - `alternative` ist leer, solange das andere Protokoll selbst keinen Beleg hat oder dieselbe Sperre trägt.
+
+### Gesundheitsfragen
+
+`gesundheitsfragen.json` ist eine unveränderte Kopie von `shared/gesundheitsfragen.json` aus SOV-kern (Stand 3006857). Sie wird nur dort geändert und danach hierher kopiert. `fragen_version` in `belege.json` nennt die benutzte Fassung.
+
+- Der Text wird in Teile zerlegt, genau wie im Leser von SOV. Aus `hinweis` und `voraussetzung` kommt dazu, was der Wortabgleich als Warnung erkennt.
+- Die prüfende Person setzt je Teil die Schlüssel. Der Wortabgleich schlägt nur vor und setzt nie einen.
+- Ein Schlüssel passt nur, wenn ein Nein auf die Frage den Teil wirklich ausschließt. „Operation“ fragt in SOV zum Beispiel nur nach Knie und Hüfte.
+- Ein Teil ohne Schlüssel ist unbekannt. Der ganze Eintrag steht dann in `ungeprueft`, mit allen Teilen unter `gegenanzeigen`, und bleibt gesperrt.
+- Ein Nein in SOV ersetzt keine Fachfreigabe. Die Regeln für heikle Bereiche gelten unverändert.
 
 `aussagen` und `quellen` sind in `belege.json` immer leer. Sie stehen in `protokolle.v1_1.json`.
 
