@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "katalog.v1.schema.json",
+  "title": "KDB Katalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "vollstaendig",
+    "soll",
+    "areas",
+    "phasen",
+    "domains",
+    "module"
+  ],
+  "properties": {
+    "schema": {
+      "const": "katalog.v1"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "vollstaendig": {
+      "type": "boolean",
+      "description": "true nur, wenn die Anzahl der Domains und Module dem Soll entspricht"
+    },
+    "soll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domains",
+        "module"
+      ],
+      "properties": {
+        "domains": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "module": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "areas": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "ADMIN",
+              "BODY",
+              "FINANCE",
+              "HOME",
+              "MIND",
+              "RELATIONSHIPS",
+              "RHYTHM",
+              "SPIRIT",
+              "WORK"
+            ]
+          }
+        }
+      }
+    },
+    "phasen": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "S",
+              "O",
+              "W"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "area"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "enum": [
+              "ADMIN",
+              "BODY",
+              "FINANCE",
+              "HOME",
+              "MIND",
+              "RELATIONSHIPS",
+              "RHYTHM",
+              "SPIRIT",
+              "WORK"
+            ]
+          }
+        }
+      }
+    },
+    "module": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "area",
+          "domain"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "enum": [
+              "ADMIN",
+              "BODY",
+              "FINANCE",
+              "HOME",
+              "MIND",
+              "RELATIONSHIPS",
+              "RHYTHM",
+              "SPIRIT",
+              "WORK"
+            ]
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          }
+        }
+      }
+    }
+  }
+}
