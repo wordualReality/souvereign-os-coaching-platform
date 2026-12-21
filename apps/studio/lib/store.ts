@@ -6,6 +6,16 @@ import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./pr
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
 // journeys/journey_steps, assignments, step_completions, messages.
+// Ab ARC-C13 zusätzlich journey_drafts, journey_phases und journey_versions.
+
+/** Wie oft der Klient einen Schritt macht. */
+export const KADENZEN = [
+  { v: "einmalig", l: "einmalig" },
+  { v: "taeglich", l: "täglich" },
+  { v: "mehrmals_woche", l: "mehrmals pro Woche" },
+  { v: "woechentlich", l: "einmal pro Woche" },
+] as const;
+export type Kadenz = (typeof KADENZEN)[number]["v"];
 
 export type Step = {
   id: string;
@@ -13,14 +23,28 @@ export type Step = {
   body: string;
   video_url: string | null;
   minutes: number | null;
+  phase_id: string;
+  cadence: Kadenz;
 };
 
-export type Program = {
-  id: string;
-  title: string;
-  description: string;
-  steps: Step[];
+export type Phase = { id: string; title: string; goal: string };
+
+/** Inhalt einer Journey. steps ist flach und nach Phasen sortiert, damit Klientenseite und Dashboard ohne Phasen auskommen. */
+export type JourneyInhalt = { title: string; description: string; phases: Phase[]; steps: Step[] };
+
+/** Journey in ihrer neuesten veröffentlichten Version. Entwürfe stehen nie hier, deshalb ist alles in programs zuweisbar. */
+export type Program = JourneyInhalt & { id: string; created_at: string; version: number };
+
+/** Veröffentlichte Version. Wird angelegt und danach nie geändert. */
+export type JourneyVersion = JourneyInhalt & { journey_id: string; version: number; published_at: string };
+
+/** Höchstens ein Entwurf je Journey. IDs von Phasen und Schritten bleiben beim Bearbeiten gleich, daran hängt der Fortschritt. */
+export type JourneyDraft = JourneyInhalt & {
+  journey_id: string;
+  base_version: number | null;
+  cloned_from: { journey_id: string; version: number; title: string } | null;
   created_at: string;
+  updated_at: string;
 };
 
 export type Client = {
@@ -36,6 +60,8 @@ export type Assignment = {
   id: string;
   client_id: string;
   program_id: string;
+  /** Version, mit der dieser Klient arbeitet. Ändert sich nur, wenn der Coach umstellt. */
+  version: number;
   assigned_at: string;
 };
 
@@ -95,6 +121,8 @@ export type Message = {
 export type Store = {
   clients: Client[];
   programs: Program[];
+  journey_versions: JourneyVersion[];
+  journey_drafts: JourneyDraft[];
   assignments: Assignment[];
   step_completions: StepCompletion[];
   messages: Message[];
@@ -261,7 +289,31 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null };
+
+/** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
+export function normalisiereJourneys(st: Store): Store {
+  for (const p of st.programs) {
+    if (!p.phases?.length) p.phases = [{ id: p.id + "-phase-1", title: "Phase 1", goal: "" }];
+    for (const x of p.steps) { x.phase_id ??= p.phases[0].id; x.cadence ??= "einmalig"; }
+    p.version ??= 1;
+    if (!st.journey_versions.some(v => v.journey_id === p.id)) {
+      st.journey_versions.push({ journey_id: p.id, version: p.version, published_at: p.created_at, ...inhaltKopie(p) });
+    }
+  }
+  for (const a of st.assignments) a.version ??= 1;
+  return st;
+}
+
+/** Tiefe Kopie nur des Inhalts, damit Entwurf und Version nie dieselben Objekte teilen. */
+export function inhaltKopie(x: JourneyInhalt): JourneyInhalt {
+  return structuredClone({ title: x.title, description: x.description, phases: x.phases, steps: x.steps });
+}
+
+/** Schritte in Phasenfolge, innerhalb der Phase in bisheriger Reihenfolge. */
+export function schritteSortiert(x: JourneyInhalt): Step[] {
+  return x.phases.flatMap(ph => x.steps.filter(st => st.phase_id === ph.id));
+}
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -270,6 +322,7 @@ export async function read(): Promise<Store> {
     const raw = await fs.readFile(file, "utf8");
     const st = { ...empty, ...(JSON.parse(raw) as Partial<Store>) };
     st.assessments.forEach(normalisiere);
+    normalisiereJourneys(st);
     // Vorversion hieß coach_profile, wird übernommen statt verworfen
     const alt = st as Store & { coach_profile?: CoachProfil | null };
     if (!st.coach_profile && alt.coach_profile) st.coach_profile = alt.coach_profile;
@@ -310,9 +363,17 @@ export function progressFor(store: Store, clientId: string, program: Program) {
   return { done, count, total, percent: total ? Math.round((count / total) * 100) : 0 };
 }
 
+/** Eine Journey genau in der angegebenen Version. */
+export function programInVersion(store: Store, programId: string, version: number): Program | undefined {
+  const kopf = store.programs.find(p => p.id === programId);
+  const v = store.journey_versions.find(x => x.journey_id === programId && x.version === version);
+  return kopf && v ? { id: kopf.id, created_at: kopf.created_at, version: v.version, title: v.title, description: v.description, phases: v.phases, steps: v.steps } : kopf;
+}
+
+/** Zugewiesene Journeys in der Version des Klienten, nicht in der neuesten. */
 export function assignedPrograms(store: Store, clientId: string) {
   return store.assignments
     .filter(a => a.client_id === clientId)
-    .map(a => ({ assignment: a, program: store.programs.find(p => p.id === a.program_id) }))
+    .map(a => ({ assignment: a, program: programInVersion(store, a.program_id, a.version) }))
     .filter((x): x is { assignment: Assignment; program: Program } => Boolean(x.program));
 }

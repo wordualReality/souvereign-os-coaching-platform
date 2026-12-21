@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AREAS, newId, newToken, now, write, type AreaKey, type Rating } from "@/lib/store";
-import { youtubeId } from "@/lib/youtube";
+import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write,
+  type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
+import { pruefeJourney } from "@/lib/journey";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -23,40 +24,177 @@ export async function createClient(form: FormData) {
   redirect("/coach/clients/" + id);
 }
 
+// ---------------------------------------------------------------------------
+// Journey-Builder (ARC-C13): Bearbeitet wird immer der Entwurf, veröffentlichte Versionen bleiben unverändert.
+// ---------------------------------------------------------------------------
+
+const journeyPfad = (id: string) => "/coach/programs/" + id;
+
+/** Neue Journey als Entwurf mit einer ersten Phase, damit der Coach sofort Schritte anlegen kann. */
 export async function createProgram(form: FormData) {
   const title = text(form, "title");
   if (!title) return;
   const id = newId();
   await write(s => {
-    s.programs.push({ id, title, description: text(form, "description"), steps: [], created_at: now() });
+    s.journey_drafts.push({ journey_id: id, base_version: null, cloned_from: null, title, description: text(form, "description"),
+      phases: [{ id: newId(), title: "Phase 1", goal: "" }], steps: [], created_at: now(), updated_at: now() });
   });
-  redirect("/coach/programs/" + id);
+  redirect(journeyPfad(id));
+}
+
+/** Gemeinsamer Weg für jede Änderung am Entwurf. Ohne Entwurf passiert nichts, eine Version ist so nicht erreichbar. */
+async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => void) {
+  const id = text(form, "program_id");
+  await write(s => {
+    const d = s.journey_drafts.find(x => x.journey_id === id);
+    if (!d) return;
+    change(d);
+    d.steps = schritteSortiert(d);
+    d.updated_at = now();
+  });
+  revalidatePath(journeyPfad(id));
+}
+
+export async function saveJourneyDraft(form: FormData) {
+  await aendereEntwurf(form, d => { d.title = text(form, "title"); d.description = text(form, "description"); });
+}
+
+export async function addPhase(form: FormData) {
+  await aendereEntwurf(form, d => { d.phases.push({ id: newId(), title: text(form, "phase_title"), goal: text(form, "goal") }); });
+}
+
+export async function savePhase(form: FormData) {
+  await aendereEntwurf(form, d => {
+    const ph = d.phases.find(x => x.id === text(form, "phase_id"));
+    if (ph) { ph.title = text(form, "phase_title"); ph.goal = text(form, "goal"); }
+  });
+}
+
+/** Entfernt die Phase samt ihren Schritten aus dem Entwurf. Veröffentlichte Versionen behalten beides. */
+export async function removePhase(form: FormData) {
+  const phaseId = text(form, "phase_id");
+  await aendereEntwurf(form, d => { d.phases = d.phases.filter(x => x.id !== phaseId); });
+}
+
+const tausche = <T>(liste: T[], i: number, j: number) => { [liste[i], liste[j]] = [liste[j], liste[i]]; };
+
+export async function movePhase(form: FormData) {
+  await aendereEntwurf(form, d => {
+    const i = d.phases.findIndex(x => x.id === text(form, "phase_id"));
+    const j = i + (text(form, "richtung") === "hoch" ? -1 : 1);
+    if (i >= 0 && j >= 0 && j < d.phases.length) tausche(d.phases, i, j);
+  });
+}
+
+function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id"> | null {
+  const phaseId = text(form, "phase_id");
+  if (!phases.some(x => x.id === phaseId)) return null;
+  const minutes = Number(text(form, "minutes"));
+  const cadence = text(form, "cadence") as Kadenz;
+  return { title: text(form, "title"), body: text(form, "body"), video_url: text(form, "video_url") || null, phase_id: phaseId,
+    minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
+    cadence: KADENZEN.some(k => k.v === cadence) ? cadence : "einmalig" };
 }
 
 export async function addStep(form: FormData) {
-  const programId = text(form, "program_id");
-  const title = text(form, "title");
-  if (!title) return;
-  const url = text(form, "video_url");
-  const minutes = Number(text(form, "minutes"));
-  await write(s => {
-    const p = s.programs.find(x => x.id === programId);
-    if (!p) throw new Error("Programm nicht gefunden");
-    p.steps.push({ id: newId(), title, body: text(form, "body"),
-      video_url: url && youtubeId(url) ? url : url || null,
-      minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null });
+  if (!text(form, "title")) return;
+  await aendereEntwurf(form, d => {
+    const felder = schrittFelder(form, d.phases);
+    if (felder) d.steps.push({ id: newId(), ...felder });
   });
-  revalidatePath("/coach/programs/" + programId);
+}
+
+export async function saveStep(form: FormData) {
+  await aendereEntwurf(form, d => {
+    const st = d.steps.find(x => x.id === text(form, "step_id"));
+    const felder = schrittFelder(form, d.phases);
+    if (st && felder) Object.assign(st, felder);
+  });
 }
 
 export async function removeStep(form: FormData) {
-  const programId = text(form, "program_id");
   const stepId = text(form, "step_id");
+  await aendereEntwurf(form, d => { d.steps = d.steps.filter(st => st.id !== stepId); });
+}
+
+/** Verschiebt innerhalb der Phase. Die Phase selbst wechselt der Coach im Schritt. */
+export async function moveStep(form: FormData) {
+  await aendereEntwurf(form, d => {
+    const i = d.steps.findIndex(x => x.id === text(form, "step_id"));
+    const j = i + (text(form, "richtung") === "hoch" ? -1 : 1);
+    if (i >= 0 && d.steps[j]?.phase_id === d.steps[i].phase_id) tausche(d.steps, i, j);
+  });
+}
+
+/** Bearbeiten einer veröffentlichten Journey: neuer Entwurf auf Basis der neuesten Version. */
+export async function startDraft(form: FormData) {
+  const id = text(form, "program_id");
+  await write(s => {
+    const p = s.programs.find(x => x.id === id);
+    if (!p || s.journey_drafts.some(x => x.journey_id === id)) return;
+    s.journey_drafts.push({ journey_id: id, base_version: p.version, cloned_from: null, ...inhaltKopie(p), created_at: now(), updated_at: now() });
+  });
+  redirect(journeyPfad(id));
+}
+
+export async function discardDraft(form: FormData) {
+  const id = text(form, "program_id");
+  const bleibt = await write(s => {
+    s.journey_drafts = s.journey_drafts.filter(x => x.journey_id !== id);
+    return s.programs.some(p => p.id === id);
+  });
+  redirect(bleibt ? journeyPfad(id) : "/coach/programs");
+}
+
+function legeVersionAn(s: Store, id: string, version: number, inhalt: JourneyInhalt) {
+  s.journey_versions.push({ journey_id: id, version, published_at: now(), ...inhaltKopie(inhalt) });
+}
+
+/** Prüft den Entwurf und legt daraus die nächste Version an. Bei Befunden bleibt alles, wie es ist. */
+export async function publishDraft(form: FormData) {
+  const id = text(form, "program_id");
+  const ergebnis = await write(s => {
+    const d = s.journey_drafts.find(x => x.journey_id === id);
+    if (!d) return "ohne_entwurf";
+    if (pruefeJourney(d).length) return "befunde";
+    const kopf = s.programs.find(p => p.id === id);
+    const version = (kopf?.version ?? 0) + 1;
+    legeVersionAn(s, id, version, d);
+    if (kopf) Object.assign(kopf, inhaltKopie(d), { version });
+    else s.programs.push({ id, created_at: d.created_at, version, ...inhaltKopie(d) });
+    s.journey_drafts = s.journey_drafts.filter(x => x.journey_id !== id);
+    return "ok";
+  });
+  redirect(journeyPfad(id) + (ergebnis === "befunde" ? "?pruefung=1#pruefung" : ergebnis === "ok" ? "?veroeffentlicht=1" : ""));
+}
+
+/** Vorlage klonen: eigener Entwurf mit neuen IDs, ohne Verbindung zu Klienten und Fortschritt der Vorlage. */
+export async function cloneProgram(form: FormData) {
+  const quelle = text(form, "program_id");
+  const id = newId();
+  const ok = await write(s => {
+    const v = s.journey_versions.find(x => x.journey_id === quelle && x.version === Number(text(form, "version")));
+    if (!v) return false;
+    const phasen = new Map(v.phases.map(ph => [ph.id, newId()]));
+    s.journey_drafts.push({ journey_id: id, base_version: null, cloned_from: { journey_id: quelle, version: v.version, title: v.title },
+      title: "Kopie von " + v.title, description: v.description,
+      phases: v.phases.map(ph => ({ ...ph, id: phasen.get(ph.id)! })),
+      steps: v.steps.map(st => ({ ...st, id: newId(), phase_id: phasen.get(st.phase_id)! })),
+      created_at: now(), updated_at: now() });
+    return true;
+  });
+  redirect(ok ? journeyPfad(id) : "/coach/programs");
+}
+
+/** Coach stellt einen Klienten auf die neueste Version um. Erledigte Schritte bleiben, weil Journey- und Schritt-IDs gleich sind. */
+export async function upgradeAssignment(form: FormData) {
+  const programId = text(form, "program_id");
   await write(s => {
     const p = s.programs.find(x => x.id === programId);
-    if (p) p.steps = p.steps.filter(st => st.id !== stepId);
+    const a = s.assignments.find(x => x.client_id === text(form, "client_id") && x.program_id === programId);
+    if (p && a) a.version = p.version;
   });
-  revalidatePath("/coach/programs/" + programId);
+  revalidatePath(journeyPfad(programId));
 }
 
 export async function assignProgram(form: FormData) {
@@ -64,9 +202,10 @@ export async function assignProgram(form: FormData) {
   const programId = text(form, "program_id");
   if (!programId) return;
   await write(s => {
-    if (!s.clients.some(c => c.id === clientId) || !s.programs.some(p => p.id === programId)) return;
+    const p = s.programs.find(x => x.id === programId);
+    if (!p || !s.clients.some(c => c.id === clientId)) return;
     if (s.assignments.some(a => a.client_id === clientId && a.program_id === programId)) return;
-    s.assignments.push({ id: newId(), client_id: clientId, program_id: programId, assigned_at: now() });
+    s.assignments.push({ id: newId(), client_id: clientId, program_id: programId, version: p.version, assigned_at: now() });
   });
   revalidatePath("/coach/clients/" + clientId);
 }
@@ -82,16 +221,20 @@ export async function sendCoachMessage(form: FormData) {
 }
 
 // Klientenseite: Zugriff nur über den persönlichen Link-Token.
-export async function toggleStep(form: FormData) {
+/** Setzt den gewünschten Zustand (done 1 oder 0) statt umzuschalten. Zweimal dasselbe schicken ändert nichts. */
+export async function setStepDone(form: FormData) {
   const token = text(form, "token");
   const programId = text(form, "program_id");
   const stepId = text(form, "step_id");
+  const done = text(form, "done");
+  if (done !== "1" && done !== "0") return;
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
-    if (!c || !s.assignments.some(a => a.client_id === c.id && a.program_id === programId)) return;
-    const i = s.step_completions.findIndex(x => x.client_id === c.id && x.program_id === programId && x.step_id === stepId);
-    if (i >= 0) s.step_completions.splice(i, 1);
-    else s.step_completions.push({ client_id: c.id, program_id: programId, step_id: stepId,
+    const a = c && s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
+    if (!a || !programInVersion(s, programId, a.version)?.steps.some(st => st.id === stepId)) return;
+    const i = s.step_completions.findIndex(x => x.client_id === a.client_id && x.program_id === programId && x.step_id === stepId);
+    if (done === "0") { if (i >= 0) s.step_completions.splice(i, 1); }
+    else if (i < 0) s.step_completions.push({ client_id: a.client_id, program_id: programId, step_id: stepId,
       completed_at: now(), note: text(form, "note") });
   });
   revalidatePath("/k/" + token);
@@ -489,13 +632,24 @@ export async function freigebenAssessment(form: FormData) {
     const order = (z: Ziel) => (a.coach[z.area].phase === "S" ? 0 : a.coach[z.area].phase === "O" ? 1 : 2) * 10 + K.AREAS.findIndex(x => x.key === z.area);
     // Im Alarm gilt die Reihenfolge des Klienten (Platz 1 zuerst) [D0152]; sonst S vor O vor W.
     const sortiert = a.ausgangslage === "alarm" ? aktiv : [...aktiv].sort((x, y) => order(x) - order(y));
-    const steps = sortiert.map(z => ({
-      id: newId(), title: z.ziel,
+    // Phasen der Journey folgen der Reihenfolge der Ziele: im Alarm eine Woche, sonst S, O, dann der Rest.
+    const phasen: Phase[] = [];
+    const phaseFuer = (z: Ziel) => {
+      const ph = a.coach[z.area].phase;
+      const titel = a.ausgangslage === "alarm" ? "Woche 1" : ph === "S" ? "Stabilisieren" : ph === "O" ? "Ordnen" : sortiert.some(x => !a.coach[x.area].phase) ? "Weitere Ziele" : "Wachsen";
+      let p = phasen.find(x => x.title === titel);
+      if (!p) { p = { id: newId(), title: titel, goal: "" }; phasen.push(p); }
+      return p.id;
+    };
+    const steps: Step[] = sortiert.map(z => ({
+      id: newId(), title: z.ziel, phase_id: phaseFuer(z), cadence: "taeglich",
       body: [K.AREAS.find(x => x.key === z.area)!.label + " · Phase " + (a.coach[z.area].phase || "offen"), z.warum && "Warum: " + z.warum, z.unterstuetzung && "Unterstützung: " + z.unterstuetzung].filter(Boolean).join("\n"),
       video_url: null, minutes: z.zeit_pro_woche_min ? Math.max(1, Math.round(z.zeit_pro_woche_min / 7)) : null,
     }));
-    s.programs.push({ id: pid, title: "Journey v1 für " + c.name.split(" ")[0], description: "Aus dem Assessment vom " + new Date(a.completed_at ?? now()).toLocaleDateString("de-DE") + ", freigegeben vom Coach.", steps, created_at: now() });
-    s.assignments.push({ id: newId(), client_id: clientId, program_id: pid, assigned_at: now() });
+    const inhalt: JourneyInhalt = { title: "Journey v1 für " + c.name.split(" ")[0], description: "Aus dem Assessment vom " + new Date(a.completed_at ?? now()).toLocaleDateString("de-DE") + ", freigegeben vom Coach.", phases: phasen, steps };
+    s.programs.push({ id: pid, created_at: now(), version: 1, ...inhaltKopie(inhalt) });
+    legeVersionAn(s, pid, 1, inhalt);
+    s.assignments.push({ id: newId(), client_id: clientId, program_id: pid, version: 1, assigned_at: now() });
     a.status = "freigegeben"; a.freigegeben_at = now(); a.journey_program_id = pid; a.updated_at = now();
   });
   redirect("/coach/clients/" + clientId + "?tab=" + (fehler ? "ziele&fehler=" + fehler : "journey"));

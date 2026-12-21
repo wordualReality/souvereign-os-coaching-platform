@@ -30,9 +30,11 @@ export type Grund = {
 
 export type RisikoKlient = { id: string; created_at: string };
 
-export type RisikoZuweisung = { client_id: string; program_id: string; assigned_at: string };
+export type RisikoZuweisung = { client_id: string; program_id: string; version?: number; assigned_at: string };
 
 export type RisikoProgramm = { id: string; steps: { id: string }[] };
+
+export type RisikoVersion = { journey_id: string; version: number; steps: { id: string }[] };
 
 export type RisikoAbschluss = {
   client_id: string;
@@ -56,6 +58,7 @@ export type RisikoDaten = {
   clients: RisikoKlient[];
   assignments: RisikoZuweisung[];
   programs: RisikoProgramm[];
+  journey_versions?: RisikoVersion[];
   step_completions: RisikoAbschluss[];
   messages: RisikoNachricht[];
   acute_uses: RisikoAkut[];
@@ -101,7 +104,9 @@ export function letzteAktivitaetIso(daten: RisikoDaten, clientId: string): strin
 
 export function hatOffeneSchritte(daten: RisikoDaten, clientId: string): boolean {
   for (const z of daten.assignments.filter(a => a.client_id === clientId)) {
-    const programm = daten.programs.find(p => p.id === z.program_id);
+    // Es zählt die Version, mit der der Klient arbeitet, nicht die neueste.
+    const programm = daten.journey_versions?.find(v => v.journey_id === z.program_id && v.version === z.version)
+      ?? daten.programs.find(p => p.id === z.program_id);
     if (!programm) continue;
     const erledigt = new Set(
       daten.step_completions

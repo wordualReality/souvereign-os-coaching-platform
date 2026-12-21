@@ -1,10 +1,12 @@
 // E2E Fortschritt und nächste Aktion. Server auf Port 3111, eigene Datenablage.
-// Aufruf: node e2e/fortschritt.mjs <screenshot-ordner>
+// Aufruf: ARCAVA_STUDIO_DATA=<Datenablage des Servers> node e2e/fortschritt.mjs <screenshot-ordner>
 import { chromium } from "playwright-core";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const out = process.argv[2] || "/tmp/arcava-fortschritt-shots";
 const base = "http://localhost:3111";
+const dataFile = process.env.ARCAVA_STUDIO_DATA;
+if (!dataFile) { console.error("FAIL: ARCAVA_STUDIO_DATA fehlt"); process.exit(1); }
 mkdirSync(out, { recursive: true });
 
 const b = await chromium.launch({
@@ -86,17 +88,28 @@ async function programmAnlegen(title, steps) {
   await coach.goto(base + "/coach/programs");
   await coach.fill("input[name=title]", title);
   await coach.fill("textarea[name=description]", "Vier kurze Schritte für den Alltag.");
-  await coach.click("button:has-text('Programm anlegen')");
+  await coach.click("button:has-text('Journey anlegen')");
   await coach.waitForURL(/\/coach\/programs\//);
   const url = coach.url();
   for (const st of steps) {
-    await coach.fill("input[name=title]", st.title);
-    await coach.fill("textarea[name=body]", st.body);
-    await coach.fill("input[name=minutes]", String(st.minutes));
-    await coach.click("button:has-text('Schritt hinzufügen')");
+    const f = coach.locator("[data-testid=neuer-schritt]");
+    if (!(await f.isVisible())) await coach.click("summary:has-text('Schritt hinzufügen')");
+    await f.locator("input[name=title]").fill(st.title);
+    await f.locator("textarea[name=body]").fill(st.body);
+    await f.locator("input[name=minutes]").fill(String(st.minutes));
+    await f.locator("button:has-text('Schritt hinzufügen')").click();
     await coach.waitForSelector("h3:has-text('" + st.title + "')");
   }
+  await coach.click("[data-testid=veroeffentlichen]");
+  await coach.waitForSelector("[data-testid=veroeffentlicht]");
   return url;
+}
+
+/** Leere Journeys lassen sich nicht mehr veröffentlichen. In alten Datenablagen gibt es sie noch, deshalb direkt im alten Format. */
+function altesLeeresProgramm(title) {
+  const store = JSON.parse(readFileSync(dataFile, "utf8"));
+  store.programs.push({ id: "alt-leer", title, description: "", steps: [], created_at: new Date().toISOString() });
+  writeFileSync(dataFile, JSON.stringify(store, null, 2));
 }
 
 async function zuweisen(clientUrl, title) {
@@ -185,7 +198,7 @@ ok(antwortF && antwortF.status() === 404, "Falscher Fortschrittslink liefert Sei
 const leer = await klientAnlegen("Tom Weber");
 const t = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
 await assessmentKurz(t, leer.link, "Tom");
-await programmAnlegen("Noch leer", []);
+altesLeeresProgramm("Noch leer");
 await zuweisen(leer.url, "Noch leer");
 await t.goto(leer.link);
 ok(await t.isVisible("[data-testid=ohne-schritte]"), "Programm ohne Schritte zeigt einen kurzen Hinweis");

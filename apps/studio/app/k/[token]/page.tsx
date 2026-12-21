@@ -1,8 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import { rateStep, sendClientMessage, toggleStep } from "../../actions";
+import { rateStep, sendClientMessage, setStepDone } from "../../actions";
 import { assignedPrograms, progressFor, read } from "@/lib/store";
 import { hatSchritte, naechsteAktion } from "@/lib/fortschritt";
 import { Video } from "../../video";
+import { ErledigtKnopf } from "./ErledigtKnopf";
 import styles from "./klient.module.css";
 
 export const dynamic = "force-dynamic";
@@ -41,11 +42,12 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                   {next.minutes != null && <span className="pill">{next.minutes} Min</span>}
                 </div>
                 {next.body && <p>{next.body}</p>}
-                <form action={toggleStep}>
+                <form action={setStepDone}>
                   <input type="hidden" name="token" value={token} />
                   <input type="hidden" name="program_id" value={next.programId} />
                   <input type="hidden" name="step_id" value={next.stepId} />
-                  <button type="submit" className={styles.knopf} data-testid="naechstes-erledigt">Als erledigt markieren</button>
+                  <input type="hidden" name="done" value="1" />
+                  <ErledigtKnopf stand={next.stepId} className={styles.knopf} testId="naechstes-erledigt">Als erledigt markieren</ErledigtKnopf>
                 </form>
               </>
             ) : hatSchritte(ap) ? (
@@ -81,11 +83,12 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                         <h2>{i + 1}. {st.title} {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
                         {st.body && <p>{st.body}</p>}
                         <Video url={st.video_url} title={st.title} />
-                        <form action={toggleStep}>
+                        <form action={setStepDone}>
                           <input type="hidden" name="token" value={token} />
                           <input type="hidden" name="program_id" value={program.id} />
                           <input type="hidden" name="step_id" value={st.id} />
-                          <button type="submit" className={(isDone ? "done " : "") + styles.knopf}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</button>
+                          <input type="hidden" name="done" value={isDone ? "0" : "1"} />
+                          <ErledigtKnopf stand={isDone ? "erledigt" : "offen"} className={(isDone ? "done " : "") + styles.knopf}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</ErledigtKnopf>
                         </form>
                         {isDone && (() => {
                           const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);

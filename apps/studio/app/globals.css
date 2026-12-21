@@ -16,7 +16,7 @@ h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .top a { color: var(--mint); text-decoration: none; }
 .top a:hover { text-decoration: underline; }
 .brand { font-family: var(--display); font-size: 1.25rem; margin-right: auto; }
-.grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
+.grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); align-items: start; }
 .card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r); padding: 1.25rem; }
 .card + .card { margin-top: 1.25rem; }
 .grid > .card { margin-top: 0; }
@@ -132,3 +132,9 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 .choice.small { padding: .5rem .7rem; font-size: .92rem; }
 .angebot { background: #fbe9d7; border-color: #f0c9a4; margin-bottom: 1rem; }
 .schrittinfo { margin: 0 0 .3rem; }
+/* Menüleiste des Coaches: bricht auf schmalen Bildschirmen um, statt waagerecht zu scrollen */
+@media (max-width: 48rem) {
+  .coach-top { flex-wrap: wrap; gap: .1rem 1.1rem; padding: .7rem 1.25rem; }
+  .coach-top .brand { flex-basis: 100%; }
+  .coach-top a { padding: .45rem 0; }
+}
