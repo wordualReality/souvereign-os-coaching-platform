@@ -1,11 +1,15 @@
 {
   "dateien": {
     "katalog.json": {
-      "sha256": "1b38445092de25215bd21336362f5b4d8d78a1e4f085114d284a4fe61b11788c",
-      "version": "1.0.0"
+      "sha256": "b79c0765d40f8b646eec1747b01e49178b19d80e32b572b3e7aac9fd58929a77",
+      "version": "1.1.0"
     },
     "protokolle.json": {
       "sha256": "9794b859edab7d6728e118aa0738120af44e3c5df1d7c7a250c9c9b0b023707a",
+      "version": "1.0.0"
+    },
+    "protokolle.v1_1.json": {
+      "sha256": "e475651c7c97ec4f041ad70e0e2943a08f631ed73e4328621924b9c10c0b7b70",
       "version": "1.0.0"
     }
   },

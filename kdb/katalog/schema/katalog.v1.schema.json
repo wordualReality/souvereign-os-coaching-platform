@@ -130,6 +130,10 @@
               "SPIRIT",
               "WORK"
             ]
+          },
+          "heikel": {
+            "type": "boolean",
+            "description": "true: Einträge brauchen Fachprüfer und Beratungssatz. Fehlt das Feld, gilt die Domain als heikel"
           }
         }
       }

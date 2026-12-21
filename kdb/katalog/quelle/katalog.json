@@ -1,6 +1,6 @@
 {
   "schema": "katalog.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vollstaendig": true,
   "soll": {
     "domains": 27,
@@ -53,137 +53,164 @@
     {
       "key": "AUTHORITIES_TAX_ENTITLEMENTS",
       "name": "Authorities, Tax & Entitlements",
-      "area": "ADMIN"
+      "area": "ADMIN",
+      "heikel": true
     },
     {
       "key": "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
       "name": "Contracts, Insurance & Legal Affairs",
-      "area": "ADMIN"
+      "area": "ADMIN",
+      "heikel": true
     },
     {
       "key": "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
       "name": "Records, Identity & Service Administration",
-      "area": "ADMIN"
+      "area": "ADMIN",
+      "heikel": false
     },
     {
       "key": "MOVEMENT_PHYSICAL_CAPACITY",
       "name": "Movement & Physical Capacity",
-      "area": "BODY"
+      "area": "BODY",
+      "heikel": true
     },
     {
       "key": "NUTRITION_METABOLISM",
       "name": "Nutrition & Metabolism",
-      "area": "BODY"
+      "area": "BODY",
+      "heikel": true
     },
     {
       "key": "PHYSIOLOGICAL_REGULATION_RECOVERY",
       "name": "Physiological Regulation & Recovery",
-      "area": "BODY"
+      "area": "BODY",
+      "heikel": true
     },
     {
       "key": "PREVENTIVE_CLINICAL_CARE",
       "name": "Preventive & Clinical Care",
-      "area": "BODY"
+      "area": "BODY",
+      "heikel": true
     },
     {
       "key": "CASH_FLOW_LIQUIDITY",
       "name": "Cash Flow & Liquidity",
-      "area": "FINANCE"
+      "area": "FINANCE",
+      "heikel": true
     },
     {
       "key": "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
       "name": "Income, Obligations & Financial Resilience",
-      "area": "FINANCE"
+      "area": "FINANCE",
+      "heikel": true
     },
     {
       "key": "SAVING_INVESTING_WEALTH",
       "name": "Saving, Investing & Wealth",
-      "area": "FINANCE"
+      "area": "FINANCE",
+      "heikel": true
     },
     {
       "key": "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
       "name": "Household Operations & Physical Resources",
-      "area": "HOME"
+      "area": "HOME",
+      "heikel": false
     },
     {
       "key": "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
       "name": "Living Spaces, Habitability & Fixed Infrastructure",
-      "area": "HOME"
+      "area": "HOME",
+      "heikel": false
     },
     {
       "key": "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
       "name": "Mobility Access & Material Logistics",
-      "area": "HOME"
+      "area": "HOME",
+      "heikel": false
     },
     {
       "key": "COGNITION_LEARNING",
       "name": "Cognition & Learning",
-      "area": "MIND"
+      "area": "MIND",
+      "heikel": false
     },
     {
       "key": "CREATIVE_EXPRESSION_PLAY",
       "name": "Creative Expression & Play",
-      "area": "MIND"
+      "area": "MIND",
+      "heikel": false
     },
     {
       "key": "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
       "name": "Emotional Processing & Psychological Integration",
-      "area": "MIND"
+      "area": "MIND",
+      "heikel": true
     },
     {
       "key": "NERVOUS_SYSTEM_SELF_REGULATION",
       "name": "Nervous System & Self-Regulation",
-      "area": "MIND"
+      "area": "MIND",
+      "heikel": true
     },
     {
       "key": "FAMILY_PARENTING",
       "name": "Family & Parenting",
-      "area": "RELATIONSHIPS"
+      "area": "RELATIONSHIPS",
+      "heikel": true
     },
     {
       "key": "FRIENDSHIP_COMMUNITY",
       "name": "Friendship & Community",
-      "area": "RELATIONSHIPS"
+      "area": "RELATIONSHIPS",
+      "heikel": false
     },
     {
       "key": "ROMANTIC_PARTNERSHIP_INTIMACY",
       "name": "Romantic Partnership & Intimacy",
-      "area": "RELATIONSHIPS"
+      "area": "RELATIONSHIPS",
+      "heikel": true
     },
     {
       "key": "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
       "name": "Sleep & Circadian Temporal Organization",
-      "area": "RHYTHM"
+      "area": "RHYTHM",
+      "heikel": true
     },
     {
       "key": "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
       "name": "Time Allocation, Commitments & Recurring Practices",
-      "area": "RHYTHM"
+      "area": "RHYTHM",
+      "heikel": false
     },
     {
       "key": "IDENTITY_VALUES_MEANING",
       "name": "Identity, Values & Meaning",
-      "area": "SPIRIT"
+      "area": "SPIRIT",
+      "heikel": false
     },
     {
       "key": "WORLDVIEW_TRANSCENDENCE",
       "name": "Worldview & Transcendence",
-      "area": "SPIRIT"
+      "area": "SPIRIT",
+      "heikel": false
     },
     {
       "key": "PROFESSIONAL_CAPABILITY_PRACTICE",
       "name": "Professional Capability & Practice",
-      "area": "WORK"
+      "area": "WORK",
+      "heikel": false
     },
     {
       "key": "PROFESSIONAL_PRESENCE_OFFERINGS",
       "name": "Professional Presence & Offerings",
-      "area": "WORK"
+      "area": "WORK",
+      "heikel": false
     },
     {
       "key": "WORK_DIRECTION_ENGAGEMENT",
       "name": "Work Direction & Engagement",
-      "area": "WORK"
+      "area": "WORK",
+      "heikel": false
     }
   ],
   "module": [

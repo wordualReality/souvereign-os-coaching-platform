@@ -1,0 +1,183 @@
+// Durchlauf im echten Browser auf einer Kopie der Daten.
+// Aufruf: node apps/kdb-werkstatt/tests/durchlauf.cjs [Ordner für Bilder]   (braucht ein installiertes Playwright)
+const { chromium } = require("playwright");
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+
+const REPO = path.resolve(__dirname, "../../..");
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "kdb-werkstatt-"));
+const BILDER = process.argv[2] || path.join(TMP, "bilder");
+const PYTHON = process.env.PYTHON || "python3";
+let gruen = 0, rot = 0;
+const pruefe = (text, ok) => { ok ? gruen++ : rot++; console.log(`${ok ? "OK  " : "ROT "} ${text}`); };
+
+async function main() {
+  fs.mkdirSync(BILDER, { recursive: true });
+  const quelle = path.join(TMP, "quelle");
+  fs.cpSync(path.join(REPO, "kdb/katalog/quelle"), quelle, { recursive: true });
+  for (const o of ["revisionen", "stichproben", "entwuerfe"]) fs.rmSync(path.join(quelle, o), { recursive: true, force: true });
+  fs.mkdirSync(path.join(quelle, "entwuerfe"));
+  fs.copyFileSync(path.join(REPO, "kdb/katalog/tests/beispiel.json"), path.join(quelle, "entwuerfe/beispiel-tagesfokus.json"));
+  const beispiel = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel.json"), "utf8"));
+  for (let i = 1; i <= 6; i++) { // erfundene Entwürfe für die Sammelfreigabe
+    const p = { ...beispiel.protokolle[0], id: `erfunden-${i}`, titel: `Erfundener Eintrag ${i}` };
+    fs.writeFileSync(path.join(quelle, `entwuerfe/erfunden-${i}.json`), JSON.stringify({ ...beispiel, protokolle: [p] }));
+  }
+  const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test")]);
+  server.stderr.pipe(process.stderr);
+  const adresse = await new Promise((ja, nein) => { server.stdout.on("data", (d) => { const m = /http:\S+/.exec(d); if (m) ja(m[0]); }); server.on("exit", () => nein(new Error("Server startet nicht"))); });
+  const browser = await chromium.launch();
+  const lies = (o, n) => JSON.parse(fs.readFileSync(path.join(TMP, o, n), "utf8")).protokolle;
+  try {
+    const seite = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    const probleme = [], fremd = [];
+    seite.on("pageerror", (e) => probleme.push(String(e)));
+    seite.on("console", (m) => { if (m.type() === "error" && !/status of (409|422)/.test(m.text())) probleme.push(m.text()); });
+    seite.on("request", (r) => { if (!r.url().startsWith(adresse) && !r.url().startsWith("data:")) fremd.push(r.url()); });
+    const geh = async (ziel, titel) => { await seite.goto(adresse + "#/" + ziel); await seite.getByRole("heading", { level: 1, name: titel }).waitFor(); };
+    const bild = async (name) => {
+      for (const width of [1280, 390]) {
+        await seite.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+        const breite = await seite.evaluate(() => document.documentElement.scrollWidth);
+        pruefe(`${name} bei ${width} ohne seitliches Scrollen`, breite <= width);
+        await seite.evaluate(() => scrollTo(0, 0));
+        await seite.screenshot({ path: path.join(BILDER, `${name}_${width}.png`), fullPage: true });
+      }
+      await seite.setViewportSize({ width: 1280, height: 900 });
+    };
+
+    await geh("", "Übersicht");
+    pruefe("Neun Bereiche", (await seite.locator("a.area").count()) === 9);
+    await bild("01_uebersicht");
+    await geh("bereich/RHYTHM", "Rhythmus");
+    await bild("02_fuellstand_je_modul");
+    await geh("themen", "Offene Themen");
+    await bild("03_themen");
+
+    // Quelle erfassen
+    await geh("quellen", "Quellen");
+    await seite.getByLabel("Titel").fill("Erfundene Quelle zum Testen");
+    await seite.getByLabel("Kennung", { exact: true }).fill("falsch");
+    await seite.getByRole("button", { name: "Quelle speichern" }).click();
+    await seite.getByRole("alert").filter({ hasText: "hat nicht das Format" }).waitFor();
+    pruefe("Falsche Kennung wird abgelehnt", true);
+    await seite.getByLabel("Kennung", { exact: true }).fill("10.1234/erfunden");
+    await seite.getByRole("button", { name: "Quelle speichern" }).click();
+    await seite.getByRole("heading", { name: "Erfundene Quelle zum Testen" }).waitFor();
+    pruefe("Quelle gespeichert", true);
+
+    // Beispiel öffnen, Fundstelle sehen, freigeben, exportieren
+    await geh("pruefen", "Prüfen");
+    await bild("04_pruefen");
+    await seite.getByRole("link", { name: "Beispiel: Tagesfokus festlegen" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Beispiel: Tagesfokus festlegen" }).waitFor();
+    pruefe("Fundstelle ist sichtbar", await seite.getByText("moderately related to job performance").isVisible());
+    await bild("05_pruefansicht");
+    await seite.getByLabel("Name").first().fill("Claude");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByRole("alert").filter({ hasText: "Nur ein Mensch" }).waitFor();
+    pruefe("Freigabe durch eine KI wird abgelehnt", true);
+    await seite.getByLabel("Name").first().fill("Testperson");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByText("Version 1.0.0 freigegeben von Testperson").waitFor();
+    await geh("export", "Export");
+    await seite.getByRole("button", { name: "Exportieren" }).click();
+    await seite.locator("#ergebnis").waitFor();
+    pruefe("Exportdatei enthält das freigegebene Protokoll", lies("ausgabe", "protokolle.json").map((p) => `${p.id} ${p.status}`).join() === "beispiel-tagesfokus geprueft");
+    await bild("06_export");
+
+    // Neue Revision und Vergleich
+    await geh("bearbeiten/beispiel-tagesfokus", "Protokoll bearbeiten");
+    await seite.getByLabel("Schritt 1", { exact: true }).fill("Schreibe höchstens fünf Dinge auf.");
+    pruefe("Vorschau folgt der Eingabe", await seite.locator(".app").getByText("höchstens fünf Dinge").isVisible());
+    const claim = seite.getByText("Claim-Kennung im EU-Register").first(), ernaehrung = seite.getByLabel("Aussage über Ernährung").first();
+    const versteckt = !(await claim.isVisible());
+    await ernaehrung.check();
+    pruefe("Claim-Feld erscheint nur bei Ernährungsaussagen", versteckt && await claim.isVisible());
+    await ernaehrung.uncheck();
+    await bild("07_bearbeiten");
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
+    pruefe("Vergleich zeigt die Änderung", true);
+    await bild("08_vergleich");
+
+    // Freigabe ohne Quelle
+    await geh("neu", "Neues Protokoll");
+    await seite.getByLabel("Titel").fill("Erfunden ohne Quelle");
+    await seite.getByRole("combobox", { name: /^Bereich/ }).selectOption("HOME");
+    await seite.getByLabel("Schritt 1", { exact: true }).fill("Erfundener Schritt.");
+    await seite.getByLabel("Häufigkeit").fill("einmal");
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Erfunden ohne Quelle" }).waitFor();
+    await seite.getByLabel("Name").first().fill("Testperson");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByRole("alert").filter({ hasText: "mindestens eine Quelle" }).waitFor();
+    pruefe("Freigabe ohne Quelle wird abgelehnt", true);
+    await bild("09_freigabe_ohne_quelle");
+
+    // Körper ohne Hinweis
+    await geh("neu", "Neues Protokoll");
+    await seite.getByLabel("Titel").fill("Erfundene Bewegung");
+    await seite.getByRole("combobox", { name: /^Bereich/ }).selectOption("BODY");
+    await seite.getByRole("combobox", { name: /^Modul/ }).selectOption("MOVEMENT_OS");
+    await seite.getByLabel("Schritt 1", { exact: true }).fill("Erfundener Schritt.");
+    await seite.getByLabel("Häufigkeit").fill("einmal");
+    await seite.getByRole("textbox", { name: /^Gegenanzeige/ }).fill("Erfundene Gegenanzeige");
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    await seite.getByRole("alert").filter({ hasText: "Hinweis" }).waitFor();
+    pruefe("Körper ohne Hinweis wird abgelehnt", !fs.existsSync(path.join(quelle, "entwuerfe/erfundene-bewegung.json")));
+    await bild("10_koerper_ohne_hinweis");
+    await seite.getByRole("button", { name: "Einsetzen" }).click();
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    await seite.getByText("Bleibt Entwurf, bis eine Fachperson").waitFor();
+    await seite.getByLabel("Name").last().fill("Testperson");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByRole("alert").filter({ hasText: "Fachperson" }).waitFor();
+    pruefe("Heikler Eintrag ohne Fachfreigabe wird abgelehnt", true);
+    await bild("11_heikel");
+
+    // Sammelfreigabe
+    await geh("pruefen", "Prüfen");
+    for (let i = 1; i <= 6; i++) await seite.getByLabel(`Erfundener Eintrag ${i} auswählen`).check();
+    await seite.getByRole("button", { name: "Stichprobe ziehen (2 von 6)" }).click();
+    await seite.getByRole("heading", { name: /2 von 6 lesen/ }).waitFor();
+    await seite.getByLabel("Name").fill("Testperson");
+    await seite.getByRole("button", { name: "Alle 6 freigeben" }).click();
+    await seite.getByRole("alert").filter({ hasText: "Erst die Stichprobe" }).waitFor();
+    pruefe("Sammelfreigabe ohne gelesene Stichprobe wird abgelehnt", true);
+    await bild("12_stichprobe");
+    for (let i = 0; i < 2; i++) {
+      await seite.getByRole("link", { name: "Öffnen" }).first().click();
+      await seite.getByRole("button", { name: "Vollständig gelesen" }).click();
+      await seite.getByRole("heading", { level: 1, name: "Prüfen" }).waitFor();
+    }
+    await seite.getByLabel("Name").fill("Testperson");
+    await seite.getByRole("button", { name: "Alle 6 freigeben" }).click();
+    await seite.getByText("6 Einträge freigegeben").waitFor();
+    await geh("export", "Export");
+    await seite.getByRole("button", { name: "Exportieren" }).click();
+    await seite.getByRole("heading", { name: "7 Protokolle geschrieben" }).waitFor();
+    pruefe("Sammelfreigabe landet im Export", lies("ausgabe", "protokolle.v1_1.json").filter((p) => p.freigabe_art === "stichprobe").length === 6);
+
+    // Rückzug
+    await geh("eintrag/erfunden-1", "Erfundener Eintrag 1");
+    await seite.getByText("Version 1.0.0 zurückziehen").click();
+    await seite.getByLabel("Name").fill("Testperson");
+    await seite.getByLabel("Grund").fill("Erfundener Grund");
+    await seite.getByRole("button", { name: "Zurückziehen" }).click();
+    await seite.getByText("Zurückgezogen von Testperson").waitFor();
+    pruefe("Rückzug mit Name, Datum und Grund", true);
+
+    pruefe(`Keine Fehler in der Browserkonsole ${probleme.join(" | ")}`, !probleme.length);
+    pruefe(`Kein Zugriff ins Netz ${fremd.join(" ")}`, !fremd.length);
+  } finally {
+    await browser.close();
+    server.removeAllListeners("exit");
+    server.kill();
+  }
+  console.log(`${gruen} grün, ${rot} rot. Bilder: ${BILDER}`);
+  process.exitCode = rot ? 1 : 0;
+}
+main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,122 @@
+{
+  "schema": "themen.v1",
+  "themen": [
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "RHYTHM",
+      "frage": "Wie sieht ein kurzer Check-in am Morgen aus, der den Tag ruhig startet?",
+      "id": "morgen-check-in",
+      "modul": "ROUTINE_CADENCE_OS",
+      "reihe": "sov",
+      "titel": "Morgen-Check-in"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "RHYTHM",
+      "frage": "Wie lege ich in wenigen Minuten fest, was heute zählt?",
+      "id": "tagesfokus-festlegen",
+      "modul": "TIME_ALLOCATION_OS",
+      "reihe": "sov",
+      "titel": "Tagesfokus festlegen"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "RHYTHM",
+      "frage": "Welche Fragen machen einen Wochenrückblick nützlich und kurz?",
+      "id": "wochenrueckblick",
+      "modul": "ROUTINE_CADENCE_OS",
+      "reihe": "sov",
+      "titel": "Wochenrückblick"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "RHYTHM",
+      "frage": "Welche Schritte am Abend erleichtern das Abschalten und Einschlafen?",
+      "id": "abendroutine",
+      "modul": "SLEEP_WAKE_RHYTHM_OS",
+      "reihe": "sov",
+      "titel": "Abendroutine"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "RHYTHM",
+      "frage": "Was hilft beim Einschlafen nach langer Arbeit am Bildschirm?",
+      "id": "schlaf-nach-bildschirmarbeit",
+      "modul": "CIRCADIAN_CUE_ALIGNMENT_OS",
+      "reihe": "sov",
+      "titel": "Einschlafen nach Bildschirmarbeit"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "BODY",
+      "frage": "Was bringen kurze Bewegungspausen im Alltag, und wie lang sollten sie sein?",
+      "id": "bewegung-kurz",
+      "modul": "MOVEMENT_OS",
+      "reihe": "sov",
+      "titel": "Kurze Bewegung"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "MIND",
+      "frage": "Welche einfache Atemübung beruhigt in wenigen Minuten?",
+      "id": "atem-ruhig",
+      "modul": "AUTONOMIC_REGULATION_OS",
+      "reihe": "sov",
+      "titel": "Ruhiger Atem"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "MIND",
+      "frage": "Was hilft in den ersten fünf Minuten starker Anspannung?",
+      "id": "akut-beruhigung",
+      "modul": "AUTONOMIC_REGULATION_OS",
+      "reihe": "sov",
+      "titel": "Akut beruhigen"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "MIND",
+      "frage": "Wie bringt Aufschreiben Ordnung in viele offene Gedanken?",
+      "id": "gedanken-sortieren",
+      "modul": "THINKING_DECISION_OS",
+      "reihe": "sov",
+      "titel": "Gedanken sortieren"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "MIND",
+      "frage": "Wie lang sollte ein ungestörter Arbeitsblock sein, und wie schütze ich ihn?",
+      "id": "fokusblock",
+      "modul": "ATTENTION_OS",
+      "reihe": "sov",
+      "titel": "Fokusblock"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "FINANCE",
+      "frage": "Wie behalte ich mit wenig Aufwand den Überblick über meine Ausgaben?",
+      "id": "wochenblick-ausgaben",
+      "modul": "CASHFLOW_MANAGEMENT_OS",
+      "reihe": "sov",
+      "titel": "Wochenblick Ausgaben"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "ADMIN",
+      "frage": "Wie oft und wie sollte ich mein Postfach leeren?",
+      "id": "postfach-routine",
+      "modul": "RECORDS_STEWARDSHIP_OS",
+      "reihe": "sov",
+      "titel": "Postfach-Routine"
+    },
+    {
+      "angelegt_am": "2026-12-21",
+      "area": "ADMIN",
+      "frage": "Wie führe ich eine Fristenliste, die keine Frist verliert?",
+      "id": "fristenliste",
+      "modul": "AUTHORITY_PROCESS_OS",
+      "reihe": "sov",
+      "titel": "Fristenliste"
+    }
+  ]
+}

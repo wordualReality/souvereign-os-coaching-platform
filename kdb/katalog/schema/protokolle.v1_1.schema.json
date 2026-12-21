@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "protokolle.v1_1.schema.json",
+  "title": "KDB Protokolle v1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "protokolle"
+  ],
+  "properties": {
+    "schema": {
+      "const": "protokolle.v1_1"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "protokolle": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/protokoll"
+      }
+    }
+  },
+  "$defs": {
+    "protokoll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "area",
+        "modul",
+        "schritte",
+        "dauer_min",
+        "haeufigkeit",
+        "voraussetzung",
+        "gegenanzeige",
+        "hinweis",
+        "evidenzklasse",
+        "quelle",
+        "version",
+        "status",
+        "geprueft_von",
+        "geprueft_am",
+        "evidenz",
+        "quellen",
+        "aussagen",
+        "heilkunde_bezug",
+        "fachfreigabe_von",
+        "fachfreigabe_am",
+        "freigabe_art",
+        "stichprobe",
+        "zurueckgezogen_von",
+        "zurueckgezogen_am",
+        "rueckzug_grund"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modul": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "schritte": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dauer_min": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "haeufigkeit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voraussetzung": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "gegenanzeige": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "evidenzklasse": {
+          "enum": [
+            "forschung",
+            "tradition",
+            "erfahrung"
+          ],
+          "description": "Abgeleitet: immer gleich evidenz.herkunft"
+        },
+        "quelle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Lesbare Kurzfassung der Liste quellen, für Leser von v1"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "format": "date"
+        },
+        "evidenz": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "herkunft",
+            "stufe_cebm",
+            "note"
+          ],
+          "properties": {
+            "herkunft": {
+              "enum": [
+                "forschung",
+                "tradition",
+                "erfahrung"
+              ]
+            },
+            "stufe_cebm": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Oxford CEBM, 1 ist die höchste Stufe. Nur bei forschung"
+            },
+            "note": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                null
+              ],
+              "description": "Nur bei forschung"
+            }
+          }
+        },
+        "quellen": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/quelle"
+          }
+        },
+        "aussagen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/aussage"
+          }
+        },
+        "heilkunde_bezug": {
+          "type": "boolean"
+        },
+        "fachfreigabe_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "fachfreigabe_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "format": "date"
+        },
+        "freigabe_art": {
+          "enum": [
+            "einzeln",
+            "stichprobe",
+            null
+          ]
+        },
+        "stichprobe": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "pattern": "^[0-9]{8}-[0-9a-f]{8}$",
+          "description": "Kennung der gespeicherten Stichprobe, nur bei freigabe_art stichprobe"
+        },
+        "zurueckgezogen_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "zurueckgezogen_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "format": "date"
+        },
+        "rueckzug_grund": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "quelle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "typ",
+        "kennung",
+        "jahr",
+        "lizenz",
+        "nutzung"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "typ": {
+          "enum": [
+            "review",
+            "rct",
+            "studie",
+            "leitlinie",
+            "monographie",
+            "register",
+            "buch",
+            "webseite"
+          ]
+        },
+        "kennung": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "art",
+            "wert"
+          ],
+          "properties": {
+            "art": {
+              "enum": [
+                "doi",
+                "pmid",
+                "url"
+              ]
+            },
+            "wert": {
+              "type": "string"
+            }
+          }
+        },
+        "jahr": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "maximum": 2100
+        },
+        "lizenz": {
+          "enum": [
+            "cc0",
+            "gemeinfrei",
+            "cc-by",
+            "cc-by-sa",
+            "cc-by-nc",
+            "cc-by-nc-sa",
+            "cc-by-nd",
+            "cc-by-nc-nd",
+            "alle-rechte-vorbehalten",
+            "unbekannt"
+          ]
+        },
+        "nutzung": {
+          "enum": [
+            "zusammenfassen",
+            "volltext"
+          ]
+        }
+      }
+    },
+    "aussage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "quelle_id",
+        "fundstelle"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quelle_id": {
+          "type": "string"
+        },
+        "fundstelle": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Zitat oder Abschnitt, höchstens zwei Sätze"
+        },
+        "ernaehrung": {
+          "type": "boolean",
+          "description": "Aussage über Lebensmittel, Nährstoffe oder deren Wirkung"
+        },
+        "claim_kennung": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Eintrag im EU-Register Health Claims, zum Beispiel 215 oder EFSA-Q-2008-323"
+        }
+      }
+    }
+  }
+}

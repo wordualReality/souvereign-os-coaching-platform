@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "themen.v1.schema.json",
+  "title": "KDB Themenliste v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "themen"],
+  "properties": {
+    "schema": { "const": "themen.v1" },
+    "themen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "titel", "frage", "area", "modul", "reihe", "angelegt_am"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Wird zur id des Protokolls. Ein Thema ist offen, solange es kein Protokoll mit dieser id gibt"
+          },
+          "titel": { "type": "string", "minLength": 1 },
+          "frage": { "type": "string", "minLength": 1 },
+          "area": { "type": "string", "minLength": 1 },
+          "modul": { "type": ["string", "null"], "minLength": 1 },
+          "reihe": { "enum": ["sov", "breite"], "description": "sov zuerst, danach Modul für Modul" },
+          "angelegt_am": { "type": "string", "format": "date" }
+        }
+      }
+    }
+  }
+}

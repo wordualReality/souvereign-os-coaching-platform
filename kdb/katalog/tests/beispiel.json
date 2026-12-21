@@ -1,0 +1,69 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"Results show that time management is moderately related to job performance, academic achievement, and wellbeing.\"",
+          "quelle_id": "aeon-2021",
+          "text": "Zeitplanung hängt mäßig mit Arbeitsleistung, Lernerfolg und Wohlbefinden zusammen."
+        },
+        {
+          "fundstelle": "\"Structuring refers to how people map their activities to time using a schedule, a planner, or other devices\"; \"Protecting refers to how people set boundaries around their time to repel intruders.\"",
+          "quelle_id": "aeon-2021",
+          "text": "Zeitplanung heißt auch, Zeit fest einzutragen und gegen Störungen zu schützen."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "C",
+        "stufe_cebm": 3
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "jeden Arbeitstag am Morgen",
+      "heilkunde_bezug": false,
+      "hinweis": "Beispiel zum Testen der Werkstatt. Nicht für Nutzer gedacht.",
+      "id": "beispiel-tagesfokus",
+      "modul": "TIME_ALLOCATION_OS",
+      "quelle": "Aeon, Faber, Panaccio: Does time management work? A meta-analysis. PLOS ONE (2021, doi 10.1371/journal.pone.0245066)",
+      "quellen": [
+        {
+          "id": "aeon-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0245066"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Aeon, Faber, Panaccio: Does time management work? A meta-analysis. PLOS ONE",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreibe alles auf, was heute ansteht.",
+        "Markiere das eine Ergebnis, das heute zählt.",
+        "Trage dafür eine feste Zeit in den Kalender ein.",
+        "Schütze diese Zeit: Benachrichtigungen aus, Tür zu.",
+        "Kommt etwas dazwischen, verschiebe den Block statt ihn zu streichen."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Beispiel: Tagesfokus festlegen",
+      "version": "0.1.0",
+      "voraussetzung": "Kalender oder Papier",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

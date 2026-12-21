@@ -1,0 +1,36 @@
+# KDB-Werkstatt
+
+Protokolle für die KDB im Browser anlegen, prüfen, freigeben und exportieren. Läuft nur auf diesem Rechner, ohne Konto und ohne Netz.
+
+## Start
+
+Im Hauptordner des Repositorys, mit Python ab 3.10. Die ersten beiden Befehle braucht es nur einmal:
+
+```bash
+python3 -m venv apps/kdb-werkstatt/.venv
+apps/kdb-werkstatt/.venv/bin/pip install -r requirements-dev.txt
+apps/kdb-werkstatt/.venv/bin/python apps/kdb-werkstatt/werkstatt.py
+```
+
+Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
+
+## Weg eines Eintrags
+
+1. **Themen**: Thema anlegen, Auftrag kopieren, in Claude Code einfügen. Claude legt einen Entwurf mit Quellen ab.
+2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum.
+3. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.
+
+Heikle Bereiche bleiben Entwurf, bis eine Fachperson und danach eine zweite Person freigibt. Alle anderen Entwürfe gehen auch gesammelt, wenn vorher jeder fünfte gelesen ist. Freigaben landen als Dateien in `kdb/katalog/quelle/` und werden wie Code committet. Vorher exportieren, sonst meldet die CI eine veraltete Ausgabe.
+
+## Grenze
+
+Die Werkstatt glaubt dem eingetippten Namen. Bekannte KI-Namen lehnt sie ab, eine Anmeldung hat sie nicht. Wer Dateien von Hand ändert, umgeht die Oberfläche. Der Schutz dagegen ist die Durchsicht im Pull Request.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s apps/kdb-werkstatt/tests
+node apps/kdb-werkstatt/tests/durchlauf.cjs /tmp/bilder
+```
+
+Der zweite Befehl braucht ein installiertes Playwright und arbeitet auf einer Kopie der Daten.
