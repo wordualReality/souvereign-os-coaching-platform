@@ -18,6 +18,6 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 
 ## Stand
 
-Die Listen `domains` und `module` sind leer und `vollstaendig` ist `false`. Das Soll steht im Feld `soll`: 27 Domains und 69 Module. `vollstaendig: true` wird erst angenommen, wenn beide Zahlen stimmen.
+Der Katalog enthält 9 Areas, 27 Domains und 69 Module. Die Namen stammen aus der Notion-Datenbank Tags, Stand 21.12.2026. Die Schlüssel sind daraus abgeleitet, `MovementOS` wird zu `MOVEMENT_OS`. `vollstaendig: true` wird nur angenommen, wenn die Zahlen im Feld `soll` stimmen.
 
 Die beiden Protokolle in `quelle/` sind erfundene Beispiele.

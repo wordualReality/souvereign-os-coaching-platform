@@ -61,6 +61,13 @@ def pruefe(katalog, protokolle):
             if len(katalog[liste]) != soll:
                 fehler.append(f"katalog: vollstaendig, aber {len(katalog[liste])} statt {soll} {liste}")
 
+    domains = {e["key"]: e["area"] for e in katalog["domains"]}
+    for m in katalog["module"]:
+        if m["domain"] not in domains:
+            fehler.append(f"katalog: Modul {m['key']}: unbekannte Domain {m['domain']}")
+        elif domains[m["domain"]] != m["area"]:
+            fehler.append(f"katalog: Modul {m['key']}: Domain {m['domain']} gehört nicht zur Area {m['area']}")
+
     areas = {e["key"] for e in katalog["areas"]}
     module = {e["key"]: e["area"] for e in katalog["module"]}
     for pid in _doppelte(p["id"] for p in protokolle["protokolle"]):

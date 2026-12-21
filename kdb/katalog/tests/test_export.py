@@ -92,8 +92,7 @@ class ExportTest(unittest.TestCase):
         self.abgelehnt("unbekanntes Modul TESTMODUL")
 
     def test_modul_aus_anderer_area(self):
-        self.katalog["module"].append({"key": "TESTMODUL", "name": "Testmodul", "area": "WORK"})
-        self.protokoll("HOME")["modul"] = "TESTMODUL"
+        self.protokoll("HOME")["modul"] = "MOVEMENT_OS"
         self.abgelehnt("gehört nicht zur Area HOME")
 
     def test_domain_mit_unbekannter_area(self):
@@ -101,8 +100,16 @@ class ExportTest(unittest.TestCase):
         self.abgelehnt("GARTEN")
 
     def test_vollstaendig_nur_mit_soll_anzahl(self):
-        self.katalog["vollstaendig"] = True
-        self.abgelehnt("0 statt 27 domains")
+        self.katalog["module"].pop()
+        self.abgelehnt("68 statt 69 module")
+
+    def test_modul_mit_unbekannter_domain(self):
+        self.katalog["module"][0]["domain"] = "TESTDOMAIN"
+        self.abgelehnt("unbekannte Domain TESTDOMAIN")
+
+    def test_modul_mit_domain_aus_anderer_area(self):
+        self.katalog["module"][0]["area"] = "WORK"
+        self.abgelehnt("gehört nicht zur Area WORK")
 
     def test_unbekanntes_feld(self):
         self.protokoll("HOME")["extra"] = 1

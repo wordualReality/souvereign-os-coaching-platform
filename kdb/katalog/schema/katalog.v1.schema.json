@@ -142,7 +142,8 @@
         "required": [
           "key",
           "name",
-          "area"
+          "area",
+          "domain"
         ],
         "properties": {
           "key": {
@@ -166,6 +167,11 @@
               "SPIRIT",
               "WORK"
             ]
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Z0-9_]*$"
           }
         }
       }

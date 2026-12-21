@@ -28,8 +28,559 @@
       "key": "WORK"
     }
   ],
-  "domains": [],
-  "module": [],
+  "domains": [
+    {
+      "area": "ADMIN",
+      "key": "AUTHORITIES_TAX_ENTITLEMENTS",
+      "name": "Authorities, Tax & Entitlements"
+    },
+    {
+      "area": "ADMIN",
+      "key": "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+      "name": "Contracts, Insurance & Legal Affairs"
+    },
+    {
+      "area": "ADMIN",
+      "key": "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+      "name": "Records, Identity & Service Administration"
+    },
+    {
+      "area": "BODY",
+      "key": "MOVEMENT_PHYSICAL_CAPACITY",
+      "name": "Movement & Physical Capacity"
+    },
+    {
+      "area": "BODY",
+      "key": "NUTRITION_METABOLISM",
+      "name": "Nutrition & Metabolism"
+    },
+    {
+      "area": "BODY",
+      "key": "PHYSIOLOGICAL_REGULATION_RECOVERY",
+      "name": "Physiological Regulation & Recovery"
+    },
+    {
+      "area": "BODY",
+      "key": "PREVENTIVE_CLINICAL_CARE",
+      "name": "Preventive & Clinical Care"
+    },
+    {
+      "area": "FINANCE",
+      "key": "CASH_FLOW_LIQUIDITY",
+      "name": "Cash Flow & Liquidity"
+    },
+    {
+      "area": "FINANCE",
+      "key": "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+      "name": "Income, Obligations & Financial Resilience"
+    },
+    {
+      "area": "FINANCE",
+      "key": "SAVING_INVESTING_WEALTH",
+      "name": "Saving, Investing & Wealth"
+    },
+    {
+      "area": "HOME",
+      "key": "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+      "name": "Household Operations & Physical Resources"
+    },
+    {
+      "area": "HOME",
+      "key": "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+      "name": "Living Spaces, Habitability & Fixed Infrastructure"
+    },
+    {
+      "area": "HOME",
+      "key": "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+      "name": "Mobility Access & Material Logistics"
+    },
+    {
+      "area": "MIND",
+      "key": "COGNITION_LEARNING",
+      "name": "Cognition & Learning"
+    },
+    {
+      "area": "MIND",
+      "key": "CREATIVE_EXPRESSION_PLAY",
+      "name": "Creative Expression & Play"
+    },
+    {
+      "area": "MIND",
+      "key": "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+      "name": "Emotional Processing & Psychological Integration"
+    },
+    {
+      "area": "MIND",
+      "key": "NERVOUS_SYSTEM_SELF_REGULATION",
+      "name": "Nervous System & Self-Regulation"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "key": "FAMILY_PARENTING",
+      "name": "Family & Parenting"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "key": "FRIENDSHIP_COMMUNITY",
+      "name": "Friendship & Community"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "key": "ROMANTIC_PARTNERSHIP_INTIMACY",
+      "name": "Romantic Partnership & Intimacy"
+    },
+    {
+      "area": "RHYTHM",
+      "key": "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+      "name": "Sleep & Circadian Temporal Organization"
+    },
+    {
+      "area": "RHYTHM",
+      "key": "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+      "name": "Time Allocation, Commitments & Recurring Practices"
+    },
+    {
+      "area": "SPIRIT",
+      "key": "IDENTITY_VALUES_MEANING",
+      "name": "Identity, Values & Meaning"
+    },
+    {
+      "area": "SPIRIT",
+      "key": "WORLDVIEW_TRANSCENDENCE",
+      "name": "Worldview & Transcendence"
+    },
+    {
+      "area": "WORK",
+      "key": "PROFESSIONAL_CAPABILITY_PRACTICE",
+      "name": "Professional Capability & Practice"
+    },
+    {
+      "area": "WORK",
+      "key": "PROFESSIONAL_PRESENCE_OFFERINGS",
+      "name": "Professional Presence & Offerings"
+    },
+    {
+      "area": "WORK",
+      "key": "WORK_DIRECTION_ENGAGEMENT",
+      "name": "Work Direction & Engagement"
+    }
+  ],
+  "module": [
+    {
+      "area": "ADMIN",
+      "domain": "AUTHORITIES_TAX_ENTITLEMENTS",
+      "key": "AUTHORITY_PROCESS_OS",
+      "name": "AuthorityProcessOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "AUTHORITIES_TAX_ENTITLEMENTS",
+      "key": "BENEFITS_ENTITLEMENTS_OS",
+      "name": "BenefitsEntitlementsOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "AUTHORITIES_TAX_ENTITLEMENTS",
+      "key": "TAX_ADMINISTRATION_OS",
+      "name": "TaxAdministrationOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+      "key": "CONTRACT_STEWARDSHIP_OS",
+      "name": "ContractStewardshipOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+      "key": "INSURANCE_ADMINISTRATION_OS",
+      "name": "InsuranceAdministrationOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+      "key": "LEGAL_CASE_MANAGEMENT_OS",
+      "name": "LegalCaseManagementOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+      "key": "IDENTITY_CREDENTIAL_OS",
+      "name": "IdentityCredentialOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+      "key": "RECORDS_STEWARDSHIP_OS",
+      "name": "RecordsStewardshipOS"
+    },
+    {
+      "area": "ADMIN",
+      "domain": "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+      "key": "SERVICE_ACCOUNT_ADMINISTRATION_OS",
+      "name": "ServiceAccountAdministrationOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "MOVEMENT_PHYSICAL_CAPACITY",
+      "key": "MOVEMENT_OS",
+      "name": "MovementOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "MOVEMENT_PHYSICAL_CAPACITY",
+      "key": "PHYSICAL_CAPACITY_OS",
+      "name": "PhysicalCapacityOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "NUTRITION_METABOLISM",
+      "key": "DIGESTIVE_FUNCTION_OS",
+      "name": "DigestiveFunctionOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "NUTRITION_METABOLISM",
+      "key": "METABOLISM_OS",
+      "name": "MetabolismOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "NUTRITION_METABOLISM",
+      "key": "NUTRITION_OS",
+      "name": "NutritionOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "PHYSIOLOGICAL_REGULATION_RECOVERY",
+      "key": "HOMEOSTASIS_OS",
+      "name": "HomeostasisOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "PHYSIOLOGICAL_REGULATION_RECOVERY",
+      "key": "RECOVERY_ADAPTATION_OS",
+      "name": "RecoveryAdaptationOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "PREVENTIVE_CLINICAL_CARE",
+      "key": "CLINICAL_CARE_OS",
+      "name": "ClinicalCareOS"
+    },
+    {
+      "area": "BODY",
+      "domain": "PREVENTIVE_CLINICAL_CARE",
+      "key": "PREVENTIVE_CARE_OS",
+      "name": "PreventiveCareOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "CASH_FLOW_LIQUIDITY",
+      "key": "BUDGET_FORECASTING_OS",
+      "name": "BudgetForecastingOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "CASH_FLOW_LIQUIDITY",
+      "key": "CASHFLOW_MANAGEMENT_OS",
+      "name": "CashflowManagementOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "CASH_FLOW_LIQUIDITY",
+      "key": "LIQUIDITY_RUNWAY_OS",
+      "name": "LiquidityRunwayOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+      "key": "FINANCIAL_RISK_PROTECTION_OS",
+      "name": "FinancialRiskProtectionOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+      "key": "INCOME_STRUCTURE_OS",
+      "name": "IncomeStructureOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+      "key": "LIABILITY_MANAGEMENT_OS",
+      "name": "LiabilityManagementOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "SAVING_INVESTING_WEALTH",
+      "key": "INVESTMENT_STEWARDSHIP_OS",
+      "name": "InvestmentStewardshipOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "SAVING_INVESTING_WEALTH",
+      "key": "SAVINGS_FORMATION_OS",
+      "name": "SavingsFormationOS"
+    },
+    {
+      "area": "FINANCE",
+      "domain": "SAVING_INVESTING_WEALTH",
+      "key": "WEALTH_STRATEGY_OS",
+      "name": "WealthStrategyOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+      "key": "HOUSEHOLD_CARE_OS",
+      "name": "HouseholdCareOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+      "key": "HOUSEHOLD_SUPPLY_CONTINUITY_OS",
+      "name": "HouseholdSupplyContinuityOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+      "key": "PHYSICAL_ASSET_STEWARDSHIP_OS",
+      "name": "PhysicalAssetStewardshipOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+      "key": "ENVIRONMENTAL_CONDITIONS_OS",
+      "name": "EnvironmentalConditionsOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+      "key": "FIXED_INFRASTRUCTURE_MAINTENANCE_OS",
+      "name": "FixedInfrastructureMaintenanceOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+      "key": "LIVING_SPACE_CONFIGURATION_OS",
+      "name": "LivingSpaceConfigurationOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+      "key": "MATERIAL_LOGISTICS_OS",
+      "name": "MaterialLogisticsOS"
+    },
+    {
+      "area": "HOME",
+      "domain": "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+      "key": "MOBILITY_ACCESS_OS",
+      "name": "MobilityAccessOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "COGNITION_LEARNING",
+      "key": "ATTENTION_OS",
+      "name": "AttentionOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "COGNITION_LEARNING",
+      "key": "LEARNING_MEMORY_OS",
+      "name": "LearningMemoryOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "COGNITION_LEARNING",
+      "key": "THINKING_DECISION_OS",
+      "name": "ThinkingDecisionOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "CREATIVE_EXPRESSION_PLAY",
+      "key": "CREATIVE_EXPRESSION_OS",
+      "name": "CreativeExpressionOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "CREATIVE_EXPRESSION_PLAY",
+      "key": "PLAY_EXPLORATION_OS",
+      "name": "PlayExplorationOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+      "key": "EMOTIONAL_PROCESSING_OS",
+      "name": "EmotionalProcessingOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+      "key": "EXPERIENCE_INTEGRATION_OS",
+      "name": "ExperienceIntegrationOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "NERVOUS_SYSTEM_SELF_REGULATION",
+      "key": "AUTONOMIC_REGULATION_OS",
+      "name": "AutonomicRegulationOS"
+    },
+    {
+      "area": "MIND",
+      "domain": "NERVOUS_SYSTEM_SELF_REGULATION",
+      "key": "BEHAVIORAL_REGULATION_OS",
+      "name": "BehavioralRegulationOS"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "domain": "FAMILY_PARENTING",
+      "key": "FAMILY_CONNECTION_OS",
+      "name": "FamilyConnectionOS"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "domain": "FAMILY_PARENTING",
+      "key": "PARENTING_OS",
+      "name": "ParentingOS"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "domain": "FRIENDSHIP_COMMUNITY",
+      "key": "COMMUNITY_BELONGING_OS",
+      "name": "CommunityBelongingOS"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "domain": "FRIENDSHIP_COMMUNITY",
+      "key": "FRIENDSHIP_OS",
+      "name": "FriendshipOS"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "domain": "ROMANTIC_PARTNERSHIP_INTIMACY",
+      "key": "INTIMACY_OS",
+      "name": "IntimacyOS"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "domain": "ROMANTIC_PARTNERSHIP_INTIMACY",
+      "key": "ROMANTIC_PARTNERSHIP_OS",
+      "name": "RomanticPartnershipOS"
+    },
+    {
+      "area": "RHYTHM",
+      "domain": "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+      "key": "CIRCADIAN_CUE_ALIGNMENT_OS",
+      "name": "CircadianCueAlignmentOS"
+    },
+    {
+      "area": "RHYTHM",
+      "domain": "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+      "key": "SLEEP_WAKE_RHYTHM_OS",
+      "name": "SleepWakeRhythmOS"
+    },
+    {
+      "area": "RHYTHM",
+      "domain": "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+      "key": "ROUTINE_CADENCE_OS",
+      "name": "RoutineCadenceOS"
+    },
+    {
+      "area": "RHYTHM",
+      "domain": "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+      "key": "SCHEDULE_COORDINATION_OS",
+      "name": "ScheduleCoordinationOS"
+    },
+    {
+      "area": "RHYTHM",
+      "domain": "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+      "key": "TIME_ALLOCATION_OS",
+      "name": "TimeAllocationOS"
+    },
+    {
+      "area": "SPIRIT",
+      "domain": "IDENTITY_VALUES_MEANING",
+      "key": "IDENTITY_OS",
+      "name": "IdentityOS"
+    },
+    {
+      "area": "SPIRIT",
+      "domain": "IDENTITY_VALUES_MEANING",
+      "key": "PURPOSE_MEANING_OS",
+      "name": "PurposeMeaningOS"
+    },
+    {
+      "area": "SPIRIT",
+      "domain": "IDENTITY_VALUES_MEANING",
+      "key": "VALUES_INTEGRITY_OS",
+      "name": "ValuesIntegrityOS"
+    },
+    {
+      "area": "SPIRIT",
+      "domain": "WORLDVIEW_TRANSCENDENCE",
+      "key": "TRANSCENDENCE_ORIENTATION_OS",
+      "name": "TranscendenceOrientationOS"
+    },
+    {
+      "area": "SPIRIT",
+      "domain": "WORLDVIEW_TRANSCENDENCE",
+      "key": "WORLDVIEW_OS",
+      "name": "WorldviewOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "PROFESSIONAL_CAPABILITY_PRACTICE",
+      "key": "COLLABORATION_LEADERSHIP_OS",
+      "name": "CollaborationLeadershipOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "PROFESSIONAL_CAPABILITY_PRACTICE",
+      "key": "PROFESSIONAL_DEVELOPMENT_OS",
+      "name": "ProfessionalDevelopmentOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "PROFESSIONAL_CAPABILITY_PRACTICE",
+      "key": "PROFESSIONAL_PRACTICE_OS",
+      "name": "ProfessionalPracticeOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "PROFESSIONAL_PRESENCE_OFFERINGS",
+      "key": "OFFERING_DEVELOPMENT_OS",
+      "name": "OfferingDevelopmentOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "PROFESSIONAL_PRESENCE_OFFERINGS",
+      "key": "PROFESSIONAL_PRESENCE_OS",
+      "name": "ProfessionalPresenceOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "PROFESSIONAL_PRESENCE_OFFERINGS",
+      "key": "PROFESSIONAL_PUBLISHING_OS",
+      "name": "ProfessionalPublishingOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "WORK_DIRECTION_ENGAGEMENT",
+      "key": "ENGAGEMENT_STEWARDSHIP_OS",
+      "name": "EngagementStewardshipOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "WORK_DIRECTION_ENGAGEMENT",
+      "key": "OPPORTUNITY_DEVELOPMENT_OS",
+      "name": "OpportunityDevelopmentOS"
+    },
+    {
+      "area": "WORK",
+      "domain": "WORK_DIRECTION_ENGAGEMENT",
+      "key": "WORK_DIRECTION_OS",
+      "name": "WorkDirectionOS"
+    }
+  ],
   "phasen": [
     {
       "key": "S",
@@ -50,5 +601,5 @@
     "module": 69
   },
   "version": "1.0.0",
-  "vollstaendig": false
+  "vollstaendig": true
 }
