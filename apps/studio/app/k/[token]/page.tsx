@@ -1,12 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, setStepDone } from "../../actions";
-import { assignedPrograms, progressFor, read } from "@/lib/store";
-import { hatSchritte, naechsteAktion } from "@/lib/fortschritt";
+import { assignedPrograms, kadenzText, progressFor, read, type Step } from "@/lib/store";
+import { hatGliederung, hatSchritte, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { Video } from "../../video";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import styles from "./klient.module.css";
 
 export const dynamic = "force-dynamic";
+
+const STAND: Record<PhasenStand, [string, string]> = { geschafft: ["✓", "geschafft"], jetzt: ["●", "jetzt dran"], spaeter: ["○", "kommt danach"] };
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
@@ -38,7 +40,8 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
               <>
                 <p className={styles.schrittTitel}>{next.title}</p>
                 <div className={styles.zeile}>
-                  <span className="muted">{next.programTitle}</span>
+                  <span className="muted" data-testid="naechstes-woher">{next.programTitle}{next.phaseTitle && ", Phase „" + next.phaseTitle + "“"}</span>
+                  <span className="pill">{kadenzText(next.cadence)}</span>
                   {next.minutes != null && <span className="pill">{next.minutes} Min</span>}
                 </div>
                 {next.body && <p>{next.body}</p>}
@@ -68,6 +71,40 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             {ap.map(({ program }) => {
               const pr = progressFor(s, c.id, program);
               const open = program.steps.find(st => !pr.done.has(st.id));
+              const schritt = (st: Step) => {
+                const isDone = pr.done.has(st.id);
+                return (
+                  <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
+                    <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
+                    {st.body && <p>{st.body}</p>}
+                    <Video url={st.video_url} title={st.title} />
+                    <form action={setStepDone}>
+                      <input type="hidden" name="token" value={token} />
+                      <input type="hidden" name="program_id" value={program.id} />
+                      <input type="hidden" name="step_id" value={st.id} />
+                      <input type="hidden" name="done" value={isDone ? "0" : "1"} />
+                      <ErledigtKnopf stand={isDone ? "erledigt" : "offen"} className={(isDone ? "done " : "") + styles.knopf}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</ErledigtKnopf>
+                    </form>
+                    {isDone && (() => {
+                      const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
+                      return (
+                        <div className="ratings">
+                          <span className="muted">Wie war es?</span>
+                          {([["leicht", "Leicht"], ["passend", "Passend"], ["zu_viel", "Zu viel"]] as const).map(([v, l]) => (
+                            <form key={v} action={rateStep}>
+                              <input type="hidden" name="token" value={token} />
+                              <input type="hidden" name="program_id" value={program.id} />
+                              <input type="hidden" name="step_id" value={st.id} />
+                              <input type="hidden" name="rating" value={v} />
+                              <button type="submit" className={(comp?.rating === v ? "" : "ghost ") + styles.knopf}>{l}</button>
+                            </form>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </article>
+                );
+              };
               return (
                 <div key={program.id}>
                   <div className="card">
@@ -76,40 +113,16 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                     <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
                     <p className="muted">{pr.count} von {pr.total} Schritten erledigt{open ? " · Als Nächstes: " + open.title : pr.total ? " · Alles erledigt" : ""}</p>
                   </div>
-                  {program.steps.map((st, i) => {
-                    const isDone = pr.done.has(st.id);
-                    return (
-                      <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
-                        <h2>{i + 1}. {st.title} {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
-                        {st.body && <p>{st.body}</p>}
-                        <Video url={st.video_url} title={st.title} />
-                        <form action={setStepDone}>
-                          <input type="hidden" name="token" value={token} />
-                          <input type="hidden" name="program_id" value={program.id} />
-                          <input type="hidden" name="step_id" value={st.id} />
-                          <input type="hidden" name="done" value={isDone ? "0" : "1"} />
-                          <ErledigtKnopf stand={isDone ? "erledigt" : "offen"} className={(isDone ? "done " : "") + styles.knopf}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</ErledigtKnopf>
-                        </form>
-                        {isDone && (() => {
-                          const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
-                          return (
-                            <div className="ratings">
-                              <span className="muted">Wie war es?</span>
-                              {([["leicht", "Leicht"], ["passend", "Passend"], ["zu_viel", "Zu viel"]] as const).map(([v, l]) => (
-                                <form key={v} action={rateStep}>
-                                  <input type="hidden" name="token" value={token} />
-                                  <input type="hidden" name="program_id" value={program.id} />
-                                  <input type="hidden" name="step_id" value={st.id} />
-                                  <input type="hidden" name="rating" value={v} />
-                                  <button type="submit" className={(comp?.rating === v ? "" : "ghost ") + styles.knopf}>{l}</button>
-                                </form>
-                              ))}
-                            </div>
-                          );
-                        })()}
-                      </article>
-                    );
-                  })}
+                  {!hatGliederung(program) ? program.steps.map(schritt) : phasenFuer(program, pr.done).map((ph, i) => (
+                    <details key={ph.phase.id} className={styles.phase} open={ph.stand !== "spaeter"} data-testid="klient-phase" data-stand={ph.stand}>
+                      <summary>
+                        <span className={styles.phaseTitel}><span aria-hidden="true">{STAND[ph.stand][0]}</span> Phase {i + 1}: {ph.phase.title}</span>
+                        <span className="muted">{STAND[ph.stand][1]}, {ph.count} von {ph.steps.length} erledigt</span>
+                      </summary>
+                      {ph.phase.goal && <p className="muted">{ph.phase.goal}</p>}
+                      {ph.steps.map(schritt)}
+                    </details>
+                  ))}
                 </div>
               );
             })}

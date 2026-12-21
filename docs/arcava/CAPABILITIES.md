@@ -30,7 +30,7 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 | ARC-C10 (B-024) | Klientenliste mit Filter nach Status, Phase, Risiko; Klient-Detail mit Reitern Überblick, Assessment (alle Antworten je Area), Ziele, Journey, Aktivität, Nachrichten, Notizen, Zeitleiste | CS-005, CS-006 | K1 | TEIL (Reiter Überblick, Assessment, Ziele, Journey, Nachrichten, Notizen gebaut 19.12.; Filter, Aktivität, Zeitleiste OFFEN) | GILT |
 | ARC-C11 | Aktivitätsdaten des Klienten im Coach-Dashboard (erledigt, wann, Bewertung, Akut, Reflexionen), daraus einen Ablauf starten; nur im Umfang der Freigabe aus ARC-C54 | Aydin „coach auf die aktivitätsdaten zugreifen“ | K1 | TEIL (Fortschritt je Schritt) | GILT |
 | ARC-C12 | Coach-Notizen und Sitzungsprotokolle je Klient, privat für den Coach | Practice Better, CoachAccountable | K1 | TEIL (private Notizen 19.12.; Sitzungsprotokolle OFFEN) | GILT |
-| ARC-C13 (B-010) | Journey-Bibliothek und Builder: Phasen, Schritte, Kadenz, Entwurf, Veröffentlicht, Version, Vorlage klonen, Prüfung vor Veröffentlichen (inkl. ARC-C55) | CS-007 bis CS-009, JH-US-005 | K1 | TEIL (Programm mit Schritten) | GILT |
+| ARC-C13 (B-010) | Journey-Bibliothek und Builder: Phasen, Schritte, Kadenz, Entwurf, Veröffentlicht, Version, Vorlage klonen, Prüfung vor Veröffentlichen (inkl. ARC-C55) | CS-007 bis CS-009, JH-US-005 | K1 | TEIL (Phasen, Kadenz, Entwurf, Version, Klonen, Prüfung gebaut 21.12.; ARC-C55 OFFEN) | GILT |
 | ARC-C14 | Verzweigte Journeys | JH-US-008 bis 010 | K2 | OFFEN | GILT |
 | ARC-C15 | KI stellt Journey-Entwürfe aus Katalog und KDB zusammen, Coach gibt frei | DB Architekt; E5 | K2 | OFFEN | GILT |
 | ARC-C16 (B-012) | Zuweisung 1:1 und an Kohorten mit Startdatum; Belegungsmonitor | CS-012, CS-013, JH-US-006/007 | K1 1:1, K2 Kohorten | TEIL (1:1 GEBAUT, VERIFIED) | GILT |
@@ -46,9 +46,9 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 
 | ID | Fähigkeit | Quelle | Release | Ist | Gültigkeit |
 |---|---|---|---|---|---|
-| ARC-C24 (B-009) | Mitgliederbereich: nächste Aktion oben, aktive Journey, Ressourcen, Profil | CL-004, CL-005, CL-009, CL-015 | K1 | TEIL | GILT |
-| ARC-C25 (B-013) | Schritt ausführen: Inhalt, Aufgabe, Bewertung leicht/passend/zu viel, Reflexion mit Sichtbarkeit (Standard privat, ARC-C54) | CL-006 bis CL-008 | K1 | TEIL (abhaken, Bewertung VERIFIED) | GILT |
-| ARC-C26 | Fortschrittsansicht: Meilensteine, erledigte Schritte, Verlauf je Area | CL-012 | K1 | OFFEN | GILT |
+| ARC-C24 (B-009) | Mitgliederbereich: nächste Aktion oben, aktive Journey, Ressourcen, Profil | CL-004, CL-005, CL-009, CL-015 | K1 | TEIL (nächste Aktion, aktive Journey nach Phasen gebaut 21.12.; Ressourcen, Profil OFFEN) | GILT |
+| ARC-C25 (B-013) | Schritt ausführen: Inhalt, Aufgabe, Bewertung leicht/passend/zu viel, Reflexion mit Sichtbarkeit (Standard privat, ARC-C54) | CL-006 bis CL-008 | K1 | TEIL (abhaken, Bewertung VERIFIED; Kadenz als Anzeige 21.12.; Reflexion OFFEN) | GILT |
+| ARC-C26 | Fortschrittsansicht: Meilensteine, erledigte Schritte, Verlauf je Area | CL-012 | K1 | TEIL (Meilensteine, erledigte Schritte, Stand je Phase gebaut 21.12.; Verlauf je Area OFFEN) | GILT |
 | ARC-C27 | Tracking-Module aus dem Katalog (Fitness, Gewohnheiten, Spiritual Practice, Self-Inquiry, Stimmung) | Projekt B (5) | K2 | OFFEN | GILT |
 | ARC-C28 | KI-Begleiter für den Klienten, nie entscheidend | Aydin 18.12. | K2 | OFFEN | GILT |
 | ARC-C29 (B-014) | Benachrichtigungen und Push | ADM-007 | K2 | OFFEN | GILT |

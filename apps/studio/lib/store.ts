@@ -16,6 +16,7 @@ export const KADENZEN = [
   { v: "woechentlich", l: "einmal pro Woche" },
 ] as const;
 export type Kadenz = (typeof KADENZEN)[number]["v"];
+export const kadenzText = (k: Kadenz) => KADENZEN.find(x => x.v === k)?.l ?? "einmalig";
 
 export type Step = {
   id: string;

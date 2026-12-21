@@ -4,7 +4,7 @@ import {
   addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
   saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
 } from "../../../actions";
-import { KADENZEN, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { Video } from "../../../video";
 import styles from "../journey.module.css";
@@ -12,7 +12,6 @@ import styles from "../journey.module.css";
 export const dynamic = "force-dynamic";
 
 const datum = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
-const kadenzText = (st: Step) => KADENZEN.find(k => k.v === st.cadence)?.l ?? "einmalig";
 
 function Id({ id }: { id: string }) {
   return <input type="hidden" name="program_id" value={id} />;
@@ -68,7 +67,7 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
   return (
     <div className={styles.schrittKopf}>
       <h3>{nr}. {st.title || "Ohne Titel"}</h3>
-      <span className="pill">{kadenzText(st)}</span>
+      <span className="pill">{kadenzText(st.cadence)}</span>
       {st.minutes && <span className="pill">{st.minutes} Min</span>}
       {children}
     </div>
