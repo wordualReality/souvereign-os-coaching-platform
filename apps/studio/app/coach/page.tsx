@@ -2,57 +2,154 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../actions";
 import { assignedPrograms, progressFor, read } from "@/lib/store";
+import {
+  assessmentOffen,
+  gruendeHeute,
+  leseFilter,
+  passtFilter,
+  phaseS,
+  type GrundArt,
+} from "@/lib/risiko";
+import styles from "./dashboard.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function CoachHome() {
+const FILTER: { wert: ReturnType<typeof leseFilter>; label: string; zeichen: string }[] = [
+  { wert: "alle", label: "Alle", zeichen: "◎" },
+  { wert: "braucht", label: "Braucht dich", zeichen: "!" },
+  { wert: "assessment", label: "Assessment offen", zeichen: "○" },
+  { wert: "phase-s", label: "Phase S", zeichen: "S" },
+];
+
+const GRUND_ZEICHEN: Record<GrundArt, string> = {
+  akut: "▲",
+  assessment: "▣",
+  nachricht: "✉",
+  risiko: "◷",
+};
+
+function GrundZeichen({ art }: { art: GrundArt }) {
+  return <span className={styles.grundIcon} aria-hidden="true">{GRUND_ZEICHEN[art]}</span>;
+}
+
+export default async function CoachHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string | string[] }>;
+}) {
   const s = await read();
   if (!s.coach_profile) redirect("/coach/profil");
+  const sp = await searchParams;
+  const filter = leseFilter(sp.filter);
+  const jetzt = new Date();
+  const braucht = s.clients
+    .map(c => ({ client: c, gruende: gruendeHeute(s, c.id, jetzt) }))
+    .filter(x => x.gruende.length > 0);
+  const sichtbar = s.clients.filter(c => passtFilter(s, c.id, filter, jetzt));
+
   return (
-    <div className="grid">
-      <section className="card" aria-labelledby="k">
-        <h1 id="k">Meine Klienten</h1>
+    <div>
+      <section className={"card " + styles.heute} aria-labelledby="heute" data-testid="braucht-heute">
+        <div className={styles.heuteKopf}>
+          <h1 id="heute">Braucht dich heute</h1>
+          {s.clients.length > 0 && (
+            <span className={styles.zaehler} data-testid="braucht-zaehler">
+              <span aria-hidden="true">!</span>
+              {braucht.length === 1 ? "1 Klient" : braucht.length + " Klienten"}
+            </span>
+          )}
+        </div>
         {s.clients.length === 0 ? (
-          <p className="empty">Noch keine Klienten. Lege rechts den ersten an.</p>
+          <p className="empty" data-testid="keine-klienten-heute">Noch keine Klienten. Lege unten den ersten an.</p>
+        ) : braucht.length === 0 ? (
+          <p className="empty" data-testid="niemand-braucht">Niemand braucht dich heute.</p>
         ) : (
-          <ul className="list">
-            {s.clients.map(c => {
-              const ap = assignedPrograms(s, c.id);
-              const first = ap[0];
-              const p = first ? progressFor(s, c.id, first.program) : null;
-              const as = s.assessments.find(o => o.client_id === c.id);
-              const unread = s.messages.filter(m => m.client_id === c.id).at(-1)?.author === "client";
-              return (
-                <li key={c.id}>
-                  <div>
-                    <Link href={"/coach/clients/" + c.id}><strong>{c.name}</strong></Link>
-                    <div className="muted">{first ? first.program.title : "Kein Programm zugewiesen"}</div>
-                  </div>
-                  {(!as || as.status === "in_arbeit") && <span className="pill">Assessment offen</span>}
-                  {as?.status === "abgeschlossen" && <span className="pill S">Assessment auswerten</span>}
-                  {s.acute_uses.some(u => u.client_id === c.id && !u.seen_by_coach) && <span className="pill S">Akut genutzt</span>}
-                  {unread && <span className="pill">Neue Nachricht</span>}
-                  {p && (
-                    <div title={p.count + " von " + p.total + " Schritten"}>
-                      <div className="bar"><span style={{ width: p.percent + "%" }} /></div>
-                      <div className="muted">{p.count}/{p.total} erledigt</div>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
+          <ul className={styles.heuteListe}>
+            {braucht.map(({ client, gruende }) => (
+              <li key={client.id} className={styles.heuteItem} data-testid={"braucht-" + client.id} data-name={client.name}>
+                <Link className={styles.klientName} href={"/coach/clients/" + client.id}>
+                  <span aria-hidden="true">▸</span>
+                  {client.name}
+                </Link>
+                <ul className={styles.gruende}>
+                  {gruende.map((g, i) => (
+                    <li key={g.art + i} className={styles.grund + (g.art === "risiko" ? " " + styles.grundRisiko : "")} data-testid={"grund-" + g.art}>
+                      <GrundZeichen art={g.art} />
+                      <span className={styles.grundText}>{g.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
           </ul>
         )}
       </section>
-      <section className="card" aria-labelledby="n">
-        <h2 id="n">Klient anlegen</h2>
-        <form action={createClient} className="stack">
-          <label>Name<input name="name" required placeholder="z. B. Lena Hoffmann" /></label>
-          <label>E-Mail<input name="email" type="email" placeholder="optional" /></label>
-          <label>Anliegen in einem Satz<textarea name="goal" placeholder="Was will die Person in 8 Wochen anders haben?" /></label>
-          <button type="submit">Klient anlegen</button>
-        </form>
-      </section>
+
+      <div className="grid">
+        <section className="card" aria-labelledby="k">
+          <h2 id="k">Meine Klienten</h2>
+          <nav className={styles.filter} aria-label="Klienten filtern" data-testid="filter">
+            {FILTER.map(f => (
+              <Link
+                key={f.wert}
+                href={f.wert === "alle" ? "/coach" : "/coach?filter=" + f.wert}
+                aria-current={filter === f.wert ? "page" : undefined}
+                data-testid={"filter-" + f.wert}
+              >
+                <span aria-hidden="true">{f.zeichen}</span>
+                {f.label}
+              </Link>
+            ))}
+          </nav>
+          {s.clients.length === 0 ? (
+            <p className="empty">Noch keine Klienten. Lege rechts den ersten an.</p>
+          ) : sichtbar.length === 0 ? (
+            <p className="empty" data-testid="filter-leer">Keine Klienten in diesem Filter.</p>
+          ) : (
+            <div className={styles.liste}>
+              <ul className="list" data-testid="klienten-liste">
+                {sichtbar.map(c => {
+                  const ap = assignedPrograms(s, c.id);
+                  const first = ap[0];
+                  const p = first ? progressFor(s, c.id, first.program) : null;
+                  const as = s.assessments.find(o => o.client_id === c.id);
+                  const unread = s.messages.filter(m => m.client_id === c.id).at(-1)?.author === "client";
+                  return (
+                    <li key={c.id} data-testid={"klient-" + c.id} data-name={c.name}>
+                      <div>
+                        <Link href={"/coach/clients/" + c.id}><strong>{c.name}</strong></Link>
+                        <div className="muted">{first ? first.program.title : "Kein Programm zugewiesen"}</div>
+                      </div>
+                      <div className={styles.pills}>
+                        {assessmentOffen(s, c.id) && <span className="pill">Assessment offen</span>}
+                        {as?.status === "abgeschlossen" && <span className="pill S">Assessment auswerten</span>}
+                        {s.acute_uses.some(u => u.client_id === c.id && !u.seen_by_coach) && <span className="pill S">Akut genutzt</span>}
+                        {unread && <span className="pill">Neue Nachricht</span>}
+                        {phaseS(s, c.id) && <span className="pill S">Phase S</span>}
+                      </div>
+                      {p && (
+                        <div title={p.count + " von " + p.total + " Schritten"}>
+                          <div className="bar"><span style={{ width: p.percent + "%" }} /></div>
+                          <div className="muted">{p.count}/{p.total} erledigt</div>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
+        <section className="card" aria-labelledby="n">
+          <h2 id="n">Klient anlegen</h2>
+          <form action={createClient} className="stack">
+            <label>Name<input name="name" required placeholder="z. B. Lena Hoffmann" /></label>
+            <label>E-Mail<input name="email" type="email" placeholder="optional" /></label>
+            <label>Anliegen in einem Satz<textarea name="goal" placeholder="Was will die Person in 8 Wochen anders haben?" /></label>
+            <button type="submit">Klient anlegen</button>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

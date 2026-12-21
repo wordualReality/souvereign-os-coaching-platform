@@ -1,0 +1,156 @@
+.heute {
+  margin-bottom: 1.25rem;
+}
+
+.heuteKopf {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.heuteKopf h1 {
+  margin: 0;
+}
+
+.zaehler {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+
+.heuteListe {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.heuteItem {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.heuteItem:first-child {
+  border-top: 0;
+  padding-top: 0.2rem;
+}
+
+.klientName {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.klientName:hover {
+  text-decoration: underline;
+}
+
+.gruende {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.grund {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  color: var(--ink);
+}
+
+.grundIcon {
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  text-align: center;
+  line-height: 1.35;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.grundRisiko .grundIcon {
+  color: var(--warn);
+}
+
+.grundText {
+  min-width: 0;
+}
+
+.leerHinweis {
+  margin: 0;
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0.2rem;
+}
+
+.filter a {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  text-decoration: none;
+  color: var(--soft);
+  background: #fff;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.filter a[aria-current="page"] {
+  background: var(--soft);
+  color: var(--mint);
+  border-color: var(--soft);
+}
+
+.filter a:focus-visible {
+  outline: 2px solid var(--soft);
+  outline-offset: 1px;
+}
+
+.liste :global(ul.list > li) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.45rem 1rem;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.liste :global(ul.list > li > div:last-child:not(.pills):not(:first-child)) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 30rem) {
+  .heuteItem,
+  .liste :global(ul.list > li) {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .pills {
+    justify-content: flex-start;
+  }
+
+  .filter a {
+    flex: 1 1 calc(50% - 0.4rem);
+    justify-content: center;
+  }
+}
