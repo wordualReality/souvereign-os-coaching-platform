@@ -4,6 +4,10 @@
       "sha256": "fb08de18988340533d061a147d715455f029ca6d53b005395a26a3f299321c64",
       "version": "1.0.0"
     },
+    "belege.json": {
+      "sha256": "fb8defdf10c56e73c7fdab71363c78a99e2275e6702f28f1f109f63837587937",
+      "version": "1.0.0"
+    },
     "katalog.json": {
       "sha256": "b79c0765d40f8b646eec1747b01e49178b19d80e32b572b3e7aac9fd58929a77",
       "version": "1.1.0"

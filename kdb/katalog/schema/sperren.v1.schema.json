@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sperren.v1.schema.json",
+  "title": "KDB Prüfung der Gegenanzeigen v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "protokoll",
+    "inhalt",
+    "indirekt",
+    "art",
+    "familie",
+    "sperre",
+    "alternative",
+    "schritt_sekunden",
+    "begruendung",
+    "geprueft_von",
+    "geprueft_am"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sperren.v1"
+    },
+    "protokoll": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "inhalt": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "indirekt": {
+      "type": "boolean"
+    },
+    "art": {
+      "enum": [
+        "belastung",
+        "yin",
+        "freude",
+        "neutral"
+      ]
+    },
+    "familie": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "sperre": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "knie",
+          "handgelenk",
+          "schulter",
+          "huefte",
+          "laufen",
+          "ueberkopf"
+        ]
+      }
+    },
+    "alternative": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "schritt_sekunden": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 7200
+      }
+    },
+    "begruendung": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "geprueft_von": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "geprueft_am": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}

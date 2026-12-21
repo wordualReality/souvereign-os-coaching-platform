@@ -17,6 +17,7 @@ import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
 import regeln  # noqa: E402
+import sperren as gegenanzeigen  # noqa: E402
 
 ANLEITUNG = REPO / "docs" / "kdb" / "RECHERCHE.md"
 LEER = {"status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None,
@@ -168,17 +169,19 @@ class Ablage:
                                     if s["freigegeben_am"] is None and not s.get("verworfen_am")],
                     "baeume": self._baumliste(bestand),
                     "saetze": {"body": regeln.BODY_HINWEIS + ".", "beratung": regeln.BERATUNGSSATZ},
+                    "sperren": {k: name for k, (name, _) in gegenanzeigen.SPERREN.items()},
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
 
     def protokoll(self, pid):
         with self.sperre:
             bestand = self._bestand()
             p, entwurf = self._aktuell(bestand, pid), bestand.entwurf(pid) is not None
-            gueltig = bestand.gueltig(pid)
+            gueltig, (sperren, grund) = bestand.gueltig(pid), gegenanzeigen.Sperren(bestand).fuer(p)
             verlauf = [{"nr": nr, "protokoll": kdb.hebe_an(alt)} for nr, alt in bestand.verlauf(pid)]
             if pid in bestand.entwuerfe:
                 verlauf.append({"nr": "offen", "protokoll": p})
             return {"protokoll": p, "stand": kdb.pruefsumme(p), "entwurf": entwurf, "verlauf": verlauf,
+                    "sperren": sperren, "sperren_grund": grund,
                     "gueltig": gueltig and kdb.hebe_an(gueltig),
                     "heikel": regeln.ist_heikel(bestand.katalog, p), "fachpruefung": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"],
                     "freigabe_fehler": self._freigabe_fehler(bestand, p) if entwurf else []}
@@ -268,6 +271,30 @@ class Ablage:
                  "rueckzug_grund": grund.strip()}
             self._pruefe(bestand, p)
             self._revision(bestand, p)
+            return {"id": pid}
+
+    def sperren_pruefen(self, pid, stand, name, datum, sperre, begruendung, art, familie, alternative, schritt_sekunden, indirekt):
+        """Hält fest, dass ein Mensch die Gegenanzeigen genau dieses Inhalts geprüft hat. Ändert das Protokoll nicht."""
+        with self.sperre:
+            bestand = self._bestand()
+            p = self._aktuell(bestand, pid)
+            if kdb.pruefsumme(p) != stand:
+                raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal prüfen", konflikt=True)
+            if p["status"] == "zurueckgezogen":
+                raise Abgelehnt("Dieser Eintrag ist zurückgezogen")
+            name, datum = _name_und_datum(name, datum)
+            if alternative and alternative not in bestand.ids():
+                raise Abgelehnt("Diese Alternative gibt es nicht")
+            d = {"schema": gegenanzeigen.SCHEMA_PRUEFUNG, "protokoll": pid, "inhalt": gegenanzeigen.summe(p), "sperre": sperre,
+                 "begruendung": (begruendung or "").strip() or None, "art": art, "familie": familie, "alternative": alternative or None,
+                 "schritt_sekunden": schritt_sekunden, "indirekt": indirekt, "geprueft_von": name, "geprueft_am": datum}
+            fehler = kdb.schema_fehler(gegenanzeigen.SCHEMA_PRUEFUNG, d, "sperren") \
+                or gegenanzeigen.pruefung_fehler(bestand.katalog, p, d)
+            if fehler:
+                raise Abgelehnt(*fehler)
+            liste = gegenanzeigen.Sperren(bestand).pruefungen.get(pid, [])
+            nr = f"{int(liste[-1][0]) + 1 if liste else 1:04d}"
+            self._schreibe(f"{gegenanzeigen.ORDNER}/{pid}/{nr}.json", d, neu=True)
             return {"id": pid}
 
     # Stichprobe

@@ -344,6 +344,40 @@ function aktion(titel, erklaerung, felder, knopftext, symbol, fehlertitel, tue) 
   return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(fehler, fehlertitel, tue); } }, h("h2", {}, titel), erklaerung && h("p", { class: "leise" }, erklaerung), felder, fehler, h("div", {}, h("button", { class: "haupt" }, sym(symbol), knopftext)));
 }
 
+// Gegenanzeigen als Sperren. Nichts ist vorausgewählt: Ungeprüft darf nie wie "keine Gegenanzeige" aussehen.
+const EINHEIT = { belastung: "Belastung für den Körper", neutral: "Neutral", yin: "Ruhig, für den Abend", freude: "Freude" };
+const FAMILIE = { atem: "Atem", bewegung: "Bewegung", erdung: "Erdung", kraft: "Kraft", mobilitaet: "Beweglichkeit", ordnung: "Ordnung", schlaf: "Schlaf", schreiben: "Schreiben", spiel: "Spiel", yoga: "Yoga" };
+function sperren(d) {
+  const p = d.protokoll, g = d.sperren, u = unterschrift();
+  if (p.status === "zurueckgezogen") return null;
+  const haken = Object.entries(S.sperren).map(([key, name]) => [key, name, h("input", { type: "checkbox" })]);
+  const keine = h("input", { type: "checkbox" }), grund = h("textarea");
+  const art = auswahl(EINHEIT, "", "Bitte wählen"), familie = auswahl(FAMILIE, "", "Bitte wählen"), indirekt = h("input", { type: "checkbox" });
+  const alternative = auswahl(Object.fromEntries(S.eintraege.filter((e) => e.id !== p.id).map((e) => [e.id, e.titel])), "", "Keine");
+  const sekunden = p.schritte.map((s, i) => h("input", { type: "number", min: 1, inputmode: "numeric", "aria-label": `Sekunden für Schritt ${i + 1}` }));
+  const wartet = d.fachpruefung && !p.fachfreigabe_von;
+  const tue = async () => {
+    const sperre = haken.filter(([, , x]) => x.checked).map(([key]) => key);
+    if (keine.checked === sperre.length > 0) throw { fehler: ["Bitte entweder Sperren wählen oder „Keine davon“"] };
+    if (!art.value || !familie.value) throw { fehler: ["Bitte Art und Familie wählen"] };
+    if (sekunden.some((x) => x.value) && !sekunden.every((x) => x.value)) throw { fehler: ["Sekunden für jeden Schritt oder für keinen"] };
+    await nachher(await api("sperren_pruefen", { pid: p.id, stand: d.stand, ...u.werte(), sperre, begruendung: grund.value, art: art.value, familie: familie.value, alternative: alternative.value || null, schritt_sekunden: sekunden.filter((x) => x.value).map((x) => +x.value), indirekt: indirekt.checked }), "Prüfung der Gegenanzeigen gespeichert");
+  };
+  return h("section", { class: "karte", id: "sperren" }, h("h2", {}, "Gegenanzeigen für die App"),
+    g ? [h("p", {}, marker(g.sperre.length ? `Gesperrt bei: ${g.sperre.map((s) => S.sperren[s]).join(", ")}` : "Geprüft, keine Sperre nötig", g.sperre.length ? "shield-alert" : "check", g.sperre.length ? "warn" : "gut")),
+      h("p", { class: "leise" }, `Geprüft von ${g.geprueft_von} am ${datum(g.geprueft_am)}.${g.begruendung ? ` ${g.begruendung}` : ""}`)]
+      : [h("p", {}, marker("Nicht geprüft, in SOV gesperrt", "shield-alert", "warn")), h("p", { class: "leise" }, `Grund: ${d.sperren_grund}.`)],
+    p.gegenanzeige && h("p", {}, h("strong", {}, "Text im Protokoll: "), p.gegenanzeige),
+    wartet ? h("p", { class: "leise" }, "Heikler Bereich: Erst die Fachfreigabe, danach prüft dieselbe Fachperson hier.")
+      : h("details", {}, h("summary", {}, g ? "Neu prüfen" : "Gegenanzeigen prüfen"), aktion("Bei welchen Beschwerden soll die App sperren?", "SOV kennt nur diese sechs. Alles andere zeigt die App nur als Text.", [
+        haken.map(([, name, x]) => h("label", { class: "haken" }, x, name)), h("label", { class: "haken" }, keine, "Keine davon"),
+        feld("Begründung", grund, "Pflicht, wenn keine Sperre nötig ist."),
+        h("div", { class: "zwei" }, feld("Art", art), feld("Familie", familie), feld("Alternative bei Sperre", alternative)),
+        h("details", {}, h("summary", {}, "Sekunden je Schritt"), h("div", { class: "felder" }, p.schritte.map((s, i) => feld(s, sekunden[i])))),
+        p.evidenz.herkunft === "forschung" && h("label", { class: "haken" }, indirekt, "Die Studien haben etwas Ähnliches geprüft, nicht genau diese Übung"), u.felder],
+      "Prüfung speichern", "shield-alert", "Die Prüfung wurde nicht gespeichert", tue)));
+}
+
 async function eintrag(id, stichprobe) {
   const d = await api(`protokoll/${id}`);
   const p = d.protokoll;
@@ -378,6 +412,7 @@ async function eintrag(id, stichprobe) {
         p.quellen.length ? h("ul", { class: "liste" }, p.quellen.map((q) => h("li", {}, h("div", { class: "weit felder" }, quellKopf(q), p.aussagen.filter((a) => a.quelle_id === q.id).map(zitat))))) : h("p", { class: "leise" }, p.quelle ? `Nur als Text: ${p.quelle}` : "Noch keine Quelle."),
         ohneQuelle.length > 0 && h("div", { class: "felder" }, h("h3", {}, "Aussagen ohne Quelle"), ohneQuelle.map(zitat)))),
     handeln,
+    !stichprobe && sperren(d),
     !stichprobe && d.verlauf.length > 1 && vergleich(d.verlauf),
   ];
 }
@@ -418,7 +453,7 @@ function exportieren() {
   const ergebnis = h("div"), z = zaehle(S.eintraege);
   const start = (mit) => versuche(ergebnis, "Der Export wurde nicht geschrieben. Die alte Ausgabe steht noch", async () => {
     const r = await api("exportiere", { mit_entwuerfen: mit });
-    ergebnis.replaceChildren(h("section", { class: "karte", id: "ergebnis" }, h("h2", {}, sym("check"), ` ${mehr(r.anzahl, "Protokoll", "Protokolle")} geschrieben`), h("p", {}, mehr(r.baeume, "Fähigkeitsbaum", "Fähigkeitsbäume"), " dabei."), r.ruhend.length > 0 && h("p", { class: "hinweis" }, `Ruhen, weil ein Protokoll nicht freigegeben ist: ${r.ruhend.join(", ")}`), mit && h("p", { class: "hinweis" }, "Enthält ungeprüfte Entwürfe. Nur für Tests mit Testpersonen."), h("p", { class: "leise" }, "Ordner: ", h("code", {}, r.ordner)),
+    ergebnis.replaceChildren(h("section", { class: "karte", id: "ergebnis" }, h("h2", {}, sym("check"), ` ${mehr(r.anzahl, "Protokoll", "Protokolle")} geschrieben`), h("p", {}, mehr(r.baeume, "Fähigkeitsbaum", "Fähigkeitsbäume"), " dabei."), r.ruhend.length > 0 && h("p", { class: "hinweis" }, `Ruhen, weil ein Protokoll nicht freigegeben ist: ${r.ruhend.join(", ")}`), r.ungeprueft.length > 0 && h("p", { class: "hinweis" }, `Ohne geprüfte Gegenanzeigen, in SOV gesperrt: ${r.ungeprueft.join(", ")}`), mit && h("p", { class: "hinweis" }, "Enthält ungeprüfte Entwürfe. Nur für Tests mit Testpersonen."), h("p", { class: "leise" }, "Ordner: ", h("code", {}, r.ordner)),
       h("ul", { class: "liste" }, Object.entries(r.manifest.dateien).map(([name, d]) => h("li", {}, h("strong", {}, name), h("span", {}, `Version ${d.version}`), h("code", { class: "weit leise" }, d.sha256))))));
   });
   return [

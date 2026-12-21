@@ -24,7 +24,7 @@ class Basis(unittest.TestCase):
         self.addCleanup(ordner.cleanup)
         self.quelle = Path(ordner.name) / "quelle"
         shutil.copytree(KDB / "quelle", self.quelle)
-        for name in ("revisionen", "stichproben", "entwuerfe"):
+        for name in ("revisionen", "stichproben", "entwuerfe", "sperren"):
             shutil.rmtree(self.quelle / name, ignore_errors=True)
         (self.quelle / "entwuerfe").mkdir()
         (self.quelle / "entwuerfe/beispiel-tagesfokus.json").write_bytes(kdb.als_bytes(kdb.huelle(BEISPIEL)))
@@ -256,6 +256,55 @@ class ServerTest(Basis):
                                       ("titel", "frage", "area", "modul", "reihe"), 5), 400)):
             with self.subTest(pfad=pfad, daten=daten):
                 self.assertEqual(self.anfrage("POST", pfad, daten)[0], code)
+
+
+class SperrenTest(Basis):
+    def pruefe(self, pid, stand=None, **felder):
+        self.a.sperren_pruefen(pid, stand or self.stand(pid), **{
+            "name": "Testperson", "datum": TAG, "sperre": ["knie"], "begruendung": "", "art": "neutral", "familie": "ordnung",
+            "alternative": None, "schritt_sekunden": [], "indirekt": False, **felder})
+
+    def belege(self):
+        ungeprueft = self.a.exportiere()["ungeprueft"]
+        return {b["protokoll"]: b["sperre"] for b in kdb.lade(self.a.ausgabe / "belege.json")["belege"]}, ungeprueft
+
+    def test_ungeprueft_bleibt_sichtbar_bis_ein_mensch_prueft(self):
+        pid = "beispiel-tagesfokus"
+        self.frei(pid)
+        self.assertIn("noch nicht geprüft", self.a.protokoll(pid)["sperren_grund"])
+        self.assertEqual(self.belege(), ({}, [pid]))
+        vorher = self.dateien()
+        self.abgelehnt("braucht eine Begründung", self.pruefe, pid, sperre=[])
+        self.abgelehnt("Nur ein Mensch", self.pruefe, pid, name="Claude")
+        self.abgelehnt("Alternative gibt es nicht", self.pruefe, pid, alternative="fehlt")
+        self.abgelehnt("ist nicht erlaubt", self.pruefe, pid, sperre=["ellenbogen"])
+        self.abgelehnt("inzwischen geändert", self.pruefe, pid, stand="alt")
+        self.assertEqual(vorher, self.dateien())
+        self.pruefe(pid)
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
+        self.pruefe(pid, sperre=[], begruendung="Nur Schreiben im Sitzen.")
+        self.assertEqual(self.belege(), ({pid: []}, []))
+        self.assertEqual(len(list((self.quelle / f"sperren/{pid}").iterdir())), 2)
+
+    def test_pruefung_am_entwurf_gilt_nach_der_freigabe_und_endet_mit_der_naechsten_aenderung(self):
+        pid = "beispiel-tagesfokus"
+        self.pruefe(pid)
+        self.frei(pid)
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
+        self.a.speichern({**self.a.protokoll(pid)["protokoll"], "haeufigkeit": "jeden zweiten Tag"}, self.stand(pid))
+        self.assertIn("geändert", self.a.protokoll(pid)["sperren_grund"])
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))  # Die freigegebene Version ist unverändert.
+        self.frei(pid)
+        self.assertEqual(self.belege(), ({}, [pid]))
+
+    def test_heikles_prueft_die_fachperson_der_fachfreigabe(self):
+        pid = self.koerper()
+        self.abgelehnt("erst die Fachfreigabe", self.pruefe, pid)
+        self.a.fachfreigabe(pid, self.stand(pid), "Fachperson", TAG)
+        self.abgelehnt("dieselbe Fachperson", self.pruefe, pid)
+        self.pruefe(pid, name="Fachperson")
+        self.frei(pid)
+        self.assertEqual(self.belege()[0], {pid: ["knie"]})
 
 
 class BaumTest(Basis):

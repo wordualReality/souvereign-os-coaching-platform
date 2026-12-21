@@ -19,7 +19,8 @@ except ModuleNotFoundError as fehlt:
 STATISCH = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/stil.css": ("stil.css", "text/css"),
             "/symbole.svg": ("symbole.svg", "image/svg+xml"), "/bezeichnungen.json": ("bezeichnungen.json", "application/json")}
 SCHREIBEN = {"speichern", "fachfreigabe", "freigabe", "rueckzug", "stichprobe_ziehen", "stichprobe_gelesen", "stichprobe_verwerfen", "sammelfreigabe",
-             "thema", "neue_quelle", "exportiere", "baum_fachfreigabe", "baum_freigabe", "baum_rueckzug"}
+             "thema", "neue_quelle", "exportiere", "baum_fachfreigabe", "baum_freigabe", "baum_rueckzug",
+             "sperren_pruefen"}
 GRENZE = 1_000_000
 
 

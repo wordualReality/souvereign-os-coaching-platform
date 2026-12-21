@@ -17,7 +17,7 @@ async function main() {
   fs.mkdirSync(BILDER, { recursive: true });
   const quelle = path.join(TMP, "quelle");
   fs.cpSync(path.join(REPO, "kdb/katalog/quelle"), quelle, { recursive: true });
-  for (const o of ["revisionen", "stichproben", "entwuerfe", "baeume"]) fs.rmSync(path.join(quelle, o), { recursive: true, force: true });
+  for (const o of ["revisionen", "stichproben", "entwuerfe", "baeume", "sperren"]) fs.rmSync(path.join(quelle, o), { recursive: true, force: true });
   fs.mkdirSync(path.join(quelle, "entwuerfe"));
   fs.copyFileSync(path.join(REPO, "kdb/katalog/tests/beispiel.json"), path.join(quelle, "entwuerfe/beispiel-tagesfokus.json"));
   const beispiel = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel.json"), "utf8"));
@@ -92,6 +92,34 @@ async function main() {
     await seite.locator("#ergebnis").waitFor();
     pruefe("Exportdatei enthält das freigegebene Protokoll", lies("ausgabe", "protokolle.json").map((p) => `${p.id} ${p.status}`).join() === "beispiel-tagesfokus geprueft");
     await bild("06_export");
+
+    // Gegenanzeigen: ungeprüft fehlt im Beleg, erst die Prüfung durch einen Menschen gibt eine Sperrliste frei
+    const belege = () => JSON.parse(fs.readFileSync(path.join(TMP, "ausgabe/belege.json"), "utf8"));
+    pruefe("Export nennt den Eintrag ohne geprüfte Gegenanzeigen", await seite.getByText("Ohne geprüfte Gegenanzeigen, in SOV gesperrt: beispiel-tagesfokus").isVisible() && !belege().belege.length && belege().ungeprueft[0].protokoll === "beispiel-tagesfokus");
+    await geh("eintrag/beispiel-tagesfokus", "Beispiel: Tagesfokus festlegen");
+    const karte = seite.locator("#sperren");
+    await karte.getByText("Nicht geprüft, in SOV gesperrt").waitFor();
+    await karte.getByText("Gegenanzeigen prüfen").click();
+    pruefe("Nichts ist vorausgewählt", (await karte.locator("input:checked").count()) === 0);
+    await karte.getByLabel("Name").fill("Testperson");
+    await karte.getByRole("button", { name: "Prüfung speichern" }).click();
+    await karte.getByRole("alert").filter({ hasText: "entweder Sperren wählen" }).waitFor();
+    await karte.getByLabel("Keine davon").check();
+    await karte.getByRole("combobox", { name: /^Art/ }).selectOption("neutral");
+    await karte.getByRole("combobox", { name: /^Familie/ }).selectOption("ordnung");
+    await karte.getByRole("button", { name: "Prüfung speichern" }).click();
+    await karte.getByRole("alert").filter({ hasText: "braucht eine Begründung" }).waitFor();
+    pruefe("Keine Sperre ohne Begründung wird abgelehnt", true);
+    await bild("06a_gegenanzeigen");
+    await karte.getByLabel("Keine davon").uncheck();
+    await karte.getByLabel("Knie").check();
+    await karte.getByRole("button", { name: "Prüfung speichern" }).click();
+    await karte.getByText("Gesperrt bei: Knie").waitFor();
+    await bild("06b_gegenanzeigen_geprueft");
+    await geh("export", "Export");
+    await seite.getByRole("button", { name: "Exportieren" }).click();
+    await seite.locator("#ergebnis").waitFor();
+    pruefe("Geprüfte Sperre steht in belege.json", belege().belege.map((b) => `${b.protokoll} ${b.sperre}`).join() === "beispiel-tagesfokus knie" && !belege().ungeprueft.length);
 
     // Neue Revision und Vergleich
     await geh("bearbeiten/beispiel-tagesfokus", "Protokoll bearbeiten");
@@ -185,8 +213,8 @@ async function main() {
     // Rückzug
     await geh("eintrag/erfunden-1", "Erfundener Eintrag 1");
     await seite.getByText("Version 1.0.0 zurückziehen").click();
-    await seite.getByLabel("Name").fill("Testperson");
-    await seite.getByLabel("Grund").fill("Erfundener Grund");
+    await seite.getByLabel("Name").first().fill("Testperson");
+    await seite.getByLabel("Grund", { exact: true }).fill("Erfundener Grund");
     await seite.getByRole("button", { name: "Zurückziehen" }).click();
     await seite.getByText("Zurückgezogen von Testperson").waitFor();
     pruefe("Rückzug mit Name, Datum und Grund", true);
