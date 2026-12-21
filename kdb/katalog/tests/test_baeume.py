@@ -92,6 +92,12 @@ class RegelTest(unittest.TestCase):
         self.assertIn("zwei verschiedene Personen", self.fehler(**FREI, **{**FACH, "fachfreigabe_von": "testperson "}, hinweis=hinweis))
         self.assertIn("nicht vor der Fachfreigabe", self.fehler(**FREI, **{**FACH, "fachfreigabe_am": "2026-01-03"}, hinweis=hinweis))
 
+    def test_eine_verbindung_in_den_koerper_braucht_beide_saetze(self):
+        self.baum["cross"][1]["area"] = "BODY"
+        saetze = [f"{baeume.regeln.BODY_HINWEIS}.", baeume.regeln.BERATUNGSSATZ]
+        self.assertIn("Area BODY braucht im hinweis", self.fehler(**FREI, **FACH, hinweis=saetze[1]))
+        self.assertEqual(self.fehler(**FREI, **FACH, hinweis=" ".join(saetze)), "")
+
     def test_ein_heikles_protokoll_macht_den_baum_heikel(self):
         self.assertFalse(baeume.ist_heikel(KATALOG, self.baum, self.protokolle))
         self.protokolle[PROTOKOLL["id"]]["heilkunde_bezug"] = True

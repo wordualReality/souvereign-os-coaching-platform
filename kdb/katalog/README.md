@@ -49,7 +49,7 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 
 Ein Baum beschreibt ein Ziel vom Ende her: Fähigkeiten mit Test und Stufen, Meilensteine, Bausteine der Woche und Cross-Referenzen (`muss`, `hilft`, `stoert`) in die anderen Areas. Die letzte Fähigkeit ist das Ziel, jede andere führt über `braucht` dorthin. Die Regeln stehen in `baeume.py`:
 
-- Eine Cross-Referenz mit Klasse `FORSCHUNG` nennt in `quelle` die Kennung einer Quelle aus `quellen` des Baums und braucht zur Freigabe eine `fundstelle`. Alle anderen Klassen nennen ihre `herkunft` und haben keine Quelle.
+- Eine Cross-Referenz mit Klasse `FORSCHUNG` nennt in `quelle` die Kennung einer Quelle aus `quellen` des Baums und braucht zur Freigabe eine `fundstelle`. Alle anderen Klassen nennen ihre `herkunft` und haben keine Quelle. Ob ihr Text trotzdem eine Wirkung behauptet, erkennt nur der Mensch bei der Prüfung.
 - Freigeben geht erst, wenn jedes genannte Protokoll freigegeben ist. Wird später eines zurückgezogen, ruht der Baum und fehlt im Export, bis es wieder da ist.
 - Berührt der Baum eine Area mit heikler Domain oder ein heikles Protokoll, braucht er Fachfreigabe, zweite Person und den Beratungssatz. Ändert sich der Entwurf, gilt die Fachfreigabe nicht mehr.
 

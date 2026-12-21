@@ -30,11 +30,15 @@ def fehlende_protokolle(baum, protokolle):
     return [pid for pid in genannte_protokolle(baum) if (protokolle.get(pid) or {}).get("status") != "geprueft"]
 
 
+def _areas(baum):
+    """Jede Area, zu der der Baum etwas sagt, auch über eine Cross-Referenz."""
+    return {baum["area"]} | {e["area"] for e in baum["faehigkeiten"] + baum["cross"]}
+
+
 def ist_heikel(katalog, baum, protokolle):
     """Heikel ist ein Baum, sobald einer seiner Bereiche oder eines seiner Protokolle es ist."""
-    areas = {baum["area"]} | {e["area"] for e in baum["faehigkeiten"] + baum["cross"]}
     genannt = [protokolle[pid] for pid in genannte_protokolle(baum) if protokolle.get(pid)]
-    return any(regeln.ist_heikel(katalog, {"area": a, "modul": None}) for a in areas) \
+    return any(regeln.ist_heikel(katalog, {"area": a, "modul": None}) for a in _areas(baum)) \
         or any(regeln.ist_heikel(katalog, p) or p.get("heilkunde_bezug") for p in genannt)
 
 
@@ -42,7 +46,7 @@ def _aufbau_fehler(katalog, baum):
     fehler, areas = [], {a["key"] for a in katalog["areas"]}
     faehigkeiten = {f["id"]: f for f in baum["faehigkeiten"]}
     fehler += [f"Fähigkeit {i} ist doppelt" for i in doppelte(f["id"] for f in baum["faehigkeiten"])]
-    for a in sorted(({baum["area"]} | {e["area"] for e in baum["faehigkeiten"] + baum["cross"]}) - areas):
+    for a in sorted(_areas(baum) - areas):
         fehler.append(f"unbekannte Area {a}")
     genannt = [(f"Fähigkeit {f['id']}", b) for f in baum["faehigkeiten"] for b in f["braucht"]]
     genannt += [(f"Baustein {b['protokoll']}", b["faehigkeit"]) for b in baum["bausteine"] if b["faehigkeit"]]
@@ -114,7 +118,7 @@ def baum_fehler(katalog, baum, protokolle):
     if baum["status"] == "geprueft":
         fehler += [f"Status geprueft braucht {f}" for f in ("geprueft_von", "geprueft_am") if regeln.leer(baum[f])]
         hinweis = baum["hinweis"] or ""
-        if "BODY" in {baum["area"]} | {f["area"] for f in baum["faehigkeiten"]} and regeln.BODY_HINWEIS not in hinweis:
+        if "BODY" in _areas(baum) and regeln.BODY_HINWEIS not in hinweis:
             fehler.append(f"Area BODY braucht im hinweis: {regeln.BODY_HINWEIS}")
         if ist_heikel(katalog, baum, protokolle):
             if regeln.BERATUNGSSATZ not in hinweis:
