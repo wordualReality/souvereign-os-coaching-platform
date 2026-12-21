@@ -1,0 +1,162 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract (94 Studierende, 2 Stunden): \"Similarly, no differences were found in productivity levels, task completion, and flow.\"",
+          "quelle_id": "smits-2025",
+          "text": "In einem Versuch mit 94 Studierenden über zwei Stunden brachten feste Blöcke von 25 Minuten nicht mehr Ergebnis als selbst gewählte Pausen."
+        },
+        {
+          "fundstelle": "Abstract: \"Pomodoro and Flowtime breaks led to a faster decrease in motivation compared with self-regulated breaks\"; \"these differences did not result in overall differences in fatigue or motivation levels between conditions.\"",
+          "quelle_id": "smits-2025",
+          "text": "Im selben Versuch sank die Motivation mit festen Pausen schneller als mit selbst gewählten. Im Durchschnitt waren die Gruppen gleich motiviert."
+        },
+        {
+          "fundstelle": "Abstract: \"This was associated with higher levels of fatigue and distractedness, and lower levels of concentration and motivation\"; \"We found no difference between groups in invested mental effort or task completion.\"",
+          "quelle_id": "biwer-2023",
+          "text": "Eine frühere Studie fand das Gegenteil bei der Stimmung: Wer Pausen selbst wählte, war müder und abgelenkter. Geschafft wurde gleich viel."
+        },
+        {
+          "fundstelle": "Ergebnisteil: \"a non-significant effect on increasing overall performance (d = .16, p = .116; k = 15, n = 1132).\"",
+          "quelle_id": "albulescu-2022",
+          "text": "Für kurze Pausen ist über alle Aufgaben kein sicherer Gewinn an Leistung belegt."
+        },
+        {
+          "fundstelle": "Abstract: \"the longer the break, the greater the boost was on performance\"; \"recovering from highly depleting tasks may need more than 10-minute breaks.\"",
+          "quelle_id": "albulescu-2022",
+          "text": "Längere kurze Pausen hingen mit mehr Leistung zusammen. Nach sehr anstrengender Arbeit reichen zehn Minuten vielleicht nicht."
+        },
+        {
+          "fundstelle": "Abstract: \"We found that cellular phone notifications alone significantly disrupted performance on an attention-demanding task.\"",
+          "quelle_id": "stothart-2015",
+          "text": "Schon eine Meldung auf dem Telefon störte in einem Versuch eine Aufgabe, die Aufmerksamkeit braucht."
+        },
+        {
+          "fundstelle": "Abstract, Ergebnis der Meta-Analyse: \"reduced resumption lag (SMD = -0.51, P < 0.001).\"",
+          "quelle_id": "guo-2021",
+          "text": "In Laborstudien verkürzten Hilfen gegen die Folgen von Unterbrechungen die Zeit bis zum Wiedereinstieg."
+        },
+        {
+          "fundstelle": "Pressemitteilung (27 Manager, zwei Wochen Tagebuch): \"steigert die Qualität von und die Zufriedenheit mit anspruchsvollen Arbeiten deutlich\"; zur Länge: \"nicht wirklich von Bedeutung\".",
+          "quelle_id": "uni-saarland-2013",
+          "text": "In einer Tagebuchstudie mit 27 Führungskräften beschrieben die Teilnehmenden anspruchsvolle Arbeit mit einer stillen Stunde als besser und befriedigender. Ob es eine oder eine halbe Stunde ist, war laut dem Studienleiter kaum wichtig."
+        }
+      ],
+      "dauer_min": 60,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "D",
+        "stufe_cebm": 4
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "einmal am Arbeitstag",
+      "heilkunde_bezug": false,
+      "hinweis": "Eine beste Länge ist nicht belegt. 25 bis 50 Minuten sind ein Startwert zum Ausprobieren. Wer für Notfälle erreichbar sein muss, lässt diesen einen Weg offen.",
+      "id": "fokusblock",
+      "modul": "ATTENTION_OS",
+      "quelle": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences (2025, doi 10.3390/bs15070861); Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology (2023, doi 10.1111/bjep.12593); Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE (2022, doi 10.1371/journal.pone.0272460); Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance (2015, doi 10.1037/xhp0000100); Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics (2021, doi 10.1016/j.apergo.2021.103506); Universität des Saarlandes: Psychologe der Saar-Uni belegt in Studie den Nutzen der Stillen Stunde im Büro. Pressemitteilung zur Studie von König u. a. (2013, url https://idw-online.de/de/news522989)",
+      "quellen": [
+        {
+          "id": "smits-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/bs15070861"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences",
+          "typ": "rct"
+        },
+        {
+          "id": "biwer-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/bjep.12593"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "albulescu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0272460"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE",
+          "typ": "review"
+        },
+        {
+          "id": "stothart-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/xhp0000100"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance",
+          "typ": "studie"
+        },
+        {
+          "id": "guo-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.apergo.2021.103506"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics",
+          "typ": "review"
+        },
+        {
+          "id": "uni-saarland-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "url",
+            "wert": "https://idw-online.de/de/news522989"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Universität des Saarlandes: Psychologe der Saar-Uni belegt in Studie den Nutzen der Stillen Stunde im Büro. Pressemitteilung zur Studie von König u. a.",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreibe in einem Satz auf, was am Ende fertig sein soll.",
+        "Trage eine feste Zeit in den Kalender ein. Starte mit 25 bis 50 Minuten.",
+        "Schalte Meldungen am Telefon und am Rechner aus.",
+        "Sag den Menschen um dich herum, ab wann du wieder erreichbar bist.",
+        "Arbeite nur an der einen Sache.",
+        "Wirst du gestört, notiere zuerst den nächsten Handgriff.",
+        "Mach danach eine Pause. War es sehr anstrengend, länger als zehn Minuten.",
+        "Passe die Länge beim nächsten Mal an: kürzer, wenn du abschweifst, länger, wenn du im Fluss bist."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Fokusblock",
+      "version": "0.1.0",
+      "voraussetzung": "Eine Aufgabe, die Ruhe braucht, und ein Kalender",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

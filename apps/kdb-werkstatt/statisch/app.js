@@ -213,7 +213,7 @@ function quellen() {
 function belegt(p) {
   if (p.evidenz.herkunft === "tradition") return "Überliefert";
   if (p.evidenz.herkunft === "erfahrung") return "Aus Erfahrung";
-  return { A: "Gut belegt", B: "Gut belegt", C: "Erste Hinweise", D: "Erste Hinweise" }[p.evidenz.note] || "Noch nicht bewertet";
+  return { A: "Gut belegt", B: "Gut belegt", C: "Erste Hinweise", D: "Schwach belegt" }[p.evidenz.note] || "Noch nicht bewertet";
 }
 const vorschau = (p) => h("article", { class: "app", "aria-label": "Vorschau wie in der App" },
   h("h2", {}, p.titel || "Ohne Titel"),
