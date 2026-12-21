@@ -18,7 +18,8 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 
 1. **Themen**: Thema anlegen, Auftrag kopieren, in Claude Code einfügen. Claude legt einen Entwurf mit Quellen ab.
 2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum.
-3. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.
+3. **Ziele**: Fähigkeitsbäume mit ihren Verbindungen in andere Bereiche ansehen und freigeben. Entwürfe kommen als Datei nach `kdb/katalog/quelle/baeume/entwuerfe/`, bearbeiten kann die Oberfläche sie nicht.
+4. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.
 
 Heikle Bereiche bleiben Entwurf, bis eine Fachperson und danach eine zweite Person freigibt. Alle anderen Entwürfe gehen auch gesammelt, wenn vorher jeder fünfte gelesen ist. Ändert sich danach ein Eintrag, verwirfst du die Stichprobe und ziehst neu. Freigaben landen als Dateien in `kdb/katalog/quelle/` und werden wie Code committet. Vorher exportieren, sonst meldet die CI eine veraltete Ausgabe.
 

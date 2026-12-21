@@ -17,7 +17,7 @@ async function main() {
   fs.mkdirSync(BILDER, { recursive: true });
   const quelle = path.join(TMP, "quelle");
   fs.cpSync(path.join(REPO, "kdb/katalog/quelle"), quelle, { recursive: true });
-  for (const o of ["revisionen", "stichproben", "entwuerfe"]) fs.rmSync(path.join(quelle, o), { recursive: true, force: true });
+  for (const o of ["revisionen", "stichproben", "entwuerfe", "baeume"]) fs.rmSync(path.join(quelle, o), { recursive: true, force: true });
   fs.mkdirSync(path.join(quelle, "entwuerfe"));
   fs.copyFileSync(path.join(REPO, "kdb/katalog/tests/beispiel.json"), path.join(quelle, "entwuerfe/beispiel-tagesfokus.json"));
   const beispiel = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel.json"), "utf8"));
@@ -25,6 +25,11 @@ async function main() {
     const p = { ...beispiel.protokolle[0], id: `erfunden-${i}`, titel: `Erfundener Eintrag ${i}` };
     fs.writeFileSync(path.join(quelle, `entwuerfe/erfunden-${i}.json`), JSON.stringify({ ...beispiel, protokolle: [p] }));
   }
+  const baum = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel-baum.json"), "utf8"));
+  baum.baeume[0].cross[1].area = "FINANCE"; // erfunden, damit die Fachfreigabe nötig wird
+  baum.baeume[0].hinweis = "Ersetzt keine Beratung durch eine Fachperson.";
+  fs.mkdirSync(path.join(quelle, "baeume/entwuerfe"), { recursive: true });
+  fs.writeFileSync(path.join(quelle, "baeume/entwuerfe/erfundenes-ziel.json"), JSON.stringify(baum));
   const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test")]);
   server.stderr.pipe(process.stderr);
   const adresse = await new Promise((ja, nein) => { server.stdout.on("data", (d) => { const m = /http:\S+/.exec(d); if (m) ja(m[0]); }); server.on("exit", () => nein(new Error("Server startet nicht"))); });
@@ -185,6 +190,29 @@ async function main() {
     await seite.getByRole("button", { name: "Zurückziehen" }).click();
     await seite.getByText("Zurückgezogen von Testperson").waitFor();
     pruefe("Rückzug mit Name, Datum und Grund", true);
+
+    // Fähigkeitsbaum: ansehen, Fachfreigabe, Freigabe, Export
+    await geh("ziele", "Ziele");
+    await bild("13_ziele");
+    await seite.getByRole("link", { name: "Erfundenes Ziel" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Erfundenes Ziel" }).waitFor();
+    pruefe("Fähigkeiten, Verbindungen und Fundstelle sind sichtbar", await seite.locator("#faehigkeiten").getByText("Braucht zuerst: Einen Fokus wählen").isVisible() && await seite.locator("#cross").getByText("moderately related").isVisible());
+    await bild("14_faehigkeitsbaum");
+    await seite.getByLabel("Name").last().fill("Testperson");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByRole("alert").filter({ hasText: "Fachperson" }).waitFor();
+    pruefe("Heikler Baum ohne Fachfreigabe wird abgelehnt", true);
+    await seite.getByText("Ich bin die Fachperson").click();
+    await seite.getByLabel("Name").first().fill("Fachperson");
+    await seite.getByRole("button", { name: "Fachlich freigeben" }).click();
+    await seite.getByText("Fachfreigabe: Fachperson").waitFor();
+    await seite.getByLabel("Name").fill("Testperson");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByText("Version 1.0.0 freigegeben von Testperson").waitFor();
+    await geh("export", "Export");
+    await seite.getByRole("button", { name: "Exportieren" }).click();
+    await seite.getByText("1 Fähigkeitsbaum dabei").waitFor();
+    pruefe("Freigegebener Baum steht im Export", JSON.parse(fs.readFileSync(path.join(TMP, "ausgabe/baeume.json"), "utf8")).baeume.map((b) => b.status).join() === "geprueft");
 
     pruefe(`Keine Fehler in der Browserkonsole ${probleme.join(" | ")}`, !probleme.length);
     pruefe(`Kein Zugriff ins Netz ${fremd.join(" ")}`, !fremd.length);

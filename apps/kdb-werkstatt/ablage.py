@@ -13,6 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "kdb" / "katalog"))
+import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
 import regeln  # noqa: E402
@@ -165,6 +166,7 @@ class Ablage:
                     "themen": [{**t, "offen": t["id"] not in fertig} for t in bestand.themen["themen"]],
                     "stichproben": [{**s, "veraltet": self._geaendert(bestand, s)} for s in bestand.stichproben.values()
                                     if s["freigegeben_am"] is None and not s.get("verworfen_am")],
+                    "baeume": self._baumliste(bestand),
                     "saetze": {"body": regeln.BODY_HINWEIS + ".", "beratung": regeln.BERATUNGSSATZ},
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
 
@@ -359,6 +361,108 @@ class Ablage:
             self._schreibe(f"stichproben/{sid}.json", {**s, "freigegeben_von": name, "freigegeben_am": datum})
             return {"anzahl": len(fertig)}
 
+    # Fähigkeitsbäume. Entwürfe kommen als Datei, hier wird geprüft und freigegeben.
+    @staticmethod
+    def _baum(alle, bid):
+        fehler = alle.entwurf_fehler(bid) if bid in alle.entwuerfe else []
+        if fehler:
+            raise Abgelehnt(*fehler)
+        baum = alle.entwurf(bid) or alle.gueltig(bid)
+        if baum is None:
+            raise Abgelehnt("Diesen Fähigkeitsbaum gibt es nicht")
+        return {**wege.LEER, **baum}
+
+    def _offener_baum(self, alle, bid, stand):
+        baum = self._baum(alle, bid)
+        if bid not in alle.entwuerfe:
+            raise Abgelehnt("Es gibt keinen offenen Entwurf")
+        if kdb.pruefsumme(baum) != stand:
+            raise Abgelehnt("Der Entwurf wurde inzwischen geändert. Bitte neu laden und noch einmal prüfen", konflikt=True)
+        return baum
+
+    @staticmethod
+    def _freier_baum(alle, baum, name, datum):
+        letzter = alle.gueltig(baum["id"])
+        gross, mittel, _ = letzter["version"].split(".") if letzter else (1, -1, 0)
+        return {**baum, "status": "geprueft", "version": f"{gross}.{int(mittel) + 1}.0", "geprueft_von": name, "geprueft_am": datum}
+
+    @staticmethod
+    def _baum_fehler(alle, baum):
+        protokolle = alle.protokolle()
+        fehler = wege.baum_fehler(alle.bestand.katalog, baum, protokolle)
+        if baum["status"] == "geprueft":
+            fehler += [f"Protokoll {pid} ist noch nicht freigegeben" for pid in wege.fehlende_protokolle(baum, protokolle)]
+        return fehler
+
+    def _baum_revision(self, alle, baum):
+        liste = alle.revisionen.setdefault(baum["id"], [])
+        nr, daten = f"{int(liste[-1][0]) + 1 if liste else 1:04d}", wege.huelle(copy.deepcopy(baum))
+        self._schreibe(f"{wege.ORDNER}/revisionen/{baum['id']}/{nr}.json", daten, neu=True)
+        liste.append((nr, daten))
+
+    def _baumliste(self, bestand):
+        alle, liste = wege.Baeume(bestand), []
+        for bid in alle.ids():
+            try:
+                baum = self._baum(alle, bid)
+                gueltig = alle.gueltig(bid)
+                liste.append({"id": bid, "titel": baum["titel"], "area": baum["area"], "entwurf": bid in alle.entwuerfe, "fehler": [],
+                              "gueltig": gueltig and gueltig["status"], "version": gueltig and gueltig["version"],
+                              "ruht": bool(gueltig and gueltig["status"] == "geprueft" and wege.fehlende_protokolle(gueltig, alle.protokolle()))})
+            except Abgelehnt as fehler:
+                liste.append({"id": bid, "titel": bid, "area": None, "entwurf": True, "fehler": fehler.fehler, "gueltig": None, "version": None, "ruht": False})
+            except (KeyError, IndexError, TypeError, AttributeError):
+                liste.append({"id": bid, "titel": bid, "area": None, "entwurf": True, "fehler": ["Datei ist nicht lesbar"], "gueltig": None, "version": None, "ruht": False})
+        return liste
+
+    def baum(self, bid):
+        with self.sperre:
+            alle = wege.Baeume(self._bestand())
+            baum, protokolle, offen = self._baum(alle, bid), alle.protokolle(), bid in alle.entwuerfe
+            probe = self._freier_baum(alle, baum, "Probelauf", datetime.date.today().isoformat())
+            return {"baum": baum, "stand": kdb.pruefsumme(baum), "entwurf": offen, "gueltig": alle.gueltig(bid),
+                    "heikel": wege.ist_heikel(alle.bestand.katalog, baum, protokolle),
+                    "protokolle": {pid: protokolle[pid] and {"titel": protokolle[pid]["titel"], "status": protokolle[pid]["status"]}
+                                   if pid in protokolle else None for pid in wege.genannte_protokolle(baum)},
+                    "freigabe_fehler": self._baum_fehler(alle, probe) if offen else []}
+
+    def baum_fachfreigabe(self, bid, stand, name, datum):
+        with self.sperre:
+            alle = wege.Baeume(self._bestand())
+            baum = self._offener_baum(alle, bid, stand)
+            name, datum = _name_und_datum(name, datum)
+            if not wege.ist_heikel(alle.bestand.katalog, baum, alle.protokolle()):
+                raise Abgelehnt("Dieser Baum braucht keine Fachfreigabe")
+            self._schreibe(f"{wege.ORDNER}/fachfreigaben/{bid}.json", {"inhalt": kdb.pruefsumme(wege.inhalt(baum)), "von": name, "am": datum})
+            return {"id": bid}
+
+    def baum_freigabe(self, bid, stand, name, datum):
+        with self.sperre:
+            alle = wege.Baeume(self._bestand())
+            entwurf = self._offener_baum(alle, bid, stand)
+            baum = self._freier_baum(alle, entwurf, *_name_und_datum(name, datum))
+            fehler = self._baum_fehler(alle, baum)
+            if fehler:
+                raise Abgelehnt(*fehler)
+            self._baum_revision(alle, entwurf)
+            self._baum_revision(alle, baum)
+            for ordner in ("entwuerfe", "fachfreigaben"):
+                (self.quelle / wege.ORDNER / ordner / f"{bid}.json").unlink(missing_ok=True)
+            return {"id": bid, "version": baum["version"]}
+
+    def baum_rueckzug(self, bid, name, datum, grund):
+        with self.sperre:
+            alle = wege.Baeume(self._bestand())
+            baum = alle.gueltig(bid)
+            if baum is None or baum["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebener Baum kann zurückgezogen werden")
+            name, datum = _name_und_datum(name, datum)
+            if not isinstance(grund, str) or regeln.leer(grund):
+                raise Abgelehnt("Grund fehlt")
+            self._baum_revision(alle, {**baum, "status": "zurueckgezogen", "zurueckgezogen_von": name, "zurueckgezogen_am": datum,
+                                       "rueckzug_grund": grund.strip()})
+            return {"id": bid}
+
     # Listen
     def _ergaenze(self, liste, eintrag):
         bestand = self._bestand()
@@ -390,7 +494,7 @@ class Ablage:
         with self.sperre:
             ziel = self.testausgabe if mit_entwuerfen else self.ausgabe
             try:
-                anzahl = export.exportiere(self.quelle, ziel, bool(mit_entwuerfen))
+                ergebnis = export.exportiere(self.quelle, ziel, bool(mit_entwuerfen))
             except kdb.Pruefung as fehler:
                 raise Abgelehnt(*str(fehler).splitlines()) from fehler
-            return {"anzahl": anzahl, "ordner": str(ziel), "manifest": kdb.lade(ziel / "manifest.json")}
+            return {**ergebnis, "ordner": str(ziel), "manifest": kdb.lade(ziel / "manifest.json")}
