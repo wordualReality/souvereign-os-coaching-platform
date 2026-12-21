@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unicodedata
 import unittest
+import unittest.mock
 from pathlib import Path
 
 BASIS = Path(__file__).resolve().parents[1]
@@ -38,10 +39,11 @@ class SperrenTest(unittest.TestCase):
 
     def pruefung(self, p, nr="0001", **felder):
         """Wie eine Person, die jedem Vorschlag zustimmt."""
+        zuordnung = felder.pop("gegenanzeigen", [{**t, "schluessel": sperren.vorschlag(t["text"])} for t in sperren.teile(p)])
         self.schreibe(f"sperren/{p['id']}/{nr}.json", {
             "schema": "sperren.v1", "protokoll": p["id"], "inhalt": sperren.summe(p), "sperre": ["knie"], "begruendung": None,
             "art": "neutral", "familie": "ordnung", "alternative": None, "schritt_sekunden": [], "indirekt": False,
-            "gegenanzeigen": [{**t, "schluessel": sperren.vorschlag(t["text"])} for t in sperren.teile(p)],
+            "gegenanzeigen": zuordnung, "fragen_summe": sperren.fragen_summe(zuordnung),
             "geprueft_von": "Testperson", "geprueft_am": "2026-01-02", **felder})
 
     def exportiere(self, **optionen):
@@ -106,7 +108,7 @@ class SperrenTest(unittest.TestCase):
 
     def test_abgleich_liest_jedes_warnfeld_und_jede_schreibweise(self):
         faelle = [{f: "Nicht bei Knieschmerzen."} for f in ("gegenanzeige", "hinweis", "voraussetzung")]
-        faelle += [{"gegenanzeige": t} for t in (unicodedata.normalize("NFD", "Hüftoperation"), "Hueftschmerz", "Kn\u200bie", "Kein Kopfstand", "Über-Kopf-Übungen", "Kopfstände",
+        faelle += [{"gegenanzeige": t} for t in (unicodedata.normalize("NFD", "Hüftoperation"), "Hueftschmerz", "Kn\u200bie", "Kein Kopfstand", "Über-Kopf-Übungen", "Über—Kopf", "Kopfstände",
                                                  unicodedata.normalize("NFD", "Handstände"), "Handstaende",
                                                  unicodedata.normalize("NFD", "Nicht über Kopf"))]
         for felder in faelle:
@@ -155,9 +157,36 @@ class SperrenTest(unittest.TestCase):
         self.assertEqual({g["text"]: g["schluessel"] for g in self.exportiere()["ungeprueft"][0]["gegenanzeigen"]},
                          {"Schwindel": ["schwindel"], "Gewalt in der Beziehung": [], "Atembeschwerden": [], "Bei Epilepsie erst fragen": ["krampf"]})
 
+    def test_frage_die_sov_nicht_stellt_haelt_den_eintrag_zu(self):
+        for felder in ({"hinweis": "Nicht bei Herzkrankheit."}, {"voraussetzung": "Nicht schwanger"},
+                       {"gegenanzeige": "Schwindel", "hinweis": "Nicht bei Herzkrankheit."}):
+            with self.subTest(felder):
+                self.pruefung(self.protokoll(**felder))
+                self.ohne_beleg("sonst fragt SOV nicht danach")
+        p = self.protokoll(gegenanzeige="Glaukom")
+        self.pruefung(p, gegenanzeigen=[{"feld": "gegenanzeige", "text": "Glaukom", "schluessel": ["augen", "herz"]}])
+        self.ohne_beleg("nicht danach: Herz und Kreislauf")
+        self.pruefung(self.protokoll(gegenanzeige="Herzkrankheit", hinweis="Nicht bei Herzkrankheit."))
+        self.assertEqual(len(self.exportiere()["belege"]), 1)
+
+    def test_ein_warnsatz_im_hinweis_zaehlt_ganz(self):
+        for hinweis in ("Nicht bei Glaukom oder Thrombose. Trink Wasser.", "Nicht bei Glaukom, z. B. auch nicht bei Thrombose. Trink Wasser."):
+            with self.subTest(hinweis):
+                self.pruefung(self.protokoll(gegenanzeige="Glaukom", hinweis=hinweis))
+                self.ohne_beleg("Thrombose")
+                self.assertNotIn("Wasser", json.dumps(self.exportiere()))
+
+    def test_neuer_wortlaut_einer_benutzten_frage_verlangt_eine_neue_pruefung(self):
+        self.pruefung(self.protokoll(gegenanzeige="Glaukom"))
+        for key, bleibt in (("herz", 1), ("augen", 0)):
+            with self.subTest(key), unittest.mock.patch.dict(sperren.FRAGEN[key], frage="Anders gefragt?"):
+                self.assertEqual(len(self.exportiere()["belege"]), bleibt)
+                if not bleibt:
+                    self.ohne_beleg("Gesundheitsfragen haben sich geändert")
+
     def test_zuordnung_muss_vollstaendig_und_echt_sein(self):
         p = self.protokoll(gegenanzeige="Schwindel bei Bluthochdruck, Gewalt")
-        ganz = [{**t, "schluessel": sperren.vorschlag(t["text"]) or ["akut"]} for t in sperren.teile(p)]
+        ganz = [{**t, "schluessel": sperren.vorschlag(t["text"]) or ["schwindel"]} for t in sperren.teile(p)]
         self.pruefung(p, gegenanzeigen=ganz)
         self.assertEqual(len(self.exportiere()["belege"]), 1)
         faelle = {"nennt auch Schwindel": [{**ganz[0], "schluessel": ["blutdruck"]}, ganz[1]], "Unbekannter Schlüssel gewalt": [ganz[0], {**ganz[1], "schluessel": ["gewalt"]}],
@@ -172,7 +201,7 @@ class SperrenTest(unittest.TestCase):
         self.pruefung(p)
         pfad = self.quelle / f"sperren/{PID}/0001.json"
         d = json.loads(pfad.read_text(encoding="utf-8"))
-        del d["gegenanzeigen"]
+        del d["gegenanzeigen"], d["fragen_summe"]
         pfad.write_bytes(bestand.als_bytes(d))
         self.ohne_beleg("ohne passenden Schlüssel: Schwindel")
 

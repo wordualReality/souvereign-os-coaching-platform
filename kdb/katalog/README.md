@@ -72,10 +72,12 @@ Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Proto
 
 `gesundheitsfragen.json` ist eine unveränderte Kopie von `shared/gesundheitsfragen.json` aus SOV-kern (Stand 3006857). Sie wird nur dort geändert und danach hierher kopiert. `fragen_version` in `belege.json` nennt die benutzte Fassung.
 
-- Der Text wird in Teile zerlegt, genau wie im Leser von SOV. Aus `hinweis` und `voraussetzung` kommt dazu, was der Wortabgleich als Warnung erkennt.
+- Der Text wird in Teile zerlegt, genau wie im Leser von SOV. Aus `hinweis` und `voraussetzung` kommt jeder Satz dazu, in dem der Wortabgleich eine Warnung erkennt.
 - Die prüfende Person setzt je Teil die Schlüssel. Der Wortabgleich schlägt nur vor und setzt nie einen.
 - Ein Schlüssel passt nur, wenn ein Nein auf die Frage den Teil wirklich ausschließt. „Operation“ fragt in SOV zum Beispiel nur nach Knie und Hüfte.
 - Ein Teil ohne Schlüssel ist unbekannt. Der ganze Eintrag steht dann in `ungeprueft`, mit allen Teilen unter `gegenanzeigen`, und bleibt gesperrt.
+- SOV stellt nur Fragen, deren Wörter in `gegenanzeige` stehen, und liest die Schlüssel noch nicht. Steht eine Warnung nur im Hinweis oder setzt jemand einen weiteren Schlüssel, bleibt der Eintrag deshalb in `ungeprueft`, bis die Gegenanzeige sie nennt.
+- Ändert sich der Wortlaut einer benutzten Frage, zählt die Prüfung nicht mehr.
 - Ein Nein in SOV ersetzt keine Fachfreigabe. Die Regeln für heikle Bereiche gelten unverändert.
 
 `aussagen` und `quellen` sind in `belege.json` immer leer. Sie stehen in `protokolle.v1_1.json`.

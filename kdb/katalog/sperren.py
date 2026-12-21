@@ -18,7 +18,7 @@ SPERREN = {
     "schulter": ("Schulter", r"schulter"),
     "huefte": ("Hüfte", r"hüft|hueft"),
     "laufen": ("Laufen", r"\b(?:laufen|joggen|rennen)\b"),
-    "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber[\s\-‐–]*kopf|kopf(?:ü|ue)ber|kopf nach unten|(?:kopf|hand)st(?:a|ä|ae)nd|umkehrhaltung"),
+    "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber[\s\-‐–—−]*kopf|kopf(?:ü|ue)ber|kopf nach unten|(?:kopf|hand)st(?:a|ä|ae)nd|umkehrhaltung"),
 }
 # Kopie von shared/gesundheitsfragen.json aus SOV-kern, Byte für Byte. Geändert wird sie nur dort.
 TABELLE = lade(BASIS / "gesundheitsfragen.json")
@@ -29,6 +29,7 @@ KLASSE = {"forschung": "FORSCHUNG", "tradition": "TRADITION", "erfahrung": "COAC
 TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jedem dieser Felder stehen.
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
 UNBEKANNT = "Gegenanzeige ohne passenden Schlüssel: "
+UNGEFRAGT = "Warnung bitte in der Gegenanzeige nennen, sonst fragt SOV nicht danach: "
 
 
 def summe(p):
@@ -43,18 +44,38 @@ def vorschlag(text):
 
 
 def teile(p):
-    """Zerlegt die Warnungen wie der Leser in SOV. Aus hinweis und voraussetzung zählt nur, was nach einer Warnung klingt."""
+    """Zerlegt die Warnungen wie der Leser in SOV. Aus hinweis und voraussetzung zählt jeder Satz, der nach einer Warnung klingt, ganz."""
     gefunden = []
     for feld in TEXTE:
-        for text in re.split(r"[.;,:]| oder | und ", regeln.sichtbar(p[feld]), flags=re.IGNORECASE):
-            if text.strip() and (feld == "gegenanzeige" or vorschlag(text)):
-                gefunden.append({"feld": feld, "text": text.strip()})
+        text = regeln.sichtbar(p[feld])
+        if feld != "gegenanzeige":
+            saetze = re.split(r"[.!?\n]", regeln.ohne_abkuerzungspunkte(text))
+            text = ". ".join(satz for satz in saetze if vorschlag(satz))
+        gefunden += [{"feld": feld, "text": t.strip()} for t in re.split(r"[.;,:]| oder | und ", text, flags=re.IGNORECASE) if t.strip()]
     return gefunden
 
 
 def zuordnung(p, d=None):
     """Jeder Teil mit seinen Schlüsseln. Ohne Prüfung oder ohne Häkchen bleibt die Liste leer, der Teil ist dann unbekannt."""
     return (d or {}).get("gegenanzeigen") or [{**t, "schluessel": []} for t in teile(p)]
+
+
+def _fragen(liste):
+    return sorted({k for g in liste for k in g["schluessel"] if k in FRAGEN})
+
+
+def fragen_summe(liste):
+    """Bindet die Prüfung an den Wortlaut der benutzten Fragen. Fragt SOV später anders, zählt sie nicht mehr."""
+    return pruefsumme({k: FRAGEN[k]["frage"] for k in _fragen(liste)})
+
+
+def offene_punkte(p, d):
+    """Warum ein geprüfter Eintrag trotzdem gesperrt bleibt."""
+    liste = zuordnung(p, d)
+    unbekannt = [g["text"] for g in liste if not g["schluessel"]]
+    # SOV stellt nur Fragen, deren Wörter in der Gegenanzeige stehen. Jede andere bliebe ungefragt und der Eintrag wäre offen.
+    ungefragt = [SCHLUESSEL[k]["name"] for k in _fragen(liste) if k not in vorschlag(p["gegenanzeige"])]
+    return ([UNBEKANNT + ", ".join(unbekannt)] if unbekannt else []) + ([UNGEFRAGT + ", ".join(ungefragt)] if ungefragt else [])
 
 
 def _zuordnung_fehler(p, d):
@@ -68,6 +89,8 @@ def _zuordnung_fehler(p, d):
         fehler += [f"Gegenanzeigen: „{g['text']}“ nennt auch {name}" for name in fehlt]
         fehler += [f"Gegenanzeigen: „{g['text']}“ braucht die Sperre {SPERREN[k][0]}" for k in g["schluessel"]
                    if k in SPERREN and k not in d["sperre"]]
+    if not fehler and _fragen(liste) and d.get("fragen_summe") != fragen_summe(liste):
+        fehler.append("Gegenanzeigen: Die Gesundheitsfragen haben sich geändert, bitte neu prüfen")
     return fehler
 
 
@@ -138,10 +161,9 @@ class Sperren:
             if p["status"] == "zurueckgezogen":
                 continue
             d, grund = self.fuer(p)
-            gegenanzeigen = zuordnung(p, d)
-            unbekannt = [g["text"] for g in gegenanzeigen if not g["schluessel"]]
-            if d is None or unbekannt:
-                ungeprueft.append({"protokoll": p["id"], "grund": grund or UNBEKANNT + ", ".join(unbekannt), "gegenanzeigen": gegenanzeigen})
+            gegenanzeigen, offen = zuordnung(p, d), offene_punkte(p, d)
+            if d is None or offen:
+                ungeprueft.append({"protokoll": p["id"], "grund": grund or "; ".join(offen), "gegenanzeigen": gegenanzeigen})
                 continue
             belege.append({"protokoll": p["id"], "klasse": KLASSE[p["evidenz"]["herkunft"]], "note": p["evidenz"]["note"],
                            "ocebm": p["evidenz"]["stufe_cebm"], "aussagen": [], "gegenanzeigen": gegenanzeigen,

@@ -51,8 +51,12 @@ def kennung_gueltig(art, wert):
         return False
 
 
+def ohne_abkuerzungspunkte(text):
+    return _ABKUERZUNG.sub(lambda treffer: treffer.group()[:-1], text)
+
+
 def anzahl_saetze(text):
-    text = _ABKUERZUNG.sub(lambda treffer: treffer.group()[:-1], text.strip())
+    text = ohne_abkuerzungspunkte(text.strip())
     enden = list(_SATZENDE.finditer(text))
     rest = text[enden[-1].end():] if enden else text
     return len(enden) + bool(rest.strip())

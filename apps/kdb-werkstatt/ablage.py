@@ -184,6 +184,7 @@ class Ablage:
             return {"protokoll": p, "stand": kdb.pruefsumme(p), "entwurf": entwurf, "verlauf": verlauf,
                     "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
                         {**g, "vorschlag": gegenanzeigen.vorschlag(g["text"])} for g in gegenanzeigen.zuordnung(p, sperren)],
+                    "sperren_offen": gegenanzeigen.offene_punkte(p, sperren) if sperren else [],
                     "gueltig": gueltig and kdb.hebe_an(gueltig),
                     "heikel": regeln.ist_heikel(bestand.katalog, p), "fachpruefung": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"],
                     "freigabe_fehler": self._freigabe_fehler(bestand, p) if entwurf else []}
@@ -292,8 +293,10 @@ class Ablage:
                  "begruendung": (begruendung or "").strip() or None, "art": art, "familie": familie, "alternative": alternative or None,
                  "schritt_sekunden": schritt_sekunden, "indirekt": indirekt,
                  "gegenanzeigen": gegenanzeigen.zuordnung(p) if zuordnung is None else zuordnung, "geprueft_von": name, "geprueft_am": datum}
-            fehler = kdb.schema_fehler(gegenanzeigen.SCHEMA_PRUEFUNG, d, "sperren") \
-                or gegenanzeigen.pruefung_fehler(bestand.katalog, p, d)
+            fehler = kdb.schema_fehler(gegenanzeigen.SCHEMA_PRUEFUNG, d, "sperren")
+            if not fehler:
+                d["fragen_summe"] = gegenanzeigen.fragen_summe(d["gegenanzeigen"])
+                fehler = gegenanzeigen.pruefung_fehler(bestand.katalog, p, d)
             if fehler:
                 raise Abgelehnt(*fehler)
             liste = gegenanzeigen.Sperren(bestand).pruefungen.get(pid, [])

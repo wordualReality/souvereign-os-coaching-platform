@@ -180,8 +180,8 @@ async function main() {
       await seite.locator("#sperren").getByText(/^(Gegenanzeigen prüfen|Neu prüfen)$/).click();
       pruefe("Vorschlag ohne Häkchen", !(await karte.getByLabel(/^Schwindel SOV fragt/).isChecked()));
       await karte.getByLabel(/^Schwindel SOV fragt/).check();
-      if (!schwindel) await karte.getByLabel("Schlüssel für Gewalt").selectOption("akut"); // erfunden, nur für den Test
-      await karte.getByLabel("Keine davon").check();
+      if (!schwindel) await karte.getByLabel("Schlüssel für Gewalt").selectOption("knie"); // erfunden, nur für den Test
+      else await karte.getByLabel("Keine davon").check();
       await karte.getByRole("textbox", { name: /^Begründung/ }).fill("Erfundene Begründung");
       await karte.getByRole("combobox", { name: /^Art/ }).selectOption("neutral");
       await karte.getByRole("combobox", { name: /^Familie/ }).selectOption("ordnung");
@@ -190,13 +190,13 @@ async function main() {
     await pruefeTeile(true);
     await bild("11a_gesundheitsfragen");
     await karte.getByRole("button", { name: "Prüfung speichern" }).click();
-    await karte.getByText("Ohne passenden Schlüssel: Gewalt.").waitFor();
+    await karte.getByText("Gegenanzeige ohne passenden Schlüssel: Gewalt.").waitFor();
     pruefe("Unbekannte Gegenanzeige bleibt sichtbar gesperrt", true);
     await bild("11b_unbekannt");
     await pruefeTeile(false);
     await karte.getByRole("button", { name: "Prüfung speichern" }).click();
-    await karte.getByText("Gewalt: Akute Erkrankung").waitFor();
-    pruefe("Mit Schlüssel für jeden Teil verschwindet die Sperre", !(await karte.getByText("Ohne passenden Schlüssel").count()));
+    await karte.getByText("Gewalt: Knie").waitFor();
+    pruefe("Mit Schlüssel für jeden Teil verschwindet die Sperre", !(await karte.getByText("ohne passenden Schlüssel").count()));
 
     // Veraltete Stichprobe
     await geh("pruefen", "Prüfen");
