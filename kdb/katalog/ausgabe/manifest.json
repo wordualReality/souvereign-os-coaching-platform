@@ -1,0 +1,14 @@
+{
+  "dateien": {
+    "katalog.json": {
+      "sha256": "96f359e2029f06a52bf226eda3901dd3fee3cf5216d1c6e75f3b7ad473817272",
+      "version": "1.0.0"
+    },
+    "protokolle.json": {
+      "sha256": "9794b859edab7d6728e118aa0738120af44e3c5df1d7c7a250c9c9b0b023707a",
+      "version": "1.0.0"
+    }
+  },
+  "mit_entwuerfen": false,
+  "schema": "manifest.v1"
+}

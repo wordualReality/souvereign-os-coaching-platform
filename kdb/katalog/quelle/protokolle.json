@@ -1,0 +1,47 @@
+{
+  "schema": "protokolle.v1",
+  "version": "1.0.0",
+  "protokolle": [
+    {
+      "id": "beispiel-schreibtisch",
+      "titel": "Beispiel Schreibtisch",
+      "area": "HOME",
+      "modul": null,
+      "schritte": [
+        "Erfundener Schritt eins.",
+        "Erfundener Schritt zwei."
+      ],
+      "dauer_min": 5,
+      "haeufigkeit": "einmal, nur zum Testen",
+      "voraussetzung": null,
+      "gegenanzeige": null,
+      "hinweis": null,
+      "evidenzklasse": "erfahrung",
+      "quelle": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null
+    },
+    {
+      "id": "beispiel-koerper",
+      "titel": "Beispiel Körper",
+      "area": "BODY",
+      "modul": null,
+      "schritte": [
+        "Erfundener Schritt ohne Gesundheitsinhalt."
+      ],
+      "dauer_min": 5,
+      "haeufigkeit": "einmal, nur zum Testen",
+      "voraussetzung": null,
+      "gegenanzeige": null,
+      "hinweis": "Erfundenes Beispiel. Kein Ersatz für ärztlichen Rat.",
+      "evidenzklasse": "erfahrung",
+      "quelle": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null
+    }
+  ]
+}

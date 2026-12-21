@@ -1,0 +1,54 @@
+{
+  "areas": [
+    {
+      "key": "ADMIN"
+    },
+    {
+      "key": "BODY"
+    },
+    {
+      "key": "FINANCE"
+    },
+    {
+      "key": "HOME"
+    },
+    {
+      "key": "MIND"
+    },
+    {
+      "key": "RELATIONSHIPS"
+    },
+    {
+      "key": "RHYTHM"
+    },
+    {
+      "key": "SPIRIT"
+    },
+    {
+      "key": "WORK"
+    }
+  ],
+  "domains": [],
+  "module": [],
+  "phasen": [
+    {
+      "key": "S",
+      "name": "Stabilisieren"
+    },
+    {
+      "key": "O",
+      "name": "Ordnen"
+    },
+    {
+      "key": "W",
+      "name": "Wachsen"
+    }
+  ],
+  "schema": "katalog.v1",
+  "soll": {
+    "domains": 27,
+    "module": 69
+  },
+  "version": "1.0.0",
+  "vollstaendig": false
+}
