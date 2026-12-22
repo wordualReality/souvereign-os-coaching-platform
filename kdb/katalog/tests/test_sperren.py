@@ -218,7 +218,8 @@ class SperrenTest(unittest.TestCase):
         self.assertEqual(sperren.netz_offen("Krampfanfall", ["herz"]), ["anfall"])  # Nur der passende Schlüssel deckt ab.
         self.assertEqual(sperren.netz_offen("Krampfanfall, Anfall", ["krampf"]), ["anfall"])  # Und nur genau die Stelle.
         self.assertEqual(sperren.netz_offen("Kooperation, kooperativ, Galopp", []), [])
-        self.assertEqual(sperren.netz_offen("Kooperation nach Operation", []), ["operation"])
+        for text in ("Kooperation nach Operation", "Risikooperation", "Hochrisikooperation", "Schulteroperation"):  # Ausnahme nur am Wortanfang.
+            self.assertEqual(sperren.netz_offen(text, []), ["operation"], text)
 
     def test_sov_gruende_am_ganzen_eintrag(self):
         leer = dict.fromkeys(sperren.TEXTE)

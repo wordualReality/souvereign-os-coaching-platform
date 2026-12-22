@@ -55,10 +55,14 @@ def _stellen(text, woerter):
     return [(i, i + len(w)) for w in woerter for i in range(len(text)) if text.startswith(w, i)]
 
 
+def _ausnahmen(text):
+    """Wie in SOV nur am Wortanfang, denn auch „Risikooperation“ enthält „kooperation“."""
+    return [(a, b) for a, b in _stellen(text, TABELLE["netz_ausnahmen"]) if not text[:a][-1:].isalpha()]
+
+
 def _breiter(text, woerter):
-    """Trifft ein breites Wort außerhalb der Ausnahmen? „Kooperation“ nennt keine Operation, „Kooperation nach Operation“ schon.
-    Anders als in SOV gilt eine Ausnahme nur am Wortanfang, denn auch „Risikooperation“ enthält „kooperation“."""
-    frei = [(a, b) for a, b in _stellen(text, TABELLE["netz_ausnahmen"]) if not text[:a][-1:].isalpha()]
+    """Trifft ein breites Wort außerhalb der Ausnahmen? „Kooperation“ nennt keine Operation, „Kooperation nach Operation“ schon."""
+    frei = _ausnahmen(text)
     return any(not any(a < ende and start < b for a, b in frei) for start, ende in _stellen(text, woerter))
 
 
@@ -75,8 +79,7 @@ def netz_offen(text, schluessel):
     """Treffer des zweiten Netzes, die kein Muster einer Frage mit gesetztem Schlüssel an derselben Stelle abdeckt. Wie netzOffen in SOV."""
     text = regeln.sichtbar(text).lower()
     # Ausnahmen wie Kooperation zählen in SOV immer als abgedeckt.
-    muster = [m for k in schluessel if k in FRAGEN for m in FRAGEN[k]["muster"]] + TABELLE["netz_ausnahmen"]
-    deckt = _stellen(text, muster)
+    deckt = _stellen(text, [m for k in schluessel if k in FRAGEN for m in FRAGEN[k]["muster"]]) + _ausnahmen(text)
     treffer = [t for w in NETZ for t in w.finditer(text) if not any(a < t.end() and t.start() < b for a, b in deckt)]
     return list(dict.fromkeys(t.group() for t in treffer))
 

@@ -1,6 +1,6 @@
 {
   "schema": "gesundheitsfragen.v1",
-  "version": "2026-12-22.5",
+  "version": "2026-12-22.6",
   "herkunft": "Eigene Ja/Nein-Fragen, angelehnt an PAR-Q+. Kein Zitat, keine offizielle oder geprüfte Fassung des PAR-Q+. Wellness-Zweck: SOV stellt keine Diagnose und gibt keine Dosis.",
   "gueltig_monate": 12,
   "regel": "Öffnen darf nur belege[].gegenanzeigen[].schluessel aus dem Export der Werkstatt, weil ein Mensch ihn gesetzt hat. Textmuster in gegenanzeige, hinweis und voraussetzung sperren nur zusätzlich. Ein Ja öffnet nie. Ohne Schlüssel, mit unbekanntem Schlüssel oder mit einem Warnwort bleibt der Eintrag zu. Die Gelenke laufen über die Sperren der Werkstatt (sperren.SPERREN), die beim Einrichten eines Ziels abgefragt werden; ihre Schlüssel sind die Sperrnamen.",
@@ -177,7 +177,7 @@
     "kooperation",
     "kooperativ"
   ],
-  "netz_regel": "Zweites Netz aus breiten Wörtern (reguläre Ausdrücke, Groß- und Kleinschreibung egal). Es prüft gegenanzeige, hinweis und voraussetzung, ordnet keine Frage zu und kann nur sperren, nie öffnen. Ein Treffer ist abgedeckt, wenn an derselben Stelle ein Muster einer Frage steht, deren Schlüssel die Werkstatt gesetzt hat; geöffnet wird dann nur nach einem Nein auf genau diese Frage. Ein Treffer innerhalb eines Worts aus netz_ausnahmen (Kooperation, kooperativ) zählt nicht. Sonst bleibt der Eintrag zu, auch bei allen Nein.",
+  "netz_regel": "Zweites Netz aus breiten Wörtern (reguläre Ausdrücke, Groß- und Kleinschreibung egal). Es prüft gegenanzeige, hinweis und voraussetzung, ordnet keine Frage zu und kann nur sperren, nie öffnen. Ein Treffer ist abgedeckt, wenn an derselben Stelle ein Muster einer Frage steht, deren Schlüssel die Werkstatt gesetzt hat; geöffnet wird dann nur nach einem Nein auf genau diese Frage. Ein Treffer innerhalb eines Worts aus netz_ausnahmen (Kooperation, kooperativ) zählt nicht; die Ausnahme gilt nur am Wortanfang, direkt davor steht kein Buchstabe (Risikooperation bleibt ein Treffer). Sonst bleibt der Eintrag zu, auch bei allen Nein.",
   "sicherheitshinweise": [
     "Ersetzt keine Beratung durch eine Fachperson.",
     "Kein Ersatz für ärztlichen Rat."
@@ -207,6 +207,10 @@
     {
       "version": "2026-12-22.5",
       "text": "Korrektur zu Zusatz 11: Das bloße Wort Anfall gehört nicht mehr zur Frage krampf. Muster sind nur epilep*, Krampfanfall und Anfall direkt nach epileptisch. Jedes andere Anfall (z. B. Asthmaanfall) sperrt über das Netz und wird keiner Frage zugeordnet."
+    },
+    {
+      "version": "2026-12-22.6",
+      "text": "Zusatz 14: Eine Ausnahme aus netz_ausnahmen zählt nur am Wortanfang, direkt davor steht kein Buchstabe. Risikooperation und Hochrisikooperation sperren wieder über das Netz; Kooperation und kooperativ lösen es weiter nicht aus."
     }
   ]
 }
