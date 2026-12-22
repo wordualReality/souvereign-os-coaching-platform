@@ -188,6 +188,8 @@ class SperrenTest(unittest.TestCase):
 
     def test_zweites_netz_von_sov(self):
         for text, key, feld, offen in (("Schwanger", "schwangerschaft", "hinweis", None), ("Krampfanfall", "krampf", "gegenanzeige", None),
+                                       ("Epileptischer Anfall", "krampf", "hinweis", None), ("Asthmaanfall", "krampf", "hinweis", "anfall"),
+                                       ("Schulteroperation", "operation", "hinweis", "operation"),
                                        ("Anfall", "krampf", "hinweis", "anfall"), ("Nach OP", "operation", "hinweis", "op"),
                                        ("Herzschwäche", "herz", "voraussetzung", "herz"), ("Herzschwäche", "herz", "gegenanzeige", "keine eigene Frage"),
                                        ("Akute Krise", "akut", "hinweis", "krise"), ("Handstände", "ueberkopf", "gegenanzeige", "keine eigene Frage"), ("Operation am Knie", "operation", "hinweis", None)):
@@ -200,7 +202,8 @@ class SperrenTest(unittest.TestCase):
                 self.assertIn(offen or "", " ".join(grund))
         self.assertEqual(sperren.netz_offen("Krampfanfall", ["herz"]), ["anfall"])  # Nur der passende Schlüssel deckt ab.
         self.assertEqual(sperren.netz_offen("Krampfanfall, Anfall", ["krampf"]), ["anfall"])  # Und nur genau die Stelle.
-        self.assertEqual(sperren.netz_offen("Kooperation, Galopp", []), ["operation"])
+        self.assertEqual(sperren.netz_offen("Kooperation, kooperativ, Galopp", []), [])
+        self.assertEqual(sperren.netz_offen("Kooperation nach Operation", []), ["operation"])
 
     def test_neuer_wortlaut_einer_benutzten_frage_verlangt_eine_neue_pruefung(self):
         self.pruefung(self.protokoll(gegenanzeige="Glaukom"))

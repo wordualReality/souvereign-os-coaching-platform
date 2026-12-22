@@ -63,8 +63,9 @@ def _warnwoerter(text):
 def netz_offen(text, schluessel):
     """Treffer des zweiten Netzes, die kein Muster einer Frage mit gesetztem Schlüssel an derselben Stelle abdeckt. Wie netzOffen in SOV."""
     text = regeln.sichtbar(text).lower()
-    deckt = [(i, i + len(m)) for k in schluessel if k in FRAGEN for m in FRAGEN[k]["muster"]
-             for i in range(len(text)) if text.startswith(m, i)]
+    # Ausnahmen wie Kooperation zählen in SOV immer als abgedeckt.
+    muster = [m for k in schluessel if k in FRAGEN for m in FRAGEN[k]["muster"]] + TABELLE["netz_ausnahmen"]
+    deckt = [(i, i + len(m)) for m in muster for i in range(len(text)) if text.startswith(m, i)]
     treffer = [t for w in NETZ for t in w.finditer(text) if not any(a < t.end() and t.start() < b for a, b in deckt)]
     return list(dict.fromkeys(t.group() for t in treffer))
 
