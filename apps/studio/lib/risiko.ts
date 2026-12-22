@@ -5,6 +5,9 @@
 /** Tage ohne Aktivität trotz offener Schritte, ab denen ein Hinweis erscheint. */
 export const TAGE_OHNE_AKTIVITAET = 7;
 
+/** Ein wöchentlicher Schritt darf Montag und dann erst Sonntag der Folgewoche gemacht werden. Erst danach gilt er als ausgelassen. */
+export const WOECHENTLICH_KULANZ_TAGE = 14;
+
 /** Wie viele zuletzt bewertete Schritte für den Hinweis zu „zu viel“ zählen. */
 export const LETZTE_BEWERTETE_SCHRITTE = 3;
 
@@ -32,9 +35,11 @@ export type RisikoKlient = { id: string; created_at: string };
 
 export type RisikoZuweisung = { client_id: string; program_id: string; version?: number; assigned_at: string };
 
-export type RisikoProgramm = { id: string; steps: { id: string }[] };
+export type RisikoSchritt = { id: string; cadence?: string };
 
-export type RisikoVersion = { journey_id: string; version: number; steps: { id: string }[] };
+export type RisikoProgramm = { id: string; steps: RisikoSchritt[] };
+
+export type RisikoVersion = { journey_id: string; version: number; steps: RisikoSchritt[] };
 
 export type RisikoAbschluss = {
   client_id: string;
@@ -102,18 +107,25 @@ export function letzteAktivitaetIso(daten: RisikoDaten, clientId: string): strin
   return null;
 }
 
-export function hatOffeneSchritte(daten: RisikoDaten, clientId: string): boolean {
+/** Offen ist, was noch nie gemacht wurde, und jeder Schritt, der in seinem Rhythmus wieder dran wäre. */
+export function hatOffeneSchritte(daten: RisikoDaten, clientId: string, jetzt: Date): boolean {
   for (const z of daten.assignments.filter(a => a.client_id === clientId)) {
     // Es zählt die Version, mit der der Klient arbeitet, nicht die neueste.
     const programm = daten.journey_versions?.find(v => v.journey_id === z.program_id && v.version === z.version)
       ?? daten.programs.find(p => p.id === z.program_id);
     if (!programm) continue;
-    const erledigt = new Set(
-      daten.step_completions
-        .filter(c => c.client_id === clientId && c.program_id === z.program_id)
-        .map(c => c.step_id),
-    );
-    if (programm.steps.some(s => !erledigt.has(s.id))) return true;
+    const zuletzt = new Map<string, string>();
+    for (const c of daten.step_completions) {
+      if (c.client_id !== clientId || c.program_id !== z.program_id) continue;
+      const bisher = zuletzt.get(c.step_id);
+      if (!bisher || zeit(c.completed_at) > zeit(bisher)) zuletzt.set(c.step_id, c.completed_at);
+    }
+    if (programm.steps.some(s => {
+      const letzter = zuletzt.get(s.id);
+      if (!letzter) return true;
+      const tage = ganzeTageSeit(jetzt, letzter);
+      return s.cadence === "woechentlich" ? tage >= WOECHENTLICH_KULANZ_TAGE : s.cadence === "taeglich" || s.cadence === "mehrmals_woche" ? tage >= 1 : false;
+    })) return true;
   }
   return false;
 }
@@ -133,7 +145,7 @@ export function akutImFenster(daten: RisikoDaten, clientId: string, jetzt: Date)
 export function risikoSaetze(daten: RisikoDaten, clientId: string, jetzt: Date): string[] {
   const saetze: string[] = [];
   const letzte = letzteAktivitaetIso(daten, clientId);
-  if (letzte && hatOffeneSchritte(daten, clientId)) {
+  if (letzte && hatOffeneSchritte(daten, clientId, jetzt)) {
     const tage = ganzeTageSeit(jetzt, letzte);
     if (tage >= TAGE_OHNE_AKTIVITAET) saetze.push("Seit " + tage + " Tagen keine Aktivität");
   }

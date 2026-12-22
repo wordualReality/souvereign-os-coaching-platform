@@ -2,9 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write,
+import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write, zeitFuer,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
 import { pruefeJourney } from "@/lib/journey";
+import { gleich, type SpeicherErgebnis, type Werte } from "@/lib/merkzettel";
+import { rhythmusFuer } from "@/lib/rhythmus";
+import { abschluesseFuer } from "@/lib/fortschritt";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -42,32 +45,74 @@ export async function createProgram(form: FormData) {
   redirect(journeyPfad(id));
 }
 
-/** Gemeinsamer Weg für jede Änderung am Entwurf. Ohne Entwurf passiert nichts, eine Version ist so nicht erreichbar. */
-async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => void) {
+/**
+ * Gemeinsamer Weg für jede Änderung am Entwurf. Ohne Entwurf passiert nichts, eine Version ist so nicht erreichbar.
+ * Meldet false, wenn es den Entwurf oder die Stelle darin nicht mehr gibt, damit die Eingabe im Browser liegen bleibt.
+ */
+async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => boolean | void): Promise<boolean> {
   const id = text(form, "program_id");
-  await write(s => {
+  const ok = await write(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
-    if (!d) return;
-    change(d);
+    if (!d || change(d) === false) return false;
     d.steps = schritteSortiert(d);
     d.updated_at = now();
+    return true;
   });
   revalidatePath(journeyPfad(id));
+  return ok;
 }
 
+/** Stände auf dem Server, von denen der Browser ausgeht. null ohne Angabe, etwa wenn das Formular ohne Skripte abgeschickt wird. */
+function liesBasis(form: FormData): Werte[] | null {
+  try {
+    const b: unknown = JSON.parse(text(form, "basis"));
+    return Array.isArray(b) && b.length > 0 && b.every(x => x !== null && typeof x === "object") ? b as Werte[] : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Speichert eine Stelle im Entwurf nur, wenn dort noch steht, wovon der Browser ausgeht. Sonst bleibt alles, wie es ist, und der
+ * Browser bekommt den neuen Stand. So überschreiben sich zwei Fenster nicht. werte liest die Stelle so, wie das Formular sie zeigt.
+ */
+async function speichereStelle<T>(form: FormData, finde: (d: JourneyDraft) => T | undefined, werte: (x: T) => Werte,
+  change: (x: T, d: JourneyDraft) => boolean | void): Promise<SpeicherErgebnis> {
+  const basis = liesBasis(form);
+  let ergebnis: SpeicherErgebnis = { status: "fehlt" };
+  await aendereEntwurf(form, d => {
+    const x = finde(d);
+    if (!x) return false;
+    const steht = werte(x);
+    const gesendet = Object.fromEntries(Object.keys(steht).map(k => [k, text(form, k)]));
+    if (basis && !gleich(steht, gesendet) && !basis.some(b => gleich(b, steht))) { ergebnis = { status: "konflikt", server: steht }; return false; }
+    if (change(x, d) === false) return false;
+    ergebnis = { status: "ok", server: werte(x) };
+  });
+  return ergebnis;
+}
+
+/** Kennung aus dem Browser. Kommt dieselbe Eingabe ein zweites Mal, weil die Antwort verloren ging, entsteht nichts doppelt. */
+const neueKennung = (form: FormData) => { const id = text(form, "neu_id"); return /^[0-9a-f-]{16,64}$/.test(id) ? id : newId(); };
+
+function legeAn<T extends { id: string }>(liste: T[], neu: T) {
+  if (!liste.some(x => x.id === neu.id)) liste.push(neu);
+}
+
+const angelegt = (ok: boolean): SpeicherErgebnis => ({ status: ok ? "ok" : "fehlt" });
+
 export async function saveJourneyDraft(form: FormData) {
-  await aendereEntwurf(form, d => { d.title = text(form, "title"); d.description = text(form, "description"); });
+  return speichereStelle(form, d => d, d => ({ title: d.title, description: d.description }),
+    d => { d.title = text(form, "title"); d.description = text(form, "description"); });
 }
 
 export async function addPhase(form: FormData) {
-  await aendereEntwurf(form, d => { d.phases.push({ id: newId(), title: text(form, "phase_title"), goal: text(form, "goal") }); });
+  return angelegt(await aendereEntwurf(form, d => { legeAn(d.phases, { id: neueKennung(form), title: text(form, "phase_title"), goal: text(form, "goal") }); }));
 }
 
 export async function savePhase(form: FormData) {
-  await aendereEntwurf(form, d => {
-    const ph = d.phases.find(x => x.id === text(form, "phase_id"));
-    if (ph) { ph.title = text(form, "phase_title"); ph.goal = text(form, "goal"); }
-  });
+  return speichereStelle(form, d => d.phases.find(x => x.id === text(form, "phase_id")), ph => ({ phase_title: ph.title, goal: ph.goal }),
+    ph => { ph.title = text(form, "phase_title"); ph.goal = text(form, "goal"); });
 }
 
 /** Entfernt die Phase samt ihren Schritten aus dem Entwurf. Veröffentlichte Versionen behalten beides. */
@@ -97,18 +142,22 @@ function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id"> | null
 }
 
 export async function addStep(form: FormData) {
-  if (!text(form, "title")) return;
-  await aendereEntwurf(form, d => {
+  if (!text(form, "title")) return angelegt(false);
+  return angelegt(await aendereEntwurf(form, d => {
     const felder = schrittFelder(form, d.phases);
-    if (felder) d.steps.push({ id: newId(), ...felder });
-  });
+    if (!felder) return false;
+    legeAn(d.steps, { id: neueKennung(form), ...felder });
+  }));
 }
 
+const schrittWerte = (st: Step): Werte => ({ title: st.title, body: st.body, video_url: st.video_url ?? "", cadence: st.cadence,
+  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id });
+
 export async function saveStep(form: FormData) {
-  await aendereEntwurf(form, d => {
-    const st = d.steps.find(x => x.id === text(form, "step_id"));
+  return speichereStelle(form, d => d.steps.find(x => x.id === text(form, "step_id")), schrittWerte, (st, d) => {
     const felder = schrittFelder(form, d.phases);
-    if (st && felder) Object.assign(st, felder);
+    if (!felder) return false;
+    Object.assign(st, felder);
   });
 }
 
@@ -221,7 +270,11 @@ export async function sendCoachMessage(form: FormData) {
 }
 
 // Klientenseite: Zugriff nur über den persönlichen Link-Token.
-/** Setzt den gewünschten Zustand (done 1 oder 0) statt umzuschalten. Zweimal dasselbe schicken ändert nichts. */
+/**
+ * Setzt den gewünschten Zustand (done 1 oder 0) statt umzuschalten. Zweimal dasselbe schicken ändert nichts.
+ * Gilt für den laufenden Zeitraum des Schritts: heute, diese Woche oder überhaupt. Zurückgenommen wird nur genau der Abschluss,
+ * den die Seite gezeigt hat (abschluss), und nur im laufenden Zeitraum. Eine Seite von gestern löscht so nichts.
+ */
 export async function setStepDone(form: FormData) {
   const token = text(form, "token");
   const programId = text(form, "program_id");
@@ -231,10 +284,14 @@ export async function setStepDone(form: FormData) {
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
-    if (!a || !programInVersion(s, programId, a.version)?.steps.some(st => st.id === stepId)) return;
-    const i = s.step_completions.findIndex(x => x.client_id === a.client_id && x.program_id === programId && x.step_id === stepId);
-    if (done === "0") { if (i >= 0) s.step_completions.splice(i, 1); }
-    else if (i < 0) s.step_completions.push({ client_id: a.client_id, program_id: programId, step_id: stepId,
+    const st = a && programInVersion(s, programId, a.version)?.steps.find(x => x.id === stepId);
+    if (!a || !st) return;
+    const zeit = zeitFuer(s, a.client_id);
+    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, a.client_id, programId, stepId), zeit);
+    if (done === "0") {
+      const weg = r.ruecknehmbar;
+      if (weg && weg.completed_at === text(form, "abschluss")) s.step_completions = s.step_completions.filter(x => x !== weg);
+    } else if (!r.erledigt) s.step_completions.push({ client_id: a.client_id, program_id: programId, step_id: stepId,
       completed_at: now(), note: text(form, "note") });
   });
   revalidatePath("/k/" + token);
@@ -263,8 +320,9 @@ export async function rateStep(form: FormData) {
   if (!["leicht", "passend", "zu_viel"].includes(rating)) return;
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
-    const comp = c && s.step_completions.find(x => x.client_id === c.id
-      && x.program_id === text(form, "program_id") && x.step_id === text(form, "step_id"));
+    // Bewertet wird genau der Abschluss, den die Seite gezeigt hat. Andere Tage behalten ihre Bewertung.
+    const comp = c && abschluesseFuer(s.step_completions, c.id, text(form, "program_id"), text(form, "step_id"))
+      .find(x => x.completed_at === text(form, "abschluss"));
     if (comp) comp.rating = rating;
   });
   revalidatePath("/k/" + token);

@@ -144,3 +144,39 @@
     font-size: 1.25rem;
   }
 }
+.woche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .8rem;
+  align-items: center;
+  margin: .7rem 0;
+}
+.tage {
+  display: flex;
+  gap: .25rem;
+}
+.tage > span {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.tage > .heute {
+  border: 2px solid var(--soft);
+}
+.tage > .gemacht {
+  background: var(--soft);
+  color: var(--mint);
+}
+.bleibt {
+  margin: .7rem 0;
+  font-weight: 600;
+}
+.bleibt span {
+  font-weight: 400;
+}
