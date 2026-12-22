@@ -188,6 +188,7 @@ async function main() {
       await karte.getByLabel("Name").fill("Testperson");
     };
     await pruefeTeile(true);
+    pruefe("Formular sagt vorher, was SOV trotz Häkchen sperrt", await karte.getByText("Bleibt in SOV auch mit Häkchen gesperrt. „Gewalt“: SOV sperrt das Wort gewalt immer.").isVisible());
     await bild("11a_gesundheitsfragen");
     await karte.getByRole("button", { name: "Prüfung speichern" }).click();
     await karte.getByText("Gegenanzeige ohne passenden Schlüssel: Gewalt.").waitFor();
@@ -197,6 +198,7 @@ async function main() {
     await karte.getByRole("button", { name: "Prüfung speichern" }).click();
     await karte.getByText("Gewalt: Knie").waitFor();
     pruefe("Mit Schlüssel für jeden Teil verschwindet die Sperre", !(await karte.getByText("ohne passenden Schlüssel").count()));
+    pruefe("Nach der Prüfung bleibt sichtbar, was SOV weiter sperrt", await karte.getByText("„Gewalt“: SOV sperrt das Wort gewalt immer.", { exact: true }).isVisible());
 
     // Veraltete Stichprobe
     await geh("pruefen", "Prüfen");

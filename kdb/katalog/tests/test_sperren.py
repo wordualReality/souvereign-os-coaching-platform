@@ -186,6 +186,22 @@ class SperrenTest(unittest.TestCase):
                     self.pruefung(self.protokoll(gegenanzeige=None, **{feld: "Setz dich hin. " + satz}), sperre=[], begruendung="Erfunden")
                     self.ohne_beleg(sperren.UNGEFRAGT + sperren.SCHLUESSEL[key]["name"] if key else satz.rstrip("."))
 
+    def test_zweites_netz_von_sov(self):
+        for text, key, feld, offen in (("Schwanger", "schwangerschaft", "hinweis", None), ("Krampfanfall", "krampf", "gegenanzeige", None),
+                                       ("Anfall", "krampf", "hinweis", "anfall"), ("Nach OP", "operation", "hinweis", "op"),
+                                       ("Herzschwäche", "herz", "voraussetzung", "herz"), ("Herzschwäche", "herz", "gegenanzeige", "keine eigene Frage"),
+                                       ("Akute Krise", "akut", "hinweis", "krise"), ("Handstände", "ueberkopf", "gegenanzeige", "keine eigene Frage"), ("Operation am Knie", "operation", "hinweis", None)):
+            with self.subTest(text=text, feld=feld):
+                p = self.protokoll(**{**dict.fromkeys(sperren.TEXTE), feld: text + "."})
+                self.assertEqual([t["text"] for t in sperren.teile(p)], [text])
+                grund = sperren.sov_gruende(p, {"gegenanzeigen": [{"feld": feld, "text": text, "schluessel": [key]}]})
+                self.assertEqual(grund, [g] if (g := sperren.sov_sperrt({"feld": feld, "text": text})) else [])
+                self.assertEqual(bool(grund), offen is not None)
+                self.assertIn(offen or "", " ".join(grund))
+        self.assertEqual(sperren.netz_offen("Krampfanfall", ["herz"]), ["anfall"])  # Nur der passende Schlüssel deckt ab.
+        self.assertEqual(sperren.netz_offen("Krampfanfall, Anfall", ["krampf"]), ["anfall"])  # Und nur genau die Stelle.
+        self.assertEqual(sperren.netz_offen("Kooperation, Galopp", []), ["operation"])
+
     def test_neuer_wortlaut_einer_benutzten_frage_verlangt_eine_neue_pruefung(self):
         self.pruefung(self.protokoll(gegenanzeige="Glaukom"))
         for key, bleibt in (("herz", 1), ("augen", 0)):
