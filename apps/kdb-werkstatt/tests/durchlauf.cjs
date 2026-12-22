@@ -170,6 +170,10 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "Fachperson" }).waitFor();
     pruefe("Heikler Eintrag ohne Fachfreigabe wird abgelehnt", true);
     await bild("11_heikel");
+    await geh("bearbeiten/erfundene-bewegung", "Protokoll bearbeiten");
+    await seite.getByLabel(/^Berührt Heilkunde/).check();
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    pruefe("Heilkunde: Schon vor der Prüfung steht da, dass SOV sperrt", await seite.locator("#sperren").getByText("Der Eintrag berührt Heilkunde. SOV zeigt ihn erst nach einer Rechtsprüfung.").waitFor().then(() => true, () => false));
 
     // Gegenanzeige je Teil einer Gesundheitsfrage zuordnen. Ohne Schlüssel bleibt der Eintrag gesperrt
     await geh("bearbeiten/erfunden-6", "Protokoll bearbeiten");
@@ -188,6 +192,7 @@ async function main() {
       await karte.getByLabel("Name").fill("Testperson");
     };
     await pruefeTeile(true);
+    pruefe("Formular sagt vorher, was SOV trotz Häkchen sperrt", await karte.getByText("Bleibt in SOV auch mit Häkchen gesperrt. „Gewalt“: SOV sperrt das Wort gewalt immer.").isVisible());
     await bild("11a_gesundheitsfragen");
     await karte.getByRole("button", { name: "Prüfung speichern" }).click();
     await karte.getByText("Gegenanzeige ohne passenden Schlüssel: Gewalt.").waitFor();
@@ -197,6 +202,7 @@ async function main() {
     await karte.getByRole("button", { name: "Prüfung speichern" }).click();
     await karte.getByText("Gewalt: Knie").waitFor();
     pruefe("Mit Schlüssel für jeden Teil verschwindet die Sperre", !(await karte.getByText("ohne passenden Schlüssel").count()));
+    pruefe("Nach der Prüfung bleibt sichtbar, was SOV weiter sperrt", await karte.getByText("„Gewalt“: SOV sperrt das Wort gewalt immer.", { exact: true }).isVisible());
 
     // Veraltete Stichprobe
     await geh("pruefen", "Prüfen");

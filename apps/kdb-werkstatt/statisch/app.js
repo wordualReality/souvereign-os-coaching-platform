@@ -370,7 +370,8 @@ function sperren(d) {
     const mehrere = auswahl(Object.fromEntries(Object.entries(S.schluessel).map(([key, s]) => [key, s.name])), "", "Anderen Schlüssel wählen");
     mehrere.setAttribute("aria-label", `Schlüssel für ${t.text}`);
     mehrere.addEventListener("change", () => { if (mehrere.value) { dazu(mehrere.value, true); wahl.get(mehrere.value).checked = true; mehrere.value = ""; } });
-    return { ansicht: h("div", { class: "block" }, h("h3", {}, t.text), h("p", { class: "leise" }, `Aus: ${FELDNAME[t.feld]}`), ort, mehrere), werte: () => ({ feld: t.feld, text: t.text, schluessel: [...wahl].filter(([, x]) => x.checked).map(([key]) => key) }) };
+    return { ansicht: h("div", { class: "block" }, h("h3", {}, t.text), h("p", { class: "leise" }, `Aus: ${FELDNAME[t.feld]}`),
+      t.sov_sperrt && h("div", { class: "hinweis" }, sym("shield-alert"), ` Bleibt in SOV auch mit Häkchen gesperrt. ${t.sov_sperrt}.`), ort, mehrere), werte: () => ({ feld: t.feld, text: t.text, schluessel: [...wahl].filter(([, x]) => x.checked).map(([key]) => key) }) };
   });
   const wartet = d.fachpruefung && !p.fachfreigabe_von;
   const tue = async () => {
@@ -385,7 +386,7 @@ function sperren(d) {
     g ? [h("p", {}, marker(g.sperre.length ? `Gesperrt bei: ${g.sperre.map((s) => S.sperren[s]).join(", ")}` : "Geprüft, keine Sperre nötig", g.sperre.length ? "shield-alert" : "check", g.sperre.length ? "warn" : "gut")),
       h("p", { class: "leise" }, `Geprüft von ${g.geprueft_von} am ${datum(g.geprueft_am)}.${g.begruendung ? ` ${g.begruendung}` : ""}`)]
       : [h("p", {}, marker("Nicht geprüft, in SOV gesperrt", "shield-alert", "warn")), h("p", { class: "leise" }, `Grund: ${d.sperren_grund}.`)],
-    d.sperren_offen.length > 0 && h("div", { class: "hinweis" }, h("strong", {}, sym("shield-alert"), " Bleibt in SOV gesperrt"), d.sperren_offen.map((t) => h("p", {}, `${t}.`))),
+    [...d.sperren_offen, ...d.sov_gruende].length > 0 && h("div", { class: "hinweis" }, h("strong", {}, sym("shield-alert"), " Bleibt in SOV gesperrt"), [...d.sperren_offen, ...d.sov_gruende].map((t) => h("p", {}, `${t}.`))),
     g && d.gegenanzeigen.some((t) => t.schluessel.length) && h("ul", {}, d.gegenanzeigen.filter((t) => t.schluessel.length).map((t) => h("li", {}, `${t.text}: ${t.schluessel.map((key) => S.schluessel[key].name).join(", ")}`))),
     p.gegenanzeige && h("p", {}, h("strong", {}, "Text im Protokoll: "), p.gegenanzeige),
     wartet ? h("p", { class: "leise" }, "Heikler Bereich: Erst die Fachfreigabe, danach prüft dieselbe Fachperson hier.")

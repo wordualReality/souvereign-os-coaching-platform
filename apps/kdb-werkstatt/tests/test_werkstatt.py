@@ -11,7 +11,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 import werkstatt  # noqa: E402
-from ablage import Abgelehnt, Ablage, kdb, regeln  # noqa: E402
+from ablage import Abgelehnt, Ablage, gegenanzeigen, kdb, regeln  # noqa: E402
 
 KDB = werkstatt.REPO / "kdb/katalog"
 BEISPIEL = kdb.lade(KDB / "tests/beispiel.json")["protokolle"][0]
@@ -297,6 +297,13 @@ class SperrenTest(Basis):
         self.frei(pid)
         self.assertEqual(self.belege(), ({}, [pid]))
 
+    def test_heilkunde_nennt_die_sperre_in_sov_vor_und_nach_der_pruefung(self):
+        pid = self.koerper(heilkunde_bezug=True)
+        self.assertEqual(self.a.protokoll(pid)["sov_gruende"], [gegenanzeigen.HEILKUNDE])
+        self.a.fachfreigabe(pid, self.stand(pid), "Fachperson", TAG)
+        self.pruefe(pid, name="Fachperson")
+        self.assertEqual(self.a.protokoll(pid)["sov_gruende"], [gegenanzeigen.HEILKUNDE])
+
     def test_heikles_prueft_die_fachperson_der_fachfreigabe(self):
         pid = self.koerper()
         self.abgelehnt("erst die Fachfreigabe", self.pruefe, pid)
@@ -305,9 +312,12 @@ class SperrenTest(Basis):
         self.pruefe(pid, name="Fachperson")
         self.frei(pid)
         self.assertEqual(self.belege(), ({}, [pid]))  # Der Text "Erfunden" hat noch keinen Schlüssel.
-        self.assertEqual(self.a.protokoll(pid)["gegenanzeigen"], [{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": [], "vorschlag": []}])
+        self.assertEqual(self.a.protokoll(pid)["gegenanzeigen"], [{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": [], "vorschlag": [],
+             "sov_sperrt": "„Erfunden“: SOV hat dafür keine eigene Frage"}])
+        self.assertEqual(self.a.protokoll(pid)["sov_gruende"], [])  # Ohne Schlüssel nennt es schon sperren_offen.
         self.pruefe(pid, name="Fachperson", zuordnung=[{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": ["knie"]}])
         self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
+        self.assertEqual(self.a.protokoll(pid)["sov_gruende"], ["„Erfunden“: SOV hat dafür keine eigene Frage"])
         self.pruefe(pid, name="Fachperson", zuordnung=[{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": ["knie", "akut"]}])
         self.assertIn("sonst fragt SOV nicht danach: Akute", self.a.protokoll(pid)["sperren_offen"][0])
         self.assertEqual(self.belege(), ({}, [pid]))

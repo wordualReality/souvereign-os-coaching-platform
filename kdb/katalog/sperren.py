@@ -17,7 +17,7 @@ SPERREN = {
     "handgelenk": ("Handgelenk", r"handgelenk"),
     "schulter": ("Schulter", r"schulter"),
     "huefte": ("Hüfte", r"hüft|hueft"),
-    "laufen": ("Laufen", r"\b(?:laufen|joggen|rennen)\b"),
+    "laufen": ("Laufen", r"(?<![^\W\d_])(?:laufen|joggen|rennen)(?![^\W\d_])"),  # Wie SOV: Nur ein Buchstabe setzt das Wort fort, „Laufen¹“ zählt.
     "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber[\s\-‐–—−]*kopf|kopf(?:ü|ue)ber|kopf nach unten|(?:kopf|hand)st(?:a|ä|ae)nd|umkehrhaltung"),
 }
 # Kopie von shared/gesundheitsfragen.json aus SOV-kern, Byte für Byte. Geändert wird sie nur dort.
@@ -28,8 +28,14 @@ SCHLUESSEL = {**{k: {"name": n, "frage": None} for k, (n, _) in SPERREN.items()}
 # SOV sucht seit 2026-12-22 enger, zum Beispiel nicht mehr nach „Herzschwäche“. Die Werkstatt sucht weiter breit, sonst fiele eine solche
 # Warnung im Hinweis still weg und der Eintrag ginge ohne Frage auf.
 BREITER = {"herz": ("herz",), "operation": ("operation", "vorgeschichte"), "akut": ("akut",)}
+# Zweites Netz von SOV: breite Wörter, die nur sperren. Wortgrenzen zählen wie in JavaScript, ein Umlaut gilt dort nicht als Buchstabe.
+NETZ = [re.compile(w, re.IGNORECASE | re.ASCII) for w in TABELLE["netz"]]
+# SPERR_MUSTER aus SOV (lib/kdb.ts). Beim Kopf nach unten kennt SOV weniger Schreibweisen, zum Beispiel nicht „Handstände“.
+SOV_ORTE = {**{k: m for k, (_, m) in SPERREN.items()},
+            "ueberkopf": r"(?:ü|ue)ber\s*kopf|kopf(?:ü|ue)ber|kopf nach unten|kopfstand|handstand|umkehrhaltung"}
 KLASSE = {"forschung": "FORSCHUNG", "tradition": "TRADITION", "erfahrung": "COACH"}
 TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jedem dieser Felder stehen.
+HEILKUNDE = "Der Eintrag berührt Heilkunde. SOV zeigt ihn erst nach einer Rechtsprüfung"
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
 UNBEKANNT = "Gegenanzeige ohne passenden Schlüssel: "
 UNGEFRAGT = "Warnung bitte in der Gegenanzeige nennen, sonst fragt SOV nicht danach: "
@@ -47,8 +53,52 @@ def vorschlag(text):
 
 
 def ist_warnung(satz):
-    """Warnwörter wie Krise oder Sucht haben keine Frage und damit keinen Vorschlag. SOV sperrt sie immer."""
-    return bool(vorschlag(satz)) or any(w in regeln.sichtbar(satz).lower() for w in TABELLE["warnwoerter"])
+    """Warnwörter wie Krise oder Sucht und das zweite Netz haben keine Frage und damit nicht immer einen Vorschlag."""
+    return bool(vorschlag(satz) or _warnwoerter(satz) or netz_offen(satz, ()))
+
+
+def _warnwoerter(text):
+    return [w for w in TABELLE["warnwoerter"] if w in regeln.sichtbar(text).lower()]
+
+
+def netz_offen(text, schluessel):
+    """Treffer des zweiten Netzes, die kein Muster einer Frage mit gesetztem Schlüssel an derselben Stelle abdeckt. Wie netzOffen in SOV."""
+    text = regeln.sichtbar(text).lower()
+    # Ausnahmen wie Kooperation zählen in SOV immer als abgedeckt.
+    muster = [m for k in schluessel if k in FRAGEN for m in FRAGEN[k]["muster"]] + TABELLE["netz_ausnahmen"]
+    deckt = [(i, i + len(m)) for m in muster for i in range(len(text)) if text.startswith(m, i)]
+    treffer = [t for w in NETZ for t in w.finditer(text) if not any(a < t.end() and t.start() < b for a, b in deckt)]
+    return list(dict.fromkeys(t.group() for t in treffer))
+
+
+def sov_sperrt(teil, schluessel=tuple(SCHLUESSEL)):
+    """Warum SOV diesen Teil trotz gesetzter Schlüssel zuhält, sonst None. Ohne Angabe gelten alle Schlüssel als gesetzt."""
+    text = teil["text"]
+    if warnung := _warnwoerter(text):
+        return f"„{text}“: SOV sperrt das Wort {', '.join(warnung)} immer"
+    klein = regeln.sichtbar(text).lower()
+    bekannt = any(re.search(muster, klein) for muster in SOV_ORTE.values()) or klein in TABELLE["anweisungen"] \
+        or any(m in klein for f in FRAGEN.values() for m in f["muster"])
+    if teil["feld"] == "gegenanzeige" and not bekannt:
+        return f"„{text}“: SOV hat dafür keine eigene Frage"
+    if netz := netz_offen(text, schluessel):
+        return f"„{text}“: Das Wort {', '.join(netz)} ist für SOV zu allgemein, bitte die Beschwerde genauer nennen"
+    return None
+
+
+def sov_gruende(p, d):
+    """Was SOV weiter zuhält. Ohne Prüfung nur, was keine Prüfung ändern kann. Teile ohne Schlüssel nennt schon offene_punkte."""
+    gruende = [HEILKUNDE] if p["heilkunde_bezug"] else []
+    if not d:
+        return gruende
+    liste = zuordnung(p, d)
+    gesetzt = {k for g in liste for k in g["schluessel"]}
+    gruende += [grund for g in liste if g["schluessel"] and (grund := sov_sperrt(g, gesetzt))]
+    # SOV liest die drei Felder am Stück. Ein Wortpaar kann deshalb erst über die Feldgrenze hinweg entstehen.
+    ganz = " ".join(regeln.sichtbar(p[f]) for f in TEXTE).lower()
+    einzeln = {k for g in liste for k in vorschlag(g["text"])}
+    return gruende + [f"Die Felder nennen zusammen {f['label']}, der Schlüssel dafür fehlt" for k, f in FRAGEN.items()
+                      if k not in gesetzt | einzeln and any(m in ganz for m in f["muster"])]
 
 
 def teile(p):
