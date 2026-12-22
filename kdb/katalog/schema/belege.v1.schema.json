@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "belege.v1.schema.json",
+  "title": "KDB Belege mit Sperren v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "belege",
+    "quellen",
+    "ungeprueft"
+  ],
+  "properties": {
+    "schema": {
+      "const": "belege.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "belege": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protokoll",
+          "klasse",
+          "note",
+          "ocebm",
+          "aussagen",
+          "indirekt",
+          "art",
+          "familie",
+          "sperre",
+          "alternative",
+          "schritt_sekunden",
+          "begruendung",
+          "geprueft_von",
+          "geprueft_am"
+        ],
+        "properties": {
+          "protokoll": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "klasse": {
+            "enum": [
+              "FORSCHUNG",
+              "TRADITION",
+              "COACH"
+            ]
+          },
+          "note": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              null
+            ]
+          },
+          "ocebm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "aussagen": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "indirekt": {
+            "type": "boolean"
+          },
+          "art": {
+            "enum": [
+              "belastung",
+              "yin",
+              "freude",
+              "neutral"
+            ]
+          },
+          "familie": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "sperre": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "knie",
+                "handgelenk",
+                "schulter",
+                "huefte",
+                "laufen",
+                "ueberkopf"
+              ]
+            }
+          },
+          "alternative": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "schritt_sekunden": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7200
+            }
+          },
+          "begruendung": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geprueft_von": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "geprueft_am": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "if": {
+          "properties": {
+            "sperre": {
+              "maxItems": 0
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "begruendung": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    "quellen": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "ungeprueft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protokoll",
+          "grund"
+        ],
+        "properties": {
+          "protokoll": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "grund": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

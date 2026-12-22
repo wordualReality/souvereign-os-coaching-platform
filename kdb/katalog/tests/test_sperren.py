@@ -1,0 +1,168 @@
+import json
+import re
+import sys
+import tempfile
+import unicodedata
+import unittest
+from pathlib import Path
+
+BASIS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BASIS))
+import bestand  # noqa: E402
+import export  # noqa: E402
+import sperren  # noqa: E402
+
+PROTOKOLL = bestand.lade(BASIS / "tests/beispiel.json")["protokolle"][0]
+PID = PROTOKOLL["id"]
+FREI = {"status": "geprueft", "geprueft_von": "Testperson", "geprueft_am": "2026-01-02", "freigabe_art": "einzeln", "version": "1.0.0"}
+HEIKEL = {"heilkunde_bezug": True, "hinweis": sperren.regeln.BERATUNGSSATZ, "fachfreigabe_von": "Fachperson", "fachfreigabe_am": "2026-01-02"}
+
+
+class SperrenTest(unittest.TestCase):
+    def setUp(self):
+        ordner = tempfile.TemporaryDirectory()
+        self.addCleanup(ordner.cleanup)
+        self.quelle, self.ausgabe = Path(ordner.name) / "quelle", Path(ordner.name) / "ausgabe"
+        self.schreibe("katalog.json", bestand.lade(BASIS / "quelle/katalog.json"))
+        self.schreibe("protokolle.json", {"schema": "protokolle.v1", "version": "1.0.0", "protokolle": []})
+
+    def schreibe(self, name, daten):
+        ziel = self.quelle / name
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        ziel.write_bytes(bestand.als_bytes(daten))
+
+    def protokoll(self, nr="0001", **felder):
+        p = {**PROTOKOLL, **FREI, **felder}
+        self.schreibe(f"revisionen/{p['id']}/{nr}.json", bestand.huelle(p))
+        return p
+
+    def pruefung(self, p, nr="0001", **felder):
+        self.schreibe(f"sperren/{p['id']}/{nr}.json", {
+            "schema": "sperren.v1", "protokoll": p["id"], "inhalt": sperren.summe(p), "sperre": ["knie"], "begruendung": None,
+            "art": "neutral", "familie": "ordnung", "alternative": None, "schritt_sekunden": [], "indirekt": False,
+            "geprueft_von": "Testperson", "geprueft_am": "2026-01-02", **felder})
+
+    def exportiere(self, **optionen):
+        export.exportiere(self.quelle, self.ausgabe, **optionen)
+        return json.loads((self.ausgabe / "belege.json").read_text(encoding="utf-8"))
+
+    def ohne_beleg(self, grund):
+        """Der Eintrag steht nicht unter belege, auch nicht mit leerer Sperrliste, sondern mit Grund unter ungeprueft."""
+        datei = self.exportiere()
+        self.assertEqual(datei["belege"], [])
+        self.assertEqual([u["protokoll"] for u in datei["ungeprueft"]], [PID])
+        self.assertIn(grund, datei["ungeprueft"][0]["grund"])
+
+    def test_ungeprueft_erscheint_nie_als_keine_gegenanzeige(self):
+        for text in (None, "Nicht bei Knieschmerzen."):
+            with self.subTest(text):
+                self.protokoll(gegenanzeige=text)
+                self.ohne_beleg("noch nicht geprüft")
+
+    def test_gepruefte_sperre_hat_jedes_feld_das_sov_verlangt(self):
+        p = self.protokoll(gegenanzeige="Nicht bei Knieschmerzen.")
+        self.pruefung(p)
+        datei = self.exportiere()
+        self.assertEqual((datei["schema"], datei["quellen"], datei["ungeprueft"]), ("belege.v1", [], []))
+        b = datei["belege"][0]
+        self.assertEqual((b["protokoll"], b["sperre"], b["klasse"], b["note"], b["ocebm"]),
+                         (PID, ["knie"], "FORSCHUNG", p["evidenz"]["note"], p["evidenz"]["stufe_cebm"]))
+        self.assertLessEqual({"indirekt", "art", "familie", "alternative", "schritt_sekunden", "aussagen"}, set(b))
+
+    def test_keine_sperre_nur_ausdruecklich_und_mit_begruendung(self):
+        p = self.protokoll()
+        self.pruefung(p, sperre=[])
+        self.ohne_beleg("braucht eine Begründung")
+        self.pruefung(p, sperre=[], begruendung="Nur Schreiben im Sitzen.")
+        self.assertEqual(self.exportiere()["belege"][0]["sperre"], [])
+
+    def test_schema_laesst_leere_sperre_ohne_begruendung_nicht_hinaus(self):
+        p = self.protokoll()
+        self.pruefung(p, sperre=[], begruendung="Nur Schreiben im Sitzen.")
+        datei = self.exportiere()
+        datei["belege"][0]["begruendung"] = None
+        self.assertTrue(bestand.schema_fehler("belege.v1", datei, "belege"))
+
+    def test_geaenderter_inhalt_verliert_die_pruefung(self):
+        self.pruefung(self.protokoll())
+        self.assertEqual(len(self.exportiere()["belege"]), 1)
+        self.protokoll("0002", schritte=["Erfundener neuer Schritt."], version="1.1.0")
+        self.ohne_beleg("seit der Prüfung der Gegenanzeigen geändert")
+
+    def test_im_text_genannte_koerperstelle_braucht_ihre_sperre(self):
+        texte = {"knie": "Bei Knieschmerzen nicht.", "handgelenk": "Schmerzen im Handgelenk", "schulter": "Schulterverletzung",
+                 "huefte": "Nach einer Hüftoperation", "laufen": "Wer nicht laufen soll", "ueberkopf": "Nicht über Kopf bei Glaukom"}
+        self.assertEqual(set(texte), set(sperren.SPERREN))
+        for key, text in texte.items():
+            with self.subTest(key):
+                p = self.protokoll(gegenanzeige=text)
+                self.pruefung(p, sperre=[], begruendung="Erfunden")
+                self.ohne_beleg("die Sperre dafür fehlt")
+                self.pruefung(p, sperre=[key])
+                self.assertEqual(self.exportiere()["belege"][0]["sperre"], [key])
+        self.assertIsNone(re.search(sperren.SPERREN["laufen"][1], "Bei Kreislauferkrankung oder laufender Behandlung", re.I))
+
+    def test_abgleich_liest_jedes_warnfeld_und_jede_schreibweise(self):
+        faelle = [{f: "Nicht bei Knieschmerzen."} for f in ("gegenanzeige", "hinweis", "voraussetzung")]
+        faelle += [{"gegenanzeige": t} for t in (unicodedata.normalize("NFD", "Hüftoperation"), "Hueftschmerz", "Kn\u200bie", "Kein Kopfstand",
+                                                 unicodedata.normalize("NFD", "Nicht über Kopf"))]
+        for felder in faelle:
+            with self.subTest(felder):
+                self.pruefung(self.protokoll(**felder), sperre=[], begruendung="Erfunden")
+                self.ohne_beleg("die Sperre dafür fehlt")
+
+    def test_unsichtbare_zeichen_zaehlen_nicht(self):
+        p = self.protokoll()
+        self.pruefung(p, sperre=[], begruendung="\u200b")
+        self.ohne_beleg("braucht eine Begründung")
+        self.pruefung(p, geprueft_von="Cl\u200baude")
+        self.ohne_beleg("Nur ein Mensch")
+        self.protokoll(**{**HEIKEL, "fachfreigabe_von": "Test\u200bperson"})
+        with self.assertRaisesRegex(export.Pruefung, "zwei verschiedene Personen"):
+            self.exportiere()
+
+    def test_pruefung_nicht_vor_der_fachfreigabe(self):
+        self.pruefung(self.protokoll(**HEIKEL), geprueft_von="Fachperson", geprueft_am="2026-01-01")
+        self.ohne_beleg("nicht vor der Fachfreigabe")
+
+    def test_nur_ein_mensch_und_bei_heiklem_nur_die_fachperson(self):
+        self.pruefung(self.protokoll(), geprueft_von="Claude")
+        self.ohne_beleg("Nur ein Mensch")
+        p = self.protokoll(**HEIKEL)
+        self.pruefung(p)
+        self.ohne_beleg("dieselbe Fachperson")
+        self.pruefung(p, geprueft_von="fachperson ")
+        self.assertEqual(len(self.exportiere()["belege"]), 1)
+
+    def test_alternative_nur_wenn_sie_selbst_offen_ist(self):
+        self.pruefung(self.protokoll(), alternative="erfunden-zwei")
+        zwei = self.protokoll(id="erfunden-zwei")
+        self.assertIsNone(self.exportiere()["belege"][0]["alternative"])
+        self.pruefung(zwei)
+        self.assertIsNone(self.exportiere()["belege"][0]["alternative"])  # Beide sperren bei Knie.
+        self.pruefung(zwei, sperre=["schulter"])
+        self.assertEqual(self.exportiere()["belege"][0]["alternative"], "erfunden-zwei")
+
+    def test_zurueckgezogen_hat_keinen_beleg_und_entwurf_nur_im_testexport(self):
+        self.pruefung(self.protokoll())
+        vorher = self.exportiere()
+        self.protokoll("0002", status="zurueckgezogen", zurueckgezogen_von="Testperson", zurueckgezogen_am="2026-01-03", rueckzug_grund="Erfunden")
+        datei = self.exportiere()
+        self.assertEqual((datei["belege"], datei["ungeprueft"]), ([], []))
+        self.assertNotEqual(vorher["version"], datei["version"])
+        self.schreibe("entwuerfe/erfunden-zwei.json", bestand.huelle({**PROTOKOLL, "id": "erfunden-zwei"}))
+        self.assertEqual(self.exportiere()["ungeprueft"], [])
+        self.assertEqual(self.exportiere(mit_entwuerfen=True)["ungeprueft"][0]["protokoll"], "erfunden-zwei")
+
+    def test_kaputte_pruefung_haelt_den_export_an(self):
+        p = self.protokoll()
+        for felder in ({"sperre": ["ellenbogen"]}, {"sperre": None}, {"protokoll": "anderes"}, {"geprueft_von": " "}):
+            with self.subTest(felder):
+                self.pruefung(p, **felder)
+                with self.assertRaises(export.Pruefung):
+                    self.exportiere()
+        self.assertFalse(self.ausgabe.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

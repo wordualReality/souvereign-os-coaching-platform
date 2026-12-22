@@ -19,7 +19,8 @@ except ModuleNotFoundError as fehlt:
 STATISCH = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/stil.css": ("stil.css", "text/css"),
             "/symbole.svg": ("symbole.svg", "image/svg+xml"), "/bezeichnungen.json": ("bezeichnungen.json", "application/json")}
 SCHREIBEN = {"speichern", "fachfreigabe", "freigabe", "rueckzug", "stichprobe_ziehen", "stichprobe_gelesen", "stichprobe_verwerfen", "sammelfreigabe",
-             "thema", "neue_quelle", "exportiere"}
+             "thema", "neue_quelle", "exportiere", "baum_fachfreigabe", "baum_freigabe", "baum_rueckzug",
+             "sperren_pruefen"}
 GRENZE = 1_000_000
 
 
@@ -69,7 +70,7 @@ class Anfrage(BaseHTTPRequestHandler):
         teile = pfad.strip("/").split("/")
         if teile == ["api", "stand"]:
             return self._fuehre_aus(self.ablage.stand)
-        if len(teile) == 3 and teile[0] == "api" and teile[1] in ("protokoll", "recherche"):
+        if len(teile) == 3 and teile[0] == "api" and teile[1] in ("protokoll", "recherche", "baum"):
             return self._fuehre_aus(lambda: getattr(self.ablage, teile[1])(teile[2]))
         return self._antwort(404, {"fehler": ["Seite nicht gefunden"]})
 

@@ -1,0 +1,104 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"Unfinished goals caused intrusive thoughts during an unrelated reading task.\"",
+          "quelle_id": "masicampo-2011",
+          "text": "Unerledigte Ziele drängten sich in Versuchen beim Lesen in die Gedanken."
+        },
+        {
+          "fundstelle": "Abstract: \"Allowing participants to formulate specific plans for their unfulfilled goals\"; \"eliminated the various activation and interference effects.\"",
+          "quelle_id": "masicampo-2011",
+          "text": "Machten die Teilnehmenden konkrete Pläne für diese Ziele, verschwand die Störung."
+        },
+        {
+          "fundstelle": "Abstract: \"intention offloading is highly effective, experimentally tractable, and guided by metacognitive processes.\"",
+          "quelle_id": "gilbert-2022",
+          "text": "Vorhaben auf Papier oder in Geräte auszulagern, ist nach einer Übersicht sehr wirksam."
+        },
+        {
+          "fundstelle": "\"reminders do not influence future-oriented thinking in block 1 but do improve PM target detection [...].\"",
+          "quelle_id": "dupre-2023",
+          "text": "Gegenbeleg: Erinnerungen halfen beim Drandenken, machten den Kopf vorher aber nicht freier."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "D",
+        "stufe_cebm": 3
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wenn der Kopf voll ist",
+      "heilkunde_bezug": false,
+      "hinweis": "Gemeint sind offene Aufgaben, nicht belastende Erlebnisse. Fünf Minuten und drei Punkte sind Startwerte.",
+      "id": "gedanken-sortieren",
+      "modul": "THINKING_DECISION_OS",
+      "quelle": "Masicampo, Baumeister: Consider It Done! Plan Making Can Eliminate the Cognitive Effects of Unfulfilled Goals. Journal of Personality and Social Psychology (2011, doi 10.1037/a0024192); Gilbert u. a.: Outsourcing Memory to External Tools: A Review of Intention Offloading. Psychonomic Bulletin & Review (2022, doi 10.3758/s13423-022-02139-4); Dupre, Peper, Ball: The role of offloading intentions on future-oriented thinking. Psychonomic Bulletin & Review (2023, doi 10.3758/s13423-023-02423-x)",
+      "quellen": [
+        {
+          "id": "masicampo-2011",
+          "jahr": 2011,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/a0024192"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Masicampo, Baumeister: Consider It Done! Plan Making Can Eliminate the Cognitive Effects of Unfulfilled Goals. Journal of Personality and Social Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "gilbert-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3758/s13423-022-02139-4"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Gilbert u. a.: Outsourcing Memory to External Tools: A Review of Intention Offloading. Psychonomic Bulletin & Review",
+          "typ": "review"
+        },
+        {
+          "id": "dupre-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3758/s13423-023-02423-x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Dupre, Peper, Ball: The role of offloading intentions on future-oriented thinking. Psychonomic Bulletin & Review",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm Papier oder eine leere Notiz.",
+        "Schreibe fünf Minuten lang alles auf, was noch offen ist.",
+        "Markiere höchstens drei Punkte, die dich gerade am meisten beschäftigen.",
+        "Notiere zu jedem den nächsten Schritt, mit Tag und Ort.",
+        "Trage diese Schritte in den Kalender ein oder stell eine Erinnerung.",
+        "Leg die Liste weg."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Gedanken sortieren",
+      "version": "0.1.0",
+      "voraussetzung": "Papier oder Notiz und ein Kalender",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

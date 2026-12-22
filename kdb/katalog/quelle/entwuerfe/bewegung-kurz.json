@@ -1,0 +1,113 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "\"Light-intensity walking was shown to significantly attenuate postprandial glucose.\"",
+          "quelle_id": "buffey-2022",
+          "text": "Lockeres Gehen zwischendurch senkte den Blutzucker nach dem Essen, verglichen mit langem Sitzen."
+        },
+        {
+          "fundstelle": "\"standing as an interruption to prolonged sitting significantly reduced postprandial glucose\"; \"light-intensity walking was found to represent a superior physical activity break.\"",
+          "quelle_id": "buffey-2022",
+          "text": "Auch Aufstehen half, Gehen war aber besser."
+        },
+        {
+          "fundstelle": "Abstract (n = 11): \"glucose incremental area under the curve was significantly attenuated only for the every 30 min for 5-min dose.\"",
+          "quelle_id": "duran-2023",
+          "text": "In einem kleinen Versuch mit elf Personen senkten nur fünf Minuten Gehen alle 30 Minuten den Blutzucker deutlich."
+        },
+        {
+          "fundstelle": "\"Both standing and light-intensity walking showed no effect on SBP.\"",
+          "quelle_id": "buffey-2022",
+          "text": "Beim Blutdruck widersprechen sich die Arbeiten. Die Übersicht fand keine Wirkung auf den oberen Wert."
+        },
+        {
+          "fundstelle": "Abstract: \"The largest reductions in systolic BP were observed for the every 60 min for 1 min (-5.2 [1.4] mm Hg).\"",
+          "quelle_id": "duran-2023",
+          "text": "Der kleine Versuch fand dagegen einen niedrigeren oberen Blutdruckwert."
+        },
+        {
+          "fundstelle": "\"Erwachsene sollten lange, ununterbrochene Sitzphasen meiden\"; \"das Sitzen regelmäßig mit körperlicher Aktivität unterbrechen.\"",
+          "quelle_id": "bmg-2024",
+          "text": "Das Bundesministerium für Gesundheit gibt die Empfehlung wieder, langes Sitzen regelmäßig mit Bewegung zu unterbrechen."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "C",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei Herz- oder Kreislauferkrankung, Schwindel, Schmerzen oder nach einer Operation vorher ärztlich klären. Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "alle 30 Minuten bei langem Sitzen",
+      "heilkunde_bezug": true,
+      "hinweis": "Belegt sind Wirkungen an einzelnen Tagen, nicht auf Dauer. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "bewegung-kurz",
+      "modul": "MOVEMENT_OS",
+      "quelle": "Buffey u. a.: The Acute Effects of Interrupting Prolonged Sitting Time in Adults with Standing and Light-Intensity Walking on Biomarkers of Cardiometabolic Health. Sports Medicine (2022, doi 10.1007/s40279-022-01649-4); Duran u. a.: Breaking Up Prolonged Sitting to Improve Cardiometabolic Risk: Dose-Response Analysis of a Randomized Crossover Trial. Medicine and Science in Sports and Exercise (2023, doi 10.1249/MSS.0000000000003109); Bundesministerium für Gesundheit: Bewegungsförderung bei Erwachsenen in Deutschland. Bestandsaufnahme (Kurzversion) (2024, url https://bundesgesundheitsministerium.de/fileadmin/Dateien/5_Publikationen/Praevention/Kurzberichte/Kurzversion_-_Erwachsene.pdf)",
+      "quellen": [
+        {
+          "id": "buffey-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s40279-022-01649-4"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Buffey u. a.: The Acute Effects of Interrupting Prolonged Sitting Time in Adults with Standing and Light-Intensity Walking on Biomarkers of Cardiometabolic Health. Sports Medicine",
+          "typ": "review"
+        },
+        {
+          "id": "duran-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1249/MSS.0000000000003109"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Duran u. a.: Breaking Up Prolonged Sitting to Improve Cardiometabolic Risk: Dose-Response Analysis of a Randomized Crossover Trial. Medicine and Science in Sports and Exercise",
+          "typ": "rct"
+        },
+        {
+          "id": "bmg-2024",
+          "jahr": 2024,
+          "kennung": {
+            "art": "url",
+            "wert": "https://bundesgesundheitsministerium.de/fileadmin/Dateien/5_Publikationen/Praevention/Kurzberichte/Kurzversion_-_Erwachsene.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesministerium für Gesundheit: Bewegungsförderung bei Erwachsenen in Deutschland. Bestandsaufnahme (Kurzversion)",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell dir für lange Sitzphasen alle 30 Minuten eine Erinnerung.",
+        "Steh auf, wenn sie kommt.",
+        "Geh etwa fünf Minuten in lockerem Tempo.",
+        "Geht das gerade nicht, steh wenigstens kurz auf.",
+        "Setz dich wieder und mach weiter."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Kurze Bewegung",
+      "version": "0.1.0",
+      "voraussetzung": "Platz zum Gehen",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -24,7 +24,7 @@ class Basis(unittest.TestCase):
         self.addCleanup(ordner.cleanup)
         self.quelle = Path(ordner.name) / "quelle"
         shutil.copytree(KDB / "quelle", self.quelle)
-        for name in ("revisionen", "stichproben", "entwuerfe"):
+        for name in ("revisionen", "stichproben", "entwuerfe", "sperren"):
             shutil.rmtree(self.quelle / name, ignore_errors=True)
         (self.quelle / "entwuerfe").mkdir()
         (self.quelle / "entwuerfe/beispiel-tagesfokus.json").write_bytes(kdb.als_bytes(kdb.huelle(BEISPIEL)))
@@ -256,6 +256,126 @@ class ServerTest(Basis):
                                       ("titel", "frage", "area", "modul", "reihe"), 5), 400)):
             with self.subTest(pfad=pfad, daten=daten):
                 self.assertEqual(self.anfrage("POST", pfad, daten)[0], code)
+
+
+class SperrenTest(Basis):
+    def pruefe(self, pid, stand=None, **felder):
+        self.a.sperren_pruefen(pid, stand or self.stand(pid), **{
+            "name": "Testperson", "datum": TAG, "sperre": ["knie"], "begruendung": "", "art": "neutral", "familie": "ordnung",
+            "alternative": None, "schritt_sekunden": [], "indirekt": False, **felder})
+
+    def belege(self):
+        ungeprueft = self.a.exportiere()["ungeprueft"]
+        return {b["protokoll"]: b["sperre"] for b in kdb.lade(self.a.ausgabe / "belege.json")["belege"]}, ungeprueft
+
+    def test_ungeprueft_bleibt_sichtbar_bis_ein_mensch_prueft(self):
+        pid = "beispiel-tagesfokus"
+        self.frei(pid)
+        self.assertIn("noch nicht geprüft", self.a.protokoll(pid)["sperren_grund"])
+        self.assertEqual(self.belege(), ({}, [pid]))
+        vorher = self.dateien()
+        self.abgelehnt("braucht eine Begründung", self.pruefe, pid, sperre=[])
+        self.abgelehnt("Nur ein Mensch", self.pruefe, pid, name="Claude")
+        self.abgelehnt("Alternative gibt es nicht", self.pruefe, pid, alternative="fehlt")
+        self.abgelehnt("ist nicht erlaubt", self.pruefe, pid, sperre=["ellenbogen"])
+        self.abgelehnt("inzwischen geändert", self.pruefe, pid, stand="alt")
+        self.assertEqual(vorher, self.dateien())
+        self.pruefe(pid)
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
+        self.pruefe(pid, sperre=[], begruendung="Nur Schreiben im Sitzen.")
+        self.assertEqual(self.belege(), ({pid: []}, []))
+        self.assertEqual(len(list((self.quelle / f"sperren/{pid}").iterdir())), 2)
+
+    def test_pruefung_am_entwurf_gilt_nach_der_freigabe_und_endet_mit_der_naechsten_aenderung(self):
+        pid = "beispiel-tagesfokus"
+        self.pruefe(pid)
+        self.frei(pid)
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
+        self.a.speichern({**self.a.protokoll(pid)["protokoll"], "haeufigkeit": "jeden zweiten Tag"}, self.stand(pid))
+        self.assertIn("geändert", self.a.protokoll(pid)["sperren_grund"])
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))  # Die freigegebene Version ist unverändert.
+        self.frei(pid)
+        self.assertEqual(self.belege(), ({}, [pid]))
+
+    def test_heikles_prueft_die_fachperson_der_fachfreigabe(self):
+        pid = self.koerper()
+        self.abgelehnt("erst die Fachfreigabe", self.pruefe, pid)
+        self.a.fachfreigabe(pid, self.stand(pid), "Fachperson", TAG)
+        self.abgelehnt("dieselbe Fachperson", self.pruefe, pid)
+        self.pruefe(pid, name="Fachperson")
+        self.frei(pid)
+        self.assertEqual(self.belege()[0], {pid: ["knie"]})
+
+
+class BaumTest(Basis):
+    BAUM = kdb.lade(KDB / "tests/beispiel-baum.json")["baeume"][0]
+
+    def setUp(self):
+        super().setUp()
+        self.bid = self.BAUM["id"]
+        self.entwurf()
+
+    def entwurf(self, **felder):
+        self.a._schreibe(f"baeume/entwuerfe/{self.bid}.json", {"schema": "baeume.v1", "version": "0.1.0", "baeume": [{**copy.deepcopy(self.BAUM), **felder}]})
+
+    def b_stand(self):
+        return self.a.baum(self.bid)["stand"]
+
+    def b_frei(self, name="Testperson"):
+        return self.a.baum_freigabe(self.bid, self.b_stand(), name, TAG)
+
+    def heikel(self):
+        cross = copy.deepcopy(self.BAUM["cross"])
+        cross[1]["area"] = "FINANCE"
+        return {"cross": cross, "hinweis": regeln.BERATUNGSSATZ}
+
+    def test_weg_vom_entwurf_bis_in_den_export(self):
+        self.abgelehnt("beispiel-tagesfokus ist noch nicht freigegeben", self.b_frei)
+        self.frei("beispiel-tagesfokus")
+        self.abgelehnt("Nur ein Mensch", self.b_frei, "Claude")
+        self.assertEqual(self.b_frei()["version"], "1.0.0")
+        self.assertEqual(self.a.exportiere()["baeume"], 1)
+        self.assertEqual(kdb.lade(self.a.ausgabe / "baeume.json")["baeume"][0]["geprueft_von"], "Testperson")
+        self.assertFalse((self.quelle / f"baeume/entwuerfe/{self.bid}.json").exists())
+        self.assertEqual(self.a.stand()["baeume"][0]["version"], "1.0.0")
+
+        self.a.rueckzug("beispiel-tagesfokus", "Testperson", TAG, "Erfunden")
+        self.assertTrue(self.a.stand()["baeume"][0]["ruht"])
+        self.assertEqual(self.a.exportiere()["ruhend"], [self.bid])
+        self.abgelehnt("Grund fehlt", self.a.baum_rueckzug, self.bid, "Testperson", TAG, " ")
+        self.a.baum_rueckzug(self.bid, "Testperson", TAG, "Erfunden")
+        self.assertEqual(self.a.baum(self.bid)["baum"]["status"], "zurueckgezogen")
+
+    def test_zweite_version_nach_neuem_entwurf(self):
+        self.frei("beispiel-tagesfokus")
+        self.b_frei()
+        self.entwurf(titel="Erfundenes Ziel, neu")
+        self.assertEqual(self.b_frei()["version"], "1.1.0")
+
+    def test_fachfreigabe_gilt_nur_fuer_den_gelesenen_inhalt(self):
+        self.frei("beispiel-tagesfokus")
+        self.abgelehnt("braucht keine Fachfreigabe", self.a.baum_fachfreigabe, self.bid, self.b_stand(), "Fachperson", TAG)
+        self.entwurf(**self.heikel())
+        self.abgelehnt("fachfreigabe_von", self.b_frei)
+        self.a.baum_fachfreigabe(self.bid, self.b_stand(), "Fachperson", TAG)
+        self.assertEqual(self.a.baum(self.bid)["freigabe_fehler"], [])
+        self.abgelehnt("zwei verschiedene Personen", self.b_frei, "Fachperson")
+        self.entwurf(**self.heikel(), titel="Heimlich geändert")
+        self.assertIsNone(self.a.baum(self.bid)["baum"]["fachfreigabe_von"])
+        self.abgelehnt("fachfreigabe_von", self.b_frei)
+        self.entwurf(**self.heikel())
+        self.assertEqual(self.b_frei()["version"], "1.0.0")
+
+    def test_geaenderter_entwurf_und_unbekannter_baum(self):
+        stand = self.b_stand()
+        self.entwurf(titel="Geändert")
+        self.abgelehnt("inzwischen geändert", self.a.baum_freigabe, self.bid, stand, "Testperson", TAG)
+        self.abgelehnt("gibt es nicht", self.a.baum, "../katalog")
+
+    def test_kaputter_entwurf_sperrt_die_werkstatt_nicht(self):
+        self.a._schreibe(f"baeume/entwuerfe/{self.bid}.json", {"schema": "baeume.v1"})
+        self.assertTrue(self.a.stand()["baeume"][0]["fehler"])
+        self.abgelehnt("Feld fehlt", self.a.exportiere)
 
 
 if __name__ == "__main__":

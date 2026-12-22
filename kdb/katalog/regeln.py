@@ -1,5 +1,6 @@
 """Inhaltliche Regeln für Protokolle. Reine Funktionen: kein Netz, kein Schreiben."""
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 BODY_HINWEIS = "Kein Ersatz für ärztlichen Rat"
@@ -24,12 +25,17 @@ _ABKUERZUNG = re.compile(r"\b(?:\w|al|vs|ca|bzw|usw|Dr|Prof|Nr|Abs|Abb|Tab|Fig|N
 _SATZENDE = re.compile(r"[.!?…]+[\"'”“»)\]]*(?=\s|$)")
 
 
+def sichtbar(text):
+    """Einheitliche Schreibweise ohne unsichtbare Zeichen. Der Mac zerlegt zum Beispiel das ü in zwei Zeichen."""
+    return "".join(z for z in unicodedata.normalize("NFKC", text or "") if unicodedata.category(z) != "Cf")
+
+
 def leer(wert):
-    return not (wert or "").strip()
+    return not sichtbar(wert).strip()
 
 
 def ist_ki_name(name):
-    worte = set(re.findall(r"[^\W\d_]+", (name or "").casefold()))
+    worte = set(re.findall(r"[^\W\d_]+", sichtbar(name).casefold()))
     return bool(worte & _KI_SICHER) or bool(worte) and worte <= _KI_ALLEIN
 
 
@@ -88,6 +94,15 @@ def _evidenz_fehler(p):
     return fehler
 
 
+def claim_fehler(a, pflicht=False):
+    claim = a.get("claim_kennung")
+    if claim is not None and not _CLAIM.fullmatch(claim):
+        return [f"Claim-Kennung {claim!r} hat ein falsches Format"]
+    if claim is None and (pflicht or a.get("ernaehrung")):
+        return ["Ernährungsaussage braucht eine Claim-Kennung aus dem EU-Register"]
+    return []
+
+
 def _aussagen_fehler(p, ernaehrung_pflicht):
     fehler, bekannt = [], [q["id"] for q in p["quellen"]]
     for qid in sorted({q for q in bekannt if bekannt.count(q) > 1}):
@@ -99,11 +114,21 @@ def _aussagen_fehler(p, ernaehrung_pflicht):
             fehler.append(f"Aussage {nr}: Fundstelle fehlt")
         elif anzahl_saetze(a["fundstelle"]) > 2:
             fehler.append(f"Aussage {nr}: Fundstelle hat mehr als zwei Sätze")
-        claim = a.get("claim_kennung")
-        if claim is not None and not _CLAIM.fullmatch(claim):
-            fehler.append(f"Aussage {nr}: Claim-Kennung {claim!r} hat ein falsches Format")
-        elif claim is None and (ernaehrung_pflicht or a.get("ernaehrung")):
-            fehler.append(f"Aussage {nr}: Ernährungsaussage braucht eine Claim-Kennung aus dem EU-Register")
+        fehler += [f"Aussage {nr}: {text}" for text in claim_fehler(a, ernaehrung_pflicht)]
+    return fehler
+
+
+def fachfreigabe_fehler(p):
+    """Heikles braucht zwei verschiedene Menschen, die Fachperson zuerst."""
+    fehler = []
+    for feld in ("fachfreigabe_von", "fachfreigabe_am"):
+        if leer(p[feld]):
+            fehler.append(f"heikler Bereich: Status geprueft braucht {feld}")
+    if not leer(p["fachfreigabe_von"]) and not leer(p["geprueft_von"]) \
+            and sichtbar(p["fachfreigabe_von"]).strip().casefold() == sichtbar(p["geprueft_von"]).strip().casefold():
+        fehler.append("heikler Bereich: Fachfreigabe und Freigabe brauchen zwei verschiedene Personen")
+    if not leer(p["fachfreigabe_am"]) and not leer(p["geprueft_am"]) and p["geprueft_am"] < p["fachfreigabe_am"]:
+        fehler.append("heikler Bereich: Die Freigabe darf nicht vor der Fachfreigabe liegen")
     return fehler
 
 
@@ -119,14 +144,7 @@ def _freigabe_fehler(p, heikel):
     if (p["freigabe_art"] == "stichprobe") != (p["stichprobe"] is not None):
         fehler.append("freigabe_art stichprobe und das Feld stichprobe gehören zusammen")
     if heikel or p["heilkunde_bezug"]:
-        for feld in ("fachfreigabe_von", "fachfreigabe_am"):
-            if leer(p[feld]):
-                fehler.append(f"heikler Bereich: Status geprueft braucht {feld}")
-        if not leer(p["fachfreigabe_von"]) and not leer(p["geprueft_von"]) \
-                and p["fachfreigabe_von"].strip().casefold() == p["geprueft_von"].strip().casefold():
-            fehler.append("heikler Bereich: Fachfreigabe und Freigabe brauchen zwei verschiedene Personen")
-        if not leer(p["fachfreigabe_am"]) and not leer(p["geprueft_am"]) and p["geprueft_am"] < p["fachfreigabe_am"]:
-            fehler.append("heikler Bereich: Die Freigabe darf nicht vor der Fachfreigabe liegen")
+        fehler += fachfreigabe_fehler(p)
         if p["freigabe_art"] == "stichprobe":
             fehler.append("heikler Bereich: keine Sammelfreigabe")
     return fehler

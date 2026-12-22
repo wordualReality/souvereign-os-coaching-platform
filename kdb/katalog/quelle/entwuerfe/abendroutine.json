@@ -1,0 +1,131 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"when scheduled 1–2 h before bedtime for little as 10 min significant shortening of SOL.\"",
+          "quelle_id": "haghayegh-2019",
+          "text": "Eine warme Dusche oder ein warmes Bad ein bis zwei Stunden vor dem Schlafen hing mit schnellerem Einschlafen zusammen, schon ab zehn Minuten."
+        },
+        {
+          "fundstelle": "Abstract und Methode (57 ausgewertete Personen, 5 Minuten): \"Participants in the to-do list condition fell asleep significantly faster than those in the completed-list condition.\"",
+          "quelle_id": "scullin-2017",
+          "text": "In einem Schlaflabor schliefen junge Erwachsene schneller ein, wenn sie vorher fünf Minuten lang anstehende Aufgaben aufschrieben. Verglichen wurde mit dem Aufschreiben erledigter Dinge."
+        },
+        {
+          "fundstelle": "Abstract (38 Studierende): \"Restricting mobile phone use before bedtime for four weeks was effective in reducing sleep latency\"; Methode 2.1, Einschluss: \"poor sleep quality (Pittsburgh sleep quality index [PSQI]>5)\", \"a habit of using a mobile phone during bedtime (>30 mins).\"",
+          "quelle_id": "he-2020",
+          "text": "In einem kleinen Versuch schliefen Studierende schneller ein, die ihr Telefon vier Wochen lang 30 Minuten vor dem Schlafen weglegten. Alle schliefen vorher schlecht und nutzten das Telefon im Bett länger als 30 Minuten."
+        },
+        {
+          "fundstelle": "Abstract (167 junge Erwachsene, drei Gruppen, eine davon ohne Telefon): \"There were no significant differences in sleep outcomes across the three experimental groups\"; \"Post-hoc exploratory stratified analyses\", dort \"the no phone condition demonstrating the best sleep outcomes.\"",
+          "quelle_id": "duraccio-2021",
+          "text": "Gegenbeleg: In einem größeren Versuch schliefen Personen ohne Telefon in der letzten Stunde nicht besser als Personen mit Telefon. Nur in einer nachträglichen Auswertung schliefen die, die ohnehin länger als 6,8 Stunden schliefen, ohne Telefon am besten."
+        },
+        {
+          "fundstelle": "Abstract: \"the direct effects of individual recommendations on sleep remains largely untested in the general population\"; Fazit: \"is not the result of null effects, but rather the substantial need for replication and extension of current work.\"",
+          "quelle_id": "irish-2014",
+          "text": "Allgemeine Schlaftipps hängen in Studien mit besserem Schlaf zusammen. Ob es gesunden Menschen direkt hilft, sie zu befolgen, ist kaum untersucht. Das heißt nicht, dass sie wirkungslos sind."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "D",
+        "stufe_cebm": 3
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei Herz- oder Kreislauferkrankung und in der Schwangerschaft warmes Baden vorher ärztlich klären. Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "jeden Abend",
+      "heilkunde_bezug": true,
+      "hinweis": "Die Schritte sind einzeln untersucht, nicht zusammen. Ob das Weglegen des Telefons hilft, ist umstritten. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "abendroutine",
+      "modul": "SLEEP_WAKE_RHYTHM_OS",
+      "quelle": "Haghayegh u. a.: Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis. Sleep Medicine Reviews (2019, doi 10.1016/j.smrv.2019.04.008); Scullin u. a.: The Effects of Bedtime Writing on Difficulty Falling Asleep: A Polysomnographic Study Comparing To-Do Lists and Completed Activity Lists. Journal of Experimental Psychology: General (2017, doi 10.1037/xge0000374); He, Tu, Xiao, Su, Tang: Effect of restricting bedtime mobile phone use on sleep, arousal, mood, and working memory: A randomized pilot trial. PLOS ONE (2020, doi 10.1371/journal.pone.0228756); Duraccio, Zaugg, Blackburn, Jensen: Does iPhone night shift mitigate negative effects of smartphone use on sleep outcomes in emerging adults? Sleep Health (2021, doi 10.1016/j.sleh.2021.03.005); Irish u. a.: The Role of Sleep Hygiene in Promoting Public Health: A Review of Empirical Evidence. Sleep Medicine Reviews (2014, doi 10.1016/j.smrv.2014.10.001)",
+      "quellen": [
+        {
+          "id": "haghayegh-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.smrv.2019.04.008"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Haghayegh u. a.: Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis. Sleep Medicine Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "scullin-2017",
+          "jahr": 2017,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/xge0000374"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Scullin u. a.: The Effects of Bedtime Writing on Difficulty Falling Asleep: A Polysomnographic Study Comparing To-Do Lists and Completed Activity Lists. Journal of Experimental Psychology: General",
+          "typ": "rct"
+        },
+        {
+          "id": "he-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0228756"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "He, Tu, Xiao, Su, Tang: Effect of restricting bedtime mobile phone use on sleep, arousal, mood, and working memory: A randomized pilot trial. PLOS ONE",
+          "typ": "rct"
+        },
+        {
+          "id": "duraccio-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.sleh.2021.03.005"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Duraccio, Zaugg, Blackburn, Jensen: Does iPhone night shift mitigate negative effects of smartphone use on sleep outcomes in emerging adults? Sleep Health",
+          "typ": "rct"
+        },
+        {
+          "id": "irish-2014",
+          "jahr": 2014,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.smrv.2014.10.001"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Irish u. a.: The Role of Sleep Hygiene in Promoting Public Health: A Review of Empirical Evidence. Sleep Medicine Reviews",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Dusche oder bade warm, ein bis zwei Stunden vor dem Schlafen. Zehn Minuten reichen.",
+        "Leg das Telefon 30 Minuten vor dem Schlafen weg.",
+        "Schreibe fünf Minuten lang auf, was morgen und in den nächsten Tagen ansteht.",
+        "Leg den Zettel weg und geh ins Bett."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Abendroutine",
+      "version": "0.1.0",
+      "voraussetzung": "Dusche oder Bad, Papier und Stift",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

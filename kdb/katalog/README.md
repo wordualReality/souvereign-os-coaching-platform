@@ -7,9 +7,11 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `katalog.json` | Areas, Domains, Module. Seit Version 1.1.0 je Domain das Feld `heikel` |
 | `protokolle.json` | Protokolle in der Form `protokolle.v1`, unverändert seit PR 25 |
 | `protokolle.v1_1.json` | Dieselben Protokolle mit Evidenz, Quellen, Fundstellen und Freigaben |
+| `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
+| `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
 | `manifest.json` | Version und SHA-256 je Datei |
 
-Wer schon `protokolle.json` liest, muss nichts ändern. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
+Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
 
 Bedient wird das im Browser: [KDB-Werkstatt](../../apps/kdb-werkstatt/README.md). Entwürfe schreibt Claude nach der [Recherche-Anleitung](../../docs/kdb/RECHERCHE.md).
 
@@ -38,9 +40,35 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `themen.json`, `quellen.json` | Themenliste und Quellensammlung der Werkstatt |
 | `entwuerfe/ID.json` | Der eine offene Entwurf je Protokoll, Schema v1.1. Hier schreibt auch der Recherche-Lauf |
 | `revisionen/ID/0001.json` | Feste Stände, werden nie geändert. Der letzte freigegebene geht in den Export |
+| `baeume/entwuerfe/ID.json` | Offener Entwurf eines Fähigkeitsbaums, ein Baum je Datei, ohne Freigaben |
+| `baeume/revisionen/`, `baeume/fachfreigaben/` | Feste Stände und Fachfreigaben, schreibt nur die Werkstatt |
+| `sperren/ID/0001.json` | Prüfungen der Gegenanzeigen, werden nie geändert, schreibt nur die Werkstatt |
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
 Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `heilkunde_bezug` braucht `geprueft` eine Fachfreigabe durch eine zweite Person, und der Hinweis enthält den Beratungssatz. Ohne Modul gilt ein Eintrag als heikel, sobald seine Area eine heikle Domain hat.
+
+## Fähigkeitsbäume
+
+Ein Baum beschreibt ein Ziel vom Ende her: Fähigkeiten mit Test und Stufen, Meilensteine, Bausteine der Woche und Cross-Referenzen (`muss`, `hilft`, `stoert`) in die anderen Areas. Die letzte Fähigkeit ist das Ziel, jede andere führt über `braucht` dorthin. Die Regeln stehen in `baeume.py`:
+
+- Eine Cross-Referenz mit Klasse `FORSCHUNG` nennt in `quelle` die Kennung einer Quelle aus `quellen` des Baums und braucht zur Freigabe eine `fundstelle`. Alle anderen Klassen nennen ihre `herkunft` und haben keine Quelle. Ob ihr Text trotzdem eine Wirkung behauptet, erkennt nur der Mensch bei der Prüfung.
+- Freigeben geht erst, wenn jedes genannte Protokoll freigegeben ist. Wird später eines zurückgezogen, ruht der Baum und fehlt im Export, bis es wieder da ist.
+- Berührt der Baum eine Area mit heikler Domain oder ein heikles Protokoll, braucht er Fachfreigabe, zweite Person und den Beratungssatz. Ändert sich der Entwurf, gilt die Fachfreigabe nicht mehr.
+
+Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Protokoll stehen in `belege.json`.
+
+## Gegenanzeigen als Sperren
+
+`gegenanzeige` im Protokoll ist Text für Menschen. Damit eine App selbst sperren kann, hält ein Mensch zusätzlich fest, bei welchen Beschwerden sie sperrt: `knie`, `handgelenk`, `schulter`, `huefte`, `laufen`, `ueberkopf`. Das sind genau die Sperren, nach denen SOV fragt. Alles andere, zum Beispiel eine Herzkrankheit, sperrt keine App. Es erscheint nur als Text. Die Regeln stehen in `sperren.py`:
+
+- **Nicht geprüft heißt nicht „keine Gegenanzeige“.** Ein Protokoll ohne gültige Prüfung fehlt in `belege` und steht mit Grund in `ungeprueft`. Leser müssen es gesperrt lassen.
+- `sperre: []` steht nur dort, wo ein Mensch das ausdrücklich so entschieden und in `begruendung` begründet hat.
+- Eine Prüfung gilt für genau einen Inhalt. Ändert sich das Protokoll, zählt sie nicht mehr.
+- Nennen `gegenanzeige`, `hinweis` oder `voraussetzung` eine der sechs Stellen, muss die Sperre dabei sein. Der Abgleich sucht nur nach Wörtern. Was er nicht kennt, muss der prüfende Mensch erkennen.
+- In heiklen Bereichen prüft dieselbe Fachperson, die fachlich freigegeben hat.
+- `alternative` ist leer, solange das andere Protokoll selbst keinen Beleg hat oder dieselbe Sperre trägt.
+
+`aussagen` und `quellen` sind in `belege.json` immer leer. Sie stehen in `protokolle.v1_1.json`.
 
 ## Stand
 

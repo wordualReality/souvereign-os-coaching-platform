@@ -1,0 +1,149 @@
+{
+  "baeume": [
+    {
+      "area": "WORK",
+      "ausgleich": "beispiel-tagesfokus",
+      "bausteine": [
+        {
+          "ab_monat": 0,
+          "dauerhaft": true,
+          "faehigkeit": "fokus-waehlen",
+          "mal_pro_woche": 5,
+          "protokoll": "beispiel-tagesfokus"
+        }
+      ],
+      "cross": [
+        {
+          "area": "WORK",
+          "art": "hilft",
+          "fundstelle": "Abstract: \"Results show that time management is moderately related to job performance, academic achievement, and wellbeing.\"",
+          "herkunft": null,
+          "klasse": "FORSCHUNG",
+          "mal_pro_woche": 1,
+          "protokoll": "beispiel-tagesfokus",
+          "quelle": "10.1371/journal.pone.0245066",
+          "text": "Zeitplanung hängt mäßig mit Arbeitsleistung zusammen"
+        },
+        {
+          "area": "HOME",
+          "art": "stoert",
+          "herkunft": "Erfundenes Beispiel",
+          "klasse": "COACH",
+          "mal_pro_woche": null,
+          "protokoll": null,
+          "quelle": null,
+          "text": "Erfunden: Chaos am Schreibtisch"
+        }
+      ],
+      "dauer_monate": 3,
+      "einheit": "Tage",
+      "endzustand": "Erfunden: an fünf Tagen pro Woche ein Fokus",
+      "faehigkeiten": [
+        {
+          "area": "WORK",
+          "braucht": [],
+          "id": "fokus-waehlen",
+          "protokolle": [
+            "beispiel-tagesfokus"
+          ],
+          "sperre": [],
+          "stufen": [
+            {
+              "monat": 1,
+              "ziel": 1
+            },
+            {
+              "monat": 2,
+              "ziel": 3
+            }
+          ],
+          "test": {
+            "einheit": "Tage",
+            "frage": "Erfundene Frage: Wie viele Tage diese Woche?",
+            "richtung": "hoch",
+            "ziel": 3
+          },
+          "titel": "Einen Fokus wählen"
+        },
+        {
+          "area": "WORK",
+          "braucht": [
+            "fokus-waehlen"
+          ],
+          "id": "fokus-halten",
+          "protokolle": [
+            "beispiel-tagesfokus"
+          ],
+          "sperre": [],
+          "stufen": [
+            {
+              "monat": 1,
+              "ziel": 1
+            },
+            {
+              "monat": 2,
+              "ziel": 5
+            }
+          ],
+          "test": {
+            "einheit": "Tage",
+            "frage": "Erfundene Frage: Wie viele Tage diese Woche?",
+            "richtung": "hoch",
+            "ziel": 5
+          },
+          "titel": "Den Fokus halten"
+        }
+      ],
+      "freude": "beispiel-tagesfokus",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "hinweis": null,
+      "id": "erfundenes-ziel",
+      "kleinste": "beispiel-tagesfokus",
+      "meilensteine": [
+        {
+          "monat": 1,
+          "text": "Ein Tag pro Woche mit Fokus",
+          "titel": "Anfang"
+        },
+        {
+          "haupt": true,
+          "monat": 3,
+          "text": "Fünf Tage pro Woche mit Fokus",
+          "titel": "Ziel"
+        }
+      ],
+      "quellen": [
+        {
+          "id": "aeon-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0245066"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Aeon, Faber, Panaccio: Does time management work? A meta-analysis. PLOS ONE",
+          "typ": "review"
+        }
+      ],
+      "satz": "In drei Monaten jeden Arbeitstag mit einem Fokus",
+      "status": "entwurf",
+      "stichworte": [
+        "fokus"
+      ],
+      "symbol": "target",
+      "titel": "Erfundenes Ziel: jeden Tag ein Fokus",
+      "version": "0.1.0",
+      "wofuer": "Wofür willst du das?",
+      "zielwert": 5,
+      "zwischenziel": {
+        "endzustand": "Drei Tage pro Woche mit Fokus",
+        "faehigkeit": "fokus-waehlen",
+        "titel": "Drei Tage"
+      }
+    }
+  ],
+  "schema": "baeume.v1",
+  "version": "0.1.0"
+}

@@ -137,7 +137,7 @@ class ExportTest(unittest.TestCase):
         self.exportiere()
         inhalt = self.lies()
         eintraege = json.loads(inhalt["manifest.json"])["dateien"]
-        self.assertEqual(set(eintraege), {"katalog.json", "protokolle.json", "protokolle.v1_1.json"})
+        self.assertEqual(set(eintraege), {"katalog.json", "protokolle.json", "protokolle.v1_1.json", "baeume.json", "belege.json"})
         for name, eintrag in eintraege.items():
             self.assertEqual(eintrag["sha256"], hashlib.sha256(inhalt[name]).hexdigest())
             self.assertEqual(eintrag["version"], (self.katalog if name == "katalog.json" else self.protokolle)["version"])

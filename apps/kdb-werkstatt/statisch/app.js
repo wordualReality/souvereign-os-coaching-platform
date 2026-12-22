@@ -213,7 +213,7 @@ function quellen() {
 function belegt(p) {
   if (p.evidenz.herkunft === "tradition") return "Überliefert";
   if (p.evidenz.herkunft === "erfahrung") return "Aus Erfahrung";
-  return { A: "Gut belegt", B: "Gut belegt", C: "Erste Hinweise", D: "Erste Hinweise" }[p.evidenz.note] || "Noch nicht bewertet";
+  return { A: "Gut belegt", B: "Gut belegt", C: "Erste Hinweise", D: "Schwach belegt" }[p.evidenz.note] || "Noch nicht bewertet";
 }
 const vorschau = (p) => h("article", { class: "app", "aria-label": "Vorschau wie in der App" },
   h("h2", {}, p.titel || "Ohne Titel"),
@@ -338,14 +338,49 @@ function unterschrift() {
   return { felder: h("div", { class: "zwei" }, feld("Name", name), feld("Datum", tag)), werte: () => ({ name: name.value, datum: tag.value }) };
 }
 
+const nachher = async (r, text) => { if (r) { await neuLaden(); melde(text); } };
+function aktion(titel, erklaerung, felder, knopftext, symbol, fehlertitel, tue) {
+  const fehler = h("div");
+  return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(fehler, fehlertitel, tue); } }, h("h2", {}, titel), erklaerung && h("p", { class: "leise" }, erklaerung), felder, fehler, h("div", {}, h("button", { class: "haupt" }, sym(symbol), knopftext)));
+}
+
+// Gegenanzeigen als Sperren. Nichts ist vorausgewählt: Ungeprüft darf nie wie "keine Gegenanzeige" aussehen.
+const EINHEIT = { belastung: "Belastung für den Körper", neutral: "Neutral", yin: "Ruhig, für den Abend", freude: "Freude" };
+const FAMILIE = { atem: "Atem", bewegung: "Bewegung", erdung: "Erdung", kraft: "Kraft", mobilitaet: "Beweglichkeit", ordnung: "Ordnung", schlaf: "Schlaf", schreiben: "Schreiben", spiel: "Spiel", yoga: "Yoga" };
+function sperren(d) {
+  const p = d.protokoll, g = d.sperren, u = unterschrift();
+  if (p.status === "zurueckgezogen") return null;
+  const haken = Object.entries(S.sperren).map(([key, name]) => [key, name, h("input", { type: "checkbox" })]);
+  const keine = h("input", { type: "checkbox" }), grund = h("textarea");
+  const art = auswahl(EINHEIT, "", "Bitte wählen"), familie = auswahl(FAMILIE, "", "Bitte wählen"), indirekt = h("input", { type: "checkbox" });
+  const alternative = auswahl(Object.fromEntries(S.eintraege.filter((e) => e.id !== p.id).map((e) => [e.id, e.titel])), "", "Keine");
+  const sekunden = p.schritte.map((s, i) => h("input", { type: "number", min: 1, inputmode: "numeric", "aria-label": `Sekunden für Schritt ${i + 1}` }));
+  const wartet = d.fachpruefung && !p.fachfreigabe_von;
+  const tue = async () => {
+    const sperre = haken.filter(([, , x]) => x.checked).map(([key]) => key);
+    if (keine.checked === sperre.length > 0) throw { fehler: ["Bitte entweder Sperren wählen oder „Keine davon“"] };
+    if (!art.value || !familie.value) throw { fehler: ["Bitte Art und Familie wählen"] };
+    if (sekunden.some((x) => x.value) && !sekunden.every((x) => x.value)) throw { fehler: ["Sekunden für jeden Schritt oder für keinen"] };
+    await nachher(await api("sperren_pruefen", { pid: p.id, stand: d.stand, ...u.werte(), sperre, begruendung: grund.value, art: art.value, familie: familie.value, alternative: alternative.value || null, schritt_sekunden: sekunden.filter((x) => x.value).map((x) => +x.value), indirekt: indirekt.checked }), "Prüfung der Gegenanzeigen gespeichert");
+  };
+  return h("section", { class: "karte", id: "sperren" }, h("h2", {}, "Gegenanzeigen für die App"),
+    g ? [h("p", {}, marker(g.sperre.length ? `Gesperrt bei: ${g.sperre.map((s) => S.sperren[s]).join(", ")}` : "Geprüft, keine Sperre nötig", g.sperre.length ? "shield-alert" : "check", g.sperre.length ? "warn" : "gut")),
+      h("p", { class: "leise" }, `Geprüft von ${g.geprueft_von} am ${datum(g.geprueft_am)}.${g.begruendung ? ` ${g.begruendung}` : ""}`)]
+      : [h("p", {}, marker("Nicht geprüft, in SOV gesperrt", "shield-alert", "warn")), h("p", { class: "leise" }, `Grund: ${d.sperren_grund}.`)],
+    p.gegenanzeige && h("p", {}, h("strong", {}, "Text im Protokoll: "), p.gegenanzeige),
+    wartet ? h("p", { class: "leise" }, "Heikler Bereich: Erst die Fachfreigabe, danach prüft dieselbe Fachperson hier.")
+      : h("details", {}, h("summary", {}, g ? "Neu prüfen" : "Gegenanzeigen prüfen"), aktion("Bei welchen Beschwerden soll die App sperren?", "SOV kennt nur diese sechs. Alles andere zeigt die App nur als Text.", [
+        haken.map(([, name, x]) => h("label", { class: "haken" }, x, name)), h("label", { class: "haken" }, keine, "Keine davon"),
+        feld("Begründung", grund, "Pflicht, wenn keine Sperre nötig ist."),
+        h("div", { class: "zwei" }, feld("Art", art), feld("Familie", familie), feld("Alternative bei Sperre", alternative)),
+        h("details", {}, h("summary", {}, "Sekunden je Schritt"), h("div", { class: "felder" }, p.schritte.map((s, i) => feld(s, sekunden[i])))),
+        p.evidenz.herkunft === "forschung" && h("label", { class: "haken" }, indirekt, "Die Studien haben etwas Ähnliches geprüft, nicht genau diese Übung"), u.felder],
+      "Prüfung speichern", "shield-alert", "Die Prüfung wurde nicht gespeichert", tue)));
+}
+
 async function eintrag(id, stichprobe) {
   const d = await api(`protokoll/${id}`);
   const p = d.protokoll;
-  const nachher = async (r, text) => { if (r) { await neuLaden(); melde(text); } };
-  const aktion = (titel, erklaerung, felder, knopftext, symbol, fehlertitel, tue) => {
-    const fehler = h("div");
-    return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(fehler, fehlertitel, tue); } }, h("h2", {}, titel), erklaerung && h("p", { class: "leise" }, erklaerung), felder, fehler, h("div", {}, h("button", { class: "haupt" }, sym(symbol), knopftext)));
-  };
   const fach = unterschrift(), frei = unterschrift(), zurueck = unterschrift(), grund = h("textarea", { required: true });
   const fachFehlt = d.fachpruefung && !p.fachfreigabe_von;
   const andere = d.freigabe_fehler.filter((f) => !(fachFehlt && /fachfreigabe_/.test(f)));
@@ -377,6 +412,7 @@ async function eintrag(id, stichprobe) {
         p.quellen.length ? h("ul", { class: "liste" }, p.quellen.map((q) => h("li", {}, h("div", { class: "weit felder" }, quellKopf(q), p.aussagen.filter((a) => a.quelle_id === q.id).map(zitat))))) : h("p", { class: "leise" }, p.quelle ? `Nur als Text: ${p.quelle}` : "Noch keine Quelle."),
         ohneQuelle.length > 0 && h("div", { class: "felder" }, h("h3", {}, "Aussagen ohne Quelle"), ohneQuelle.map(zitat)))),
     handeln,
+    !stichprobe && sperren(d),
     !stichprobe && d.verlauf.length > 1 && vergleich(d.verlauf),
   ];
 }
@@ -417,21 +453,68 @@ function exportieren() {
   const ergebnis = h("div"), z = zaehle(S.eintraege);
   const start = (mit) => versuche(ergebnis, "Der Export wurde nicht geschrieben. Die alte Ausgabe steht noch", async () => {
     const r = await api("exportiere", { mit_entwuerfen: mit });
-    ergebnis.replaceChildren(h("section", { class: "karte", id: "ergebnis" }, h("h2", {}, sym("check"), ` ${mehr(r.anzahl, "Protokoll", "Protokolle")} geschrieben`), mit && h("p", { class: "hinweis" }, "Enthält ungeprüfte Entwürfe. Nur für Tests mit Testpersonen."), h("p", { class: "leise" }, "Ordner: ", h("code", {}, r.ordner)),
+    ergebnis.replaceChildren(h("section", { class: "karte", id: "ergebnis" }, h("h2", {}, sym("check"), ` ${mehr(r.anzahl, "Protokoll", "Protokolle")} geschrieben`), h("p", {}, mehr(r.baeume, "Fähigkeitsbaum", "Fähigkeitsbäume"), " dabei."), r.ruhend.length > 0 && h("p", { class: "hinweis" }, `Ruhen, weil ein Protokoll nicht freigegeben ist: ${r.ruhend.join(", ")}`), r.ungeprueft.length > 0 && h("p", { class: "hinweis" }, `Ohne geprüfte Gegenanzeigen, in SOV gesperrt: ${r.ungeprueft.join(", ")}`), mit && h("p", { class: "hinweis" }, "Enthält ungeprüfte Entwürfe. Nur für Tests mit Testpersonen."), h("p", { class: "leise" }, "Ordner: ", h("code", {}, r.ordner)),
       h("ul", { class: "liste" }, Object.entries(r.manifest.dateien).map(([name, d]) => h("li", {}, h("strong", {}, name), h("span", {}, `Version ${d.version}`), h("code", { class: "weit leise" }, d.sha256))))));
   });
   return [
-    kopf("Export", "Schreibt den Katalog und die Protokolle für SOV, Arcava und Kompass."),
+    kopf("Export", "Schreibt den Katalog, die Protokolle und die Fähigkeitsbäume für SOV, Arcava und Kompass."),
     h("section", { class: "karte" }, h("h2", {}, "Für die Apps"), h("p", {}, `${z.geprueft} freigegeben, ${z.zurueckgezogen} zurückgezogen. ${mehr(z.entwurf, "Entwurf bleibt", "Entwürfe bleiben")} draußen.`), h("div", {}, knopf("Exportieren", "download", () => start(false), "haupt"))),
     h("section", { class: "karte" }, h("h2", {}, "Zum Testen"), h("p", { class: "leise" }, "Mit Entwürfen, in einen eigenen Ordner. Die Ausgabe für die Apps bleibt unverändert."), h("div", {}, knopf("Testexport mit Entwürfen", "download", () => start(true)))),
     ergebnis,
   ];
 }
+// Fähigkeitsbäume: vom Ziel rückwärts, mit Verbindungen in die anderen Bereiche.
+const KLASSE = { FORSCHUNG: "Forschung", TRADITION: "Tradition", SELBSTBERICHT: "Selbstbericht", COACH: "Erfahrung von Coaches" };
+const ART = { muss: ["Muss", "list-checks", "offen"], hilft: ["Hilft", "plus", "gut"], stoert: ["Stört", "triangle-alert", "warn"] };
+function ziele() {
+  return [
+    kopf("Ziele", "Je Ziel ein Fähigkeitsbaum. Er sagt den Apps, was zuerst kommt und was in anderen Bereichen muss, hilft oder stört."),
+    h("section", { class: "karte" }, S.baeume.length ? h("ul", { class: "liste" }, S.baeume.map((b) => h("li", {},
+      h("div", { class: "weit" }, h("a", { class: "titel", href: `#/ziel/${b.id}` }, b.titel), b.area && h("div", { class: "leise" }, N.areas[b.area])),
+      b.fehler.length > 0 && marker("Fehler", "triangle-alert", "warn"), b.entwurf && marker("Entwurf", "file-text", "offen"),
+      b.gueltig === "geprueft" && marker(`Version ${b.version}`, "check", "gut"), b.gueltig === "zurueckgezogen" && marker("Zurückgezogen", "undo-2"),
+      b.ruht && marker("Ruht, ein Protokoll fehlt", "clock", "warn")))) : h("p", { class: "leise" }, "Noch kein Fähigkeitsbaum. Entwürfe liegen als Datei in kdb/katalog/quelle/baeume/entwuerfe.")),
+  ];
+}
+async function ziel(id) {
+  const d = await api(`baum/${id}`), b = d.baum, g = d.gueltig;
+  const name = Object.fromEntries(b.faehigkeiten.map((f) => [f.id, f.titel]));
+  const protokoll = (pid) => (d.protokolle[pid] ? h("a", { href: `#/eintrag/${pid}` }, d.protokolle[pid].titel) : h("span", {}, `${pid} (fehlt)`));
+  const protokolle = (ids) => ids.map((pid, i) => [i > 0 && ", ", protokoll(pid)]);
+  const fach = unterschrift(), frei = unterschrift(), zurueck = unterschrift(), grund = h("textarea", { required: true });
+  const fachFehlt = d.heikel && !b.fachfreigabe_von, offen = d.freigabe_fehler.filter((f) => !(fachFehlt && /fachfreigabe_/.test(f)));
+  const beleg = (c) => {
+    const q = b.quellen.find((x) => x.kennung.wert === c.quelle);
+    return h("div", { class: "leise" }, KLASSE[c.klasse], c.herkunft && `, ${c.herkunft}`, c.quelle && [", ", q ? h("a", { href: /^https?:/.test(quellLink(q)) ? quellLink(q) : null, target: "_blank", rel: "noreferrer noopener" }, q.titel) : `Quelle ${c.quelle}, noch ohne Angaben`],
+      c.klasse === "FORSCHUNG" && h("div", {}, `Fundstelle: ${c.fundstelle || "fehlt"}`), c.claim_kennung && h("div", {}, `EU-Register: ${c.claim_kennung}`));
+  };
+  return [
+    kopf(b.titel, `${N.areas[b.area] || b.area}, ${mehr(b.dauer_monate, "Monat", "Monate")}`, d.entwurf ? marker("Entwurf", "file-text", "offen") : marker(`${STATUS[b.status]}, Version ${b.version}`, b.status === "geprueft" ? "check" : "undo-2", b.status === "geprueft" ? "gut" : ""), h("a", { class: "knopf", href: "#/ziele" }, sym("arrow-left"), "Alle Ziele")),
+    g && h("p", { class: "leise" }, g.status === "geprueft" ? `Version ${g.version} freigegeben von ${g.geprueft_von} am ${datum(g.geprueft_am)}.` : `Zurückgezogen von ${g.zurueckgezogen_von} am ${datum(g.zurueckgezogen_am)}. Grund: ${g.rueckzug_grund || "nicht angegeben"}`),
+    h("section", { class: "karte" }, h("h2", {}, "Ziel"), h("p", {}, b.endzustand), h("p", { class: "leise" }, `Zwischenziel: ${b.zwischenziel.titel}. ${b.zwischenziel.endzustand}`), b.hinweis && h("p", { class: "leise" }, b.hinweis),
+      h("h3", {}, "Meilensteine"), h("ul", { class: "liste" }, b.meilensteine.map((m) => h("li", {}, marker(`Monat ${m.monat}`, "clock", m.haupt ? "gut" : ""), h("div", { class: "weit" }, h("strong", {}, m.titel), h("p", { class: "leise" }, m.text)))))),
+    h("div", { class: "teilung" },
+      h("section", { class: "karte", id: "faehigkeiten" }, h("h2", {}, "Fähigkeiten, die letzte ist das Ziel"), h("ul", { class: "liste" }, b.faehigkeiten.map((f) => h("li", {}, h("div", { class: "weit felder" }, h("h3", {}, f.titel),
+        h("p", {}, f.test.frage), h("p", { class: "leise" }, `Test: ${f.test.richtung === "hoch" ? "mindestens" : "höchstens"} ${f.test.ziel} ${f.test.einheit}. Stufen: ${f.stufen.map((s) => `Monat ${s.monat}: ${s.ziel}`).join(", ")}`),
+        f.braucht.length > 0 && h("p", { class: "leise" }, `Braucht zuerst: ${f.braucht.map((x) => name[x]).join(", ")}`), h("p", { class: "leise" }, "Protokolle: ", protokolle(f.protokolle)),
+        f.sperre.length > 0 && h("div", {}, marker(`Gesperrt bei: ${f.sperre.join(", ")}`, "shield-alert", "warn"))))))),
+      h("section", { class: "karte", id: "cross" }, h("h2", {}, "Verbindungen in andere Bereiche"), h("ul", { class: "liste" }, S.katalog.areas.map(({ key }) => [key, b.cross.filter((c) => c.area === key)]).filter(([, l]) => l.length).map(([key, l]) => h("li", {}, h("div", { class: "weit felder" }, h("h3", {}, N.areas[key]),
+        l.map((c) => h("div", {}, marker(...ART[c.art]), " ", c.text, c.protokoll && h("div", { class: "leise" }, "Protokoll: ", protokoll(c.protokoll)), beleg(c))))))))),
+    h("section", { class: "karte" }, h("h2", {}, "Bausteine der Woche"), h("ul", { class: "liste" }, b.bausteine.map((x) => h("li", {}, h("div", { class: "weit" }, protokoll(x.protokoll), h("div", { class: "leise" }, x.faehigkeit ? name[x.faehigkeit] : "Ohne eigene Fähigkeit")), marker(`${x.mal_pro_woche} mal pro Woche`), marker(x.ab_monat ? `ab Monat ${x.ab_monat}` : "von Anfang an", "clock"), x.dauerhaft && marker("dauerhaft")))),
+      h("p", { class: "leise" }, "Ausgleich: ", protokoll(b.ausgleich), ". Kleinste Einheit: ", protokoll(b.kleinste), ". Freude: ", protokoll(b.freude), ".")),
+    d.entwurf && offen.length > 0 && h("div", { class: "hinweis" }, h("strong", {}, sym("list-checks"), " Vor der Freigabe noch offen"), h("ul", {}, offen.map((f) => h("li", {}, klartext(f))))),
+    d.entwurf && fachFehlt && h("div", { class: "hinweis" }, h("strong", {}, sym("shield-alert"), " Heikler Bereich"), h("p", {}, "Bleibt Entwurf, bis eine Fachperson mit passender Ausbildung freigibt. Danach folgt die normale Freigabe durch eine zweite Person.")),
+    d.entwurf && b.fachfreigabe_von && h("p", {}, marker(`Fachfreigabe: ${b.fachfreigabe_von}, ${datum(b.fachfreigabe_am)}`, "check", "gut")),
+    d.entwurf && fachFehlt && h("details", { class: "karte" }, h("summary", {}, "Ich bin die Fachperson"), aktion("Fachfreigabe", "Nur mit passender Ausbildung. Eine Änderung am Entwurf hebt sie wieder auf.", fach.felder, "Fachlich freigeben", "shield-alert", "Die Fachfreigabe wurde abgelehnt", async () => nachher(await api("baum_fachfreigabe", { bid: id, stand: d.stand, ...fach.werte() }), "Fachfreigabe gespeichert"))),
+    d.entwurf && aktion("Freigeben", "Danach geht der Baum in den nächsten Export. Nur ein Mensch gibt frei.", frei.felder, "Freigeben", "check", "Die Freigabe wurde abgelehnt", async () => { const r = await api("baum_freigabe", { bid: id, stand: d.stand, ...frei.werte() }); await nachher(r, `Freigegeben als Version ${r.version}`); }),
+    g?.status === "geprueft" && h("details", { class: "karte" }, h("summary", {}, `Version ${g.version} zurückziehen`), aktion("Zurückziehen", "Der Baum bleibt mit diesem Status im Export, damit die Apps ihn ausblenden.", [zurueck.felder, feld("Grund", grund)], "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("baum_rueckzug", { bid: id, grund: grund.value, ...zurueck.werte() }), "Zurückgezogen"))),
+  ];
+}
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, neu: (thema) => bearbeiten(null, thema) };
-const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["export", "Export", "download"]];
-const ELTERN = { bereich: "", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, neu: (thema) => bearbeiten(null, thema) };
+const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["export", "Export", "download"]];
+const ELTERN = { bereich: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;
 
 async function zeige() {
