@@ -1,50 +1,295 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addStep, removeStep } from "../../../actions";
-import { read } from "@/lib/store";
+import {
+  addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
+  saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
+} from "../../../actions";
+import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { Video } from "../../../video";
+import styles from "../journey.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProgramPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const s = await read();
-  const p = s.programs.find(x => x.id === id);
-  if (!p) notFound();
+const datum = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
+
+function Id({ id }: { id: string }) {
+  return <input type="hidden" name="program_id" value={id} />;
+}
+
+function Fehler({ befunde }: { befunde: Befund[] }) {
+  return befunde.map((b, i) => <p key={i} className={styles.fehler} role="alert" data-testid={"fehler-" + b.ort}>{b.text}</p>);
+}
+
+function Pfeile({ action, id, feld, wert, name, erster, letzter }: {
+  action: (f: FormData) => Promise<void>; id: string; feld: "phase_id" | "step_id"; wert: string; name: string; erster: boolean; letzter: boolean;
+}) {
+  return (
+    <div className={styles.pfeile}>
+      {([["hoch", "↑", "nach oben", erster], ["runter", "↓", "nach unten", letzter]] as const).map(([r, z, l, aus]) => (
+        <form key={r} action={action}>
+          <Id id={id} /><input type="hidden" name={feld} value={wert} /><input type="hidden" name="richtung" value={r} />
+          <button type="submit" className="ghost" disabled={aus} aria-label={name + " " + l}>{z}</button>
+        </form>
+      ))}
+    </div>
+  );
+}
+
+function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: string; st?: Step }) {
   return (
     <>
-      <p className="muted"><Link href="/coach/programs">Programme</Link> / {p.title}</p>
-      <div className="grid">
-        <section aria-labelledby="t">
-          <div className="card">
-            <h1 id="t">{p.title}</h1>
-            <p className="muted">{p.description}</p>
-          </div>
-          {p.steps.length === 0 && <div className="card"><p className="empty">Noch keine Schritte.</p></div>}
-          {p.steps.map((st, i) => (
-            <article key={st.id} className="card step">
-              <h3>{i + 1}. {st.title} {st.minutes && <span className="pill">{st.minutes} Min</span>}</h3>
-              {st.body && <p>{st.body}</p>}
-              <Video url={st.video_url} title={st.title} />
-              <form action={removeStep}>
-                <input type="hidden" name="program_id" value={p.id} />
-                <input type="hidden" name="step_id" value={st.id} />
-                <button className="ghost" type="submit">Schritt entfernen</button>
+      <label>Titel<input name="title" required defaultValue={st?.title} placeholder="z. B. Bestandsaufnahme" /></label>
+      <label>Anleitung<textarea name="body" defaultValue={st?.body} placeholder="Was soll der Klient tun?" /></label>
+      <label>Link zu Video oder Material<input name="video_url" inputMode="url" defaultValue={st?.video_url ?? ""} placeholder="https://youtu.be/..." /></label>
+      <div className={styles.felder}>
+        <label>Wie oft<select name="cadence" defaultValue={st?.cadence ?? "einmalig"}>{KADENZEN.map(k => <option key={k.v} value={k.v}>{k.l}</option>)}</select></label>
+        <label>Dauer in Minuten<input name="minutes" type="number" min="1" defaultValue={st?.minutes ?? ""} placeholder="15" /></label>
+        {st
+          ? <label>Phase<select name="phase_id" defaultValue={phaseId}>{phases.map((ph, i) => <option key={ph.id} value={ph.id}>{ph.title || "Phase " + (i + 1)}</option>)}</select></label>
+          : <input type="hidden" name="phase_id" value={phaseId} />}
+      </div>
+    </>
+  );
+}
+
+function SchrittInhalt({ st }: { st: Step }) {
+  const art = linkArt(st.video_url);
+  return (
+    <>
+      {st.body && <p className={styles.text}>{st.body}</p>}
+      {(art === "video" || art === "material") && <Video url={st.video_url} title={st.title} />}
+    </>
+  );
+}
+
+function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: React.ReactNode }) {
+  return (
+    <div className={styles.schrittKopf}>
+      <h3>{nr}. {st.title || "Ohne Titel"}</h3>
+      <span className="pill">{kadenzText(st.cadence)}</span>
+      {st.minutes && <span className="pill">{st.minutes} Min</span>}
+      {children}
+    </div>
+  );
+}
+
+/** Bearbeitbarer Entwurf. key an jedem Formular, damit gespeicherte Werte auch in Auswahlfeldern sofort stehen. */
+function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) {
+  const id = d.journey_id;
+  const befunde = pruefeJourney(d);
+  const an = (ort: Befund["ort"], bid: string) => (zeigeFehler ? befunde.filter(b => b.ort === ort && b.id === bid) : []);
+  return (
+    <div className={styles.spalte}>
+      {zeigeFehler && befunde.length > 0 && (
+        <section id="pruefung" className={"card " + styles.pruefung} data-testid="pruefung">
+          <h2>Noch nicht veröffentlicht</h2>
+          <p>{befunde.length === 1 ? "Eine Stelle fehlt noch:" : befunde.length + " Stellen fehlen noch:"}</p>
+          <ul>{befunde.map((b, i) => <li key={i}><a href={"#" + b.ort + "-" + (b.ort === "journey" ? "angaben" : b.id)}>{b.text}</a></li>)}</ul>
+        </section>
+      )}
+      <section className="card" id="journey-angaben">
+        <h2>Titel und Beschreibung</h2>
+        <form key={d.title + "|" + d.description} action={saveJourneyDraft} className="stack" data-testid="angaben">
+          <Id id={id} />
+          <label>Titel<input name="title" defaultValue={d.title} /></label>
+          <Fehler befunde={an("journey", "titel")} />
+          <label>Worum geht es<textarea name="description" defaultValue={d.description} /></label>
+          <button type="submit" className="ghost">Angaben speichern</button>
+        </form>
+      </section>
+      <Fehler befunde={an("journey", "phasen")} />
+      {d.phases.map((ph, i) => {
+        const steps = d.steps.filter(st => st.phase_id === ph.id);
+        const name = ph.title || "Phase " + (i + 1);
+        return (
+          <section key={ph.id} id={"phase-" + ph.id} className={"card " + styles.phase} data-testid="phase">
+            <div className={styles.phaseKopf}>
+              <span className="pill">Phase {i + 1}</span>
+              <h2>{ph.title || "Ohne Titel"}</h2>
+              <Pfeile action={movePhase} id={id} feld="phase_id" wert={ph.id} name={name} erster={i === 0} letzter={i === d.phases.length - 1} />
+            </div>
+            {ph.goal && <p className="muted">{ph.goal}</p>}
+            <Fehler befunde={an("phase", ph.id)} />
+            <details className={styles.auf}>
+              <summary>Phase umbenennen oder entfernen</summary>
+              <form key={ph.title + "|" + ph.goal} action={savePhase} className="stack" data-testid="phase-form">
+                <Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
+                <label>Name der Phase<input name="phase_title" defaultValue={ph.title} /></label>
+                <label>Ziel der Phase<input name="goal" defaultValue={ph.goal} placeholder="Was ist danach anders?" /></label>
+                <button type="submit" className="ghost">Phase speichern</button>
               </form>
-            </article>
-          ))}
+              <form action={removePhase}>
+                <Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
+                <button type="submit" className="ghost">{steps.length ? "Phase mit " + (steps.length === 1 ? "1 Schritt" : steps.length + " Schritten") + " entfernen" : "Phase entfernen"}</button>
+              </form>
+            </details>
+            <ol className={styles.schritte}>
+              {steps.map((st, j) => (
+                <li key={st.id} id={"schritt-" + st.id} className={styles.schritt} data-testid="schritt">
+                  <SchrittKopf st={st} nr={d.steps.indexOf(st) + 1}>
+                    <Pfeile action={moveStep} id={id} feld="step_id" wert={st.id} name={st.title || "Schritt"} erster={j === 0} letzter={j === steps.length - 1} />
+                  </SchrittKopf>
+                  <SchrittInhalt st={st} />
+                  <Fehler befunde={an("schritt", st.id)} />
+                  <details className={styles.auf}>
+                    <summary>Schritt bearbeiten</summary>
+                    <form key={JSON.stringify(st)} action={saveStep} className="stack" data-testid="schritt-form">
+                      <Id id={id} /><input type="hidden" name="step_id" value={st.id} />
+                      <SchrittFelder phases={d.phases} phaseId={ph.id} st={st} />
+                      <button type="submit">Schritt speichern</button>
+                    </form>
+                    <form action={removeStep}>
+                      <Id id={id} /><input type="hidden" name="step_id" value={st.id} />
+                      <button type="submit" className="ghost">Schritt entfernen</button>
+                    </form>
+                  </details>
+                </li>
+              ))}
+            </ol>
+            <details className={styles.auf} open={steps.length === 0}>
+              <summary>Schritt hinzufügen</summary>
+              <form action={addStep} className="stack" data-testid="neuer-schritt">
+                <Id id={id} />
+                <SchrittFelder phases={d.phases} phaseId={ph.id} />
+                <button type="submit">Schritt hinzufügen</button>
+              </form>
+            </details>
+          </section>
+        );
+      })}
+      <section className="card">
+        <h2>Neue Phase</h2>
+        <form action={addPhase} className="stack" data-testid="neue-phase">
+          <Id id={id} />
+          <label>Name der Phase<input name="phase_title" required placeholder="z. B. Ankommen" /></label>
+          <label>Ziel der Phase<input name="goal" placeholder="Was ist danach anders?" /></label>
+          <button type="submit" className="ghost">Phase hinzufügen</button>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function VersionAnsicht({ j }: { j: JourneyInhalt }) {
+  return (
+    <div className={styles.spalte} data-testid="version-ansicht">
+      {j.phases.map((ph, i) => (
+        <section key={ph.id} className={"card " + styles.phase} data-testid="phase">
+          <div className={styles.phaseKopf}><span className="pill">Phase {i + 1}</span><h2>{ph.title}</h2></div>
+          {ph.goal && <p className="muted">{ph.goal}</p>}
+          {!j.steps.some(st => st.phase_id === ph.id) && <p className="empty">Diese Phase hat keine Schritte.</p>}
+          <ol className={styles.schritte}>
+            {j.steps.filter(st => st.phase_id === ph.id).map(st => (
+              <li key={st.id} className={styles.schritt} data-testid="schritt"><SchrittKopf st={st} nr={j.steps.indexOf(st) + 1} /><SchrittInhalt st={st} /></li>
+            ))}
+          </ol>
         </section>
-        <section className="card" aria-labelledby="ns">
-          <h2 id="ns">Schritt hinzufügen</h2>
-          <form action={addStep} className="stack">
-            <input type="hidden" name="program_id" value={p.id} />
-            <label>Titel<input name="title" required placeholder="z. B. Woche 1: Bestandsaufnahme" /></label>
-            <label>Anleitung<textarea name="body" placeholder="Was soll der Klient tun?" /></label>
-            <label>YouTube-Link<input name="video_url" placeholder="https://youtu.be/..." /></label>
-            <label>Dauer in Minuten<input name="minutes" type="number" min="1" placeholder="15" /></label>
-            <button type="submit">Schritt hinzufügen</button>
-          </form>
-        </section>
+      ))}
+    </div>
+  );
+}
+
+function Klienten({ s, kopf }: { s: Store; kopf: Program }) {
+  const zu = s.assignments.filter(a => a.program_id === kopf.id);
+  return (
+    <section className="card" data-testid="klienten">
+      <h2>Klienten</h2>
+      {zu.length === 0 ? <p className="muted">Noch niemandem zugewiesen. Das machst du beim Klienten im Reiter Journey.</p> : (
+        <ul className={styles.liste}>
+          {zu.map(a => {
+            const c = s.clients.find(x => x.id === a.client_id);
+            const p = programInVersion(s, kopf.id, a.version);
+            if (!c || !p) return null;
+            const pr = progressFor(s, c.id, p);
+            return (
+              <li key={a.id} className={styles.zeile}>
+                <span><Link href={"/coach/clients/" + c.id + "?tab=journey"}>{c.name}</Link> <span className="muted">Version {a.version}, {pr.count} von {pr.total} erledigt</span></span>
+                {a.version < kopf.version && (
+                  <form action={upgradeAssignment}>
+                    <Id id={kopf.id} /><input type="hidden" name="client_id" value={c.id} />
+                    <button type="submit" className="ghost">Auf Version {kopf.version} umstellen</button>
+                  </form>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {zu.some(a => a.version < kopf.version) && <p className="muted">Klienten behalten ihre Version, bis du umstellst. Erledigte Schritte bleiben erhalten.</p>}
+    </section>
+  );
+}
+
+export default async function JourneyPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ version?: string; pruefung?: string; veroeffentlicht?: string }>;
+}) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const s = await read();
+  const kopf = s.programs.find(x => x.id === id);
+  const d = s.journey_drafts.find(x => x.journey_id === id);
+  const versionen = s.journey_versions.filter(v => v.journey_id === id).sort((a, b) => b.version - a.version);
+  const gewaehlt = sp.version ? versionen.find(v => v.version === Number(sp.version)) : d ? undefined : versionen[0];
+  if ((!kopf && !d) || (sp.version && !gewaehlt)) notFound();
+  const zeigt = gewaehlt ?? d;
+  if (!zeigt) notFound();
+  const naechste = (kopf?.version ?? 0) + 1;
+  return (
+    <>
+      <p className="muted"><Link href="/coach/programs">Journeys</Link> / {zeigt.title || "Ohne Titel"}</p>
+      {sp.veroeffentlicht && kopf && !d && <p className={styles.gruen} role="status" data-testid="veroeffentlicht">Version {kopf.version} ist veröffentlicht.</p>}
+      <section className="card" data-testid="kopf">
+        <div className={styles.kopf}>
+          <h1>{zeigt.title || "Ohne Titel"}</h1>
+          {gewaehlt
+            ? <span className="pill" data-testid="zustand">Veröffentlicht, Version {gewaehlt.version}</span>
+            : <span className={"pill " + styles.entwurf} data-testid="zustand">Entwurf für Version {naechste}</span>}
+        </div>
+        {zeigt.description && <p className="muted">{zeigt.description}</p>}
+        {!gewaehlt && d?.cloned_from && <p className="muted" data-testid="herkunft">Geklont aus „{d.cloned_from.title}“, Version {d.cloned_from.version}.</p>}
+        <div className={styles.aktionen}>
+          {gewaehlt ? (
+            <>
+              {d
+                ? <Link className="btn" href={"/coach/programs/" + id}>Zum Entwurf</Link>
+                : gewaehlt.version < naechste - 1
+                ? <Link className="btn" href={"/coach/programs/" + id}>Zur neuesten Version</Link>
+                : <form action={startDraft}><Id id={id} /><button type="submit">Bearbeiten</button></form>}
+              <form action={cloneProgram}>
+                <Id id={id} /><input type="hidden" name="version" value={gewaehlt.version} />
+                <button type="submit" className="ghost">Als Vorlage klonen</button>
+              </form>
+            </>
+          ) : (
+            <form action={publishDraft}><Id id={id} /><button type="submit" data-testid="veroeffentlichen">Prüfen und veröffentlichen</button></form>
+          )}
+        </div>
+        {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist.</p>}
+      </section>
+      <div className={styles.layout}>
+        {gewaehlt ? <VersionAnsicht j={gewaehlt} /> : <Entwurf d={d!} zeigeFehler={sp.pruefung === "1"} />}
+        <aside className={styles.spalte}>
+          {versionen.length > 0 && (
+            <section className="card" data-testid="versionen">
+              <h2>Versionen</h2>
+              <ul className={styles.versionen}>
+                {d && <li><Link href={"/coach/programs/" + id} aria-current={gewaehlt ? undefined : "page"}><span>Entwurf</span><span className="muted">{datum(d.updated_at)}</span></Link></li>}
+                {versionen.map(v => (
+                  <li key={v.version}><Link href={"/coach/programs/" + id + "?version=" + v.version} aria-current={gewaehlt === v ? "page" : undefined}><span>Version {v.version}</span><span className="muted">{datum(v.published_at)}</span></Link></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {kopf && <Klienten s={s} kopf={kopf} />}
+          {!gewaehlt && (
+            <details className="card">
+              <summary>Entwurf verwerfen</summary>
+              <p className="muted">{kopf ? "Die veröffentlichten Versionen bleiben." : "Diese Journey hat noch keine Version. Sie verschwindet damit ganz."}</p>
+              <form action={discardDraft}><Id id={id} /><button type="submit" className="ghost">Entwurf endgültig verwerfen</button></form>
+            </details>
+          )}
+        </aside>
       </div>
     </>
   );

@@ -58,6 +58,17 @@ export default async function FortschrittSeite({ params }: { params: Promise<{ t
                     </li>
                   ))}
                 </ul>
+                {p.phasen.length > 0 && (
+                  <ul className={styles.liste} data-testid="phasen-fortschritt">
+                    {p.phasen.map(ph => (
+                      <li key={ph.phase.id}>
+                        <strong>{ph.phase.title}</strong>
+                        <div className="bar" aria-hidden="true"><span style={{ width: (ph.count / ph.steps.length) * 100 + "%" }} /></div>
+                        <span className="muted">{ph.count} von {ph.steps.length} erledigt</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {p.erledigt.length > 0 && (
                   <ul className={styles.liste} data-testid="erledigte-schritte">
                     {p.erledigt.map(st => (

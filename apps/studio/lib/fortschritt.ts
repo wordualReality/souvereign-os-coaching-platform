@@ -1,4 +1,4 @@
-import type { Program, Rating, StepCompletion } from "./store";
+import type { Kadenz, Phase, Program, Rating, Step, StepCompletion } from "./store";
 
 export const MEILENSTEINE = [25, 50, 75, 100] as const;
 
@@ -11,7 +11,13 @@ export type NaechsteAktion = {
   title: string;
   minutes: number | null;
   body: string;
+  cadence: Kadenz;
+  /** null, wenn die Journey keine sichtbare Gliederung hat. */
+  phaseTitle: string | null;
 };
+
+export type PhasenStand = "geschafft" | "jetzt" | "spaeter";
+export type PhaseFortschritt = { phase: Phase; steps: Step[]; count: number; stand: PhasenStand };
 
 export type ErledigterSchritt = {
   stepId: string;
@@ -31,6 +37,8 @@ export type ProgrammFortschritt = {
   ohneSchritte: boolean;
   meilensteine: Meilenstein[];
   erledigt: ErledigterSchritt[];
+  /** Leer, wenn die Journey keine sichtbare Gliederung hat. */
+  phasen: PhaseFortschritt[];
 };
 
 const erledigtIds = (completions: StepCompletion[], clientId: string, programId: string) =>
@@ -43,6 +51,24 @@ export function anteilErledigt(count: number, total: number): number {
 
 export function meilensteineFuer(percent: number): Meilenstein[] {
   return MEILENSTEINE.map(p => ({ percent: p, erreicht: percent >= p }));
+}
+
+/** Alte Programme haben genau eine automatische Phase ohne Aussage. Die sieht der Klient nicht. */
+export function hatGliederung(program: Program): boolean {
+  return program.phases.length > 1 || program.phases.some(p => p.goal !== "" || p.title !== "Phase 1");
+}
+
+/** Phasen mit Schritten und Stand. „jetzt“ ist die erste Phase mit offenem Schritt, passend zur nächsten Aktion. */
+export function phasenFuer(program: Program, done: Set<string>): PhaseFortschritt[] {
+  let jetztVergeben = false;
+  return program.phases.map(phase => {
+    const steps = program.steps.filter(st => st.phase_id === phase.id);
+    const count = steps.filter(st => done.has(st.id)).length;
+    const offen = count < steps.length;
+    const stand: PhasenStand = !offen ? "geschafft" : jetztVergeben ? "spaeter" : "jetzt";
+    if (offen) jetztVergeben = true;
+    return { phase, steps, count, stand };
+  }).filter(p => p.steps.length > 0);
 }
 
 /** Erster offener Schritt über alle zugewiesenen Programme, in Zuweisungs- und Schrittfolge. */
@@ -58,6 +84,8 @@ export function naechsteAktion(zugewiesen: Zugewiesen[], completions: StepComple
         title: step.title,
         minutes: step.minutes,
         body: step.body,
+        cadence: step.cadence,
+        phaseTitle: hatGliederung(program) ? program.phases.find(p => p.id === step.phase_id)?.title ?? null : null,
       };
     }
   }
@@ -95,6 +123,7 @@ export function programmFortschritt(program: Program, completions: StepCompletio
     ohneSchritte: total === 0,
     meilensteine: meilensteineFuer(percent),
     erledigt: erledigteSchritte(program, completions, clientId),
+    phasen: hatGliederung(program) ? phasenFuer(program, done) : [],
   };
 }
 

@@ -339,10 +339,11 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           <h2>Journey und Programme</h2>
           {ap.length === 0 && <p className="empty">Noch keine Journey. Sie entsteht mit der Freigabe im Reiter Ziele, oder du weist ein Programm zu.</p>}
           {ap.map(({ program }) => {
+            const neueste = s.programs.find(p => p.id === program.id)?.version ?? program.version;
             const pr = progressFor(s, c.id, program);
             return (
               <div key={program.id} style={{ marginBottom: "1rem" }}>
-                <h3>{program.title} <span className="pill">{pr.count}/{pr.total}</span> {a?.journey_program_id === program.id && <span className="pill">aus Assessment</span>}</h3>
+                <h3>{program.title} <span className="pill">{pr.count}/{pr.total}</span> {a?.journey_program_id === program.id && <span className="pill">aus Assessment</span>} <span className="pill" data-testid="klient-version">Version {program.version}{neueste > program.version ? ", neu: Version " + neueste : ""}</span></h3>
                 <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
                 <ul className="list">
                   {program.steps.map(st => {
@@ -350,7 +351,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                     return <li key={st.id}><span>{st.title}{st.minutes ? <span className="muted"> · {st.minutes} Min/Tag</span> : null}</span><span className="pill">{comp ? "erledigt " + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
                   })}
                 </ul>
-                <Link href={"/coach/programs/" + program.id}>Schritte bearbeiten, Videos und Material ergänzen</Link>
+                <Link href={"/coach/programs/" + program.id}>Journey bearbeiten und Version umstellen</Link>
               </div>
             );
           })}
