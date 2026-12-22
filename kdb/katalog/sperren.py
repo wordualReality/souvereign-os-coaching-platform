@@ -25,6 +25,9 @@ TABELLE = lade(BASIS / "gesundheitsfragen.json")
 FRAGEN = {f["key"]: f for f in TABELLE["fragen"]}
 SCHLUESSEL = {**{k: {"name": n, "frage": None} for k, (n, _) in SPERREN.items()},
               **{k: {"name": f["label"], "frage": f["frage"]} for k, f in FRAGEN.items()}}
+# SOV sucht seit 2026-12-22 enger, zum Beispiel nicht mehr nach „Herzschwäche“. Die Werkstatt sucht weiter breit, sonst fiele eine solche
+# Warnung im Hinweis still weg und der Eintrag ginge ohne Frage auf.
+BREITER = {"herz": ("herz",), "operation": ("operation", "vorgeschichte"), "akut": ("akut",)}
 KLASSE = {"forschung": "FORSCHUNG", "tradition": "TRADITION", "erfahrung": "COACH"}
 TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jedem dieser Felder stehen.
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
@@ -40,7 +43,12 @@ def vorschlag(text):
     """Schlüssel, deren Wörter im Text stehen. Nur ein Vorschlag, gesetzt werden sie von der prüfenden Person."""
     text = regeln.sichtbar(text)
     return [k for k, (_, muster) in SPERREN.items() if re.search(muster, text, re.IGNORECASE)] \
-        + [k for k, f in FRAGEN.items() if any(m in text.lower() for m in f["muster"])]
+        + [k for k, f in FRAGEN.items() if any(m in text.lower() for m in (*f["muster"], *BREITER.get(k, ())))]
+
+
+def ist_warnung(satz):
+    """Warnwörter wie Krise oder Sucht haben keine Frage und damit keinen Vorschlag. SOV sperrt sie immer."""
+    return bool(vorschlag(satz)) or any(w in regeln.sichtbar(satz).lower() for w in TABELLE["warnwoerter"])
 
 
 def teile(p):
@@ -50,7 +58,7 @@ def teile(p):
         text = regeln.sichtbar(p[feld])
         if feld != "gegenanzeige":
             saetze = re.split(r"[.!?\n]", regeln.ohne_abkuerzungspunkte(text))
-            text = ". ".join(satz for satz in saetze if vorschlag(satz))
+            text = ". ".join(satz for satz in saetze if ist_warnung(satz))
         gefunden += [{"feld": feld, "text": t.strip()} for t in re.split(r"[.;,:]| oder | und ", text, flags=re.IGNORECASE) if t.strip()]
     return gefunden
 

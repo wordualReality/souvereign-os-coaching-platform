@@ -176,6 +176,16 @@ class SperrenTest(unittest.TestCase):
                 self.ohne_beleg("Thrombose")
                 self.assertNotIn("Wasser", json.dumps(self.exportiere()))
 
+    def test_werkstatt_sucht_breiter_als_sov(self):
+        for satz, key in (("Nicht bei Herzschwäche.", "herz"), ("Nicht nach einer Operation.", "operation"), ("Nicht bei akuter Entzündung.", "akut"),
+                          ("Nicht bei Verletzung in der Vorgeschichte.", "operation"), ("Nicht bei Suchterkrankung.", None)):
+            for feld in ("hinweis", "voraussetzung"):
+                with self.subTest(satz=satz, feld=feld):
+                    self.assertFalse(any(m in satz.lower() for f in sperren.TABELLE["fragen"] for m in f["muster"]))
+                    self.assertEqual(sperren.vorschlag(satz), [key] if key else [])
+                    self.pruefung(self.protokoll(gegenanzeige=None, **{feld: "Setz dich hin. " + satz}), sperre=[], begruendung="Erfunden")
+                    self.ohne_beleg(sperren.UNGEFRAGT + sperren.SCHLUESSEL[key]["name"] if key else satz.rstrip("."))
+
     def test_neuer_wortlaut_einer_benutzten_frage_verlangt_eine_neue_pruefung(self):
         self.pruefung(self.protokoll(gegenanzeige="Glaukom"))
         for key, bleibt in (("herz", 1), ("augen", 0)):
