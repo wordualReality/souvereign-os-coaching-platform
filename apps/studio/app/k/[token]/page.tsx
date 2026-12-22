@@ -1,14 +1,20 @@
 import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, setStepDone } from "../../actions";
-import { assignedPrograms, kadenzText, progressFor, read, type Step } from "@/lib/store";
-import { hatGliederung, hatSchritte, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
+import { assignedPrograms, kadenzText, progressFor, read, zeitFuer, type Step } from "@/lib/store";
+import { abschluesseFuer, faelligerSchritt, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
+import { istWiederkehrend, rhythmusFuer, tagVon } from "@/lib/rhythmus";
 import { Video } from "../../video";
 import { ErledigtKnopf } from "./ErledigtKnopf";
+import { NeuerTag } from "./NeuerTag";
+import { Woche } from "./Woche";
 import styles from "./klient.module.css";
 
 export const dynamic = "force-dynamic";
 
 const STAND: Record<PhasenStand, [string, string]> = { geschafft: ["✓", "geschafft"], jetzt: ["●", "jetzt dran"], spaeter: ["○", "kommt danach"] };
+
+/** Beschriftung für „in diesem Zeitraum erledigt“. */
+const ERLEDIGT: Record<Step["cadence"], string> = { einmalig: "Erledigt ✓", taeglich: "Heute erledigt ✓", mehrmals_woche: "Heute erledigt ✓", woechentlich: "Diese Woche erledigt ✓" };
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
@@ -22,10 +28,13 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
   // Assessment nach Doc 75 v2.0 ersetzt das frühere Kurz-Onboarding (Onboarding.tsx bleibt als Vorversion im Repo).
   const assessment = s.assessments.find(x => x.client_id === c.id);
   if (!assessment || assessment.status === "in_arbeit") redirect("/k/" + token + "/assessment");
-  const next = naechsteAktion(ap, s.step_completions, c.id);
+  const zeit = zeitFuer(s, c.id);
+  const next = naechsteAktion(ap, s.step_completions, c.id, zeit);
+  const wiederkehrend = hatWiederkehrende(ap);
   const fortschrittHref = "/k/" + token + "/fortschritt";
   return (
     <>
+      <NeuerTag tag={tagVon(zeit.jetzt, zeit.zone)} zone={zeit.zone} />
       <nav className={"top " + styles.top}>
         <span className="brand">Arcava</span>
         <span>Hallo {c.name.split(" ")[0]}</span>
@@ -55,7 +64,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
               </>
             ) : hatSchritte(ap) ? (
               <>
-                <p data-testid="alles-erledigt">Alles erledigt. Gut gemacht.</p>
+                <p data-testid="alles-erledigt">{wiederkehrend ? "Für heute ist alles erledigt. Gut gemacht." : "Alles erledigt. Gut gemacht."}</p>
                 <a className={"btn " + styles.knopf} href={fortschrittHref} data-testid="link-fortschritt">Zum Fortschritt</a>
               </>
             ) : (
@@ -70,24 +79,24 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             )}
             {ap.map(({ program }) => {
               const pr = progressFor(s, c.id, program);
-              const open = program.steps.find(st => !pr.done.has(st.id));
+              const open = faelligerSchritt(program, s.step_completions, c.id, zeit);
               const schritt = (st: Step) => {
-                const isDone = pr.done.has(st.id);
+                const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeit);
+                const isDone = r.erledigt;
                 return (
                   <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
                     <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
                     {st.body && <p>{st.body}</p>}
                     <Video url={st.video_url} title={st.title} />
+                    {istWiederkehrend(st.cadence) && <Woche cadence={st.cadence} r={r} />}
                     <form action={setStepDone}>
                       <input type="hidden" name="token" value={token} />
                       <input type="hidden" name="program_id" value={program.id} />
                       <input type="hidden" name="step_id" value={st.id} />
                       <input type="hidden" name="done" value={isDone ? "0" : "1"} />
-                      <ErledigtKnopf stand={isDone ? "erledigt" : "offen"} className={(isDone ? "done " : "") + styles.knopf}>{isDone ? "Erledigt ✓" : "Als erledigt markieren"}</ErledigtKnopf>
+                      <ErledigtKnopf stand={isDone ? "erledigt" : "offen"} className={(isDone ? "done " : "") + styles.knopf}>{isDone ? ERLEDIGT[st.cadence] : "Als erledigt markieren"}</ErledigtKnopf>
                     </form>
-                    {isDone && (() => {
-                      const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
-                      return (
+                    {isDone && (
                         <div className="ratings">
                           <span className="muted">Wie war es?</span>
                           {([["leicht", "Leicht"], ["passend", "Passend"], ["zu_viel", "Zu viel"]] as const).map(([v, l]) => (
@@ -96,12 +105,11 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                               <input type="hidden" name="program_id" value={program.id} />
                               <input type="hidden" name="step_id" value={st.id} />
                               <input type="hidden" name="rating" value={v} />
-                              <button type="submit" className={(comp?.rating === v ? "" : "ghost ") + styles.knopf}>{l}</button>
+                              <button type="submit" className={(r.letzter?.rating === v ? "" : "ghost ") + styles.knopf}>{l}</button>
                             </form>
                           ))}
                         </div>
-                      );
-                    })()}
+                    )}
                   </article>
                 );
               };
@@ -111,7 +119,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                     <h1>{program.title}</h1>
                     {program.description && <p>{program.description}</p>}
                     <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
-                    <p className="muted">{pr.count} von {pr.total} Schritten erledigt{open ? " · Als Nächstes: " + open.title : pr.total ? " · Alles erledigt" : ""}</p>
+                    <p className="muted">{pr.count} von {pr.total} Schritten erledigt{open ? " · Als Nächstes: " + open.title : pr.total ? (wiederkehrend ? " · Für heute alles erledigt" : " · Alles erledigt") : ""}</p>
                   </div>
                   {!hatGliederung(program) ? program.steps.map(schritt) : phasenFuer(program, pr.done).map((ph, i) => (
                     <details key={ph.phase.id} className={styles.phase} open={ph.stand !== "spaeter"} data-testid="klient-phase" data-stand={ph.stand}>

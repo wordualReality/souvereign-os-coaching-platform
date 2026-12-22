@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write,
+import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write, zeitFuer,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
 import { pruefeJourney } from "@/lib/journey";
+import { imZeitraum } from "@/lib/rhythmus";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -42,31 +43,37 @@ export async function createProgram(form: FormData) {
   redirect(journeyPfad(id));
 }
 
-/** Gemeinsamer Weg für jede Änderung am Entwurf. Ohne Entwurf passiert nichts, eine Version ist so nicht erreichbar. */
-async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => void) {
+/**
+ * Gemeinsamer Weg für jede Änderung am Entwurf. Ohne Entwurf passiert nichts, eine Version ist so nicht erreichbar.
+ * Meldet false, wenn es den Entwurf oder die Stelle darin nicht mehr gibt, damit die Eingabe im Browser liegen bleibt.
+ */
+async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => boolean | void): Promise<boolean> {
   const id = text(form, "program_id");
-  await write(s => {
+  const ok = await write(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
-    if (!d) return;
-    change(d);
+    if (!d || change(d) === false) return false;
     d.steps = schritteSortiert(d);
     d.updated_at = now();
+    return true;
   });
   revalidatePath(journeyPfad(id));
+  return ok;
 }
 
 export async function saveJourneyDraft(form: FormData) {
-  await aendereEntwurf(form, d => { d.title = text(form, "title"); d.description = text(form, "description"); });
+  return aendereEntwurf(form, d => { d.title = text(form, "title"); d.description = text(form, "description"); });
 }
 
 export async function addPhase(form: FormData) {
-  await aendereEntwurf(form, d => { d.phases.push({ id: newId(), title: text(form, "phase_title"), goal: text(form, "goal") }); });
+  return aendereEntwurf(form, d => { d.phases.push({ id: newId(), title: text(form, "phase_title"), goal: text(form, "goal") }); });
 }
 
 export async function savePhase(form: FormData) {
-  await aendereEntwurf(form, d => {
+  return aendereEntwurf(form, d => {
     const ph = d.phases.find(x => x.id === text(form, "phase_id"));
-    if (ph) { ph.title = text(form, "phase_title"); ph.goal = text(form, "goal"); }
+    if (!ph) return false;
+    ph.title = text(form, "phase_title");
+    ph.goal = text(form, "goal");
   });
 }
 
@@ -97,18 +104,20 @@ function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id"> | null
 }
 
 export async function addStep(form: FormData) {
-  if (!text(form, "title")) return;
-  await aendereEntwurf(form, d => {
+  if (!text(form, "title")) return false;
+  return aendereEntwurf(form, d => {
     const felder = schrittFelder(form, d.phases);
-    if (felder) d.steps.push({ id: newId(), ...felder });
+    if (!felder) return false;
+    d.steps.push({ id: newId(), ...felder });
   });
 }
 
 export async function saveStep(form: FormData) {
-  await aendereEntwurf(form, d => {
+  return aendereEntwurf(form, d => {
     const st = d.steps.find(x => x.id === text(form, "step_id"));
     const felder = schrittFelder(form, d.phases);
-    if (st && felder) Object.assign(st, felder);
+    if (!st || !felder) return false;
+    Object.assign(st, felder);
   });
 }
 
@@ -221,7 +230,10 @@ export async function sendCoachMessage(form: FormData) {
 }
 
 // Klientenseite: Zugriff nur über den persönlichen Link-Token.
-/** Setzt den gewünschten Zustand (done 1 oder 0) statt umzuschalten. Zweimal dasselbe schicken ändert nichts. */
+/**
+ * Setzt den gewünschten Zustand (done 1 oder 0) statt umzuschalten. Zweimal dasselbe schicken ändert nichts.
+ * Gilt für den laufenden Zeitraum des Schritts: heute, diese Woche oder überhaupt. Frühere Tage bleiben unberührt.
+ */
 export async function setStepDone(form: FormData) {
   const token = text(form, "token");
   const programId = text(form, "program_id");
@@ -231,10 +243,13 @@ export async function setStepDone(form: FormData) {
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
-    if (!a || !programInVersion(s, programId, a.version)?.steps.some(st => st.id === stepId)) return;
-    const i = s.step_completions.findIndex(x => x.client_id === a.client_id && x.program_id === programId && x.step_id === stepId);
-    if (done === "0") { if (i >= 0) s.step_completions.splice(i, 1); }
-    else if (i < 0) s.step_completions.push({ client_id: a.client_id, program_id: programId, step_id: stepId,
+    const st = a && programInVersion(s, programId, a.version)?.steps.find(x => x.id === stepId);
+    if (!a || !st) return;
+    const zeit = zeitFuer(s, a.client_id);
+    const jetzt = s.step_completions.filter(x => x.client_id === a.client_id && x.program_id === programId && x.step_id === stepId
+      && imZeitraum(st.cadence, x.completed_at, zeit));
+    if (done === "0") s.step_completions = s.step_completions.filter(x => !jetzt.includes(x));
+    else if (!jetzt.length) s.step_completions.push({ client_id: a.client_id, program_id: programId, step_id: stepId,
       completed_at: now(), note: text(form, "note") });
   });
   revalidatePath("/k/" + token);
@@ -263,7 +278,8 @@ export async function rateStep(form: FormData) {
   if (!["leicht", "passend", "zu_viel"].includes(rating)) return;
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
-    const comp = c && s.step_completions.find(x => x.client_id === c.id
+    // Bewertet wird das letzte Mal. Frühere Tage behalten ihre Bewertung.
+    const comp = c && s.step_completions.findLast(x => x.client_id === c.id
       && x.program_id === text(form, "program_id") && x.step_id === text(form, "step_id"));
     if (comp) comp.rating = rating;
   });

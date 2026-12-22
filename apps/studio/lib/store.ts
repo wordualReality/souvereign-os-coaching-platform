@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
+import { gueltigeZone, type Zeit } from "./rhythmus";
 import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
@@ -66,6 +67,7 @@ export type Assignment = {
   assigned_at: string;
 };
 
+/** Ein Abschluss. Wiederkehrende Schritte haben je Zeitraum (Tag oder Woche) einen eigenen, frühere bleiben stehen. */
 export type StepCompletion = {
   client_id: string;
   program_id: string;
@@ -353,6 +355,12 @@ export const newId = () => randomUUID();
 export const newToken = () => randomBytes(12).toString("base64url");
 export const now = () => new Date().toISOString();
 
+/** Jetzt in der Zeitzone des Klienten. Danach richtet sich, wann ein neuer Tag beginnt. */
+export function zeitFuer(store: Store, clientId: string): Zeit {
+  return { jetzt: new Date(), zone: gueltigeZone(store.assessments.find(a => a.client_id === clientId)?.e1?.zeitzone) };
+}
+
+/** Fortschritt in der Journey: Ein Schritt zählt, sobald er einmal gemacht ist. Ob er heute wieder dran ist, sagt rhythmusFuer. */
 export function progressFor(store: Store, clientId: string, program: Program) {
   const done = new Set(
     store.step_completions
