@@ -120,18 +120,27 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(self.exportiere(), [])
         self.assertEqual(len(self.exportiere(mit_entwuerfen=True)), 2)
 
-    def test_gepruefte_kommen_ohne_schalter(self):
+    def test_v1_geprueft_ohne_quellenliste_wird_nicht_exportiert(self):
         self.geprueft()
-        self.assertEqual([p["id"] for p in self.exportiere()], ["beispiel-schreibtisch"])
+        with self.assertRaisesRegex(export.Pruefung, "mindestens eine Quelle"):
+            self.exportiere()
+        self.assertFalse(self.ausgabe.exists())
+
+    def test_jede_v1_1_ausgabe_besteht_die_eigenen_regeln(self):
+        self.exportiere(mit_entwuerfen=True)
+        export.pruefe(self.katalog, json.loads(self.lies()["protokolle.v1_1.json"]))
+        self.protokoll("BODY")["gegenanzeige"] = None  # in v1 erlaubt, in v1.1 nicht
+        with self.assertRaisesRegex(export.Pruefung, "gegenanzeige"):
+            self.exportiere(mit_entwuerfen=True)
 
     def test_manifest_hat_version_und_pruefsumme(self):
         self.exportiere()
         inhalt = self.lies()
         eintraege = json.loads(inhalt["manifest.json"])["dateien"]
-        self.assertEqual(set(eintraege), {"katalog.json", "protokolle.json"})
+        self.assertEqual(set(eintraege), {"katalog.json", "protokolle.json", "protokolle.v1_1.json"})
         for name, eintrag in eintraege.items():
             self.assertEqual(eintrag["sha256"], hashlib.sha256(inhalt[name]).hexdigest())
-            self.assertEqual(eintrag["version"], "1.0.0")
+            self.assertEqual(eintrag["version"], (self.katalog if name == "katalog.json" else self.protokolle)["version"])
 
     def test_zwei_laeufe_sind_bytegleich(self):
         self.exportiere()

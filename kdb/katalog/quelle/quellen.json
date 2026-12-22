@@ -1,0 +1,17 @@
+{
+  "quellen": [
+    {
+      "id": "aeon-2021",
+      "jahr": 2021,
+      "kennung": {
+        "art": "doi",
+        "wert": "10.1371/journal.pone.0245066"
+      },
+      "lizenz": "cc-by",
+      "nutzung": "volltext",
+      "titel": "Aeon, Faber, Panaccio: Does time management work? A meta-analysis. PLOS ONE",
+      "typ": "review"
+    }
+  ],
+  "schema": "quellen.v1"
+}

@@ -1,0 +1,262 @@
+import copy
+import http.client
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP))
+import werkstatt  # noqa: E402
+from ablage import Abgelehnt, Ablage, kdb, regeln  # noqa: E402
+
+KDB = werkstatt.REPO / "kdb/katalog"
+BEISPIEL = kdb.lade(KDB / "tests/beispiel.json")["protokolle"][0]
+TAG = "2026-01-02"
+
+
+class Basis(unittest.TestCase):
+    def setUp(self):
+        ordner = tempfile.TemporaryDirectory()
+        self.addCleanup(ordner.cleanup)
+        self.quelle = Path(ordner.name) / "quelle"
+        shutil.copytree(KDB / "quelle", self.quelle)
+        for name in ("revisionen", "stichproben", "entwuerfe"):
+            shutil.rmtree(self.quelle / name, ignore_errors=True)
+        (self.quelle / "entwuerfe").mkdir()
+        (self.quelle / "entwuerfe/beispiel-tagesfokus.json").write_bytes(kdb.als_bytes(kdb.huelle(BEISPIEL)))
+        self.a = Ablage(self.quelle, Path(ordner.name) / "ausgabe", Path(ordner.name) / "test")
+
+    def neu(self, titel, **felder):
+        p = {k: v for k, v in copy.deepcopy(BEISPIEL).items() if k != "id"}
+        return self.a.speichern({**p, "titel": titel, **felder})["id"]
+
+    def koerper(self, **felder):
+        return self.neu("Erfundene Bewegung", **{
+            "area": "BODY", "modul": "MOVEMENT_OS", "gegenanzeige": "Erfunden",
+            "hinweis": f"{regeln.BODY_HINWEIS}. {regeln.BERATUNGSSATZ}", **felder})
+
+    def stand(self, pid):
+        return self.a.protokoll(pid)["stand"]
+
+    def frei(self, pid, name="Testperson"):
+        return self.a.freigabe(pid, self.stand(pid), name, TAG)
+
+    def abgelehnt(self, text, aktion, *args, **kwargs):
+        with self.assertRaisesRegex(Abgelehnt, text):
+            aktion(*args, **kwargs)
+
+    def dateien(self):
+        return {str(p.relative_to(self.quelle)): p.read_bytes() for p in self.quelle.rglob("*") if p.is_file()}
+
+
+class AblageTest(Basis):
+    def test_durchlauf_freigeben_und_exportieren(self):
+        pid = "beispiel-tagesfokus"
+        self.assertEqual(self.a.exportiere()["anzahl"], 0)
+        self.assertEqual(self.frei(pid)["version"], "1.0.0")
+        self.assertEqual(self.a.exportiere()["anzahl"], 1)
+        for name in ("protokolle.json", "protokolle.v1_1.json"):
+            p = kdb.lade(self.a.ausgabe / name)["protokolle"][0]
+            self.assertEqual((p["id"], p["status"], p["geprueft_von"], p["geprueft_am"]), (pid, "geprueft", "Testperson", TAG))
+        self.assertFalse((self.quelle / f"entwuerfe/{pid}.json").exists())
+        self.assertEqual([r["protokoll"]["status"] for r in self.a.protokoll(pid)["verlauf"]], ["entwurf", "geprueft"])
+
+    def test_ablehnung_schreibt_nichts(self):
+        vorher = self.dateien()
+        ohne = {**BEISPIEL, "quellen": [], "aussagen": [], "quelle": None}
+        self.abgelehnt("Area BODY braucht", self.koerper, hinweis=None)
+        self.abgelehnt("Beratung", self.koerper, hinweis=regeln.BODY_HINWEIS)
+        self.abgelehnt("gibt es schon", self.a.speichern, BEISPIEL)
+        self.abgelehnt("darf nicht leer sein", self.a.speichern, {**ohne, "schritte": []}, self.stand(BEISPIEL["id"]))
+        self.assertEqual(vorher, self.dateien())
+
+    def test_freigabe_ohne_quelle(self):
+        pid = self.neu("Ohne Quelle", quellen=[], aussagen=[], quelle=None)
+        self.assertTrue(self.a.protokoll(pid)["freigabe_fehler"])
+        self.abgelehnt("mindestens eine Quelle", self.frei, pid)
+
+    def test_client_kann_sich_nicht_selbst_freigeben(self):
+        pid = self.neu("Vorgetäuscht", status="geprueft", geprueft_von="Testperson", geprueft_am=TAG, version="9.0.0",
+                       fachfreigabe_von="Erfunden", fachfreigabe_am=TAG)
+        p = self.a.protokoll(pid)["protokoll"]
+        self.assertEqual((p["status"], p["geprueft_von"], p["fachfreigabe_von"], p["version"]), ("entwurf", None, None, "0.1.0"))
+
+    def test_ki_und_leerer_name_und_zukunft(self):
+        self.abgelehnt("Nur ein Mensch", self.frei, BEISPIEL["id"], "Claude")
+        self.abgelehnt("Name fehlt", self.frei, BEISPIEL["id"], " ")
+        self.abgelehnt("Zukunft", self.a.freigabe, BEISPIEL["id"], self.stand(BEISPIEL["id"]), "Testperson", "2999-01-01")
+
+    def test_heikel_braucht_fachperson_und_zweite_person(self):
+        pid = self.koerper()
+        self.abgelehnt("braucht fachfreigabe_von", self.frei, pid)
+        self.a.fachfreigabe(pid, self.stand(pid), "Erfundene Fachperson", TAG)
+        self.abgelehnt("zwei verschiedene Personen", self.frei, pid, "Erfundene Fachperson")
+        self.assertEqual(self.frei(pid)["version"], "1.0.0")
+
+    def test_aenderung_hebt_fachfreigabe_auf(self):
+        pid = self.koerper()
+        self.a.fachfreigabe(pid, self.stand(pid), "Erfundene Fachperson", TAG)
+        d = self.a.protokoll(pid)
+        self.a.speichern({**d["protokoll"], "titel": "Geändert"}, d["stand"])
+        self.abgelehnt("braucht fachfreigabe_von", self.frei, pid)
+
+    def test_freigabe_gilt_nur_fuer_den_gelesenen_stand(self):
+        pid, alt = BEISPIEL["id"], self.stand(BEISPIEL["id"])
+        self.a.speichern({**BEISPIEL, "titel": "Geändert"}, alt)
+        self.abgelehnt("inzwischen geändert", self.a.freigabe, pid, alt, "Testperson", TAG)
+
+    def test_neue_revision_laesst_alte_stehen(self):
+        pid = BEISPIEL["id"]
+        self.frei(pid)
+        alt = {k: v for k, v in self.dateien().items() if k.startswith("revisionen/")}
+        d = self.a.protokoll(pid)
+        self.a.speichern({**d["protokoll"], "titel": "Zweite Fassung"}, d["stand"])
+        self.a.exportiere()
+        self.assertEqual(kdb.lade(self.a.ausgabe / "protokolle.json")["protokolle"][0]["titel"], BEISPIEL["titel"])
+        self.assertEqual(self.frei(pid)["version"], "1.1.0")
+        neu = self.dateien()
+        self.assertTrue(alt and all(neu[k] == v for k, v in alt.items()))
+
+    def test_rueckzug_bleibt_im_export(self):
+        pid = BEISPIEL["id"]
+        self.abgelehnt("Nur ein freigegebener", self.a.rueckzug, pid, "Testperson", TAG, "Grund")
+        self.frei(pid)
+        self.abgelehnt("Grund fehlt", self.a.rueckzug, pid, "Testperson", TAG, "")
+        self.a.rueckzug(pid, "Testperson", TAG, "Erfundener Grund")
+        self.a.exportiere()
+        self.assertEqual(kdb.lade(self.a.ausgabe / "protokolle.json")["protokolle"][0]["status"], "zurueckgezogen")
+
+    def test_v1_entwurf_laesst_sich_weiterbearbeiten(self):
+        d = self.a.protokoll("beispiel-schreibtisch")
+        self.a.speichern({**d["protokoll"], "titel": "Neu"}, d["stand"])
+        self.assertEqual([r["nr"] for r in self.a.protokoll("beispiel-schreibtisch")["verlauf"]], ["v1", "offen"])
+        self.assertEqual(self.a.exportiere(True)["anzahl"], 3)
+
+    # Sammelfreigabe
+    def test_sammelfreigabe_erst_nach_gelesener_stichprobe(self):
+        ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(6)]
+        s = self.a.stichprobe_ziehen(ids)
+        self.assertEqual(len(s["gezogen"]), 2)  # 7 Einträge, mindestens jeder fünfte
+        self.assertEqual(self.a.stichprobe_ziehen(ids)["id"], s["id"])  # kein neues Los für dieselbe Menge
+        self.abgelehnt("Erst die Stichprobe", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+        self.a.stichprobe_gelesen(s["id"], s["gezogen"][0])
+        self.abgelehnt("Erst die Stichprobe", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+        nicht_gezogen = next(i for i in ids if i not in s["gezogen"])
+        self.abgelehnt("gehört nicht", self.a.stichprobe_gelesen, s["id"], nicht_gezogen)
+        self.a.stichprobe_gelesen(s["id"], s["gezogen"][1])
+        self.assertEqual(self.a.sammelfreigabe(s["id"], "Testperson", TAG)["anzahl"], 7)
+        self.assertEqual(self.a.exportiere()["anzahl"], 7)
+        for p in kdb.lade(self.a.ausgabe / "protokolle.v1_1.json")["protokolle"]:
+            self.assertEqual((p["freigabe_art"], p["stichprobe"], p["geprueft_von"], p["geprueft_am"]), ("stichprobe", s["id"], "Testperson", TAG))
+        self.abgelehnt("schon abgeschlossen", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+
+    def test_stichprobe_nie_mit_heiklen_oder_geaenderten(self):
+        self.abgelehnt("keine Sammelfreigabe", self.a.stichprobe_ziehen, [self.koerper()])
+        self.abgelehnt("auswählen", self.a.stichprobe_ziehen, [])
+        pid = BEISPIEL["id"]
+        s = self.a.stichprobe_ziehen([pid])
+        self.a.stichprobe_gelesen(s["id"], pid)
+        self.a.speichern({**BEISPIEL, "titel": "Nachträglich geändert"}, self.stand(pid))
+        self.abgelehnt("nach dem Ziehen geändert", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+
+    def test_veraltete_stichprobe_laesst_sich_verwerfen(self):
+        ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(5)]
+        s = self.a.stichprobe_ziehen(ids)
+        self.assertEqual(self.a.stand()["stichproben"][0]["veraltet"], [])
+        self.abgelehnt("gilt noch", self.a.stichprobe_verwerfen, s["id"])  # sonst ließe sich eine bequemere ziehen
+        self.frei(ids[0])
+        self.assertEqual(self.a.stand()["stichproben"][0]["veraltet"], [ids[0]])
+        self.a.stichprobe_verwerfen(s["id"])
+        self.assertEqual(self.a.stand()["stichproben"], [])
+        self.assertTrue((self.quelle / f"stichproben/{s['id']}.json").exists())
+        self.abgelehnt("wurde verworfen", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+        self.assertNotEqual(self.a.stichprobe_ziehen(ids[1:])["id"], s["id"])
+
+    def test_abgelegter_entwurf_mit_leerem_schritt(self):
+        pfad = self.quelle / "entwuerfe/beispiel-tagesfokus.json"
+        pfad.write_bytes(kdb.als_bytes(kdb.huelle({**BEISPIEL, "schritte": ["Echter Schritt", "   "]})))
+        self.abgelehnt("darf nicht leer sein", self.frei, BEISPIEL["id"])
+
+    # Listen und Anzeige
+    def test_thema_wird_mit_protokoll_geschlossen(self):
+        t = self.a.thema("Größere Pause", "Wie lang?", "WORK", None, "breite")
+        self.assertEqual(t["id"], "groessere-pause")
+        offen = lambda: next(x["offen"] for x in self.a.stand()["themen"] if x["id"] == t["id"])  # noqa: E731
+        self.assertTrue(offen())
+        self.neu("Größere Pause", id=t["id"])
+        self.assertFalse(offen())
+        self.abgelehnt("gehört nicht zur Area", self.a.thema, "Falsch", "Frage", "HOME", "MOVEMENT_OS", "sov")
+
+    def test_quelle_wird_geprueft(self):
+        gut = {k: v for k, v in BEISPIEL["quellen"][0].items() if k != "id"}
+        self.assertTrue(self.a.neue_quelle(gut)["id"])
+        self.abgelehnt("Format doi", self.a.neue_quelle, {**gut, "kennung": {"art": "doi", "wert": "falsch"}})
+        self.abgelehnt("erlaubt die Nutzung", self.a.neue_quelle, {**gut, "lizenz": "unbekannt"})
+
+    def test_kaputter_entwurf_wird_angezeigt_und_sperrt_export(self):
+        (self.quelle / "entwuerfe/kaputt.json").write_text('{"schema": "protokolle.v1_1"}', encoding="utf-8")
+        self.assertEqual([d["id"] for d in self.a.stand()["defekt"]], ["kaputt"])
+        self.abgelehnt("Feld fehlt", self.a.exportiere)
+
+    def test_recherche_auftrag_ist_ausgefuellt(self):
+        text = self.a.recherche("fokusblock")["text"]
+        self.assertIn("ID: fokusblock", text)
+        self.assertIn("entwuerfe/fokusblock.json", text)
+        self.assertNotIn("{{", text)
+        self.assertNotIn("```", text)
+
+    def test_jeder_schluessel_hat_eine_deutsche_bezeichnung(self):
+        namen, katalog = kdb.lade(APP / "statisch/bezeichnungen.json"), kdb.lade(KDB / "quelle/katalog.json")
+        for liste in ("areas", "domains", "module"):
+            self.assertEqual(set(namen[liste]), {e["key"] for e in katalog[liste]})
+
+
+class ServerTest(Basis):
+    def setUp(self):
+        super().setUp()
+        self.server = werkstatt.baue_server(self.a)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.port = self.server.server_address[1]
+
+    def anfrage(self, art, pfad, daten=None, **kopf):
+        v = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        self.addCleanup(v.close)
+        kopf = {"Content-Type": "application/json", **{k.replace("_", "-"): w for k, w in kopf.items()}}
+        v.request(art, pfad, json.dumps(daten) if daten is not None else None, kopf)
+        antwort = v.getresponse()
+        return antwort.status, antwort.read()
+
+    def test_nur_auf_diesem_rechner(self):
+        self.assertEqual(self.server.server_address[0], "127.0.0.1")
+
+    def test_seiten_und_stand(self):
+        for pfad in werkstatt.STATISCH:
+            self.assertEqual(self.anfrage("GET", pfad)[0], 200, pfad)
+        self.assertEqual(self.anfrage("GET", "/api/stand")[0], 200)
+        for pfad in ("/werkstatt.py", "/../ablage.py", "/api/protokoll/..%2f..%2fx"):
+            self.assertNotEqual(self.anfrage("GET", pfad)[0], 200, pfad)
+
+    def test_fremde_seite_kann_nichts_ausloesen(self):
+        daten = {"mit_entwuerfen": False}
+        self.assertEqual(self.anfrage("POST", "/api/exportiere", daten, Origin="https://boese.example")[0], 403)
+        self.assertEqual(self.anfrage("POST", "/api/exportiere", daten, Host="boese.example")[0], 403)
+        self.assertEqual(self.anfrage("POST", "/api/exportiere", daten, Content_Type="text/plain")[0], 403)
+        self.assertEqual(self.anfrage("GET", "/api/stand", Host="boese.example")[0], 403)
+        self.assertFalse(self.a.ausgabe.exists())
+
+    def test_falsche_anfragen_brechen_den_server_nicht(self):
+        for pfad, daten, code in (("/api/_schreibe", {}, 404), ("/api/freigabe", {}, 400), ("/api/freigabe", [1], 400),
+                                  ("/api/speichern", {"protokoll": {"titel": 5}}, 422), ("/api/thema", dict.fromkeys(
+                                      ("titel", "frage", "area", "modul", "reihe"), 5), 400)):
+            with self.subTest(pfad=pfad, daten=daten):
+                self.assertEqual(self.anfrage("POST", pfad, daten)[0], code)
+
+
+if __name__ == "__main__":
+    unittest.main()

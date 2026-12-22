@@ -1,0 +1,467 @@
+// KDB-Werkstatt. Kein Framework, kein Netz: spricht nur mit dem kleinen Server auf diesem Rechner.
+const $ = (id) => document.getElementById(id);
+const SVG = "http://www.w3.org/2000/svg";
+let S; // Stand vom Server
+let N; // deutsche Bezeichnungen
+let geaendert = false; // Formular mit ungespeicherten Änderungen
+
+const AREA_SYMBOL = { ADMIN: "landmark", BODY: "heart-pulse", FINANCE: "wallet", HOME: "house", MIND: "brain", RELATIONSHIPS: "users", RHYTHM: "clock", SPIRIT: "sparkles", WORK: "briefcase-business" };
+const HERKUNFT = { forschung: "Forschung", tradition: "Tradition", erfahrung: "Erfahrung" };
+const TYP = { review: "Übersichtsarbeit", rct: "Randomisierte Studie", studie: "Studie", leitlinie: "Leitlinie", monographie: "Monographie", register: "Register", buch: "Buch", webseite: "Webseite" };
+const LIZENZ = { cc0: "CC0", gemeinfrei: "Gemeinfrei", "cc-by": "CC BY", "cc-by-sa": "CC BY-SA", "cc-by-nc": "CC BY-NC", "cc-by-nc-sa": "CC BY-NC-SA", "cc-by-nd": "CC BY-ND", "cc-by-nc-nd": "CC BY-NC-ND", "alle-rechte-vorbehalten": "Alle Rechte vorbehalten", unbekannt: "Noch nicht geklärt" };
+const NUTZUNG = { zusammenfassen: "In eigenen Worten zusammenfassen", volltext: "Volltext speichern" };
+const KENNUNG = { doi: "DOI", pmid: "PubMed-Nummer", url: "Webadresse" };
+const STUFE = { 1: "1, systematische Übersicht", 2: "2, randomisierte Studie", 3: "3, Kohorte oder ohne Zufall", 4: "4, Fallserie", 5: "5, Expertenmeinung" };
+const NOTE = { A: "A, stark und einheitlich", B: "B, gut", C: "C, erste Hinweise", D: "D, schwach oder widersprüchlich" };
+const STATUS = { entwurf: "Entwurf", geprueft: "Freigegeben", zurueckgezogen: "Zurückgezogen" };
+const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
+
+// Bausteine. Text kommt immer als Textknoten in die Seite, nie als HTML.
+function h(tag, eig = {}, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, w] of Object.entries(eig)) {
+    if (w === null || w === undefined || w === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), w);
+    else if (k === "value") e.value = w;
+    else e.setAttribute(k, w === true ? "" : w);
+  }
+  e.append(...kinder.flat(9).filter((x) => x !== null && x !== undefined && x !== false));
+  return e;
+}
+function sym(name) {
+  const s = document.createElementNS(SVG, "svg");
+  s.setAttribute("class", "sym");
+  s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(SVG, "use");
+  u.setAttribute("href", `/symbole.svg#${name}`);
+  s.append(u);
+  return s;
+}
+const knopf = (text, symbol, onclick, klasse = "") => h("button", { type: "button", class: klasse, onclick }, sym(symbol), text);
+const marker = (text, symbol, klasse = "") => h("span", { class: `marker ${klasse}` }, symbol && sym(symbol), text);
+const heute = () => new Date().toLocaleDateString("sv-SE");
+const datum = (d) => (d ? d.slice(0, 10).split("-").reverse().join(".") : "");
+const mehr = (n, eins, viele) => `${n} ${n === 1 ? eins : viele}`;
+function auswahl(werte, wert, leer) {
+  const s = h("select", {}, leer !== undefined && h("option", { value: "" }, leer), Object.entries(werte).map(([k, t]) => h("option", { value: k }, t)));
+  s.value = wert ?? "";
+  return s;
+}
+const feld = (text, eingabe, hilfe) => h("label", {}, text, eingabe, hilfe && h("span", { class: "leise" }, hilfe));
+
+function melde(text) {
+  $("meldung").textContent = text;
+  clearTimeout(melde.uhr);
+  melde.uhr = setTimeout(() => ($("meldung").textContent = ""), 5000);
+}
+async function api(pfad, daten) {
+  let antwort;
+  try {
+    antwort = await fetch(`/api/${pfad}`, daten && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) });
+  } catch {
+    throw { fehler: ["Die Werkstatt antwortet nicht. Läuft das Programm im Terminal noch?"] };
+  }
+  const inhalt = await antwort.json();
+  if (!antwort.ok) throw inhalt;
+  return inhalt;
+}
+// Macht aus Feldnamen der Prüfung lesbare Wörter.
+function klartext(t) {
+  const paare = [["im hinweis:", "im Hinweis:"], ["Area BODY", "Der Bereich Körper"], ["Status geprueft braucht", "Für die Freigabe fehlt:"], ["fachfreigabe_von", "Name der Fachperson"], ["fachfreigabe_am", "Datum der Fachfreigabe"], ["eine gegenanzeige", "eine Gegenanzeige"], ["stufe_cebm", "Evidenzstufe"], ["heikler Bereich:", "Heikler Bereich:"], ["heikler Bereich braucht", "Ein heikler Bereich braucht"], ["dauer_min", "Dauer"], ["haeufigkeit", "Häufigkeit"], ["braucht quelle", "braucht eine Quelle"], ["fehlt: quelle", "fehlt: Quelle"], ["fehlt: note", "fehlt: Note"], ["bei Herkunft forschung", "bei Herkunft Forschung"]];
+  return paare.reduce((s, [a, b]) => s.replaceAll(a, b), t).replace(/^([a-z_]+)(\[\d+\])?(\.[a-z_]+)?: /, (g, a, i, c) => `${FELD[a] || a}${i ? ` ${+i.slice(1, -1) + 1}` : ""}${c ? `, ${FELD[c.slice(1)] || c.slice(1)}` : ""}: `);
+}
+const fehlerbox = (liste, titel) => h("div", { class: "fehler", role: "alert" }, h("strong", {}, sym("triangle-alert"), " ", titel), h("ul", {}, [...new Set(liste)].map((f) => h("li", {}, klartext(f)))));
+// Führt eine Aktion aus und zeigt eine Ablehnung direkt an der Stelle der Handlung.
+async function versuche(ort, titel, aktion) {
+  ort.replaceChildren();
+  try {
+    return await aktion();
+  } catch (e) {
+    if (!e.fehler) throw e;
+    ort.replaceChildren(fehlerbox(e.fehler, titel));
+    ort.scrollIntoView({ block: "center" });
+    return null;
+  }
+}
+
+const domainVon = (modul) => S.katalog.module.find((m) => m.key === modul)?.domain;
+function heikel(area, modul) {
+  const d = domainVon(modul);
+  return S.katalog.domains.filter((x) => (d ? x.key === d : x.area === area)).some((x) => x.heikel !== false);
+}
+const ortsname = (e) => `${N.areas[e.area]}${e.modul ? `, ${N.module[e.modul]}` : ""}`;
+function zaehle(liste) {
+  return { entwurf: liste.filter((e) => e.entwurf).length, geprueft: liste.filter((e) => e.gueltig === "geprueft").length, zurueckgezogen: liste.filter((e) => e.gueltig === "zurueckgezogen").length };
+}
+function staende(liste) {
+  const z = zaehle(liste);
+  return h("div", { class: "staende" },
+    marker(mehr(z.entwurf, "Entwurf", "Entwürfe"), "file-text", z.entwurf ? "offen" : "null"),
+    marker(`${z.geprueft} freigegeben`, "check", z.geprueft ? "gut" : "null"),
+    marker(`${z.zurueckgezogen} zurückgezogen`, "undo-2", "null"));
+}
+const eintragZeile = (e, ...rest) => h("li", {}, h("div", { class: "weit" }, h("a", { class: "titel", href: `#/eintrag/${e.id}` }, e.titel), h("div", { class: "leise" }, ortsname(e))),
+  e.fehler.length ? marker("Fehler", "triangle-alert", "warn") : null, e.entwurf && marker("Entwurf", "file-text", "offen"), e.gueltig === "geprueft" && marker(`Version ${e.version}`, "check", "gut"), e.gueltig === "zurueckgezogen" && marker("Zurückgezogen", "undo-2"), rest);
+const kopf = (titel, text, ...rechts) => h("div", { class: "reihe" }, h("div", { class: "weit" }, h("h1", {}, titel), text && h("p", { class: "leise" }, text)), rechts);
+
+// Seiten
+function uebersicht() {
+  const module = new Set(S.eintraege.map((e) => e.modul).filter(Boolean));
+  return [
+    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
+    S.defekt.length > 0 && fehlerbox(S.defekt.map((d) => `${d.id}: ${d.fehler.join(", ")}`), "Diese Dateien sind nicht lesbar"),
+    h("div", { class: "areas" }, S.katalog.areas.map(({ key }) => {
+      const eigene = S.eintraege.filter((e) => e.area === key);
+      const alle = S.katalog.module.filter((m) => m.area === key);
+      return h("a", { class: "karte area", href: `#/bereich/${key}` },
+        h("div", { class: "kopfzeile" }, sym(AREA_SYMBOL[key]), h("h2", {}, N.areas[key]), h("span", { class: "leise" }, `${alle.filter((m) => module.has(m.key)).length} von ${alle.length} Modulen`)),
+        staende(eigene));
+    })),
+  ];
+}
+function bereich(key) {
+  if (!N.areas[key]) return nichtGefunden();
+  const ohne = S.eintraege.filter((e) => e.area === key && !e.modul);
+  return [
+    kopf(N.areas[key], "Füllstand je Modul", h("a", { class: "knopf", href: "#/" }, sym("arrow-left"), "Übersicht")),
+    S.katalog.domains.filter((d) => d.area === key).map((d) => h("section", { class: "karte" },
+      h("div", { class: "reihe" }, h("h2", { class: "weit" }, N.domains[d.key]), d.heikel && marker("Fachprüfer nötig", "shield-alert", "warn")),
+      h("ul", { class: "liste" }, S.katalog.module.filter((m) => m.domain === d.key).map((m) => {
+        const liste = S.eintraege.filter((e) => e.modul === m.key);
+        const themen = S.themen.filter((t) => t.offen && t.modul === m.key).length;
+        return h("li", {}, h("div", { class: "weit" }, h("h3", { title: m.name }, N.module[m.key]), themen > 0 && h("div", { class: "leise" }, mehr(themen, "offenes Thema", "offene Themen"))),
+          liste.length ? staende(liste) : marker("Noch leer"),
+          liste.length > 0 && h("ul", { class: "unter" }, liste.map((e) => h("li", {}, h("a", { href: `#/eintrag/${e.id}` }, e.titel)))));
+      })))),
+    ohne.length > 0 && h("section", { class: "karte" }, h("h2", {}, "Ohne Modul"), h("ul", { class: "liste" }, ohne.map((e) => eintragZeile(e)))),
+  ];
+}
+
+function ortswahl(area, modul, beiWechsel) {
+  const a = auswahl(N.areas, area || "RHYTHM");
+  const m = h("select");
+  const fuelle = (wert) => {
+    m.replaceChildren(h("option", { value: "" }, "Noch kein Modul"), ...S.katalog.domains.filter((d) => d.area === a.value).map((d) => h("optgroup", { label: N.domains[d.key] }, S.katalog.module.filter((x) => x.domain === d.key).map((x) => h("option", { value: x.key }, N.module[x.key])))));
+    m.value = wert || "";
+  };
+  fuelle(modul);
+  a.addEventListener("change", () => { fuelle(); beiWechsel?.(); });
+  m.addEventListener("change", () => beiWechsel?.());
+  return { a, m, felder: [feld("Bereich", a), feld("Modul", m)] };
+}
+
+function themen() {
+  const offen = S.themen.filter((t) => t.offen);
+  const gruppe = (reihe, titel) => {
+    const liste = offen.filter((t) => t.reihe === reihe);
+    return h("section", { class: "karte" }, h("h2", {}, titel), liste.length ? h("ul", { class: "liste" }, liste.map((t) => h("li", {},
+      h("div", { class: "weit" }, h("h3", {}, t.titel), h("p", {}, t.frage), h("p", { class: "leise" }, ortsname(t))),
+      heikel(t.area, t.modul) && marker("Fachprüfer nötig", "shield-alert", "warn"),
+      knopf("Auftrag kopieren", "copy", () => kopiere(t), "haupt"),
+      h("a", { class: "knopf", href: `#/neu/${t.id}` }, sym("pencil"), "Selbst schreiben")))) : h("p", { class: "leise" }, "Hier ist gerade nichts offen."));
+  };
+  const auftrag = h("div");
+  async function kopiere(t) {
+    const r = await versuche(auftrag, "Der Auftrag konnte nicht erstellt werden", () => api(`recherche/${t.id}`));
+    if (!r) return;
+    try {
+      await navigator.clipboard.writeText(r.text);
+      melde("Auftrag kopiert. In Claude Code im Repository einfügen.");
+    } catch {
+      const t2 = h("textarea", { readonly: true, rows: 8 });
+      t2.value = r.text;
+      auftrag.replaceChildren(h("div", { class: "karte" }, feld("Bitte von Hand kopieren", t2)));
+      t2.select();
+    }
+  }
+  const titel = h("input", { required: true, maxlength: 120 }), frage = h("textarea", { required: true }), reihe = auswahl({ breite: "Danach, in die Breite", sov: "Zuerst, für SOV" }, "breite");
+  const ort = ortswahl(), fehler = h("div");
+  const leer = S.katalog.module.filter((m) => !S.eintraege.some((e) => e.modul === m.key) && !offen.some((t) => t.modul === m.key));
+  return [
+    kopf("Offene Themen", "Auftrag kopieren und in Claude Code einfügen. Claude sucht Quellen und legt einen Entwurf unter Prüfen ab."),
+    auftrag, gruppe("sov", "Zuerst, für SOV"), gruppe("breite", "Danach, in die Breite"),
+    h("form", { class: "karte", onsubmit: async (ev) => {
+      ev.preventDefault();
+      if (await versuche(fehler, "Das Thema wurde nicht angelegt", () => api("thema", { titel: titel.value, frage: frage.value, area: ort.a.value, modul: ort.m.value || null, reihe: reihe.value }))) { await neuLaden(); melde("Thema angelegt"); }
+    } }, h("h2", {}, "Neues Thema"), feld("Titel", titel), feld("Frage", frage, "Was soll die Recherche beantworten?"), h("div", { class: "zwei" }, ort.felder, feld("Reihenfolge", reihe)), fehler, h("div", {}, h("button", { class: "haupt" }, sym("plus"), "Thema anlegen"))),
+    leer.length > 0 && h("details", { class: "karte" }, h("summary", {}, `${mehr(leer.length, "Modul", "Module")} ohne Eintrag und ohne Thema`), h("ul", { class: "liste" }, S.katalog.areas.map(({ key }) => [key, leer.filter((m) => m.area === key)]).filter(([, l]) => l.length).map(([key, l]) => h("li", {}, h("strong", {}, N.areas[key]), h("span", { class: "weit leise" }, l.map((m) => N.module[m.key]).join(", ")))))),
+  ];
+}
+
+const quellLink = (q) => ({ doi: `https://doi.org/${q.kennung.wert}`, pmid: `https://pubmed.ncbi.nlm.nih.gov/${q.kennung.wert}/`, url: q.kennung.wert })[q.kennung.art];
+const quellKopf = (q) => h("div", { class: "quellkopf" }, h("h3", {}, q.titel),
+  h("p", { class: "leise" }, [TYP[q.typ], q.jahr, LIZENZ[q.lizenz], NUTZUNG[q.nutzung]].filter(Boolean).join(" · ")),
+  h("a", { href: /^https?:/.test(quellLink(q)) ? quellLink(q) : null, target: "_blank", rel: "noreferrer noopener" }, `${KENNUNG[q.kennung.art]} ${q.kennung.wert}`));
+function quellen() {
+  const titel = h("input", { required: true }), art = auswahl(KENNUNG, "doi"), wert = h("input", { required: true, placeholder: "10.1371/journal.pone.0245066" });
+  const typ = auswahl(TYP, "review"), jahr = h("input", { type: "number", inputmode: "numeric", min: 1000, max: 2100 });
+  const lizenz = auswahl(LIZENZ, "alle-rechte-vorbehalten"), nutzung = auswahl(NUTZUNG, "zusammenfassen"), fehler = h("div");
+  art.addEventListener("change", () => (wert.placeholder = { doi: "10.1371/journal.pone.0245066", pmid: "33428644", url: "https://" }[art.value]));
+  return [
+    kopf("Quellen", "Hier gesammelte Quellen lassen sich in jedes Protokoll übernehmen."),
+    h("section", { class: "karte" }, S.quellen.length ? h("ul", { class: "liste" }, S.quellen.map((q) => h("li", {}, h("div", { class: "weit" }, quellKopf(q))))) : h("p", { class: "leise" }, "Noch keine Quelle erfasst.")),
+    h("form", { class: "karte", onsubmit: async (ev) => {
+      ev.preventDefault();
+      const quelle = { titel: titel.value.trim(), typ: typ.value, kennung: { art: art.value, wert: wert.value.trim() }, jahr: jahr.value ? +jahr.value : null, lizenz: lizenz.value, nutzung: nutzung.value };
+      if (await versuche(fehler, "Die Quelle wurde nicht gespeichert", () => api("neue_quelle", { quelle }))) { await neuLaden(); melde("Quelle gespeichert"); }
+    } }, h("h2", {}, "Quelle erfassen"), feld("Titel", titel),
+    h("div", { class: "zwei" }, feld("Art der Kennung", art), feld("Kennung", wert), feld("Art der Quelle", typ), feld("Jahr", jahr), feld("Rechte", lizenz, "Steht keine Lizenz dabei, gelten alle Rechte vorbehalten."), feld("Nutzung", nutzung)), fehler,
+    h("div", {}, h("button", { class: "haupt" }, sym("plus"), "Quelle speichern"))),
+  ];
+}
+
+function belegt(p) {
+  if (p.evidenz.herkunft === "tradition") return "Überliefert";
+  if (p.evidenz.herkunft === "erfahrung") return "Aus Erfahrung";
+  return { A: "Gut belegt", B: "Gut belegt", C: "Erste Hinweise", D: "Erste Hinweise" }[p.evidenz.note] || "Noch nicht bewertet";
+}
+const vorschau = (p) => h("article", { class: "app", "aria-label": "Vorschau wie in der App" },
+  h("h2", {}, p.titel || "Ohne Titel"),
+  h("div", { class: "staende" }, p.dauer_min > 0 && marker(`${p.dauer_min} Minuten`, "clock"), marker(belegt(p), "library", "gut")),
+  p.haeufigkeit && h("p", { class: "leise" }, p.haeufigkeit),
+  p.voraussetzung && h("p", {}, h("strong", {}, "Du brauchst: "), p.voraussetzung),
+  h("ol", {}, p.schritte.filter(Boolean).map((s) => h("li", {}, s))),
+  p.gegenanzeige && h("p", {}, h("strong", {}, "Nicht geeignet: "), p.gegenanzeige),
+  p.hinweis && h("p", { class: "fuss" }, p.hinweis));
+
+async function bearbeiten(id, themaId) {
+  let p, stand = null, alterName = "Neues Protokoll", neueId = null;
+  if (id) {
+    ({ protokoll: p, stand } = await api(`protokoll/${id}`));
+    alterName = p.titel;
+  } else {
+    const t = S.themen.find((x) => x.id === themaId && x.offen);
+    neueId = t?.id;
+    p = { titel: t?.titel || "", area: t?.area || "RHYTHM", modul: t?.modul || null, schritte: ["", ""], dauer_min: 10, haeufigkeit: "", voraussetzung: null, gegenanzeige: null, hinweis: null, quelle: null, evidenz: { herkunft: "forschung", stufe_cebm: null, note: null }, quellen: [], aussagen: [], heilkunde_bezug: false };
+  }
+  p = structuredClone(p);
+  const pflichtsatz = () => {
+    const saetze = [p.area === "BODY" && S.saetze.body, (heikel(p.area, p.modul) || p.heilkunde_bezug) && S.saetze.beratung].filter(Boolean);
+    return saetze.filter((s) => !(p.hinweis || "").includes(s.replace(/\.$/, "")));
+  };
+  const app = h("div"), hinweisHilfe = h("span", { class: "leise" }), fehler = h("div"), schritte = h("div", { class: "felder" }), quellen = h("div", { class: "felder" }), aussagen = h("div", { class: "felder" }), stufen = h("div", { class: "zwei" });
+  const zeige = () => {
+    app.replaceChildren(vorschau(p));
+    const fehlt = pflichtsatz();
+    hinweisHilfe.replaceChildren(...(fehlt.length ? [`Pflicht in diesem Bereich: ${fehlt.join(" ")} `, knopf("Einsetzen", "plus", () => { hinweis.value = [hinweis.value.trim(), ...pflichtsatz()].filter(Boolean).join(" "); hinweis.dispatchEvent(new Event("input")); })] : []));
+  };
+  const an = (e, setze, ereignis = "input") => { e.addEventListener(ereignis, () => { setze(e.value); geaendert = true; zeige(); }); return e; };
+  const text = (name, tag = "input", eig = {}) => an(h(tag, { value: p[name] || "", ...eig }), (w) => (p[name] = w.trim() || (["titel", "haeufigkeit"].includes(name) ? "" : null)));
+  const hinweis = text("hinweis", "textarea");
+  const ort = ortswahl(p.area, p.modul, () => { p.area = ort.a.value; p.modul = ort.m.value || null; geaendert = true; zeige(); });
+
+  function zeigeSchritte() {
+    schritte.replaceChildren(...p.schritte.map((s, i) => h("div", { class: "schritt" }, h("span", {}, `${i + 1}.`), an(h("input", { value: s, "aria-label": `Schritt ${i + 1}` }), (w) => (p.schritte[i] = w)),
+      p.schritte.length > 1 && h("button", { type: "button", class: "rund", "aria-label": `Schritt ${i + 1} entfernen`, onclick: () => { p.schritte.splice(i, 1); geaendert = true; zeigeSchritte(); zeige(); } }, sym("trash-2")))),
+    h("div", {}, knopf("Schritt", "plus", () => { p.schritte.push(""); zeigeSchritte(); schritte.querySelectorAll("input")[p.schritte.length - 1].focus(); })));
+  }
+  function zeigeStufen() {
+    stufen.replaceChildren(feld("Herkunft", an(auswahl(HERKUNFT, p.evidenz.herkunft), (w) => { p.evidenz = { herkunft: w, stufe_cebm: null, note: null }; zeigeStufen(); }, "change")));
+    if (p.evidenz.herkunft === "forschung") stufen.append(
+      feld("Stufe (Oxford)", an(auswahl(STUFE, p.evidenz.stufe_cebm, "Noch offen"), (w) => (p.evidenz.stufe_cebm = w ? +w : null), "change")),
+      feld("Note", an(auswahl(NOTE, p.evidenz.note, "Noch offen"), (w) => (p.evidenz.note = w || null), "change")));
+  }
+  function zeigeQuellen() {
+    const frei = S.quellen.filter((q) => !p.quellen.some((x) => x.id === q.id));
+    const wahl = auswahl(Object.fromEntries(frei.map((q) => [q.id, q.titel])), "", "Quelle aus der Sammlung wählen");
+    wahl.setAttribute("aria-label", "Quelle übernehmen");
+    wahl.addEventListener("change", () => { p.quellen.push(structuredClone(frei.find((q) => q.id === wahl.value))); geaendert = true; zeigeQuellen(); zeigeAussagen(); });
+    quellen.replaceChildren(...p.quellen.map((q) => h("div", { class: "block" }, quellKopf(q), h("div", {}, knopf("Entfernen", "trash-2", () => { p.quellen = p.quellen.filter((x) => x !== q); if (!p.quellen.length) p.quelle = null; geaendert = true; zeigeQuellen(); zeigeAussagen(); })))),
+      frei.length ? wahl : h("p", { class: "leise" }, "Keine weitere Quelle in der Sammlung."), h("p", { class: "leise" }, "Neue Quellen erfasst du im Menü unter Quellen. Speichere vorher diesen Entwurf."));
+  }
+  function zeigeAussagen() {
+    const namen = Object.fromEntries(p.quellen.map((q) => [q.id, q.titel]));
+    aussagen.replaceChildren(...p.aussagen.map((a, i) => {
+      const claim = feld("Claim-Kennung im EU-Register", an(h("input", { value: a.claim_kennung || "", placeholder: "EFSA-Q-2008-323" }), (w) => { if (w.trim()) a.claim_kennung = w.trim(); else delete a.claim_kennung; }));
+      const zeigeClaim = () => (claim.hidden = !(a.ernaehrung || domainVon(p.modul) === "NUTRITION_METABOLISM" || a.claim_kennung));
+      const haken = h("input", { type: "checkbox", onchange: () => { a.ernaehrung = haken.checked; geaendert = true; zeigeClaim(); } });
+      haken.checked = !!a.ernaehrung;
+      ort.m.addEventListener("change", zeigeClaim);
+      zeigeClaim();
+      return h("div", { class: "block" }, feld(`Aussage ${i + 1}`, an(h("textarea", { value: a.text }), (w) => (a.text = w.trim()))),
+        feld("Quelle", an(auswahl(namen, a.quelle_id in namen ? a.quelle_id : "", "Bitte wählen"), (w) => (a.quelle_id = w), "change")),
+        feld("Fundstelle", an(h("textarea", { value: a.fundstelle }), (w) => (a.fundstelle = w.trim())), "Wörtliches Zitat oder Abschnitt, höchstens zwei Sätze."),
+        h("label", { class: "haken" }, haken, "Aussage über Ernährung"), claim,
+        h("div", {}, knopf("Entfernen", "trash-2", () => { p.aussagen.splice(i, 1); geaendert = true; zeigeAussagen(); })));
+    }), h("div", {}, knopf("Aussage", "plus", () => { p.aussagen.push({ text: "", quelle_id: p.quellen.length === 1 ? p.quellen[0].id : "", fundstelle: "" }); geaendert = true; zeigeAussagen(); })));
+  }
+  const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; zeige(); } });
+  heil.checked = p.heilkunde_bezug;
+  zeigeSchritte(); zeigeStufen(); zeigeQuellen(); zeigeAussagen(); zeige();
+  const form = h("form", { novalidate: true, onsubmit: async (ev) => {
+    ev.preventDefault();
+    const daten = { ...p, titel: p.titel, schritte: p.schritte.map((s) => s.trim()).filter(Boolean) };
+    if (neueId) daten.id = neueId;
+    const r = await versuche(fehler, "Der Entwurf wurde noch nicht gespeichert", () => api("speichern", { protokoll: daten, stand }));
+    if (!r) return;
+    geaendert = false;
+    melde("Entwurf gespeichert");
+    location.hash = `#/eintrag/${r.id}`;
+  } },
+  h("section", { class: "karte" }, h("h2", {}, "Grundlagen"), feld("Titel", text("titel")), h("div", { class: "zwei" }, ort.felder), h("div", { class: "zwei" }, feld("Dauer in Minuten", an(h("input", { type: "number", min: 1, inputmode: "numeric", value: p.dauer_min }), (w) => (p.dauer_min = Math.trunc(+w)))), feld("Häufigkeit", text("haeufigkeit", "input", { placeholder: "jeden Morgen" })))),
+  h("section", { class: "karte" }, h("h2", {}, "Schritte"), schritte),
+  h("section", { class: "karte" }, h("h2", {}, "Sicherheit"), feld("Voraussetzung", text("voraussetzung")), feld("Gegenanzeige", text("gegenanzeige"), "Für wen passt das nicht? Pflicht im Bereich Körper."), h("div", { class: "felder" }, feld("Hinweis", hinweis), hinweisHilfe), h("label", { class: "haken" }, heil, "Berührt Heilkunde: Krankheit, Medikamente, Schwangerschaft, Wirkdosis")),
+  h("section", { class: "karte" }, h("h2", {}, "Evidenz"), stufen),
+  h("section", { class: "karte" }, h("h2", {}, "Quellen"), quellen),
+  h("section", { class: "karte" }, h("h2", {}, "Aussagen mit Fundstelle"), aussagen),
+  fehler, h("div", { class: "reihe" }, h("button", { class: "haupt" }, sym("check"), "Entwurf speichern"), h("a", { class: "knopf", href: id ? `#/eintrag/${id}` : "#/" }, "Abbrechen")));
+  return [kopf(id ? "Protokoll bearbeiten" : "Neues Protokoll", id && alterName), h("div", { class: "teilung" }, form, h("aside", { class: "felder" }, h("h2", {}, "Vorschau wie in der App"), app))];
+}
+
+function alsText(feldname, w) {
+  if (w === null || w === undefined || w === "") return "leer";
+  if (feldname === "area") return N.areas[w] || w;
+  if (feldname === "modul") return N.module[w] || w;
+  if (feldname === "status") return STATUS[w];
+  if (feldname === "schritte") return w.map((s, i) => `${i + 1}. ${s}`).join("\n");
+  if (feldname === "evidenz") return [HERKUNFT[w.herkunft], w.stufe_cebm && `Stufe ${w.stufe_cebm}`, w.note && `Note ${w.note}`].filter(Boolean).join(", ");
+  if (feldname === "quellen") return w.map((q) => `${q.titel}\n${q.kennung.wert}, ${LIZENZ[q.lizenz]}, ${NUTZUNG[q.nutzung]}`).join("\n\n") || "leer";
+  if (feldname === "aussagen") return w.map((a) => `${a.text}\nFundstelle: ${a.fundstelle}\nQuelle: ${a.quelle_id}${a.claim_kennung ? `\nClaim: ${a.claim_kennung}` : ""}`).join("\n\n") || "leer";
+  return typeof w === "boolean" ? (w ? "Ja" : "Nein") : String(w);
+}
+function vergleich(verlauf) {
+  const namen = Object.fromEntries(verlauf.map((r, i) => [i, `${i + 1}. ${r.nr === "offen" ? "Offener Entwurf" : `${STATUS[r.protokoll.status]} ${r.protokoll.version}`}`]));
+  const links = auswahl(namen, verlauf.length - 2), rechts = auswahl(namen, verlauf.length - 1), tafel = h("div");
+  const zeige = () => {
+    const [a, b] = [verlauf[links.value].protokoll, verlauf[rechts.value].protokoll];
+    const anders = Object.keys(FELD).filter((f) => alsText(f, a[f]) !== alsText(f, b[f]));
+    tafel.replaceChildren(anders.length ? h("table", { class: "vergleich" }, h("thead", {}, h("tr", {}, h("th", {}, "Feld"), h("th", {}, namen[links.value]), h("th", {}, namen[rechts.value]))),
+      h("tbody", {}, anders.map((f) => h("tr", {}, h("th", {}, FELD[f]), h("td", { class: "alt", "data-stand": namen[links.value] }, alsText(f, a[f])), h("td", { class: "neu", "data-stand": namen[rechts.value] }, alsText(f, b[f])))))) : h("p", { class: "leise" }, "Diese beiden Stände haben denselben Inhalt."));
+  };
+  links.addEventListener("change", zeige);
+  rechts.addEventListener("change", zeige);
+  zeige();
+  return h("section", { class: "karte", id: "vergleich" }, h("h2", {}, sym("git-compare"), " Stände vergleichen"), h("div", { class: "zwei" }, feld("Vorher", links), feld("Nachher", rechts)), tafel);
+}
+function unterschrift() {
+  const name = h("input", { required: true, autocomplete: "name" }), tag = h("input", { type: "date", required: true, value: heute(), max: heute() });
+  return { felder: h("div", { class: "zwei" }, feld("Name", name), feld("Datum", tag)), werte: () => ({ name: name.value, datum: tag.value }) };
+}
+
+async function eintrag(id, stichprobe) {
+  const d = await api(`protokoll/${id}`);
+  const p = d.protokoll;
+  const nachher = async (r, text) => { if (r) { await neuLaden(); melde(text); } };
+  const aktion = (titel, erklaerung, felder, knopftext, symbol, fehlertitel, tue) => {
+    const fehler = h("div");
+    return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(fehler, fehlertitel, tue); } }, h("h2", {}, titel), erklaerung && h("p", { class: "leise" }, erklaerung), felder, fehler, h("div", {}, h("button", { class: "haupt" }, sym(symbol), knopftext)));
+  };
+  const fach = unterschrift(), frei = unterschrift(), zurueck = unterschrift(), grund = h("textarea", { required: true });
+  const fachFehlt = d.fachpruefung && !p.fachfreigabe_von;
+  const andere = d.freigabe_fehler.filter((f) => !(fachFehlt && /fachfreigabe_/.test(f)));
+  const ohneQuelle = p.aussagen.filter((a) => !p.quellen.some((q) => q.id === a.quelle_id));
+  const zitat = (a) => h("blockquote", {}, h("p", {}, h("strong", {}, `Aussage ${p.aussagen.indexOf(a) + 1}: `), a.fundstelle || "Fundstelle fehlt"), a.claim_kennung && h("p", { class: "leise" }, `EU-Register: ${a.claim_kennung}`));
+
+  let handeln;
+  if (stichprobe) {
+    const fehler = h("div"), s = S.stichproben.find((x) => x.id === stichprobe), schon = s?.gelesen[id];
+    handeln = h("section", { class: "karte" }, h("h2", {}, "Stichprobe"), h("p", {}, schon ? "Du hast diesen Eintrag schon gelesen." : "Schritte, Aussagen und Fundstellen gelesen? Dann bestätige das hier."), fehler,
+      h("div", { class: "reihe" }, !schon && knopf("Vollständig gelesen", "check", () => versuche(fehler, "Das ging nicht", async () => { await api("stichprobe_gelesen", { sid: stichprobe, pid: id }); location.hash = "#/pruefen"; melde("Als gelesen gespeichert"); }), "haupt"), h("a", { class: "knopf", href: "#/pruefen" }, "Zurück zur Stichprobe")));
+  } else {
+    handeln = [
+      d.entwurf && andere.length > 0 && h("div", { class: "hinweis" }, h("strong", {}, sym("list-checks"), " Vor der Freigabe noch offen"), h("ul", {}, andere.map((f) => h("li", {}, klartext(f))))),
+      d.entwurf && fachFehlt && h("div", { class: "hinweis" }, h("strong", {}, sym("shield-alert"), " Heikler Bereich"), h("p", {}, "Bleibt Entwurf, bis eine Fachperson mit passender Ausbildung freigibt. Danach folgt die normale Freigabe durch eine zweite Person.")),
+      d.entwurf && d.fachpruefung && p.fachfreigabe_von && h("p", {}, marker(`Fachfreigabe: ${p.fachfreigabe_von}, ${datum(p.fachfreigabe_am)}`, "check", "gut")),
+      d.entwurf && fachFehlt && h("details", { class: "karte" }, h("summary", {}, "Ich bin die Fachperson"), aktion("Fachfreigabe", "Nur mit passender Ausbildung. Eine Änderung am Entwurf hebt sie wieder auf.", fach.felder, "Fachlich freigeben", "shield-alert", "Die Fachfreigabe wurde abgelehnt", async () => nachher(await api("fachfreigabe", { pid: id, stand: d.stand, ...fach.werte() }), "Fachfreigabe gespeichert"))),
+      d.entwurf && aktion("Freigeben", "Danach erscheint der Eintrag im nächsten Export. Nur ein Mensch gibt frei.", frei.felder, "Freigeben", "check", "Die Freigabe wurde abgelehnt", async () => { const r = await api("freigabe", { pid: id, stand: d.stand, ...frei.werte() }); await nachher(r, `Freigegeben als Version ${r.version}`); }),
+      d.gueltig?.status === "geprueft" && h("details", { class: "karte" }, h("summary", {}, `Version ${d.gueltig.version} zurückziehen`), aktion("Zurückziehen", "Der Eintrag bleibt mit diesem Status im Export, damit die Apps ihn ausblenden.", [zurueck.felder, feld("Grund", grund)], "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("rueckzug", { pid: id, grund: grund.value, ...zurueck.werte() }), "Zurückgezogen"))),
+    ];
+  }
+  const g = d.gueltig;
+  return [
+    kopf(p.titel, ortsname(p), d.entwurf ? marker("Entwurf", "file-text", "offen") : marker(`${STATUS[p.status]}, Version ${p.version}`, p.status === "geprueft" ? "check" : "undo-2", p.status === "geprueft" ? "gut" : ""), !stichprobe && h("a", { class: "knopf", href: `#/bearbeiten/${id}` }, sym("pencil"), d.entwurf ? "Bearbeiten" : "Neuer Entwurf")),
+    g && h("p", { class: "leise" }, g.status === "geprueft" ? `Version ${g.version} freigegeben von ${g.geprueft_von} am ${datum(g.geprueft_am)}${g.freigabe_art === "stichprobe" ? ", per Stichprobe" : ""}.` : `Zurückgezogen von ${g.zurueckgezogen_von} am ${datum(g.zurueckgezogen_am)}. Grund: ${g.rueckzug_grund || "nicht angegeben"}`),
+    h("div", { class: "teilung" },
+      h("section", { class: "karte" }, h("h2", {}, "Entwurf"), vorschau(p), h("h3", {}, "Aussagen"), p.aussagen.length ? h("ol", { class: "felder" }, p.aussagen.map((a, i) => h("li", { class: "schritt" }, h("strong", {}, `${i + 1}.`), h("div", {}, a.text)))) : h("p", { class: "leise" }, "Noch keine Aussage."), h("p", { class: "leise" }, `Evidenz: ${alsText("evidenz", p.evidenz)}`)),
+      h("section", { class: "karte" }, h("h2", {}, "Quellen und Fundstellen"),
+        p.quellen.length ? h("ul", { class: "liste" }, p.quellen.map((q) => h("li", {}, h("div", { class: "weit felder" }, quellKopf(q), p.aussagen.filter((a) => a.quelle_id === q.id).map(zitat))))) : h("p", { class: "leise" }, p.quelle ? `Nur als Text: ${p.quelle}` : "Noch keine Quelle."),
+        ohneQuelle.length > 0 && h("div", { class: "felder" }, h("h3", {}, "Aussagen ohne Quelle"), ohneQuelle.map(zitat)))),
+    handeln,
+    !stichprobe && d.verlauf.length > 1 && vergleich(d.verlauf),
+  ];
+}
+
+function pruefen() {
+  const offen = S.eintraege.filter((e) => e.entwurf);
+  const fachlich = offen.filter((e) => e.heikel), bereit = offen.filter((e) => !e.heikel && !e.freigabe_fehler.length), unfertig = offen.filter((e) => !e.heikel && e.freigabe_fehler.length);
+  const haken = new Map(), fehler = h("div");
+  const ziehen = knopf("Stichprobe ziehen", "clipboard-check", () => versuche(fehler, "Die Stichprobe wurde nicht gezogen", async () => { await api("stichprobe_ziehen", { ids: [...haken].filter(([, x]) => x.checked).map(([i]) => i) }); await neuLaden(); }), "haupt");
+  const zaehlen = () => { const n = [...haken.values()].filter((x) => x.checked).length; ziehen.disabled = !n; ziehen.lastChild.textContent = n ? `Stichprobe ziehen (${Math.ceil(n / 5)} von ${n})` : "Stichprobe ziehen"; };
+  bereit.forEach((e) => haken.set(e.id, h("input", { type: "checkbox", "aria-label": `${e.titel} auswählen`, onchange: zaehlen })));
+  zaehlen();
+  const titelVon = (id) => S.eintraege.find((e) => e.id === id)?.titel || id;
+  return [
+    kopf("Prüfen", "Entwurf öffnen, Fundstellen lesen, freigeben. Mehrere Entwürfe gehen zusammen mit einer Stichprobe."),
+    S.stichproben.map((s) => {
+      if (s.veraltet.length) {
+        const ort = h("div");
+        return h("section", { class: "karte" }, h("h2", {}, `Stichprobe vom ${datum(s.erstellt_am)} gilt nicht mehr`),
+          h("p", {}, `Seit dem Ziehen geändert oder einzeln freigegeben: ${s.veraltet.map(titelVon).join(", ")}. Verwirf die Stichprobe und zieh neu.`), ort,
+          h("div", {}, knopf("Stichprobe verwerfen", "x", () => versuche(ort, "Das ging nicht", async () => { await api("stichprobe_verwerfen", { sid: s.id }); await neuLaden(); melde("Stichprobe verworfen"); }))));
+      }
+      const u = unterschrift(), ort = h("div"), fertig = s.gezogen.every((i) => s.gelesen[i]);
+      return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(ort, "Die Sammelfreigabe wurde abgelehnt", async () => { const r = await api("sammelfreigabe", { sid: s.id, ...u.werte() }); await neuLaden(); melde(`${mehr(r.anzahl, "Eintrag", "Einträge")} freigegeben`); }); } },
+        h("h2", {}, `Stichprobe vom ${datum(s.erstellt_am)}: ${s.gezogen.length} von ${Object.keys(s.eintraege).length} lesen`),
+        h("ul", { class: "liste" }, s.gezogen.map((i) => h("li", {}, h("span", { class: "weit" }, titelVon(i)), s.gelesen[i] ? marker("Gelesen", "check", "gut") : h("a", { class: "knopf", href: `#/eintrag/${i}/${s.id}` }, "Öffnen", sym("chevron-right"))))),
+        h("details", {}, h("summary", {}, `Alle ${Object.keys(s.eintraege).length} Einträge dieser Freigabe`), h("ul", {}, Object.keys(s.eintraege).map((i) => h("li", {}, titelVon(i))))),
+        u.felder, ort, h("div", {}, h("button", { class: fertig ? "haupt" : "" }, sym("check"), `Alle ${Object.keys(s.eintraege).length} freigeben`)));
+    }),
+    !offen.length && h("section", { class: "karte" }, h("p", {}, "Kein offener Entwurf."), h("div", {}, h("a", { class: "knopf", href: "#/themen" }, sym("lightbulb"), "Zu den Themen"))),
+    bereit.length > 0 && h("section", { class: "karte" }, h("h2", {}, "Bereit zur Freigabe"), h("ul", { class: "liste" }, bereit.map((e) => { const z = eintragZeile(e); z.prepend(haken.get(e.id)); return z; })), fehler, h("div", {}, ziehen)),
+    unfertig.length > 0 && h("section", { class: "karte" }, h("h2", {}, "Noch nicht vollständig"), h("ul", { class: "liste" }, unfertig.map((e) => eintragZeile(e, h("div", { class: "unter leise" }, e.freigabe_fehler.map((f) => h("p", {}, klartext(f)))))))),
+    fachlich.length > 0 && h("section", { class: "karte" }, h("h2", {}, sym("shield-alert"), " Wartet auf Fachprüfer"), h("p", { class: "leise" }, "Heikle Bereiche bleiben Entwurf, bis eine Fachperson freigibt."), h("ul", { class: "liste" }, fachlich.map((e) => eintragZeile(e, e.fachfreigabe && marker("Fachlich freigegeben", "check", "gut"))))),
+  ];
+}
+
+function exportieren() {
+  const ergebnis = h("div"), z = zaehle(S.eintraege);
+  const start = (mit) => versuche(ergebnis, "Der Export wurde nicht geschrieben. Die alte Ausgabe steht noch", async () => {
+    const r = await api("exportiere", { mit_entwuerfen: mit });
+    ergebnis.replaceChildren(h("section", { class: "karte", id: "ergebnis" }, h("h2", {}, sym("check"), ` ${mehr(r.anzahl, "Protokoll", "Protokolle")} geschrieben`), mit && h("p", { class: "hinweis" }, "Enthält ungeprüfte Entwürfe. Nur für Tests mit Testpersonen."), h("p", { class: "leise" }, "Ordner: ", h("code", {}, r.ordner)),
+      h("ul", { class: "liste" }, Object.entries(r.manifest.dateien).map(([name, d]) => h("li", {}, h("strong", {}, name), h("span", {}, `Version ${d.version}`), h("code", { class: "weit leise" }, d.sha256))))));
+  });
+  return [
+    kopf("Export", "Schreibt den Katalog und die Protokolle für SOV, Arcava und Kompass."),
+    h("section", { class: "karte" }, h("h2", {}, "Für die Apps"), h("p", {}, `${z.geprueft} freigegeben, ${z.zurueckgezogen} zurückgezogen. ${mehr(z.entwurf, "Entwurf bleibt", "Entwürfe bleiben")} draußen.`), h("div", {}, knopf("Exportieren", "download", () => start(false), "haupt"))),
+    h("section", { class: "karte" }, h("h2", {}, "Zum Testen"), h("p", { class: "leise" }, "Mit Entwürfen, in einen eigenen Ordner. Die Ausgabe für die Apps bleibt unverändert."), h("div", {}, knopf("Testexport mit Entwürfen", "download", () => start(true)))),
+    ergebnis,
+  ];
+}
+const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
+
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, neu: (thema) => bearbeiten(null, thema) };
+const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["export", "Export", "download"]];
+const ELTERN = { bereich: "", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
+let aktuell = location.hash, lauf = 0;
+
+async function zeige() {
+  const nr = ++lauf;
+  const [name, ...rest] = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  let inhalt;
+  try {
+    S = await api("stand");
+    inhalt = await (SEITEN[name] || nichtGefunden)(...rest);
+  } catch (e) {
+    if (!e.fehler) console.error(e);
+    inhalt = [kopf("Das hat nicht geklappt"), fehlerbox(e.fehler || ["Unerwarteter Fehler in der Oberfläche"], "Meldung"), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
+  }
+  if (nr !== lauf) return;
+  $("inhalt").replaceChildren(...inhalt.flat(9).filter(Boolean));
+  const aktiv = ELTERN[name] ?? name;
+  $("nav").replaceChildren(...MENUE.map(([ziel, text, symbol]) => h("a", { href: `#/${ziel}`, "aria-current": ziel === aktiv && "page" }, sym(symbol), text)));
+  document.title = `${$("inhalt").querySelector("h1")?.textContent || ""} | KDB-Werkstatt`;
+}
+const neuLaden = zeige;
+addEventListener("hashchange", async () => {
+  if (location.hash === aktuell) return;
+  if (geaendert && !confirm("Du hast ungespeicherte Änderungen. Trotzdem verlassen?")) { history.replaceState(null, "", aktuell || "#/"); return; }
+  geaendert = false;
+  aktuell = location.hash;
+  await zeige();
+  scrollTo(0, 0);
+  $("inhalt").focus({ preventScroll: true });
+});
+addEventListener("beforeunload", (ev) => { if (geaendert) ev.preventDefault(); });
+
+N = await (await fetch("/bezeichnungen.json")).json();
+await zeige();

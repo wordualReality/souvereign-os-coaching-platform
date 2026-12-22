@@ -31,136 +31,163 @@
   "domains": [
     {
       "area": "ADMIN",
+      "heikel": true,
       "key": "AUTHORITIES_TAX_ENTITLEMENTS",
       "name": "Authorities, Tax & Entitlements"
     },
     {
       "area": "ADMIN",
+      "heikel": true,
       "key": "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
       "name": "Contracts, Insurance & Legal Affairs"
     },
     {
       "area": "ADMIN",
+      "heikel": false,
       "key": "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
       "name": "Records, Identity & Service Administration"
     },
     {
       "area": "BODY",
+      "heikel": true,
       "key": "MOVEMENT_PHYSICAL_CAPACITY",
       "name": "Movement & Physical Capacity"
     },
     {
       "area": "BODY",
+      "heikel": true,
       "key": "NUTRITION_METABOLISM",
       "name": "Nutrition & Metabolism"
     },
     {
       "area": "BODY",
+      "heikel": true,
       "key": "PHYSIOLOGICAL_REGULATION_RECOVERY",
       "name": "Physiological Regulation & Recovery"
     },
     {
       "area": "BODY",
+      "heikel": true,
       "key": "PREVENTIVE_CLINICAL_CARE",
       "name": "Preventive & Clinical Care"
     },
     {
       "area": "FINANCE",
+      "heikel": true,
       "key": "CASH_FLOW_LIQUIDITY",
       "name": "Cash Flow & Liquidity"
     },
     {
       "area": "FINANCE",
+      "heikel": true,
       "key": "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
       "name": "Income, Obligations & Financial Resilience"
     },
     {
       "area": "FINANCE",
+      "heikel": true,
       "key": "SAVING_INVESTING_WEALTH",
       "name": "Saving, Investing & Wealth"
     },
     {
       "area": "HOME",
+      "heikel": false,
       "key": "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
       "name": "Household Operations & Physical Resources"
     },
     {
       "area": "HOME",
+      "heikel": false,
       "key": "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
       "name": "Living Spaces, Habitability & Fixed Infrastructure"
     },
     {
       "area": "HOME",
+      "heikel": false,
       "key": "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
       "name": "Mobility Access & Material Logistics"
     },
     {
       "area": "MIND",
+      "heikel": false,
       "key": "COGNITION_LEARNING",
       "name": "Cognition & Learning"
     },
     {
       "area": "MIND",
+      "heikel": false,
       "key": "CREATIVE_EXPRESSION_PLAY",
       "name": "Creative Expression & Play"
     },
     {
       "area": "MIND",
+      "heikel": true,
       "key": "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
       "name": "Emotional Processing & Psychological Integration"
     },
     {
       "area": "MIND",
+      "heikel": true,
       "key": "NERVOUS_SYSTEM_SELF_REGULATION",
       "name": "Nervous System & Self-Regulation"
     },
     {
       "area": "RELATIONSHIPS",
+      "heikel": true,
       "key": "FAMILY_PARENTING",
       "name": "Family & Parenting"
     },
     {
       "area": "RELATIONSHIPS",
+      "heikel": false,
       "key": "FRIENDSHIP_COMMUNITY",
       "name": "Friendship & Community"
     },
     {
       "area": "RELATIONSHIPS",
+      "heikel": true,
       "key": "ROMANTIC_PARTNERSHIP_INTIMACY",
       "name": "Romantic Partnership & Intimacy"
     },
     {
       "area": "RHYTHM",
+      "heikel": true,
       "key": "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
       "name": "Sleep & Circadian Temporal Organization"
     },
     {
       "area": "RHYTHM",
+      "heikel": false,
       "key": "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
       "name": "Time Allocation, Commitments & Recurring Practices"
     },
     {
       "area": "SPIRIT",
+      "heikel": false,
       "key": "IDENTITY_VALUES_MEANING",
       "name": "Identity, Values & Meaning"
     },
     {
       "area": "SPIRIT",
+      "heikel": false,
       "key": "WORLDVIEW_TRANSCENDENCE",
       "name": "Worldview & Transcendence"
     },
     {
       "area": "WORK",
+      "heikel": false,
       "key": "PROFESSIONAL_CAPABILITY_PRACTICE",
       "name": "Professional Capability & Practice"
     },
     {
       "area": "WORK",
+      "heikel": false,
       "key": "PROFESSIONAL_PRESENCE_OFFERINGS",
       "name": "Professional Presence & Offerings"
     },
     {
       "area": "WORK",
+      "heikel": false,
       "key": "WORK_DIRECTION_ENGAGEMENT",
       "name": "Work Direction & Engagement"
     }
@@ -600,6 +627,6 @@
     "domains": 27,
     "module": 69
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vollstaendig": true
 }

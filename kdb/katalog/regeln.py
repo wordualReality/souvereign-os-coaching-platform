@@ -1,0 +1,174 @@
+"""Inhaltliche Regeln für Protokolle. Reine Funktionen: kein Netz, kein Schreiben."""
+import re
+from urllib.parse import urlsplit
+
+BODY_HINWEIS = "Kein Ersatz für ärztlichen Rat"
+BERATUNGSSATZ = "Ersetzt keine Beratung durch eine Fachperson."
+ERNAEHRUNG_DOMAIN = "NUTRITION_METABOLISM"
+
+_ZUSAMMENFASSEN, _VOLLTEXT = {"zusammenfassen"}, {"zusammenfassen", "volltext"}
+# NC und ND stehen vorsichtshalber ohne Volltext da: Die Apps sollen Geld verdienen und kürzen Texte.
+LIZENZ_ERLAUBT = {
+    "cc0": _VOLLTEXT, "gemeinfrei": _VOLLTEXT, "cc-by": _VOLLTEXT, "cc-by-sa": _VOLLTEXT,
+    "cc-by-nc": _ZUSAMMENFASSEN, "cc-by-nc-sa": _ZUSAMMENFASSEN,
+    "cc-by-nd": _ZUSAMMENFASSEN, "cc-by-nc-nd": _ZUSAMMENFASSEN,
+    "alle-rechte-vorbehalten": _ZUSAMMENFASSEN, "unbekannt": set(),
+}
+_DOI = re.compile(r"10\.\d{4,9}/\S+")
+_PMID = re.compile(r"[1-9]\d{0,7}")
+_CLAIM = re.compile(r"\d{1,5}|EFSA-Q-\d{4}-\d{3,5}")
+_KI_SICHER = {"gpt", "chatgpt", "codex", "copilot", "llm", "ki", "bot"}
+# Claude, Cursor und Ai können auch Menschen heißen, wenn ein Nachname folgt.
+_KI_ALLEIN = _KI_SICHER | {"claude", "code", "opus", "sonnet", "haiku", "fable", "cursor", "gemini", "ai", "agent", "assistent"}
+_ABKUERZUNG = re.compile(r"\b(?:\w|al|vs|ca|bzw|usw|Dr|Prof|Nr|Abs|Abb|Tab|Fig|No|approx)\.")
+_SATZENDE = re.compile(r"[.!?…]+[\"'”“»)\]]*(?=\s|$)")
+
+
+def leer(wert):
+    return not (wert or "").strip()
+
+
+def ist_ki_name(name):
+    worte = set(re.findall(r"[^\W\d_]+", (name or "").casefold()))
+    return bool(worte & _KI_SICHER) or bool(worte) and worte <= _KI_ALLEIN
+
+
+def kennung_gueltig(art, wert):
+    if art == "doi":
+        return bool(_DOI.fullmatch(wert))
+    if art == "pmid":
+        return bool(_PMID.fullmatch(wert))
+    try:
+        url = urlsplit(wert)
+        return url.scheme in ("http", "https") and "." in (url.hostname or "") and not re.search(r"\s", wert)
+    except ValueError:
+        return False
+
+
+def anzahl_saetze(text):
+    text = _ABKUERZUNG.sub(lambda treffer: treffer.group()[:-1], text.strip())
+    enden = list(_SATZENDE.finditer(text))
+    rest = text[enden[-1].end():] if enden else text
+    return len(enden) + bool(rest.strip())
+
+
+def domain_von(katalog, p):
+    return next((m["domain"] for m in katalog["module"] if m["key"] == p["modul"]), None)
+
+
+def ist_heikel(katalog, p):
+    """Ohne Modul ist die Domain offen. Dann reicht eine heikle Domain in der Area."""
+    domain = domain_von(katalog, p)
+    if domain:
+        treffer = [d for d in katalog["domains"] if d["key"] == domain]
+    else:
+        treffer = [d for d in katalog["domains"] if d["area"] == p["area"]]
+    return not treffer or any(d.get("heikel", True) for d in treffer)
+
+
+def quellen_fehler(q):
+    fehler = []
+    art, wert = q["kennung"]["art"], q["kennung"]["wert"]
+    if not kennung_gueltig(art, wert):
+        fehler.append(f"Quelle {q['id']}: Kennung {wert!r} hat nicht das Format {art}")
+    if q["nutzung"] not in LIZENZ_ERLAUBT[q["lizenz"]]:
+        fehler.append(f"Quelle {q['id']}: Lizenz {q['lizenz']} erlaubt die Nutzung {q['nutzung']} nicht")
+    return fehler
+
+
+def _evidenz_fehler(p):
+    evidenz, fehler = p["evidenz"], []
+    if p["evidenzklasse"] != evidenz["herkunft"]:
+        fehler.append("evidenzklasse muss gleich evidenz.herkunft sein")
+    for feld in ("stufe_cebm", "note"):
+        if evidenz["herkunft"] != "forschung" and evidenz[feld] is not None:
+            fehler.append(f"{feld} ist nur bei Herkunft forschung erlaubt")
+        elif evidenz["herkunft"] == "forschung" and evidenz[feld] is None and p["status"] == "geprueft":
+            fehler.append(f"Status geprueft braucht {feld} bei Herkunft forschung")
+    return fehler
+
+
+def _aussagen_fehler(p, ernaehrung_pflicht):
+    fehler, bekannt = [], [q["id"] for q in p["quellen"]]
+    for qid in sorted({q for q in bekannt if bekannt.count(q) > 1}):
+        fehler.append(f"Quelle {qid} ist doppelt")
+    for nr, a in enumerate(p["aussagen"], 1):
+        if a["quelle_id"] not in bekannt:
+            fehler.append(f"Aussage {nr}: keine gültige Quelle")
+        if leer(a["fundstelle"]):
+            fehler.append(f"Aussage {nr}: Fundstelle fehlt")
+        elif anzahl_saetze(a["fundstelle"]) > 2:
+            fehler.append(f"Aussage {nr}: Fundstelle hat mehr als zwei Sätze")
+        claim = a.get("claim_kennung")
+        if claim is not None and not _CLAIM.fullmatch(claim):
+            fehler.append(f"Aussage {nr}: Claim-Kennung {claim!r} hat ein falsches Format")
+        elif claim is None and (ernaehrung_pflicht or a.get("ernaehrung")):
+            fehler.append(f"Aussage {nr}: Ernährungsaussage braucht eine Claim-Kennung aus dem EU-Register")
+    return fehler
+
+
+def _freigabe_fehler(p, heikel):
+    """Was nur für den Status geprueft gilt."""
+    fehler = []
+    if not p["quellen"]:
+        fehler.append("Status geprueft braucht mindestens eine Quelle")
+    if not p["aussagen"]:
+        fehler.append("Status geprueft braucht mindestens eine Aussage mit Fundstelle")
+    if p["freigabe_art"] is None:
+        fehler.append("Status geprueft braucht freigabe_art")
+    if (p["freigabe_art"] == "stichprobe") != (p["stichprobe"] is not None):
+        fehler.append("freigabe_art stichprobe und das Feld stichprobe gehören zusammen")
+    if heikel or p["heilkunde_bezug"]:
+        for feld in ("fachfreigabe_von", "fachfreigabe_am"):
+            if leer(p[feld]):
+                fehler.append(f"heikler Bereich: Status geprueft braucht {feld}")
+        if not leer(p["fachfreigabe_von"]) and not leer(p["geprueft_von"]) \
+                and p["fachfreigabe_von"].strip().casefold() == p["geprueft_von"].strip().casefold():
+            fehler.append("heikler Bereich: Fachfreigabe und Freigabe brauchen zwei verschiedene Personen")
+        if not leer(p["fachfreigabe_am"]) and not leer(p["geprueft_am"]) and p["geprueft_am"] < p["fachfreigabe_am"]:
+            fehler.append("heikler Bereich: Die Freigabe darf nicht vor der Fachfreigabe liegen")
+        if p["freigabe_art"] == "stichprobe":
+            fehler.append("heikler Bereich: keine Sammelfreigabe")
+    return fehler
+
+
+def protokoll_fehler(katalog, p, v1_1):
+    """Alle Regeln für ein Protokoll, das schon zum Schema und zum Katalog passt."""
+    fehler, heikel = [], ist_heikel(katalog, p)
+    geprueft, zurueckgezogen = p["status"] == "geprueft", p["status"] == "zurueckgezogen"
+    if geprueft:
+        for feld in ("geprueft_von", "geprueft_am", "quelle"):
+            if feld == "quelle" and v1_1 and not p["quellen"]:
+                continue  # Die leere Quellenliste wird unten gemeldet, einmal reicht.
+            if leer(p[feld]):
+                fehler.append(f"Status geprueft braucht {feld}")
+    for feld in ("geprueft_von", "fachfreigabe_von", "zurueckgezogen_von"):
+        if ist_ki_name(p.get(feld)):
+            fehler.append(f"{feld}: Nur ein Mensch gibt frei, nicht {p[feld]!r}")
+
+    # Ein Rückzug muss immer gehen, auch wenn eine Regel erst nach der Freigabe dazukam.
+    if not (v1_1 and zurueckgezogen):
+        hinweis = p["hinweis"] or ""
+        if p["area"] == "BODY" and BODY_HINWEIS not in hinweis:
+            fehler.append(f"Area BODY braucht im hinweis: {BODY_HINWEIS}")
+        if (heikel or (v1_1 and p["heilkunde_bezug"])) and BERATUNGSSATZ not in hinweis:
+            fehler.append(f"heikler Bereich braucht im hinweis: {BERATUNGSSATZ}")
+        if v1_1 and p["area"] == "BODY" and leer(p["gegenanzeige"]):
+            fehler.append("Area BODY braucht eine gegenanzeige")
+    if not v1_1:
+        if geprueft and heikel:
+            fehler.append("heikler Bereich: Schema v1 kennt keine Fachfreigabe, bitte v1.1 nutzen")
+        return fehler
+
+    if zurueckgezogen:
+        for feld in ("zurueckgezogen_von", "zurueckgezogen_am"):
+            if leer(p[feld]):
+                fehler.append(f"Status zurueckgezogen braucht {feld}")
+        return fehler
+    fehler += _evidenz_fehler(p)
+    for q in p["quellen"]:
+        fehler += quellen_fehler(q)
+    fehler += _aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
+    if geprueft:
+        fehler += _freigabe_fehler(p, heikel)
+    return fehler

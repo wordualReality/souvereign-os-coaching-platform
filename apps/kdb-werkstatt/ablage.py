@@ -1,0 +1,396 @@
+"""Alle Schreibvorgänge der Werkstatt. Jeder prüft zuerst mit den Regeln der KDB und schreibt danach."""
+import copy
+import datetime
+import os
+import random
+import re
+import secrets
+import sys
+import tempfile
+import threading
+import unicodedata
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "kdb" / "katalog"))
+import bestand as kdb  # noqa: E402
+import export  # noqa: E402
+import regeln  # noqa: E402
+
+ANLEITUNG = REPO / "docs" / "kdb" / "RECHERCHE.md"
+LEER = {"status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None,
+        "freigabe_art": None, "stichprobe": None, "zurueckgezogen_von": None, "zurueckgezogen_am": None, "rueckzug_grund": None}
+
+
+class Abgelehnt(Exception):
+    """Die Eingabe verletzt eine Regel. Es wurde nichts geschrieben."""
+
+    def __init__(self, *fehler, konflikt=False):
+        super().__init__("\n".join(fehler))
+        self.fehler, self.konflikt = list(fehler), konflikt
+
+
+def _schluessel(text):
+    text = text.lower().translate(str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"}))
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return "-".join(re.findall(r"[a-z0-9]+", text))[:60].strip("-") or "eintrag"
+
+
+def _frei(basis, belegt):
+    kandidat, nr = basis, 2
+    while kandidat in belegt:
+        kandidat, nr = f"{basis}-{nr}", nr + 1
+    return kandidat
+
+
+def _name_und_datum(name, datum):
+    fehler = []
+    if not isinstance(name, str) or regeln.leer(name):
+        fehler.append("Name fehlt")
+    elif regeln.ist_ki_name(name):
+        fehler.append("Nur ein Mensch gibt frei. Bitte den eigenen Namen eintragen")
+    try:
+        if datetime.date.fromisoformat(datum) > datetime.date.today():
+            fehler.append("Datum liegt in der Zukunft")
+    except (TypeError, ValueError):
+        fehler.append("Datum fehlt oder ist ungültig")
+    if fehler:
+        raise Abgelehnt(*fehler)
+    return name.strip(), datum
+
+
+def _kurz(fehler):
+    """Entfernt den Dateipfad vorn, der Mensch sieht das Protokoll ja vor sich."""
+    return [re.sub(r"^protokoll: (?:[a-z0-9-]+: )?", "", f).replace("$.protokolle[0].", "") for f in fehler]
+
+
+class Ablage:
+    def __init__(self, quelle, ausgabe, testausgabe):
+        self.quelle, self.ausgabe, self.testausgabe = Path(quelle), Path(ausgabe), Path(testausgabe)
+        self.sperre = threading.RLock()
+
+    # Dateien
+    def _schreibe(self, name, daten, neu=False):
+        ziel = self.quelle / name
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        if neu and ziel.exists():
+            raise Abgelehnt(f"{name} gibt es schon", konflikt=True)
+        griff, zwischen = tempfile.mkstemp(dir=ziel.parent, prefix=".neu-")
+        with os.fdopen(griff, "wb") as datei:
+            datei.write(kdb.als_bytes(daten))
+        os.chmod(zwischen, 0o644)
+        os.replace(zwischen, ziel)
+
+    def _bestand(self):
+        return kdb.Bestand(self.quelle)
+
+    def _revision(self, bestand, p):
+        """Hängt einen festen Stand an. Bestehende Stände werden nie geändert."""
+        liste = bestand.revisionen.setdefault(p["id"], [])
+        nr = f"{int(liste[-1][0]) + 1 if liste else 1:04d}"
+        daten = kdb.huelle(copy.deepcopy(p))
+        self._schreibe(f"revisionen/{p['id']}/{nr}.json", daten, neu=True)
+        liste.append((nr, daten))
+
+    def _sichere_entwurf(self, bestand, pid):
+        if pid not in bestand.entwuerfe:
+            return
+        entwurf, verlauf = bestand.entwurf(pid), bestand.verlauf(pid)
+        if not verlauf or kdb.hebe_an(verlauf[-1][1]) != entwurf:
+            self._revision(bestand, entwurf)
+
+    # Hilfen
+    def _aktuell(self, bestand, pid):
+        p = bestand.entwurf(pid) or bestand.gueltig(pid)
+        if p is None:
+            raise Abgelehnt("Diesen Eintrag gibt es nicht")
+        return kdb.hebe_an(p)
+
+    def _offener_entwurf(self, bestand, pid, stand):
+        if bestand.entwurf(pid) is None:
+            raise Abgelehnt("Es gibt keinen offenen Entwurf")
+        p = self._aktuell(bestand, pid)
+        if kdb.pruefsumme(p) != stand:
+            raise Abgelehnt("Der Entwurf wurde inzwischen geändert. Bitte neu laden und noch einmal prüfen", konflikt=True)
+        return p
+
+    @staticmethod
+    def _pruefe(bestand, p):
+        fehler = kdb.pruefe_protokolle(bestand.katalog, kdb.huelle(p), "protokoll")
+        if fehler:
+            raise Abgelehnt(*_kurz(fehler))
+
+    @staticmethod
+    def _naechste_version(bestand, pid):
+        letzter = bestand.gueltig(pid)
+        if letzter is None:
+            return "1.0.0"
+        gross, mittel, _ = letzter["version"].split(".")
+        return f"{gross}.{int(mittel) + 1}.0"
+
+    def _als_geprueft(self, bestand, p, name, datum, art="einzeln", stichprobe=None):
+        return {**p, "status": "geprueft", "version": self._naechste_version(bestand, p["id"]), "geprueft_von": name,
+                "geprueft_am": datum, "freigabe_art": art, "stichprobe": stichprobe}
+
+    def _freigabe_fehler(self, bestand, p, **optionen):
+        """Was einer Freigabe heute im Weg steht."""
+        try:
+            self._pruefe(bestand, self._als_geprueft(bestand, p, "Probelauf", datetime.date.today().isoformat(), **optionen))
+        except Abgelehnt as fehler:
+            return fehler.fehler
+        return []
+
+    # Lesen
+    def stand(self):
+        with self.sperre:
+            bestand = self._bestand()
+            eintraege, defekt = [], []
+            for pid in bestand.ids():
+                daten = bestand.entwuerfe.get(pid)
+                fehler = kdb.pruefe_protokolle(bestand.katalog, daten, "protokoll") if daten else []
+                try:
+                    p, gueltig = self._aktuell(bestand, pid), bestand.gueltig(pid)
+                    offen = bestand.entwurf(pid) is not None
+                    eintraege.append({
+                        "id": pid, "titel": p["titel"], "area": p["area"], "modul": p["modul"],
+                        "heikel": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"], "herkunft": p["evidenz"]["herkunft"],
+                        "entwurf": offen, "gueltig": gueltig and gueltig["status"], "version": gueltig and gueltig["version"],
+                        "fachfreigabe": p["fachfreigabe_von"], "fehler": _kurz(fehler),
+                        "freigabe_fehler": self._freigabe_fehler(bestand, p) if offen else []})
+                except (KeyError, IndexError, TypeError, AttributeError):
+                    defekt.append({"id": pid, "fehler": _kurz(fehler) or ["Datei ist nicht lesbar"]})
+            fertig = set(bestand.ids())
+            quellen = {q["id"]: q for q in bestand.quellen["quellen"]}
+            return {"katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
+                    "themen": [{**t, "offen": t["id"] not in fertig} for t in bestand.themen["themen"]],
+                    "stichproben": [{**s, "veraltet": self._geaendert(bestand, s)} for s in bestand.stichproben.values()
+                                    if s["freigegeben_am"] is None and not s.get("verworfen_am")],
+                    "saetze": {"body": regeln.BODY_HINWEIS + ".", "beratung": regeln.BERATUNGSSATZ},
+                    "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
+
+    def protokoll(self, pid):
+        with self.sperre:
+            bestand = self._bestand()
+            p, entwurf = self._aktuell(bestand, pid), bestand.entwurf(pid) is not None
+            gueltig = bestand.gueltig(pid)
+            verlauf = [{"nr": nr, "protokoll": kdb.hebe_an(alt)} for nr, alt in bestand.verlauf(pid)]
+            if pid in bestand.entwuerfe:
+                verlauf.append({"nr": "offen", "protokoll": p})
+            return {"protokoll": p, "stand": kdb.pruefsumme(p), "entwurf": entwurf, "verlauf": verlauf,
+                    "gueltig": gueltig and kdb.hebe_an(gueltig),
+                    "heikel": regeln.ist_heikel(bestand.katalog, p), "fachpruefung": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"],
+                    "freigabe_fehler": self._freigabe_fehler(bestand, p) if entwurf else []}
+
+    def recherche(self, thema_id):
+        thema = next((t for t in self._bestand().themen["themen"] if t["id"] == thema_id), None)
+        if thema is None:
+            raise Abgelehnt("Dieses Thema gibt es nicht")
+        text = ANLEITUNG.read_text(encoding="utf-8")
+        auftrag = text.split("<!-- PROMPT ANFANG -->")[1].split("<!-- PROMPT ENDE -->")[0].strip()
+        auftrag = auftrag.removeprefix("```text").removesuffix("```").strip()
+        for feld in ("id", "titel", "frage", "area", "modul"):
+            auftrag = auftrag.replace("{{" + feld + "}}", thema[feld] or "offen")
+        return {"text": auftrag}
+
+    # Schreiben
+    def speichern(self, protokoll, stand=None):
+        with self.sperre:
+            bestand = self._bestand()
+            if not isinstance(protokoll, dict):
+                raise Abgelehnt("Protokoll fehlt")
+            if stand is None:
+                titel = protokoll.get("titel")
+                if not isinstance(titel, str) or regeln.leer(titel):
+                    raise Abgelehnt("titel: darf nicht leer sein")
+                pid = protokoll.get("id") or _frei(_schluessel(titel), bestand.ids())
+                if not isinstance(pid, str) or not kdb.ID_MUSTER.fullmatch(pid):
+                    raise Abgelehnt("id: nur kleine Buchstaben, Ziffern und Bindestrich")
+                if pid in bestand.ids():
+                    raise Abgelehnt("Diesen Eintrag gibt es schon", konflikt=True)
+            else:
+                pid = protokoll.get("id")
+                if pid not in bestand.ids() or kdb.pruefsumme(self._aktuell(bestand, pid)) != stand:
+                    raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden", konflikt=True)
+            erste = bestand.gueltig(pid) is None
+            p = {**protokoll, **LEER, "id": pid, "version": "0.1.0" if erste else self._naechste_version(bestand, pid)}
+            if isinstance(p.get("evidenz"), dict):
+                p["evidenzklasse"] = p["evidenz"].get("herkunft")
+            if p.get("quellen"):  # Kurzfassung für Leser von v1
+                try:
+                    p["quelle"] = "; ".join(f"{q['titel']} ({q['jahr'] or 'ohne Jahr'}, {q['kennung']['art']} {q['kennung']['wert']})"
+                                            for q in p["quellen"])
+                except (KeyError, TypeError):
+                    raise Abgelehnt("quellen: unvollständig") from None
+            self._pruefe(bestand, p)
+            self._sichere_entwurf(bestand, pid)
+            self._schreibe(f"entwuerfe/{pid}.json", kdb.huelle(p))
+            return {"id": pid}
+
+    def fachfreigabe(self, pid, stand, name, datum):
+        with self.sperre:
+            bestand = self._bestand()
+            p = self._offener_entwurf(bestand, pid, stand)
+            name, datum = _name_und_datum(name, datum)
+            if not (regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"]):
+                raise Abgelehnt("Dieser Bereich braucht keine Fachfreigabe")
+            p = {**p, "fachfreigabe_von": name, "fachfreigabe_am": datum}
+            self._pruefe(bestand, p)
+            self._schreibe(f"entwuerfe/{pid}.json", kdb.huelle(p))
+            return {"id": pid}
+
+    def _gib_frei(self, bestand, p):
+        """Erst der feste Stand, dann der Entwurf weg. Der Entwurf bleibt als Revision erhalten."""
+        self._sichere_entwurf(bestand, p["id"])
+        self._revision(bestand, p)
+        (self.quelle / "entwuerfe" / f"{p['id']}.json").unlink(missing_ok=True)
+
+    def freigabe(self, pid, stand, name, datum):
+        with self.sperre:
+            bestand = self._bestand()
+            p = self._offener_entwurf(bestand, pid, stand)
+            p = self._als_geprueft(bestand, p, *_name_und_datum(name, datum))
+            self._pruefe(bestand, p)
+            self._gib_frei(bestand, p)
+            return {"id": pid, "version": p["version"]}
+
+    def rueckzug(self, pid, name, datum, grund):
+        with self.sperre:
+            bestand = self._bestand()
+            p = bestand.gueltig(pid)
+            if p is None or p["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebener Eintrag kann zurückgezogen werden")
+            name, datum = _name_und_datum(name, datum)
+            if not isinstance(grund, str) or regeln.leer(grund):
+                raise Abgelehnt("Grund fehlt")
+            p = {**kdb.hebe_an(p), "status": "zurueckgezogen", "zurueckgezogen_von": name, "zurueckgezogen_am": datum,
+                 "rueckzug_grund": grund.strip()}
+            self._pruefe(bestand, p)
+            self._revision(bestand, p)
+            return {"id": pid}
+
+    # Stichprobe
+    def stichprobe_ziehen(self, ids):
+        with self.sperre:
+            bestand = self._bestand()
+            if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+                raise Abgelehnt("Bitte mindestens einen Entwurf auswählen")
+            eintraege, fehler = {}, []
+            for pid in sorted(set(ids)):
+                if bestand.entwurf(pid) is None:
+                    fehler.append(f"{pid}: kein offener Entwurf")
+                    continue
+                p = self._aktuell(bestand, pid)
+                fehler += [f"{pid}: {f}" for f in self._freigabe_fehler(bestand, p, art="stichprobe", stichprobe="20260101-00000000")]
+                eintraege[pid] = kdb.pruefsumme(kdb.inhalt(p))
+            if fehler:
+                raise Abgelehnt(*fehler)
+            for s in bestand.stichproben.values():  # Wer neu zieht, bekommt keine bequemere Auswahl.
+                if s["eintraege"] == eintraege and s["freigegeben_am"] is None and not s.get("verworfen_am"):
+                    return s
+            anzahl = -(-len(eintraege) // kdb.STICHPROBE_ANTEIL)
+            heute = datetime.date.today()
+            s = {"id": f"{heute:%Y%m%d}-{secrets.token_hex(4)}", "erstellt_am": heute.isoformat(), "eintraege": eintraege,
+                 "gezogen": sorted(random.SystemRandom().sample(sorted(eintraege), anzahl)), "gelesen": {},
+                 "freigegeben_von": None, "freigegeben_am": None}
+            self._schreibe(f"stichproben/{s['id']}.json", s, neu=True)
+            return s
+
+    @staticmethod
+    def _stichprobe(bestand, sid):
+        s = bestand.stichproben.get(sid)
+        if s is None:
+            raise Abgelehnt("Diese Stichprobe gibt es nicht")
+        if s["freigegeben_am"]:
+            raise Abgelehnt("Diese Stichprobe ist schon abgeschlossen")
+        if s.get("verworfen_am"):
+            raise Abgelehnt("Diese Stichprobe wurde verworfen")
+        return s
+
+    def _geaendert(self, bestand, s):
+        """Einträge, die seit dem Ziehen bearbeitet oder einzeln freigegeben wurden."""
+        def gleich(pid, summe):
+            try:
+                return bestand.entwurf(pid) is not None and kdb.pruefsumme(kdb.inhalt(self._aktuell(bestand, pid))) == summe
+            except (KeyError, IndexError, TypeError, AttributeError):  # Der Entwurf ist inzwischen kaputt.
+                return False
+        return [pid for pid, summe in s["eintraege"].items() if not gleich(pid, summe)]
+
+    def _unveraendert(self, bestand, s, pid):
+        if pid in self._geaendert(bestand, s):
+            raise Abgelehnt(f"{pid} wurde nach dem Ziehen geändert. Bitte die Stichprobe verwerfen und neu ziehen", konflikt=True)
+
+    def stichprobe_verwerfen(self, sid):
+        """Die Datei bleibt als Beleg liegen. Nur möglich, wenn die Freigabe nicht mehr gehen kann."""
+        with self.sperre:
+            bestand = self._bestand()
+            s = self._stichprobe(bestand, sid)
+            if not self._geaendert(bestand, s):
+                raise Abgelehnt("Diese Stichprobe gilt noch. Bitte lesen statt neu ziehen")
+            self._schreibe(f"stichproben/{sid}.json", {**s, "verworfen_am": datetime.date.today().isoformat()})
+            return {"id": sid}
+
+    def stichprobe_gelesen(self, sid, pid):
+        with self.sperre:
+            bestand = self._bestand()
+            s = self._stichprobe(bestand, sid)
+            if pid not in s["gezogen"]:
+                raise Abgelehnt("Dieser Eintrag gehört nicht zur Stichprobe")
+            self._unveraendert(bestand, s, pid)
+            s["gelesen"][pid] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+            self._schreibe(f"stichproben/{sid}.json", s)
+            return s
+
+    def sammelfreigabe(self, sid, name, datum):
+        with self.sperre:
+            bestand = self._bestand()
+            s = self._stichprobe(bestand, sid)
+            name, datum = _name_und_datum(name, datum)
+            offen = [pid for pid in s["gezogen"] if pid not in s["gelesen"]]
+            if offen:
+                raise Abgelehnt("Erst die Stichprobe vollständig öffnen: " + ", ".join(offen))
+            fertig = []
+            for pid in s["eintraege"]:
+                self._unveraendert(bestand, s, pid)
+                p = self._als_geprueft(bestand, self._aktuell(bestand, pid), name, datum, art="stichprobe", stichprobe=sid)
+                self._pruefe(bestand, p)
+                fertig.append(p)
+            for p in fertig:
+                self._gib_frei(bestand, p)
+            self._schreibe(f"stichproben/{sid}.json", {**s, "freigegeben_von": name, "freigegeben_am": datum})
+            return {"anzahl": len(fertig)}
+
+    # Listen
+    def _ergaenze(self, liste, eintrag):
+        bestand = self._bestand()
+        daten = getattr(bestand, liste)
+        daten[liste].append(eintrag)
+        fehler = bestand._listen_fehler()
+        if fehler:
+            raise Abgelehnt(*(re.sub(rf"^{liste}: (\$\.{liste}\[\d+\]\.?)?", "", f) for f in fehler))
+        self._schreibe(f"{liste}.json", daten)
+        return eintrag
+
+    def thema(self, titel, frage, area, modul, reihe):
+        with self.sperre:
+            bestand = self._bestand()
+            belegt = {t["id"] for t in bestand.themen["themen"]} | set(bestand.ids())
+            return self._ergaenze("themen", {
+                "id": _frei(_schluessel(str(titel or "")), belegt), "titel": (titel or "").strip(), "frage": (frage or "").strip(),
+                "area": area, "modul": modul or None, "reihe": reihe, "angelegt_am": datetime.date.today().isoformat()})
+
+    def neue_quelle(self, quelle):
+        with self.sperre:
+            if not isinstance(quelle, dict) or regeln.leer(str(quelle.get("titel") or "")):
+                raise Abgelehnt("titel: darf nicht leer sein")
+            belegt = {q["id"] for q in self._bestand().quellen["quellen"]}
+            basis = "-".join(_schluessel(quelle["titel"]).split("-")[:4]) + (f"-{quelle['jahr']}" if quelle.get("jahr") else "")
+            return self._ergaenze("quellen", {**quelle, "id": _frei(basis, belegt)})
+
+    def exportiere(self, mit_entwuerfen=False):
+        with self.sperre:
+            ziel = self.testausgabe if mit_entwuerfen else self.ausgabe
+            try:
+                anzahl = export.exportiere(self.quelle, ziel, bool(mit_entwuerfen))
+            except kdb.Pruefung as fehler:
+                raise Abgelehnt(*str(fehler).splitlines()) from fehler
+            return {"anzahl": anzahl, "ordner": str(ziel), "manifest": kdb.lade(ziel / "manifest.json")}
