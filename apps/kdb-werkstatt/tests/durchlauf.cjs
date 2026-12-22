@@ -170,6 +170,10 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "Fachperson" }).waitFor();
     pruefe("Heikler Eintrag ohne Fachfreigabe wird abgelehnt", true);
     await bild("11_heikel");
+    await geh("bearbeiten/erfundene-bewegung", "Protokoll bearbeiten");
+    await seite.getByLabel(/^Berührt Heilkunde/).check();
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    pruefe("Heilkunde: Schon vor der Prüfung steht da, dass SOV sperrt", await seite.locator("#sperren").getByText("Der Eintrag berührt Heilkunde. SOV zeigt ihn erst nach einer Rechtsprüfung.").waitFor().then(() => true, () => false));
 
     // Gegenanzeige je Teil einer Gesundheitsfrage zuordnen. Ohne Schlüssel bleibt der Eintrag gesperrt
     await geh("bearbeiten/erfunden-6", "Protokoll bearbeiten");

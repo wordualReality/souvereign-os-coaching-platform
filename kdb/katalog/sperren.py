@@ -17,7 +17,7 @@ SPERREN = {
     "handgelenk": ("Handgelenk", r"handgelenk"),
     "schulter": ("Schulter", r"schulter"),
     "huefte": ("Hüfte", r"hüft|hueft"),
-    "laufen": ("Laufen", r"\b(?:laufen|joggen|rennen)\b"),
+    "laufen": ("Laufen", r"(?<![^\W\d_])(?:laufen|joggen|rennen)(?![^\W\d_])"),  # Wie SOV: Nur ein Buchstabe setzt das Wort fort, „Laufen¹“ zählt.
     "ueberkopf": ("Kopf nach unten", r"(?:ü|ue)ber[\s\-‐–—−]*kopf|kopf(?:ü|ue)ber|kopf nach unten|(?:kopf|hand)st(?:a|ä|ae)nd|umkehrhaltung"),
 }
 # Kopie von shared/gesundheitsfragen.json aus SOV-kern, Byte für Byte. Geändert wird sie nur dort.
@@ -35,6 +35,7 @@ SOV_ORTE = {**{k: m for k, (_, m) in SPERREN.items()},
             "ueberkopf": r"(?:ü|ue)ber\s*kopf|kopf(?:ü|ue)ber|kopf nach unten|kopfstand|handstand|umkehrhaltung"}
 KLASSE = {"forschung": "FORSCHUNG", "tradition": "TRADITION", "erfahrung": "COACH"}
 TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jedem dieser Felder stehen.
+HEILKUNDE = "Der Eintrag berührt Heilkunde. SOV zeigt ihn erst nach einer Rechtsprüfung"
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
 UNBEKANNT = "Gegenanzeige ohne passenden Schlüssel: "
 UNGEFRAGT = "Warnung bitte in der Gegenanzeige nennen, sonst fragt SOV nicht danach: "
@@ -86,10 +87,18 @@ def sov_sperrt(teil, schluessel=tuple(SCHLUESSEL)):
 
 
 def sov_gruende(p, d):
-    """Was SOV nach dieser Prüfung weiter zuhält. Teile ohne Schlüssel nennt schon offene_punkte."""
+    """Was SOV weiter zuhält. Ohne Prüfung nur, was keine Prüfung ändern kann. Teile ohne Schlüssel nennt schon offene_punkte."""
+    gruende = [HEILKUNDE] if p["heilkunde_bezug"] else []
+    if not d:
+        return gruende
     liste = zuordnung(p, d)
     gesetzt = {k for g in liste for k in g["schluessel"]}
-    return [grund for g in liste if g["schluessel"] and (grund := sov_sperrt(g, gesetzt))]
+    gruende += [grund for g in liste if g["schluessel"] and (grund := sov_sperrt(g, gesetzt))]
+    # SOV liest die drei Felder am Stück. Ein Wortpaar kann deshalb erst über die Feldgrenze hinweg entstehen.
+    ganz = " ".join(regeln.sichtbar(p[f]) for f in TEXTE).lower()
+    einzeln = {k for g in liste for k in vorschlag(g["text"])}
+    return gruende + [f"Die Felder nennen zusammen {f['label']}, der Schlüssel dafür fehlt" for k, f in FRAGEN.items()
+                      if k not in gesetzt | einzeln and any(m in ganz for m in f["muster"])]
 
 
 def teile(p):

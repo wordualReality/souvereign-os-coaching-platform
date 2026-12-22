@@ -11,7 +11,7 @@ from pathlib import Path
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 import werkstatt  # noqa: E402
-from ablage import Abgelehnt, Ablage, kdb, regeln  # noqa: E402
+from ablage import Abgelehnt, Ablage, gegenanzeigen, kdb, regeln  # noqa: E402
 
 KDB = werkstatt.REPO / "kdb/katalog"
 BEISPIEL = kdb.lade(KDB / "tests/beispiel.json")["protokolle"][0]
@@ -296,6 +296,13 @@ class SperrenTest(Basis):
         self.assertEqual(self.belege(), ({pid: ["knie"]}, []))  # Die freigegebene Version ist unverändert.
         self.frei(pid)
         self.assertEqual(self.belege(), ({}, [pid]))
+
+    def test_heilkunde_nennt_die_sperre_in_sov_vor_und_nach_der_pruefung(self):
+        pid = self.koerper(heilkunde_bezug=True)
+        self.assertEqual(self.a.protokoll(pid)["sov_gruende"], [gegenanzeigen.HEILKUNDE])
+        self.a.fachfreigabe(pid, self.stand(pid), "Fachperson", TAG)
+        self.pruefe(pid, name="Fachperson")
+        self.assertEqual(self.a.protokoll(pid)["sov_gruende"], [gegenanzeigen.HEILKUNDE])
 
     def test_heikles_prueft_die_fachperson_der_fachfreigabe(self):
         pid = self.koerper()

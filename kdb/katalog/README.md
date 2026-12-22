@@ -76,7 +76,7 @@ Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Proto
 - Die prüfende Person setzt je Teil die Schlüssel. Der Wortabgleich schlägt nur vor und setzt nie einen.
 - Ein Schlüssel passt nur, wenn ein Nein auf die Frage den Teil wirklich ausschließt. „Operation“ fragt in SOV zum Beispiel nur nach Knie und Hüfte.
 - SOV hat ein zweites Netz aus breiten Wörtern (`netz`: Herz, Operation, OP, Anfall, schwanger). Es sperrt nur. Ein Treffer ist erst abgedeckt, wenn genau dort ein Muster einer Frage steht, deren Schlüssel gesetzt ist. „Krampfanfall“ und „epileptischer Anfall“ gehen also, „Anfall“ allein und „Asthmaanfall“ nicht. „Kooperation“ und „kooperativ“ nimmt SOV aus (`netz_ausnahmen`). Der breitere Wortabgleich der Werkstatt fragt dort trotzdem nach.
-- Hält SOV einen Teil auch mit Schlüssel zu, sagt das Formular es vor und nach der Prüfung (`sov_sperrt`, `sov_gruende`). Am Export ändert das nichts, die Sperre setzt SOV selbst.
+- Hält SOV einen Teil auch mit Schlüssel zu, sagt das Formular es vor und nach der Prüfung (`sov_sperrt`, `sov_gruende`). Bei Heilkunde-Bezug steht dort, dass SOV den Eintrag bis zur Rechtsprüfung nie zeigt. Am Export ändert das nichts, die Sperre setzt SOV selbst.
 - Ein Teil ohne Schlüssel ist unbekannt. Der ganze Eintrag steht dann in `ungeprueft`, mit allen Teilen unter `gegenanzeigen`, und bleibt gesperrt.
 - SOV liest die Schlüssel seit der Fassung 2026-12-22.2. Die zusätzliche Sperre der Werkstatt gilt vorerst weiter: Steht eine Warnung nur im Hinweis oder setzt jemand einen weiteren Schlüssel, bleibt der Eintrag deshalb in `ungeprueft`, bis die Gegenanzeige sie nennt.
 - Ändert sich der Wortlaut einer benutzten Frage, zählt die Prüfung nicht mehr.

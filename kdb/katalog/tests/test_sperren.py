@@ -205,6 +205,18 @@ class SperrenTest(unittest.TestCase):
         self.assertEqual(sperren.netz_offen("Kooperation, kooperativ, Galopp", []), [])
         self.assertEqual(sperren.netz_offen("Kooperation nach Operation", []), ["operation"])
 
+    def test_sov_gruende_am_ganzen_eintrag(self):
+        leer = dict.fromkeys(sperren.TEXTE)
+        heil = self.protokoll(**{**leer, "heilkunde_bezug": True})
+        for d in (None, {"gegenanzeigen": []}):  # Vor und nach der Prüfung, auch ohne einen einzigen Teil.
+            self.assertEqual(sperren.sov_gruende(heil, d), [sperren.HEILKUNDE])
+        self.assertEqual(sperren.sov_gruende(self.protokoll(**leer), None), [])
+        p = self.protokoll(**{**leer, "hinweis": "Grüner", "voraussetzung": "Star"})
+        self.assertIn("Augen", " ".join(sperren.sov_gruende(p, {"gegenanzeigen": []})))
+        for text, treffer in (("Laufen¹", True), ("joggen_", True), ("Rennen", True), ("Verlaufen", False), ("Laufende", False)):
+            with self.subTest(text):
+                self.assertEqual("laufen" in sperren.vorschlag(text), treffer)
+
     def test_neuer_wortlaut_einer_benutzten_frage_verlangt_eine_neue_pruefung(self):
         self.pruefung(self.protokoll(gegenanzeige="Glaukom"))
         for key, bleibt in (("herz", 1), ("augen", 0)):

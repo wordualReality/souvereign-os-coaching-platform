@@ -185,7 +185,7 @@ class Ablage:
                     "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
                         {**g, "vorschlag": gegenanzeigen.vorschlag(g["text"]), "sov_sperrt": gegenanzeigen.sov_sperrt(g)} for g in gegenanzeigen.zuordnung(p, sperren)],
                     "sperren_offen": gegenanzeigen.offene_punkte(p, sperren) if sperren else [],
-                    "sov_gruende": gegenanzeigen.sov_gruende(p, sperren) if sperren else [],
+                    "sov_gruende": gegenanzeigen.sov_gruende(p, sperren),
                     "gueltig": gueltig and kdb.hebe_an(gueltig),
                     "heikel": regeln.ist_heikel(bestand.katalog, p), "fachpruefung": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"],
                     "freigabe_fehler": self._freigabe_fehler(bestand, p) if entwurf else []}
