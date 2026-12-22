@@ -1,0 +1,181 @@
+{
+  "schema": "gesundheitsfragen.v1",
+  "version": "2026-12-22.2",
+  "herkunft": "Eigene Ja/Nein-Fragen, angelehnt an PAR-Q+. Kein Zitat, keine offizielle oder geprüfte Fassung des PAR-Q+. Wellness-Zweck: SOV stellt keine Diagnose und gibt keine Dosis.",
+  "gueltig_monate": 12,
+  "regel": "Öffnen darf nur belege[].gegenanzeigen[].schluessel aus dem Export der Werkstatt, weil ein Mensch ihn gesetzt hat. Textmuster in gegenanzeige, hinweis und voraussetzung sperren nur zusätzlich. Ein Ja öffnet nie. Ohne Schlüssel, mit unbekanntem Schlüssel oder mit einem Warnwort bleibt der Eintrag zu. Die Gelenke laufen über die Sperren der Werkstatt (sperren.SPERREN), die beim Einrichten eines Ziels abgefragt werden; ihre Schlüssel sind die Sperrnamen.",
+  "einwilligung": "Ich willige ausdrücklich ein, dass SOV meine Antworten zu Gesundheitsfragen nur auf diesem Gerät verschlüsselt speichert, um Übungen für mich zu sperren oder freizugeben (Art. 9 Abs. 2 lit. a DSGVO), und kann das jederzeit widerrufen.",
+  "fragen": [
+    {
+      "key": "blutdruck",
+      "label": "Blutdruck",
+      "frage": "Hat dir eine Ärztin oder ein Arzt gesagt, dass dein Blutdruck zu hoch ist?",
+      "muster": [
+        "blutdruck",
+        "bluthochdruck"
+      ]
+    },
+    {
+      "key": "herz",
+      "label": "Herz und Kreislauf",
+      "frage": "Hast du eine Erkrankung von Herz oder Kreislauf, oder Schmerzen in der Brust, in Ruhe oder bei Belastung?",
+      "muster": [
+        "herzkrank",
+        "herzerkrank",
+        "herz-",
+        "herzinfarkt",
+        "kreislauf",
+        "schmerzen in der brust",
+        "brustschmerz"
+      ]
+    },
+    {
+      "key": "schwindel",
+      "label": "Schwindel",
+      "frage": "Wird dir manchmal schwindlig oder verlierst du kurz das Bewusstsein?",
+      "muster": [
+        "schwindel",
+        "schwindlig",
+        "ohnmacht"
+      ]
+    },
+    {
+      "key": "krampf",
+      "label": "Krampfanfälle",
+      "frage": "Hattest du je einen Krampfanfall oder eine Epilepsie?",
+      "muster": [
+        "krampfanf",
+        "epilep"
+      ]
+    },
+    {
+      "key": "augen",
+      "label": "Augen",
+      "frage": "Hast du eine Augenerkrankung mit erhöhtem Augendruck, zum Beispiel ein Glaukom?",
+      "muster": [
+        "augenerkrankung",
+        "augendruck",
+        "glaukom",
+        "grüner star"
+      ]
+    },
+    {
+      "key": "schwangerschaft",
+      "label": "Schwangerschaft",
+      "frage": "Bist du schwanger oder hast du in den letzten sechs Monaten entbunden?",
+      "muster": [
+        "schwanger",
+        "entbunden"
+      ]
+    },
+    {
+      "key": "nacken",
+      "label": "Nacken",
+      "frage": "Hast du Beschwerden oder eine Verletzung an Nacken oder Halswirbelsäule?",
+      "muster": [
+        "nacken",
+        "halswirbel"
+      ]
+    },
+    {
+      "key": "ellbogen",
+      "label": "Ellbogen",
+      "frage": "Hast du Beschwerden oder eine Verletzung am Ellbogen?",
+      "muster": [
+        "ellbogen",
+        "ellenbogen"
+      ]
+    },
+    {
+      "key": "operation",
+      "label": "Operation oder Verletzung an Knie, Hüfte, Schulter",
+      "frage": "Hattest du einen Meniskusschaden, eine Operation an Knie oder Hüfte oder eine ausgekugelte Schulter?",
+      "muster": [
+        "meniskus",
+        "knieoperation",
+        "hüftoperation",
+        "hueftoperation",
+        "operation an knie",
+        "operation an der hüfte",
+        "operation am knie",
+        "ausgekugelt"
+      ]
+    },
+    {
+      "key": "akut",
+      "label": "Akute Erkrankung oder Schmerzen",
+      "frage": "Bist du gerade akut krank oder hast du gerade akute Schmerzen?",
+      "muster": [
+        "akute schmerz",
+        "akuter schmerz",
+        "akuten schmerz",
+        "akute erkrankung",
+        "akuter erkrankung",
+        "akut krank"
+      ]
+    }
+  ],
+  "sperren": [
+    {
+      "key": "knie",
+      "label": "Knie",
+      "abfrage": "beim Einrichten des Ziels"
+    },
+    {
+      "key": "handgelenk",
+      "label": "Handgelenk",
+      "abfrage": "beim Einrichten des Ziels"
+    },
+    {
+      "key": "schulter",
+      "label": "Schulter",
+      "abfrage": "beim Einrichten des Ziels"
+    },
+    {
+      "key": "huefte",
+      "label": "Hüfte",
+      "abfrage": "beim Einrichten des Ziels"
+    },
+    {
+      "key": "laufen",
+      "label": "Laufen",
+      "abfrage": "beim Einrichten des Ziels"
+    },
+    {
+      "key": "ueberkopf",
+      "label": "Kopf nach unten",
+      "abfrage": "beim Einrichten des Ziels"
+    }
+  ],
+  "anweisungen": [
+    "bei druck"
+  ],
+  "warnwoerter": [
+    "krise",
+    "psychose",
+    "suizid",
+    "sucht",
+    "bipolar",
+    "gewalt",
+    "herzschrittmacher"
+  ],
+  "sicherheitshinweise": [
+    "Ersetzt keine Beratung durch eine Fachperson.",
+    "Kein Ersatz für ärztlichen Rat."
+  ],
+  "sicherheitshinweise_regel": "Nur diese Sätze gelten nicht als Warnung, genau so, mit oder ohne Punkt am Ende. Alles andere in gegenanzeige, hinweis und voraussetzung wird geprüft.",
+  "aenderungen": [
+    {
+      "version": "2026-12-21",
+      "text": "Erste Fassung: zehn Fragen, sechs Sperren, Einwilligung."
+    },
+    {
+      "version": "2026-12-22.1",
+      "text": "Zusatz 6: operation nur Knie, Hüfte, Meniskus, ausgekugelte Schulter; akut nur akute Schmerzen oder Erkrankung; Warnwörter; Öffnen nur über Schlüssel der Werkstatt."
+    },
+    {
+      "version": "2026-12-22.2",
+      "text": "Zusatz 7: schluessel ist eine Liste (ein einzelner Text wird auch gelesen, eine leere Liste sperrt); unbekanntes Format sperrt nur den einen Eintrag; 'Bei Schmerz oder Schwindel abbrechen.' ist kein fester Satz mehr und zählt als Warnung."
+    }
+  ]
+}

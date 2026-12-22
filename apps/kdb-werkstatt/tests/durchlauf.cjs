@@ -171,6 +171,33 @@ async function main() {
     pruefe("Heikler Eintrag ohne Fachfreigabe wird abgelehnt", true);
     await bild("11_heikel");
 
+    // Gegenanzeige je Teil einer Gesundheitsfrage zuordnen. Ohne Schlüssel bleibt der Eintrag gesperrt
+    await geh("bearbeiten/erfunden-6", "Protokoll bearbeiten");
+    await seite.getByRole("textbox", { name: /^Gegenanzeige/ }).fill("Schwindel oder Gewalt");
+    await seite.getByRole("button", { name: "Entwurf speichern" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Erfundener Eintrag 6" }).waitFor();
+    const pruefeTeile = async (schwindel) => {
+      await seite.locator("#sperren").getByText(/^(Gegenanzeigen prüfen|Neu prüfen)$/).click();
+      pruefe("Vorschlag ohne Häkchen", !(await karte.getByLabel(/^Schwindel SOV fragt/).isChecked()));
+      await karte.getByLabel(/^Schwindel SOV fragt/).check();
+      if (!schwindel) await karte.getByLabel("Schlüssel für Gewalt").selectOption("knie"); // erfunden, nur für den Test
+      else await karte.getByLabel("Keine davon").check();
+      await karte.getByRole("textbox", { name: /^Begründung/ }).fill("Erfundene Begründung");
+      await karte.getByRole("combobox", { name: /^Art/ }).selectOption("neutral");
+      await karte.getByRole("combobox", { name: /^Familie/ }).selectOption("ordnung");
+      await karte.getByLabel("Name").fill("Testperson");
+    };
+    await pruefeTeile(true);
+    await bild("11a_gesundheitsfragen");
+    await karte.getByRole("button", { name: "Prüfung speichern" }).click();
+    await karte.getByText("Gegenanzeige ohne passenden Schlüssel: Gewalt.").waitFor();
+    pruefe("Unbekannte Gegenanzeige bleibt sichtbar gesperrt", true);
+    await bild("11b_unbekannt");
+    await pruefeTeile(false);
+    await karte.getByRole("button", { name: "Prüfung speichern" }).click();
+    await karte.getByText("Gewalt: Knie").waitFor();
+    pruefe("Mit Schlüssel für jeden Teil verschwindet die Sperre", !(await karte.getByText("ohne passenden Schlüssel").count()));
+
     // Veraltete Stichprobe
     await geh("pruefen", "Prüfen");
     await seite.getByLabel("Erfundener Eintrag 1 auswählen").check();

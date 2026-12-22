@@ -170,6 +170,7 @@ class Ablage:
                     "baeume": self._baumliste(bestand),
                     "saetze": {"body": regeln.BODY_HINWEIS + ".", "beratung": regeln.BERATUNGSSATZ},
                     "sperren": {k: name for k, (name, _) in gegenanzeigen.SPERREN.items()},
+                    "schluessel": gegenanzeigen.SCHLUESSEL,
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
 
     def protokoll(self, pid):
@@ -181,7 +182,9 @@ class Ablage:
             if pid in bestand.entwuerfe:
                 verlauf.append({"nr": "offen", "protokoll": p})
             return {"protokoll": p, "stand": kdb.pruefsumme(p), "entwurf": entwurf, "verlauf": verlauf,
-                    "sperren": sperren, "sperren_grund": grund,
+                    "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
+                        {**g, "vorschlag": gegenanzeigen.vorschlag(g["text"])} for g in gegenanzeigen.zuordnung(p, sperren)],
+                    "sperren_offen": gegenanzeigen.offene_punkte(p, sperren) if sperren else [],
                     "gueltig": gueltig and kdb.hebe_an(gueltig),
                     "heikel": regeln.ist_heikel(bestand.katalog, p), "fachpruefung": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"],
                     "freigabe_fehler": self._freigabe_fehler(bestand, p) if entwurf else []}
@@ -273,7 +276,8 @@ class Ablage:
             self._revision(bestand, p)
             return {"id": pid}
 
-    def sperren_pruefen(self, pid, stand, name, datum, sperre, begruendung, art, familie, alternative, schritt_sekunden, indirekt):
+    def sperren_pruefen(self, pid, stand, name, datum, sperre, begruendung, art, familie, alternative, schritt_sekunden, indirekt,
+                        zuordnung=None):
         """Hält fest, dass ein Mensch die Gegenanzeigen genau dieses Inhalts geprüft hat. Ändert das Protokoll nicht."""
         with self.sperre:
             bestand = self._bestand()
@@ -287,9 +291,12 @@ class Ablage:
                 raise Abgelehnt("Diese Alternative gibt es nicht")
             d = {"schema": gegenanzeigen.SCHEMA_PRUEFUNG, "protokoll": pid, "inhalt": gegenanzeigen.summe(p), "sperre": sperre,
                  "begruendung": (begruendung or "").strip() or None, "art": art, "familie": familie, "alternative": alternative or None,
-                 "schritt_sekunden": schritt_sekunden, "indirekt": indirekt, "geprueft_von": name, "geprueft_am": datum}
-            fehler = kdb.schema_fehler(gegenanzeigen.SCHEMA_PRUEFUNG, d, "sperren") \
-                or gegenanzeigen.pruefung_fehler(bestand.katalog, p, d)
+                 "schritt_sekunden": schritt_sekunden, "indirekt": indirekt,
+                 "gegenanzeigen": gegenanzeigen.zuordnung(p) if zuordnung is None else zuordnung, "geprueft_von": name, "geprueft_am": datum}
+            fehler = kdb.schema_fehler(gegenanzeigen.SCHEMA_PRUEFUNG, d, "sperren")
+            if not fehler:
+                d["fragen_summe"] = gegenanzeigen.fragen_summe(d["gegenanzeigen"])
+                fehler = gegenanzeigen.pruefung_fehler(bestand.katalog, p, d)
             if fehler:
                 raise Abgelehnt(*fehler)
             liste = gegenanzeigen.Sperren(bestand).pruefungen.get(pid, [])
