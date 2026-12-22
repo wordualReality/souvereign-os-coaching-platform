@@ -188,7 +188,7 @@ ok(await neu.locator("[name=title]").inputValue() === "" && await coach.evaluate
 await feld("neue-phase", "phase_title").fill("Verlorene Phase");
 { const d = lies(); globalThis.weg = d.journey_drafts; d.journey_drafts = []; schreib(d); }
 await coach.click("button:has-text('Phase hinzufügen')"); await coach.waitForSelector("[data-testid=version-ansicht]");
-ok(await coach.evaluate(() => localStorage.getItem("arcava-entwurf:p-1:neue-phase")?.includes("Verlorene Phase")), "Entwurf ist woanders weg: die Eingabe bleibt im Browser");
+ok(await coach.evaluate(() => Object.entries(localStorage).some(([x, w]) => x.startsWith("arcava-entwurf:p-1:neue-phase") && w.includes("Verlorene Phase"))), "Entwurf ist woanders weg: die Eingabe bleibt im Browser");
 { const d = lies(); d.journey_drafts = globalThis.weg; schreib(d); }
 await coach.goto(seite); await feld("angaben", "description").fill("Wird verworfen");
 await coach.click("summary:has-text('Entwurf verwerfen')"); await coach.click("button:has-text('Entwurf endgültig verwerfen')");
@@ -196,6 +196,83 @@ await coach.waitForSelector("[data-testid=version-ansicht]"); await coach.waitFo
 ok(await coach.evaluate(() => Object.keys(localStorage).filter(x => x.startsWith("arcava-entwurf:")).length) === 0, "Verwerfen räumt auch die gemerkten Eingaben weg");
 await coach.click("button:has-text('Bearbeiten')"); await coach.waitForSelector("[data-testid=angaben]");
 ok(await feld("angaben", "description").inputValue() === "Letzte Änderung vor dem Veröffentlichen", "Verworfenes kommt im nächsten Entwurf nicht zurück");
+
+// 11 Zwei Fenster am selben Entwurf
+const angaben = (p, name) => p.locator("[data-testid=angaben] [name=" + name + "]");
+const fertig = (p, s = "gespeichert") => p.locator("[data-testid=angaben] [data-stand=" + s + "]").waitFor({ state: "attached" });
+const frisch = async anzahl => {
+  const d = start(); d.journey_drafts = [{ journey_id: "p-1", base_version: 1, cloned_from: null, ...structuredClone(inhalt), created_at: t, updated_at: t }]; schreib(d);
+  const kontext = await b.newContext({ viewport: { width: 1280, height: 900 } }); const seiten = [];
+  for (let i = 0; i < anzahl; i++) { const p = await kontext.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => fehler.push(String(e))); await p.goto(seite); await p.waitForTimeout(400); seiten.push(p); }
+  return { kontext, seiten };
+};
+{
+  const { kontext, seiten: [a, z] } = await frisch(2);
+  await angaben(a, "title").fill("Titel aus A"); await fertig(a);
+  await angaben(z, "description").fill("Text aus B\nzweite Zeile"); await fertig(z);
+  ok(entwurf().title === "Titel aus A" && entwurf().description.replace(/\r/g, "") === "Text aus B\nzweite Zeile", "Zwei Fenster, verschiedene Felder: beide Änderungen bleiben");
+  ok(await angaben(z, "title").inputValue() === "Titel aus A" && await z.locator("[data-testid=konflikt]").count() === 0, "Das zweite Fenster zeigt den fremden Titel, ohne Rückfrage");
+  await angaben(z, "description").fill("Text aus B\ndritte Zeile"); await fertig(z);
+  ok(entwurf().description.endsWith("dritte Zeile") && await z.locator("[data-testid=konflikt]").count() === 0, "Zeilenumbrüche lösen keinen falschen Konflikt aus");
+  await angaben(a, "description").fill("Text aus A"); await a.waitForSelector("[data-testid=konflikt] >> text=Text aus A");
+  ok(entwurf().description.endsWith("dritte Zeile"), "Dasselbe Feld in beiden Fenstern: nichts wird überschrieben, der Coach entscheidet");
+  await a.click("[data-testid=veroeffentlichen]"); await a.waitForSelector("[data-testid=hinweis-speichern]");
+  ok(lies().programs[0].version === 1, "Eine offene Entscheidung hält das Veröffentlichen an");
+  await a.screenshot({ path: out + "/7-zwei-fenster-1280.png" });
+  await a.click("button:has-text('Meine Eingabe übernehmen')"); await fertig(a);
+  await a.click("[data-testid=veroeffentlichen]"); await a.waitForSelector("[data-testid=veroeffentlicht]");
+  ok(lies().programs[0].description === "Text aus A" && lies().programs[0].title === "Titel aus A", "Nach der Entscheidung wird veröffentlicht, der fremde Titel bleibt");
+  await kontext.close();
+}
+{
+  const { kontext, seiten: [a, z] } = await frisch(2);
+  const form = p => p.locator("[data-testid=schritt-form]").first();
+  for (const p of [a, z]) await p.locator("[data-testid=schritt] summary").first().click();
+  await form(a).locator("[name=body]").fill("Langer Text aus A"); await form(a).locator("[name=title]").fill("");
+  await form(a).locator("[data-stand=unvollstaendig]").waitFor({ state: "attached" });
+  await form(z).locator("[name=minutes]").fill("9"); await form(z).locator("[data-stand=gespeichert]").waitFor({ state: "attached" });
+  await a.reload(); await a.waitForFunction(() => document.querySelector("[data-testid=schritt-form] textarea")?.value === "Langer Text aus A");
+  ok(await form(a).locator("[name=minutes]").inputValue() === "9", "Ein Fenster löscht nicht, was im anderen noch offen ist");
+  const dritte = await kontext.newPage(); await dritte.goto(seite); await dritte.waitForTimeout(600); await dritte.close();
+  await a.reload(); await a.waitForTimeout(600);
+  ok(await form(a).locator("[name=body]").inputValue() === "Langer Text aus A", "Auch ein drittes Fenster nimmt den Text nicht weg");
+  await kontext.close();
+}
+
+// 12 Antwort geht verloren, der Server hat aber gespeichert
+const verliereAntwort = async p => { let einmal = true; await p.route("**/coach/programs/**", async r => {
+  if (einmal && r.request().method() === "POST") { einmal = false; await r.fetch(); await r.abort(); } else await r.continue(); }); };
+{
+  const { kontext, seiten: [p] } = await frisch(1);
+  await verliereAntwort(p);
+  await angaben(p, "description").fill("FALSCH"); await fertig(p, "fehler");
+  ok(entwurf().description === "FALSCH", "Vorbedingung: gespeichert, aber die Antwort fehlt");
+  await angaben(p, "description").fill("Testjourney"); await fertig(p);
+  ok(entwurf().description === "Testjourney", "Zurückgeändert nach verlorener Antwort: der Server bekommt den alten Text wieder");
+  await p.unrouteAll(); await verliereAntwort(p);
+  const phase = p.locator("[data-testid=neue-phase]");
+  await phase.locator("[name=phase_title]").fill("Nur einmal"); await phase.locator("button").click();
+  await phase.locator("[data-stand=fehler]").waitFor({ state: "attached" }); await phase.locator("button").click();
+  await phase.locator("[data-stand=ruhig]").waitFor({ state: "attached" });
+  ok(entwurf().phases.filter(x => x.title === "Nur einmal").length === 1, "Zweimal hinzufügen nach verlorener Antwort legt nichts doppelt an");
+  await kontext.close();
+}
+
+// 13 Kadenz gewechselt und Seite von gestern
+{
+  const vor = tage => new Date(Date.now() - tage * TAG).toISOString();
+  const mal = (tage, rating) => ({ client_id: "lena", program_id: "p-1", step_id: "s-atem", completed_at: vor(tage), note: "", rating });
+  const d = start(); d.step_completions = [mal(3, "leicht"), mal(2, "passend"), mal(1, "zu_viel")];
+  for (const j of [d.programs[0], d.journey_versions[0]]) j.steps = j.steps.map(x => (x.id === "s-atem" ? { ...x, cadence: "einmalig" } : x));
+  schreib(d); await k.goto(base + "/k/tok-lena");
+  ok(await karte("Drei Atemzüge").locator("[data-testid=bleibt-erledigt]").count() === 1 && await karte("Drei Atemzüge").locator("button:has-text('rledigt')").count() === 0, "Von täglich auf einmalig: frühere Tage lassen sich nicht aus Versehen löschen");
+  await schmal(k, "Erledigt mit Verlauf"); await karte("Drei Atemzüge").screenshot({ path: out + "/8-bleibt-erledigt-390.png" });
+
+  const e = start(); e.step_completions = [mal(0, "leicht")]; schreib(e); await k.goto(base + "/k/tok-lena");
+  { const f = lies(); f.step_completions = [mal(1, "leicht"), mal(0)]; f.step_completions[0].completed_at = new Date(Date.parse(e.step_completions[0].completed_at) - TAG).toISOString(); schreib(f); }
+  await tippe(karte("Drei Atemzüge").locator("button:has-text('Heute erledigt')")); await k.waitForTimeout(600);
+  ok(lies().step_completions.length === 2, "Seite von gestern: der heutige Eintrag vom zweiten Gerät bleibt");
+}
 ok(fehler.length === 0, "Keine Fehler in der Browserkonsole " + fehler.join(" | "));
 
 console.log("ALLE " + n + " PRÜFUNGEN GRÜN");

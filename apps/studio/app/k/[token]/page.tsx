@@ -89,13 +89,16 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                     {st.body && <p>{st.body}</p>}
                     <Video url={st.video_url} title={st.title} />
                     {istWiederkehrend(st.cadence) && <Woche cadence={st.cadence} r={r} />}
-                    <form action={setStepDone}>
+                    {isDone && !r.ruecknehmbar ? (
+                      <p className={styles.bleibt} data-testid="bleibt-erledigt">{ERLEDIGT[st.cadence]} <span className="muted">Mehrere Male gemacht, das bleibt gespeichert.</span></p>
+                    ) : <form action={setStepDone}>
                       <input type="hidden" name="token" value={token} />
                       <input type="hidden" name="program_id" value={program.id} />
+                      <input type="hidden" name="abschluss" value={r.ruecknehmbar?.completed_at ?? ""} />
                       <input type="hidden" name="step_id" value={st.id} />
                       <input type="hidden" name="done" value={isDone ? "0" : "1"} />
                       <ErledigtKnopf stand={isDone ? "erledigt" : "offen"} className={(isDone ? "done " : "") + styles.knopf}>{isDone ? ERLEDIGT[st.cadence] : "Als erledigt markieren"}</ErledigtKnopf>
-                    </form>
+                    </form>}
                     {isDone && (
                         <div className="ratings">
                           <span className="muted">Wie war es?</span>
@@ -104,6 +107,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                               <input type="hidden" name="token" value={token} />
                               <input type="hidden" name="program_id" value={program.id} />
                               <input type="hidden" name="step_id" value={st.id} />
+                              <input type="hidden" name="abschluss" value={r.letzter?.completed_at ?? ""} />
                               <input type="hidden" name="rating" value={v} />
                               <button type="submit" className={(r.letzter?.rating === v ? "" : "ghost ") + styles.knopf}>{l}</button>
                             </form>

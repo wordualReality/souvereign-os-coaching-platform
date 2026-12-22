@@ -29,5 +29,8 @@ ok("Mehrmals: zwei Tage geschafft, keine Erinnerung, aber abhaken geht", kurz("m
 ok("Mehrmals: zweimal am selben Tag zählt als ein Tag", kurz("mehrmals_woche", mal("2026-12-21T08:00:00Z", "2026-12-21T18:00:00Z"), heute), [false, true]);
 ok("Einmalig: bleibt erledigt", kurz("einmalig", mal("2026-01-01T08:00:00Z"), heute), [true, false]);
 ok("Zeitraum einmalig gilt immer", imZeitraum("einmalig", "2020-01-01T00:00:00Z", heute), true);
+ok("Zurücknehmen: genau ein Abschluss im Zeitraum geht", rhythmusFuer("taeglich", mal("2026-12-21T05:00:00Z", "2026-12-22T05:00:00Z"), heute).ruecknehmbar?.completed_at, "2026-12-22T05:00:00Z");
+ok("Zurücknehmen: gestern geht nicht mehr", rhythmusFuer("taeglich", mal("2026-12-21T05:00:00Z"), heute).ruecknehmbar, null);
+ok("Kadenz gewechselt: mehrere frühere Tage im selben Zeitraum sind geschützt", ["einmalig", "woechentlich"].map(k => rhythmusFuer(k, mal("2026-12-21T05:00:00Z", "2026-12-22T05:00:00Z"), heute).ruecknehmbar), [null, null]);
 ok("Letzter Abschluss ist der jüngste, egal in welcher Reihenfolge", rhythmusFuer("taeglich", mal("2026-12-22T05:00:00Z", "2026-12-20T05:00:00Z"), heute).letzter.completed_at, "2026-12-22T05:00:00Z");
 console.log("ALLE " + n + " PRÜFUNGEN GRÜN");

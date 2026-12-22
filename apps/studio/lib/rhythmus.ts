@@ -51,6 +51,11 @@ export type Rhythmus = {
   tage: number;
   woche: { tag: string; gemacht: boolean; heute: boolean }[];
   letzter: StepCompletion | null;
+  /**
+   * Der Abschluss, den der Klient zurücknehmen kann, wenn der Schritt danach wieder offen ist. Nach einem Wechsel der Kadenz können
+   * im selben Zeitraum mehrere frühere Tage liegen. Dann ist es null, sonst würde ein Tipp Verlauf löschen, ohne dass sich etwas ändert.
+   */
+  ruecknehmbar: StepCompletion | null;
 };
 
 /** Liegt ein Abschluss im selben Zeitraum wie jetzt? Bei einmaligen Schritten gibt es nur einen Zeitraum. */
@@ -66,7 +71,8 @@ export function rhythmusFuer(cadence: Kadenz, abschluesse: StepCompletion[], zei
   const heute = tagVon(zeit.jetzt, zeit.zone);
   const tage = new Set(abschluesse.map(c => tagVon(c.completed_at, zeit.zone)));
   const woche = wocheVon(heute).map(tag => ({ tag, gemacht: tage.has(tag), heute: tag === heute }));
-  const erledigt = abschluesse.some(c => imZeitraum(cadence, c.completed_at, zeit));
+  const imLaufenden = abschluesse.filter(c => imZeitraum(cadence, c.completed_at, zeit));
+  const erledigt = imLaufenden.length > 0;
   const genug = cadence === "mehrmals_woche" && woche.filter(t => t.gemacht).length >= MEHRMALS_TAGE;
   return {
     erledigt,
@@ -74,5 +80,6 @@ export function rhythmusFuer(cadence: Kadenz, abschluesse: StepCompletion[], zei
     tage: tage.size,
     woche,
     letzter: abschluesse.reduce<StepCompletion | null>((a, c) => (!a || c.completed_at > a.completed_at ? c : a), null),
+    ruecknehmbar: imLaufenden.length === 1 ? imLaufenden[0] : null,
   };
 }

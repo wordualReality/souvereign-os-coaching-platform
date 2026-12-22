@@ -173,3 +173,10 @@
   background: var(--soft);
   color: var(--mint);
 }
+.bleibt {
+  margin: .7rem 0;
+  font-weight: 600;
+}
+.bleibt span {
+  font-weight: 400;
+}
