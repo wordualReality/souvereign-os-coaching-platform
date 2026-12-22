@@ -66,7 +66,7 @@ export function EntwurfFormular({ action, journeyId, name, art, testId, children
   const unsicher = useRef(false);
   /** Der Entwurf wurde verworfen, dieses Formular speichert und merkt nichts mehr. */
   const beendet = useRef(false);
-  const neuId = useRef("");
+  const neu = useRef<{ id: string; werte: Werte } | null>(null);
   const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lauf = useRef<Promise<boolean> | null>(null);
   const aktion = useRef(action);
@@ -102,6 +102,9 @@ export function EntwurfFormular({ action, journeyId, name, art, testId, children
   const sende = useCallback((form: HTMLFormElement): Promise<boolean> => {
     clearTimeout(pause.current);
     lauf.current ??= (async () => {
+      // Erst nach der Zuweisung loslaufen. Endet die Funktion ohne Warten, käme das null aus finally vor der Zuweisung,
+      // und das fertige Promise bliebe für immer stehen.
+      await null;
       try {
         for (;;) {
           if (istBeendet()) { vergiss(journeyId, name); return true; }
@@ -205,14 +208,15 @@ export function EntwurfFormular({ action, journeyId, name, art, testId, children
     if (lauf.current) return;
     const werte = liesWerte(form);
     const daten = new FormData(form);
-    // Dieselbe Kennung bis zur Bestätigung: Ging nur die Antwort verloren, legt der zweite Versuch nichts doppelt an.
-    neuId.current ||= kennung();
-    daten.set("neu_id", neuId.current);
+    // Dieselbe Kennung für dieselbe Eingabe: Ging nur die Antwort verloren, legt der zweite Versuch nichts doppelt an.
+    // Steht inzwischen etwas anderes im Formular, ist es ein neuer Eintrag.
+    if (!neu.current || !gleich(neu.current.werte, werte)) neu.current = { id: kennung(), werte };
+    daten.set("neu_id", neu.current.id);
     setStand("speichert");
     lauf.current = (async () => {
       try {
         if ((await aktion.current(daten)).status !== "ok") { setStand("fehlt"); return false; }
-        neuId.current = "";
+        neu.current = null;
         // Nur leeren, was wirklich hinzugefügt wurde.
         if (gleich(liesWerte(form), werte)) { form.reset(); erledige(journeyId, name, werte); setStand("ruhig"); } else setStand("gemerkt");
         return true;

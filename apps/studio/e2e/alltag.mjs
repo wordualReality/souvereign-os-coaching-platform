@@ -239,6 +239,20 @@ const frisch = async anzahl => {
   await kontext.close();
 }
 
+{
+  const { kontext, seiten: [p] } = await frisch(1);
+  await p.click("button:has-text('Angaben speichern')"); await fertig(p);
+  await angaben(p, "description").fill("Nach leerem Speichern"); await p.waitForTimeout(1500);
+  ok(entwurf().description === "Nach leerem Speichern", "Speichern ohne Änderung blockiert das nächste Speichern nicht");
+  await p.click("button:has-text('Angaben speichern')"); await angaben(p, "description").fill("Direkt veröffentlicht");
+  await p.locator("[data-testid=schritt] summary").first().click();
+  const form = p.locator("[data-testid=schritt-form]").first();
+  await form.locator("[name=title]").fill(""); await form.locator("[data-stand=unvollstaendig]").waitFor({ state: "attached" });
+  await form.locator("[name=title]").fill("Wieder gefüllt"); await p.click("[data-testid=veroeffentlichen]"); await p.waitForSelector("[data-testid=veroeffentlicht]");
+  ok(lies().programs[0].description === "Direkt veröffentlicht" && lies().programs[0].steps[0].title === "Wieder gefüllt", "Kurz leeres Pflichtfeld: danach wird alles gespeichert und veröffentlicht");
+  await kontext.close();
+}
+
 // 12 Antwort geht verloren, der Server hat aber gespeichert
 const verliereAntwort = async p => { let einmal = true; await p.route("**/coach/programs/**", async r => {
   if (einmal && r.request().method() === "POST") { einmal = false; await r.fetch(); await r.abort(); } else await r.continue(); }); };
@@ -255,6 +269,12 @@ const verliereAntwort = async p => { let einmal = true; await p.route("**/coach/
   await phase.locator("[data-stand=fehler]").waitFor({ state: "attached" }); await phase.locator("button").click();
   await phase.locator("[data-stand=ruhig]").waitFor({ state: "attached" });
   ok(entwurf().phases.filter(x => x.title === "Nur einmal").length === 1, "Zweimal hinzufügen nach verlorener Antwort legt nichts doppelt an");
+  await p.unrouteAll(); await verliereAntwort(p);
+  await phase.locator("[name=phase_title]").fill("Erste"); await phase.locator("[name=goal]").fill("Ziel der ersten"); await phase.locator("button").click();
+  await phase.locator("[data-stand=fehler]").waitFor({ state: "attached" });
+  await phase.locator("[name=phase_title]").fill("Zweite"); await phase.locator("[name=goal]").fill(""); await phase.locator("button").click();
+  await phase.locator("[data-stand=ruhig]").waitFor({ state: "attached" });
+  ok(entwurf().phases.filter(x => ["Erste", "Zweite"].includes(x.title)).map(x => x.title + "/" + x.goal).join() === "Erste/Ziel der ersten,Zweite/", "Nach verlorener Antwort etwas anderes hinzufügen: der erste Eintrag bleibt");
   await kontext.close();
 }
 

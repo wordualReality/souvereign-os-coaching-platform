@@ -96,8 +96,7 @@ async function speichereStelle<T>(form: FormData, finde: (d: JourneyDraft) => T 
 const neueKennung = (form: FormData) => { const id = text(form, "neu_id"); return /^[0-9a-f-]{16,64}$/.test(id) ? id : newId(); };
 
 function legeAn<T extends { id: string }>(liste: T[], neu: T) {
-  const da = liste.find(x => x.id === neu.id);
-  if (da) Object.assign(da, neu); else liste.push(neu);
+  if (!liste.some(x => x.id === neu.id)) liste.push(neu);
 }
 
 const angelegt = (ok: boolean): SpeicherErgebnis => ({ status: ok ? "ok" : "fehlt" });
