@@ -56,8 +56,9 @@ def _stellen(text, woerter):
 
 
 def _breiter(text, woerter):
-    """Trifft ein breites Wort außerhalb der Ausnahmen? „Kooperation“ nennt keine Operation, „Kooperation nach Operation“ schon."""
-    frei = _stellen(text, TABELLE["netz_ausnahmen"])
+    """Trifft ein breites Wort außerhalb der Ausnahmen? „Kooperation“ nennt keine Operation, „Kooperation nach Operation“ schon.
+    Anders als in SOV gilt eine Ausnahme nur am Wortanfang, denn auch „Risikooperation“ enthält „kooperation“."""
+    frei = [(a, b) for a, b in _stellen(text, TABELLE["netz_ausnahmen"]) if not text[:a][-1:].isalpha()]
     return any(not any(a < ende and start < b for a, b in frei) for start, ende in _stellen(text, woerter))
 
 

@@ -173,7 +173,7 @@ class SperrenTest(unittest.TestCase):
 
     def test_kooperation_ist_keine_operation(self):
         for text, keys in (("Übung in Kooperation mit einer zweiten Person", []), ("Kooperativ üben", []), ("Kooperation nach Operation", ["operation"]),
-                           ("Kooperationsoperation", ["operation"]), ("Schulteroperation", ["schulter", "operation"]), ("Kooperation bei Herzschwäche", ["herz"])):
+                           ("Kooperationsoperation", ["operation"]), ("Nicht nach einer Risikooperation", ["operation"]), ("Hochrisikooperation", ["operation"]), ("Schulteroperation", ["schulter", "operation"]), ("Kooperation bei Herzschwäche", ["herz"])):
             with self.subTest(text):
                 self.assertEqual(sperren.vorschlag(text), keys)
                 self.assertEqual(len(sperren.teile(self.protokoll(gegenanzeige=None, hinweis=text + "."))), bool(keys))
