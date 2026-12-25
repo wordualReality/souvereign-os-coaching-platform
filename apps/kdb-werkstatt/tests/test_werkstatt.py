@@ -319,8 +319,8 @@ class SperrenTest(Basis):
         self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
         self.assertEqual(self.a.protokoll(pid)["sov_gruende"], ["„Erfunden“: SOV hat dafür keine eigene Frage"])
         self.pruefe(pid, name="Fachperson", zuordnung=[{"feld": "gegenanzeige", "text": "Erfunden", "schluessel": ["knie", "akut"]}])
-        self.assertIn("sonst fragt SOV nicht danach: Akute", self.a.protokoll(pid)["sperren_offen"][0])
-        self.assertEqual(self.belege(), ({}, [pid]))
+        self.assertEqual(self.a.protokoll(pid)["sperren_offen"], [])  # SOV fragt auch nach einem weiteren Schlüssel.
+        self.assertEqual(self.belege(), ({pid: ["knie"]}, []))
         self.abgelehnt("passt nicht zum Text", self.pruefe, pid, name="Fachperson", zuordnung=[{"feld": "gegenanzeige", "text": "Anderes", "schluessel": ["knie"]}])
 
 

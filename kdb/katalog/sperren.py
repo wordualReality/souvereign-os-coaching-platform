@@ -38,7 +38,6 @@ TEXTE = ("gegenanzeige", "hinweis", "voraussetzung")  # Eine Warnung kann in jed
 HEILKUNDE = "Der Eintrag berührt Heilkunde. SOV zeigt ihn erst nach einer Rechtsprüfung"
 NIE, GEAENDERT = "Gegenanzeigen noch nicht geprüft", "seit der Prüfung der Gegenanzeigen geändert"
 UNBEKANNT = "Gegenanzeige ohne passenden Schlüssel: "
-UNGEFRAGT = "Warnung bitte in der Gegenanzeige nennen, sonst fragt SOV nicht danach: "
 
 
 def summe(p):
@@ -49,7 +48,18 @@ def vorschlag(text):
     """Schlüssel, deren Wörter im Text stehen. Nur ein Vorschlag, gesetzt werden sie von der prüfenden Person."""
     text = regeln.sichtbar(text)
     return [k for k, (_, muster) in SPERREN.items() if re.search(muster, text, re.IGNORECASE)] \
-        + [k for k, f in FRAGEN.items() if any(m in text.lower() for m in (*f["muster"], *BREITER.get(k, ())))]
+        + [k for k, f in FRAGEN.items() if any(m in text.lower() for m in f["muster"]) or _breiter(text.lower(), BREITER.get(k, ()))]
+
+
+def _stellen(text, woerter):
+    return [(i, i + len(w)) for w in woerter for i in range(len(text)) if text.startswith(w, i)]
+
+
+def _breiter(text, woerter):
+    """Trifft ein breites Wort außerhalb der Ausnahmen? „Kooperation“ nennt keine Operation, „Kooperation nach Operation“ schon.
+    Anders als in SOV gilt eine Ausnahme nur am Wortanfang, denn auch „Risikooperation“ enthält „kooperation“."""
+    frei = [(a, b) for a, b in _stellen(text, TABELLE["netz_ausnahmen"]) if not text[:a][-1:].isalpha()]
+    return any(not any(a < ende and start < b for a, b in frei) for start, ende in _stellen(text, woerter))
 
 
 def ist_warnung(satz):
@@ -66,7 +76,7 @@ def netz_offen(text, schluessel):
     text = regeln.sichtbar(text).lower()
     # Ausnahmen wie Kooperation zählen in SOV immer als abgedeckt.
     muster = [m for k in schluessel if k in FRAGEN for m in FRAGEN[k]["muster"]] + TABELLE["netz_ausnahmen"]
-    deckt = [(i, i + len(m)) for m in muster for i in range(len(text)) if text.startswith(m, i)]
+    deckt = _stellen(text, muster)
     treffer = [t for w in NETZ for t in w.finditer(text) if not any(a < t.end() and t.start() < b for a, b in deckt)]
     return list(dict.fromkeys(t.group() for t in treffer))
 
@@ -128,12 +138,9 @@ def fragen_summe(liste):
 
 
 def offene_punkte(p, d):
-    """Warum ein geprüfter Eintrag trotzdem gesperrt bleibt."""
-    liste = zuordnung(p, d)
-    unbekannt = [g["text"] for g in liste if not g["schluessel"]]
-    # SOV stellt nur Fragen, deren Wörter in der Gegenanzeige stehen. Jede andere bliebe ungefragt und der Eintrag wäre offen.
-    ungefragt = [SCHLUESSEL[k]["name"] for k in _fragen(liste) if k not in vorschlag(p["gegenanzeige"])]
-    return ([UNBEKANNT + ", ".join(unbekannt)] if unbekannt else []) + ([UNGEFRAGT + ", ".join(ungefragt)] if ungefragt else [])
+    """Warum ein geprüfter Eintrag trotzdem gesperrt bleibt. SOV fragt nach jedem gesetzten Schlüssel, egal in welchem Feld die Warnung steht."""
+    unbekannt = [g["text"] for g in zuordnung(p, d) if not g["schluessel"]]
+    return [UNBEKANNT + ", ".join(unbekannt)] if unbekannt else []
 
 
 def _zuordnung_fehler(p, d):

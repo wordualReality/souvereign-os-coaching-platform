@@ -157,17 +157,28 @@ class SperrenTest(unittest.TestCase):
         self.assertEqual({g["text"]: g["schluessel"] for g in self.exportiere()["ungeprueft"][0]["gegenanzeigen"]},
                          {"Schwindel": ["schwindel"], "Gewalt in der Beziehung": [], "Atembeschwerden": [], "Bei Epilepsie erst fragen": ["krampf"]})
 
-    def test_frage_die_sov_nicht_stellt_haelt_den_eintrag_zu(self):
-        for felder in ({"hinweis": "Nicht bei Herzkrankheit."}, {"voraussetzung": "Nicht schwanger"},
-                       {"gegenanzeige": "Schwindel", "hinweis": "Nicht bei Herzkrankheit."}):
+    def test_jeder_gesetzte_schluessel_kommt_im_beleg_an(self):
+        """SOV fragt nach den Schlüsseln, nicht nach dem Text der Gegenanzeige. Fehlt einer im Beleg, bliebe die Frage ungestellt."""
+        for felder, keys in (({"hinweis": "Nicht bei Herzkrankheit."}, {"herz"}), ({"voraussetzung": "Nicht schwanger"}, {"schwangerschaft"}),
+                             ({"gegenanzeige": "Schwindel", "hinweis": "Nicht bei Herzkrankheit."}, {"schwindel", "herz"})):
             with self.subTest(felder):
-                self.pruefung(self.protokoll(**felder))
-                self.ohne_beleg("sonst fragt SOV nicht danach")
-        p = self.protokoll(gegenanzeige="Glaukom")
-        self.pruefung(p, gegenanzeigen=[{"feld": "gegenanzeige", "text": "Glaukom", "schluessel": ["augen", "herz"]}])
-        self.ohne_beleg("nicht danach: Herz und Kreislauf")
-        self.pruefung(self.protokoll(gegenanzeige="Herzkrankheit", hinweis="Nicht bei Herzkrankheit."))
-        self.assertEqual(len(self.exportiere()["belege"]), 1)
+                p = self.protokoll(**felder)
+                self.pruefung(p)
+                self.assertEqual({k for g in self.exportiere()["belege"][0]["gegenanzeigen"] for k in g["schluessel"]}, keys)
+                self.pruefung(p, gegenanzeigen=[{**t, "schluessel": []} for t in sperren.teile(p)])
+                self.ohne_beleg("ohne passenden Schlüssel")
+        weitere = [{"feld": "gegenanzeige", "text": "Glaukom", "schluessel": ["augen", "herz"]}]
+        self.pruefung(self.protokoll(gegenanzeige="Glaukom"), gegenanzeigen=weitere)
+        self.assertEqual(self.exportiere()["belege"][0]["gegenanzeigen"], weitere)
+
+    def test_kooperation_ist_keine_operation(self):
+        for text, keys in (("Übung in Kooperation mit einer zweiten Person", []), ("Kooperativ üben", []), ("Kooperation nach Operation", ["operation"]),
+                           ("Kooperationsoperation", ["operation"]), ("Nicht nach einer Risikooperation", ["operation"]), ("Hochrisikooperation", ["operation"]), ("Schulteroperation", ["schulter", "operation"]), ("Kooperation bei Herzschwäche", ["herz"])):
+            with self.subTest(text):
+                self.assertEqual(sperren.vorschlag(text), keys)
+                self.assertEqual(len(sperren.teile(self.protokoll(gegenanzeige=None, hinweis=text + "."))), bool(keys))
+        self.pruefung(self.protokoll(gegenanzeige="Bluthochdruck", hinweis="Übung in Kooperation mit einer zweiten Person."))
+        self.assertEqual([g["text"] for g in self.exportiere()["belege"][0]["gegenanzeigen"]], ["Bluthochdruck"])
 
     def test_ein_warnsatz_im_hinweis_zaehlt_ganz(self):
         for hinweis in ("Nicht bei Glaukom oder Thrombose. Trink Wasser.", "Nicht bei Glaukom, z. B. auch nicht bei Thrombose. Trink Wasser."):
@@ -183,8 +194,12 @@ class SperrenTest(unittest.TestCase):
                 with self.subTest(satz=satz, feld=feld):
                     self.assertFalse(any(m in satz.lower() for f in sperren.TABELLE["fragen"] for m in f["muster"]))
                     self.assertEqual(sperren.vorschlag(satz), [key] if key else [])
-                    self.pruefung(self.protokoll(gegenanzeige=None, **{feld: "Setz dich hin. " + satz}), sperre=[], begruendung="Erfunden")
-                    self.ohne_beleg(sperren.UNGEFRAGT + sperren.SCHLUESSEL[key]["name"] if key else satz.rstrip("."))
+                    p, teil = self.protokoll(gegenanzeige=None, **{feld: "Setz dich hin. " + satz}), {"feld": feld, "text": satz.rstrip(".")}
+                    self.pruefung(p, sperre=[], begruendung="Erfunden", gegenanzeigen=[{**teil, "schluessel": []}])
+                    self.ohne_beleg(sperren.UNBEKANNT + teil["text"])
+                    if key:
+                        self.pruefung(p, sperre=[], begruendung="Erfunden")
+                        self.assertEqual(self.exportiere()["belege"][0]["gegenanzeigen"], [{**teil, "schluessel": [key]}])
 
     def test_zweites_netz_von_sov(self):
         for text, key, feld, offen in (("Schwanger", "schwangerschaft", "hinweis", None), ("Krampfanfall", "krampf", "gegenanzeige", None),
