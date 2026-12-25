@@ -3,7 +3,7 @@
 // P2 Personenprofil wählt Problemkacheln und Vertiefungen [D0118] [D0080] [D0155] [D0607].
 import type { AreaKey } from "./katalog";
 
-export const PROFIL_VERSION = "profil-tabelle-2026-12-19.1";
+export const PROFIL_VERSION = "profil-tabelle-2026-12-25.1";
 
 export type Fachrichtung = "heilpraktiker" | "ernaehrung" | "personal_trainer" | "yoga" | "tcm" | "ayurveda" | "atemarbeit" | "psychologie" | "life_coach" | "spirituell" | "sonstiges";
 
@@ -68,6 +68,16 @@ export const FACHRICHTUNGEN: FachDef[] = [
   ] },
   { v: "sonstiges", l: "Sonstiges", icon: "…", heilkunde: false, areas: [], familien: ["Akut", "Grundrhythmus"], fragen: [] },
 ];
+
+/**
+ * Zielgruppen im Coach-Profil. Nur die Beispiele aus dem Archiv, Doc 75A v1.2 Abschnitt P1 [D0045] [D0006] [D0565]:
+ * "Männer nach Trennung oder Burnout, Regulation, spirituelle Themen, Trauma". Alles Weitere schreibt der Coach selbst
+ * in das Feld "Zielgruppe in eigenen Worten". Am 19.12.2026 standen hier fünf erfundene Einträge ohne Beleg
+ * (Sportler, Eltern, Jugendliche, Führungskräfte, Handwerk und Schicht), sie sind entfernt.
+ */
+export const ZIELGRUPPEN = ["Männer nach Trennung", "Männer nach Burnout", "Regulation", "spirituelle Themen", "Trauma"] as const;
+/** Auswahlliste plus das, was ein Coach früher schon gespeichert hat, damit beim Speichern nichts verloren geht. */
+export function zielgruppenFuer(gespeichert: string[] = []) { return [...new Set<string>([...ZIELGRUPPEN, ...gespeichert])]; }
 
 /** Basis für alle Coaches: Akut-Protokolle und Grundrhythmus sind immer freigeschaltet (Safety vor Fachrichtung) [D0337]. */
 export const BASIS_FAMILIEN = ["Akut", "Grundrhythmus"];

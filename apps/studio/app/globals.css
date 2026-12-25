@@ -114,7 +114,9 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 .top a.akut { color: var(--warn); }
 /* Einstieg nach Doc 75A v1.1 */
 .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.kacheln.klein { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+.kacheln.klein { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+/* Kein Text läuft aus einer Kachel: lange Wörter trennen statt abschneiden. */
+.kachel > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 .kachel { position: relative; display: grid; gap: .2rem; justify-items: start; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); cursor: pointer; font-weight: 400; min-height: 7rem; }
 .kachel input { position: absolute; opacity: 0; }
 .kachel .k-icon { font-size: 1.6rem; line-height: 1; color: var(--soft); }
