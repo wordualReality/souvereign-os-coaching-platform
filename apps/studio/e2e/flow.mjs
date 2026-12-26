@@ -72,6 +72,8 @@ await k.fill("textarea[name=satz]", "Ich arbeite im Büro von 9 bis 5 und habe z
 await k.click("button:has-text('Vorschlag aus meinem Satz')"); await k.waitForSelector("[data-testid=profil-vorschlag]");
 ok(await k.isChecked("input[name=life_phase][value=office_fixed]") && await k.isChecked("input[name=household][value=children]"), "Vorschlag aus dem Satz: Büro, mit Kindern (Vertrag v1)");
 await k.click("fieldset:has-text('Alter') label.chip:has-text('36 bis 45')");
+const spalten = await k.evaluate(() => Math.min(...[...document.querySelectorAll(".kacheln.klein")].map(g => getComputedStyle(g).gridTemplateColumns.split(" ").length)));
+ok(spalten >= 2, "Kleine Kacheln stehen am Handy (390) in zwei Spalten, nicht untereinander");
 await shot(k, "31-klient-profil");
 await weiter();
 // Ausgangslage
