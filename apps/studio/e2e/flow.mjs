@@ -4,7 +4,28 @@ import { chromium } from "playwright-core";
 const out = process.argv[2], base = "http://localhost:3100";
 const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const coach = await b.newPage({ viewport: { width: 1280, height: 900 } });
-const shot = (p, n) => p.screenshot({ path: `${out}/${n}.png`, fullPage: true });
+// Kein Text läuft aus einer Kachel, einem Chip oder einer Taste, und keine Seite scrollt quer (Aydin 19.12.: "Text lief aus den Kacheln").
+const ueberlauf = [];
+const pruefeUeberlauf = async (p, n) => {
+  const funde = await p.evaluate(() => {
+    const f = [];
+    if (document.documentElement.scrollWidth > window.innerWidth + 1) f.push(`Seite scrollt quer: ${document.documentElement.scrollWidth} > ${window.innerWidth}`);
+    for (const el of document.querySelectorAll("label.kachel, label.chip, label.choice, button, .pill, a.button")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const t = (el.textContent || "").trim().slice(0, 40);
+      if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) f.push(`Inhalt größer als Feld: "${t}"`);
+      if (r.right > window.innerWidth + 1 || r.left < -1) f.push(`Feld ragt aus dem Bildschirm: "${t}"`);
+      for (const k of el.querySelectorAll("strong, span, small, em")) {
+        const kr = k.getBoundingClientRect();
+        if (kr.width && (kr.right > r.right + 1 || kr.left < r.left - 1 || kr.bottom > r.bottom + 1 || kr.top < r.top - 1)) f.push(`Text ragt aus dem Feld: "${t}"`);
+      }
+    }
+    return [...new Set(f)];
+  });
+  for (const x of funde) ueberlauf.push(`${n}: ${x}`);
+};
+const shot = async (p, n) => { await pruefeUeberlauf(p, n); return p.screenshot({ path: `${out}/${n}.png`, fullPage: true }); };
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); process.exit(1); } n++; console.log("OK: " + m); };
 
@@ -13,11 +34,14 @@ await coach.goto(base + "/coach"); await coach.waitForURL(/\/coach\/profil/);
 ok(true, "Ohne Profil landet der Coach im Coach-Profil");
 await coach.fill("input[name=name]", "Mara Berger"); await coach.fill("input[name=praxis]", "Studio Kraft und Atem");
 await coach.click("label.kachel:has-text('Personal Trainer')"); await coach.click("label.kachel:has-text('Atemarbeit')");
-await coach.click("label.chip:has-text('Regulation und Stress')");
+await coach.click("label.chip:has-text('Regulation')");
 await coach.click("button:has-text('Profil speichern')"); await coach.waitForSelector("[data-testid=profil-gespeichert]");
 const frei = await coach.textContent("[data-testid=freigeschaltet]");
 ok(frei.includes("Kraft") && frei.includes("Atem aktivierend") && frei.includes("Akut") && !frei.includes("Phytotherapie"), "Fachrichtung schaltet passende KDB-Familien frei, andere nicht");
 ok(frei.includes("bleiben gesperrt"), "Ohne Heilkunde-Zulassung bleiben Heilkundefragen gesperrt");
+const zg = await coach.locator("label.chip:has(input[name=zielgruppe])").allTextContents();
+ok(zg.join("|") === "Männer nach Trennung|Männer nach Burnout|Regulation|spirituelle Themen|Trauma", "Zielgruppen nur aus dem Archiv (75A v1.2 P1), keine erfundenen Einträge");
+ok(frei.includes("Körper") && !/\bbody\b|\brhythm\b/.test(frei), "Schwerpunkt-Bereiche auf Deutsch, keine Systemnamen");
 await shot(coach, "30-coach-profil");
 
 // Coach legt Klientin an
@@ -48,6 +72,8 @@ await k.fill("textarea[name=satz]", "Ich arbeite im Büro von 9 bis 5 und habe z
 await k.click("button:has-text('Vorschlag aus meinem Satz')"); await k.waitForSelector("[data-testid=profil-vorschlag]");
 ok(await k.isChecked("input[name=life_phase][value=office_fixed]") && await k.isChecked("input[name=household][value=children]"), "Vorschlag aus dem Satz: Büro, mit Kindern (Vertrag v1)");
 await k.click("fieldset:has-text('Alter') label.chip:has-text('36 bis 45')");
+const spalten = await k.evaluate(() => Math.min(...[...document.querySelectorAll(".kacheln.klein")].map(g => getComputedStyle(g).gridTemplateColumns.split(" ").length)));
+ok(spalten >= 2, "Kleine Kacheln stehen am Handy (390) in zwei Spalten, nicht untereinander");
 await shot(k, "31-klient-profil");
 await weiter();
 // Ausgangslage
@@ -281,5 +307,7 @@ const tt = await coach.locator("ul.list li > span:first-child").allTextContents(
 ok(tt.length === 3 && tt[0].startsWith("eine offene Rechnung klären"), "Journey Woche 1 aus drei Akutproblemen");
 await shot(coach, "40-coach-alarm-journey");
 
+if (ueberlauf.length) { console.error("FAIL: Überlauf auf " + ueberlauf.length + " Stellen\n" + ueberlauf.join("\n")); process.exit(1); }
+n++; console.log("OK: Kein Text läuft aus Kachel, Chip oder Taste, keine Seite scrollt quer (alle Bildschirme)");
 console.log("ALLE " + n + " PRÜFUNGEN GRÜN");
 await b.close();

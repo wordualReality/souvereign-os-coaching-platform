@@ -23,14 +23,15 @@ h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .muted { color: var(--soft); font-size: .92rem; }
 form.stack { display: grid; gap: .7rem; }
 label { display: grid; gap: .25rem; font-size: .9rem; font-weight: 600; color: var(--soft); }
-input, textarea, select { font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); }
+input, textarea, select { font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); min-width: 0; max-width: 100%; }
 textarea { min-height: 5rem; resize: vertical; }
 input:focus, textarea:focus, select:focus, button:focus { outline: 2px solid var(--soft); outline-offset: 1px; }
 button, .btn { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 9px; padding: .6rem 1rem; background: var(--soft); color: var(--mint); text-decoration: none; display: inline-block; }
 button.ghost { background: transparent; color: var(--soft); border: 1px solid var(--line); }
 button.done { background: var(--mint); color: var(--ink); border: 1px solid var(--accent); }
 ul.list { list-style: none; margin: 0; padding: 0; }
-ul.list > li { padding: .8rem 0; border-top: 1px solid var(--line); display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
+ul.list > li { padding: .8rem 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between; }
+ul.list > li > * { min-width: 0; }
 ul.list > li:first-child { border-top: 0; }
 .bar { height: .5rem; background: var(--mint); border-radius: 99px; overflow: hidden; min-width: 8rem; }
 .bar > span { display: block; height: 100%; background: var(--soft); }
@@ -114,7 +115,9 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 .top a.akut { color: var(--warn); }
 /* Einstieg nach Doc 75A v1.1 */
 .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.kacheln.klein { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+.kacheln.klein { grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr)); }
+/* Kein Text läuft aus einer Kachel: lange Wörter trennen statt abschneiden. */
+.kachel > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 .kachel { position: relative; display: grid; gap: .2rem; justify-items: start; padding: 1rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); cursor: pointer; font-weight: 400; min-height: 7rem; }
 .kachel input { position: absolute; opacity: 0; }
 .kachel .k-icon { font-size: 1.6rem; line-height: 1; color: var(--soft); }
