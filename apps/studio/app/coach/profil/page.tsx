@@ -1,10 +1,9 @@
 import { saveCoachProfil } from "../../actions";
 import * as P from "@/lib/profile";
 import { read } from "@/lib/store";
+import { AREAS } from "@/lib/katalog";
 
 export const dynamic = "force-dynamic";
-
-const ZIELGRUPPEN = ["Männer nach Trennung", "Burnout", "Regulation und Stress", "spirituelle Themen", "Trauma", "Sportler", "Eltern", "Jugendliche", "Führungskräfte", "Handwerk und Schicht"];
 
 // P1 Coach-Profil, Doc 75A v1.2. Die Fachrichtung legt fest, was der Coach aus der KDB vergeben kann.
 export default async function CoachProfil({ searchParams }: { searchParams: Promise<{ fehler?: string; gespeichert?: string }> }) {
@@ -34,7 +33,7 @@ export default async function CoachProfil({ searchParams }: { searchParams: Prom
           </fieldset>
           <fieldset className="scale"><legend>Mit wem arbeitest du?</legend>
             <div className="chips">
-              {ZIELGRUPPEN.map(z => <label key={z} className="chip"><input type="checkbox" name="zielgruppe" value={z} defaultChecked={p?.zielgruppen.includes(z)} />{z}</label>)}
+              {P.zielgruppenFuer(p?.zielgruppen).map(z => <label key={z} className="chip"><input type="checkbox" name="zielgruppe" value={z} defaultChecked={p?.zielgruppen.includes(z)} />{z}</label>)}
             </div>
           </fieldset>
           <label>Zielgruppe in eigenen Worten<input name="zielgruppe_text" defaultValue={p?.zielgruppe_text} /></label>
@@ -48,7 +47,7 @@ export default async function CoachProfil({ searchParams }: { searchParams: Prom
               <h3>Protokollfamilien aus der KDB</h3>
               <div className="chips">{P.familienFuer(fr).map(f => <span key={f} className="pill">{f}</span>)}</div>
               <h3 style={{ marginTop: "1rem" }}>Schwerpunkt-Bereiche</h3>
-              <p>{[...new Set(P.fachDefs(fr).flatMap(f => f.areas))].join(", ") || "alle"}</p>
+              <p>{AREAS.filter(a => P.fachDefs(fr).some(f => f.areas.includes(a.key))).map(a => a.label).join(", ") || "alle"}</p>
               <h3 style={{ marginTop: "1rem" }}>Vertiefungsfragen an Klienten ({fragen.length})</h3>
               <ul className="list">{fragen.map(q => <li key={q.id}><span>{q.frage}</span><span className="pill">{q.fach}</span></li>)}</ul>
               <p className="muted" style={{ marginTop: "1rem" }}>{P.darfHeilkunde(fr)
