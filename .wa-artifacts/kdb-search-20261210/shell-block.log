@@ -1,0 +1,29 @@
+KDB Search & Triage executor run — shell execution boundary
+timestamp_context: 2026-12-11 runtime-kdb-search-20261210
+
+ATTEMPTS:
+1. Shell default sandbox: exit 71; stdout: sandbox-exec: sandbox_apply: Operation not permitted
+2. Shell required_permissions=["all"]: Rejected (empty); command never started
+3. generalPurpose Task subagent: same sandbox_apply failure; all also Rejected
+4. Product files left untouched (AGENTS.md requires verified root/origin/branch/HEAD and task requires three repair postimage pins before write)
+
+UNVERIFIED_REQUIRED_PINS:
+- root: /Users/aydin/Documents/GitHub/CoachingStudios/KDB (workspace path present; git rev-parse not executed)
+- origin: github.com/wordualReality/souvereign-os-coaching-platform (not shell-verified)
+- branch: kdb/m01-p06-local-worktree-recovery (conversation git_status snapshot only)
+- reported HEAD: e58f25ca609b4c5d56f6e0a11499ded904638e34 (not shell-verified)
+- services/kdb/offline_authoring_workbench.py expected 65309 B / 54e5c0dc380c7ddeface45319c8a37f2132493dd05c8cbf7d5066ddd51338f80
+- tests/kdb/test_offline_authoring_workbench.py expected 33509 B / 34b914b4323951abf4cb5da26a5bda1a5a1176524c101756c02a88f138726a8e
+- docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md expected 16143 B / e073978af0f2c3276dc83f8596b76939c051245d090ad08e7207847167f0c582
+
+NOT_RUN:
+- /suche implementation
+- targeted new unittest cases
+- HTTP journey on 127.0.0.1:19071|19072
+- CDP visual on 127.0.0.1:19073
+- Drive upload (host operator; no invented links)
+
+SKILLS_INSPECTED_ONLY:
+- /Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md (read; router; no write authority)
+- /Users/aydin/.agents/skills/implement/SKILL.md (read; disable-model-invocation; commit step conflict with packet — not applied)
+- /Users/aydin/.agents/skills/tdd/SKILL.md (read; not applied — no executable test loop without shell)

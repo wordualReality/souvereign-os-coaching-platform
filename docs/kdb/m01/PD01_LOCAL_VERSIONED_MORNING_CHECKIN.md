@@ -22,6 +22,17 @@ contentHash and canonicalSnapshot `{"synthetic": true}` stay byte-identical.
 PD01 uses a distinct synthetic version ID and digest. A refusal returns no
 detail and never substitutes latest or another version.
 
+Producer re-observation is a distinct operation from the first synthetic
+read. `pd01_test.reobserve` re-checks source bytes, protocol version,
+synthetic snapshot, rights, purpose, review, currentness and withdrawal at
+statement time, then INSERTs a new `producer_observation` row. It does not
+UPDATE `read_context`, does not extend `valid_until` past the original
+window, and does not change protocol version, source identity or content
+hash. Replay of the same correlation returns the same observation id and
+timestamps. A mismatched, missing, withdrawn, unverified, wrong-purpose,
+stale or otherwise ineligible source returns no observation and no false
+receipt.
+
 The JSON printed as `PD01_RECEIPT` is a bounded test contract. Its immutable
 identity and content pins are:
 
@@ -38,6 +49,10 @@ identity and content pins are:
 | instruction | `Notiere eine Priorität für heute.` |
 | contentHash | `5393b2bdb7e8af010b795f740cd79d2adc419ab734d745d03a09db066c23eae8` |
 | relationIds | `[]` |
+
+The JSON printed as `PD01_PRODUCER_RECEIPT` is the bounded producer
+re-observation of that same pinned identity. `observationId` is new;
+`protocolVersionId` and `contentHash` stay exactly the values above.
 
 Run `python3 tests/kdb/pg17_pd01_morning_checkin.py` with a local Docker
 daemon and the PostgreSQL 17 image available. SQL001 is applied only inside

@@ -1,0 +1,125 @@
+{
+  "status": "PASS",
+  "packet": "KDB-LOCAL-KNOWLEDGE-STUDIO-01",
+  "increment": "search_triage_suche_corrective_scan_budget",
+  "changed_paths": [
+    "services/kdb/offline_authoring_workbench.py",
+    "tests/kdb/test_offline_authoring_workbench.py",
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md"
+  ],
+  "repo_routing": {
+    "root": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+    "origin": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+    "branch": "kdb/m01-p06-local-worktree-recovery",
+    "head": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+    "verified": true
+  },
+  "corrective_preimages_verified": {
+    "services/kdb/offline_authoring_workbench.py": {
+      "bytes": 85131,
+      "sha256": "f9783e3198580eb7ca0e8f8abfe1da5250ce52f6168c140d08593fa7f67619ce"
+    },
+    "tests/kdb/test_offline_authoring_workbench.py": {
+      "bytes": 43706,
+      "sha256": "ddc7c9eedb736186c9fa3d4d172361581cb9e7191f302a9888176740982539ab"
+    },
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+      "bytes": 18709,
+      "sha256": "06a08d20004db8b92d3c2b735cde70e1361d7bf4eae037533633a43e0d9307e2"
+    }
+  },
+  "post_edit_manifest": {
+    "services/kdb/offline_authoring_workbench.py": {
+      "bytes": 91194,
+      "sha256": "651388129fbe35d27df2312099636f2e5b0b725fb1b96e2179f28a78a23a1332"
+    },
+    "tests/kdb/test_offline_authoring_workbench.py": {
+      "bytes": 50367,
+      "sha256": "b785672ff30b7bd904a068b14278d006726cebe3afd9f2be24f6ee7733e40da5"
+    },
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+      "bytes": 19546,
+      "sha256": "5b433b0f22a410852ce0a8d69cc142825eb266c42eaaed984681f5a674bd5cd9"
+    }
+  },
+  "tests": [
+    {
+      "name": "test_search_triage_http_journey",
+      "result": "ok"
+    },
+    {
+      "name": "test_search_triage_scan_budget_and_truncation",
+      "result": "ok"
+    }
+  ],
+  "commands": [
+    {
+      "command": "/opt/homebrew/bin/python3 -B -m unittest ...test_search_triage_http_journey ...test_search_triage_scan_budget_and_truncation -v",
+      "exit_code": 0,
+      "elapsed_s": 1.409,
+      "log": ".wa-artifacts/kdb-search-20261210-r3/targeted-tests.log"
+    }
+  ],
+  "http_ports": {
+    "studio_http": [
+      19071,
+      19072
+    ],
+    "cdp": 19073
+  },
+  "visual": "VISUAL_NOT_RUN",
+  "screenshots": [],
+  "http_journey": "PASS",
+  "remaining_limits": [
+    "Drive upload HOST_OPERATOR only; no invented Drive IDs",
+    "No commit/push/CI/Hosted",
+    "E08 HOLD / PIAC OFF / O1 LOCKED",
+    "Browser CDP acceptance HOST_OPERATOR; this run marks VISUAL_NOT_RUN",
+    "Prior r2 evidence preserved; this is r3 corrective only"
+  ],
+  "artifact_paths": [
+    ".wa-artifacts/kdb-search-20261210-r3/result.json",
+    ".wa-artifacts/kdb-search-20261210-r3/targeted-tests.log",
+    ".wa-artifacts/kdb-search-20261210-r3/manifest.json"
+  ],
+  "SKILLS_USED": [
+    {
+      "name": "coaching-studios-engineering",
+      "path": "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md",
+      "bytes": 5725,
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "purpose": "Router: bounded Search corrective within admitted Studio slice",
+      "availability": "local file readable; SHA256 computed this turn"
+    },
+    {
+      "name": "tdd",
+      "path": "/Users/aydin/.agents/skills/tdd/SKILL.md",
+      "bytes": 3629,
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "purpose": "Targeted corrective HTTP/FS seam tests for /suche budgets",
+      "availability": "local file readable; SHA256 computed this turn"
+    },
+    {
+      "name": "writing-for-agents",
+      "path": "/Users/aydin/.agents/skills/writing-for-agents/SKILL.md",
+      "bytes": 10886,
+      "sha256": "551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a",
+      "purpose": "Delta documentation in LOCAL_PROTOCOL_AUTHORING.md",
+      "availability": "local file readable; SHA256 computed this turn"
+    }
+  ],
+  "SKILLS_INSPECTED_NOT_APPLIED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.agents/skills/implement/SKILL.md",
+      "reason": "packet forbids commit; disable-model-invocation"
+    }
+  ],
+  "drive_upload": "HOST_OPERATOR",
+  "corrections": [
+    "search path bounded enumerate before validate/load; no list_sources/list_drafts",
+    "payload/history guards before core helpers",
+    "/suche uses _suche_status_aside (no eager counts)",
+    "scanned field consistent; scan_exhausted distinct from result limited"
+  ]
+}

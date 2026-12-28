@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local TEST_ONLY protocol load-downgrade definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "scope", "execution", "admission", "personal_values",
+    "validity", "currentness",
+    "decision", "reason", "catalog_completeness", "duration_basis", "identity", "stages"
+  ],
+  "properties": {
+    "schema_version": {"const": "kdb.protocol-load-downgrade.v1.1"},
+    "scope": {"const": "SYNTHETIC_TEST_ONLY"},
+    "execution": {"const": "NON_EXECUTABLE"},
+    "admission": {"const": "NOT_ADMITTED"},
+    "personal_values": {"const": "ABSENT"},
+    "validity": {"const": "NOT_VERIFIED"},
+    "currentness": {"const": "NOT_VERIFIED"},
+    "decision": {"enum": ["DEFINED", "PROTOCOL_OPEN", "ABSTAIN"]},
+    "reason": {"type": "string", "minLength": 1},
+    "catalog_completeness": {"const": "UNKNOWN"},
+    "duration_basis": {"const": "ABSENT"},
+    "identity": {"type": "object"},
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["IDEAL", "STANDARD", "MINIMAL"],
+      "properties": {
+        "IDEAL": {"type": "object"},
+        "STANDARD": {"type": "object"},
+        "MINIMAL": {"type": "object"}
+      }
+    }
+  }
+}

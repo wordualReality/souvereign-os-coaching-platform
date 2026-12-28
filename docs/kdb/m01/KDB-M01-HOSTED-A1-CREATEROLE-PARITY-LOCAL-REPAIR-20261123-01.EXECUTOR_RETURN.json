@@ -1,0 +1,104 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01",
+  "CONSUMES": "KDB-M01-HOSTED-A1-STAGE-OWNER-QS-BLOCK-20261123-01",
+  "DISPATCH_ID": "KDB-M01-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01",
+  "LANE": "KDB",
+  "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "WRITER": "EXCLUSIVE_KDB / NO_LOCK",
+  "STATUS": "LOCAL_PG17_ROLE_PARITY_PASS / CANDIDATE_SESSION_INHERIT_SET / NO_HOSTED / NO_COMMIT / FOUNDER_GRANT_CONSUMED / A1_NOT_COMPLETE",
+  "RESULT": "PASS_PG17_A1_HOSTED_ROLE_PARITY_LOCAL_01",
+  "ROUTE_TO": "GPT_BUILDER_KDB",
+  "OWNER_QS": "PENDING_ONE_DELTA_OWNER_QS",
+  "OPEN_FIRST": "00_OPEN_THIS_FIRST-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01.txt",
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "SCOPE": "LOCAL disposable PostgreSQL 17 Docker only. No ujdzahwlximlmndexgmx connection or mutation. Frozen SQL002/003/P3/P4/ACL/HOLD/rollback bytes unchanged.",
+  "HARNESS": {
+    "path": "tests/kdb/pg17_a1_hosted_staging_pack.py",
+    "bytes": 27796,
+    "sha256": "b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4",
+    "git_blob": "5190f78430240a8d1500eeeb38f417bd4c92217f",
+    "previous_pin": "25007B / 500c6625a52841d5acb667b18a88efceb7996f978b1e3d68a2d210251701b292",
+    "removed": "ALTER ROLE postgres SET createrole_self_grant = 'inherit, set'",
+    "added": "Arm A empty-GUC negative; Arm B session SET inherit,set; one persistent psql backend for the five units; RESET after CREATE ROLE units"
+  },
+  "STDOUT": {
+    "bytes": 7579,
+    "sha256": "82a89b047278d67c18ac16e41c307def69d29fb109e2dda6f3726f03e77f4542",
+    "pg": "17.11"
+  },
+  "FROZEN_SQL002": {
+    "bytes": 6142,
+    "sha256": "e0192986d700177f48bd9b5c04441dc999ce390db9213f36c637a32345d70702",
+    "git_blob": "02b443295bbcdf824ad76cafb3ec0de2f1660f98",
+    "rewritten": false
+  },
+  "ARM_A_BASELINE": {
+    "createrole_self_grant": "",
+    "identity": "postgres NOSUPERUSER CREATEROLE CREATEDB allow_system_table_mods=off",
+    "result": "SQL002 aborted: must be able to SET ROLE \"kdb_schema_owner\"; transaction rolled back; A1 roles/policies/memberships empty; A0 restored",
+    "matches_hosted_20261123": true
+  },
+  "CANDIDATE_MATRIX": {
+    "session_SET_as_nonsuperuser_postgres": "PASS (SHOW=set; RESET returns empty)",
+    "set_only": "FAIL SQL002: permission denied for schema kdb_canonical after OWNER TO (INHERIT required for remainder of frozen SQL002)",
+    "inherit_only": "FAIL SQL002: must be able to SET ROLE kdb_schema_owner",
+    "inherit_set": "PASS SQL002 commit",
+    "ingest_runtime_SET_revoke": "FAIL ACL: ALTER DEFAULT PRIVILEGES FOR ROLE kdb_ingest_runtime needs SET",
+    "ingest_runtime_or_migrator_INHERIT_false": "FAIL frozen rollback DROP OWNED BY: only roles with privileges of the target role may drop objects owned by it"
+  },
+  "ARM_B_CANDIDATE": {
+    "mechanism": "session-level SET createrole_self_grant = 'inherit, set' immediately before CREATE ROLE units; RESET after ATOMIC; not ALTER ROLE SET",
+    "session": "ONE_PERSISTENT_PSQL backend pid 291 for SQL002+ACL+ATOMIC+P4+HOLD",
+    "membership_allowlist": [
+      "kdb_schema_owner: postgres INHERIT TRUE + SET TRUE (plus separate ADMIN TRUE INHERIT FALSE SET FALSE row)",
+      "kdb_command_owner: same",
+      "kdb_ingest_runtime: same; cannot drop INHERIT without rewriting frozen rollback DROP OWNED",
+      "kdb_migrator: same"
+    ],
+    "five_units": "COMMITTED in disposable replica",
+    "runtime_execute_after_each_commit": false,
+    "security_context_ready": false,
+    "extensions_digest_public_execute": true,
+    "rollback": "existing 20261121180090 restores A0 ledger/protocol/default ACL/shared digest ACL"
+  },
+  "HOSTED": "NOT_MUTATED",
+  "SQL001_HOSTED": "NOT_REPLAYED",
+  "PIAC": "OFF",
+  "COMMIT": false,
+  "PUSH": false,
+  "MERGE": false,
+  "SQL002_REWRITE": false,
+  "A1_COMPLETE": false,
+  "FOUNDER_RETRY": "NOT_AUTHORIZED_BY_THIS_RETURN. Builder may prepare a new exact Founder grant only after delta Owner QS. Candidate Hosted precondition would be session SET inherit,set on the applying CREATEROLE postgres identity, never ALTER ROLE SET, never SQL002 rewrite.",
+  "CODE_REVIEW": "code-review skill present; sub-agent review skipped because the harness delta is untracked/uncommitted and this packet forbids commit. Spec review against Owner QS performed in-session: both arms, session SET not ALTER ROLE SET, frozen bytes unchanged, one persistent five-unit session, membership findings documented.",
+  "SKILLS_USED": [
+    {
+      "name": "diagnosing-bugs",
+      "path": "/Users/aydin/.claude/skills/diagnosing-bugs/SKILL.md",
+      "sha256": "849198df88cdb65fd0d97236604c1fca7ff2f22d2f705f9724a800d0266b118d",
+      "purpose": "red-capable local loop for hosted SET ROLE failure, then candidate matrix"
+    },
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.claude/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "bounded harness change for two arms and persistent session",
+      "commit_overridden": true
+    },
+    {
+      "name": "code-review",
+      "path": "/Users/aydin/.claude/skills/code-review/SKILL.md",
+      "sha256": "9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+      "purpose": "inspected; parallel sub-agent review not run on empty committed diff",
+      "used": false
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "purpose": "publish original return, stdout, harness and readback"
+    }
+  ]
+}

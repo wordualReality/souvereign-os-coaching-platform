@@ -1,0 +1,80 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261121-02",
+  "CONSUMES": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-OWNER-DELTA-QS-20261121-01",
+  "LANE": "KDB",
+  "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "STATUS": "HOSTED_A1_STAGE_PACK_REPAIR_02_LOCAL_PASS / OWNER_QS_PENDING / HOLD_HOSTED / FOUNDER_HOSTED_A1_STAGE_CLOSED / NO_COMMIT",
+  "RESULT": "PASS_PG17_A1_HOSTED_STAGING_PACK_REPAIR_02",
+  "GAPS_CLOSED": {
+    "F02_ROLLBACK_CATALOG_DML": {
+      "removed": "DELETE FROM pg_catalog.pg_default_acl",
+      "supported_ddl": "DROP OWNED BY kdb_schema_owner, kdb_command_owner, kdb_ingest_runtime, kdb_migrator after OWNER TO postgres",
+      "not_used": "GRANT EXECUTE ON FUNCTIONS TO PUBLIC (creates explicit {=X/postgres} row A0 never had)",
+      "sql002_in_schema_revoke": "creates zero pg_default_acl rows; cannot negate global PUBLIC EXECUTE",
+      "proof": "A0 snapshot [] equals after SQL002-only, ACL, ATOMIC, and full-pack rollback",
+      "hosted_like": "postgres rolsuper=false, allow_system_table_mods=off, CREATEROLE+CREATEDB; catalog DELETE permission denied"
+    },
+    "F03_ATOMIC_SQL003_P3": {
+      "file": "database/migrations/kdb/candidates/hosted_a1/20261121180015__hosted_a1_sql003_p3_one_txn.sql",
+      "bytes": 23941,
+      "sha256": "a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b",
+      "git_blob": "53bcc313a6e516af792e81235283cc956eff91c7",
+      "reconstruction": "mechanical one-COMMIT concat of frozen SQL003 dfd0496a0a6c56bda3d98dbf2a8ae164327e19640c8366ffa7f49c7bd978067c then hosted P3 a22a4bcbf0ccbb0aa4b3566e781f78cf509a4116de52d753101cb27087d4d372",
+      "runtime_execute_after_each_commit": false
+    },
+    "F01_HARNESS_PIN": {
+      "file": "tests/kdb/pg17_a1_hosted_staging_pack.py",
+      "bytes": 25007,
+      "sha256": "500c6625a52841d5acb667b18a88efceb7996f978b1e3d68a2d210251701b292",
+      "git_blob": "12310a4289c4e66c8bcb2a0086bdc98386e00338",
+      "ignore": "old 9 hex parts 16797-byte pin"
+    },
+    "STDOUT_DISCREPANCY": {
+      "previous_drive_4985": "1ZBS6RMlU-HaliJDRu2ppDnDBWH3QE6ZH omitted the JSON pin dump; not this return",
+      "this_return": {
+        "file": "pg17_a1_hosted_staging_pack_repair_02.stdout.txt",
+        "bytes": 7872,
+        "sha256": "3f7aa09100d6fc4e592a7d2b1aa9fd543b97ff643b35d70aec09df0d355a881f",
+        "drive_id": "1pEm_jwqzut1-TSX1B--7ljbka8b_1qOD"
+      }
+    }
+  },
+  "PINS": {
+    "rollback": {
+      "bytes": 5857,
+      "sha256": "479f74f3c428fa8b7befb27e6ceacaf07c0efe56f72b7b9ca19c08e165ad2856",
+      "git_blob": "7cbdb3d67aa8194a9d0d8cff2b445977bcfc5b6d",
+      "drive_id": "1SXlFTlyXP10obg_QhbSHgr3O-BD10wCD"
+    },
+    "apply_order": {
+      "bytes": 2132,
+      "sha256": "ebe809c58f2233536105d303263d133e43a5f5b55ac8a19df412d7cf4450d135",
+      "drive_id": "1Ef89Qzl_TVggBmmwDcXiEkHqqCMq7tav"
+    },
+    "gate": {
+      "bytes": 4339,
+      "sha256": "69a3f05761b8d2d66da55a50a46e275b53ab2dcd88296d5aeb2b34e41a2221b0",
+      "drive_id": "1dtRP5uesAZiZMjneHXPAA9OX5c2xoRyd"
+    },
+    "acl": {
+      "bytes": 1430,
+      "sha256": "27442d80be8db2e422b0f78d8950a715f376a24dbaf66494e6f0d6aa5bee8464",
+      "drive_id": "1DMv6w_6xBw92AnUtUHYhTLnaahkQTVag"
+    },
+    "hosted_p3": {
+      "bytes": 10304,
+      "sha256": "a22a4bcbf0ccbb0aa4b3566e781f78cf509a4116de52d753101cb27087d4d372",
+      "drive_id": "110kNtohaJoRqgFtH4b70_25Uh4Z6AehR"
+    },
+    "hosted_p4": {
+      "bytes": 8906,
+      "sha256": "a50ef18f57d1e40a286a2050c2f8347a6ab1c83c338148461a99730ad738d343",
+      "drive_id": "1fwmvYjClzrjYH5cab7F_d7NDmLSvRZ_Q"
+    }
+  },
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "HOSTED": "NOT_MUTATED",
+  "SQL001_HOSTED": "NOT_REPLAYED",
+  "COMMIT": false,
+  "PIAC": "OFF"
+}

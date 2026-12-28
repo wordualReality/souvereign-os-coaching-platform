@@ -1,0 +1,39 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01",
+  "FOLDER_ID": "1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "READBACK": "PASS_SIZE_MATCH",
+  "files": [
+    {
+      "name": "KDB-M01-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01.EXECUTOR_RETURN.json",
+      "drive_id": "1-GyX_BnJ_ZFR1A1tpLx8lnzhCHqNdzPZ",
+      "bytes": 6632,
+      "sha256": "4337c32a1057f03834b907cb0b9f6c1e229a20d69ab2c1c830fd91238a53c70b",
+      "drive_size": 6632,
+      "link": "https://drive.google.com/file/d/1-GyX_BnJ_ZFR1A1tpLx8lnzhCHqNdzPZ/view"
+    },
+    {
+      "name": "00_OPEN_THIS_FIRST-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01.txt",
+      "drive_id": "1XVzRyeSmKLLzvhEVm2lw-_YOlgSwY6Dc",
+      "bytes": 879,
+      "sha256": "50c5ba343a56f021ee0dbae31d520c5895d9de48763db3da7c0de63ee2bf8894",
+      "drive_size": 879,
+      "link": "https://drive.google.com/file/d/1XVzRyeSmKLLzvhEVm2lw-_YOlgSwY6Dc/view"
+    },
+    {
+      "name": "hosted_a1_apply_20261123.receipt.txt",
+      "drive_id": "1TBuNqmXA5M6PH6W_PGtlpXueBLLFX8kW",
+      "bytes": 1784,
+      "sha256": "b7831e9874759a4b59e424d8fcff91ffeb5cc96c53f77744e0ba6331b2b5f1a6",
+      "drive_size": 1784,
+      "link": "https://drive.google.com/file/d/1TBuNqmXA5M6PH6W_PGtlpXueBLLFX8kW/view"
+    },
+    {
+      "name": "hosted_a1_postfail_20261123.sanitized.json",
+      "drive_id": "1nNO0LbFF-6kFuxrWkaXzDxwUqVWypfl1",
+      "bytes": 2460,
+      "sha256": "24a88f61e52e449fa14d3a71ff701f8d6dbcc30e3f1c2eb53c7743d2d0aabc84",
+      "drive_size": 2460,
+      "link": "https://drive.google.com/file/d/1nNO0LbFF-6kFuxrWkaXzDxwUqVWypfl1/view"
+    }
+  ]
+}

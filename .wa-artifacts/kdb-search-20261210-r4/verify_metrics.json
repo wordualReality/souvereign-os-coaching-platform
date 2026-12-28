@@ -1,0 +1,40 @@
+{
+  "repo_routing": {
+    "git_root": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+    "branch": "kdb/m01-p06-local-worktree-recovery",
+    "head": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+    "origin_url": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+    "verified": true
+  },
+  "test_exit": 0,
+  "elapsed_s": 1.515,
+  "post_edit_manifest": {
+    "services/kdb/offline_authoring_workbench.py": {
+      "sha256": "9485c6051326707e0c114e3dd8f5cc7d73d5eb61f442badf9f73d2c7da4fc4c7",
+      "bytes": 97179
+    },
+    "tests/kdb/test_offline_authoring_workbench.py": {
+      "sha256": "c4f9752c217c222ab7cd750e274637d2e7da74d3fe810711881e01438b70ec80",
+      "bytes": 56754
+    },
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+      "sha256": "17514936833069321eebeb0b59d1329f7b0d236d92d0108a5093d6f09f916f32",
+      "bytes": 20611
+    }
+  },
+  "skill_hashes": {
+    "/Users/aydin/.agents/skills/coaching-studios-engineering/SKILL.md": {
+      "sha256": "744656bfbf7ad218a3e021c2a33573d7d5dd710ef06bb9e56e5dd7f8a3135156",
+      "bytes": 5725
+    },
+    "/Users/aydin/.agents/skills/tdd/SKILL.md": {
+      "sha256": "5505d25bbaa8fc14a79e4d20163936958992a2995b7f1dd1d6197edc9ed722e0",
+      "bytes": 3629
+    },
+    "/Users/aydin/.agents/skills/implement/SKILL.md": {
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "bytes": 622
+    }
+  },
+  "log_tail": "test_search_triage_http_journey (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey)\nShared /suche over synthetic heads. Does not replay Explorer F1–F3. ... ok\ntest_search_triage_scan_budget_and_truncation (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_scan_budget_and_truncation)\nCorrective scan budget: exhaustion != truncation; FS load bounded. ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 1.364s\n\nOK\n\nEXIT:0\nELAPSED_S:1.515\nTMPDIR:/private/tmp/wa-kdb4-_hnaqae6/kdb-search-r4-run-5ul999vb\n"
+}

@@ -1,0 +1,187 @@
+test_search_source_binding_correction_f1_f2 (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_source_binding_correction_f1_f2)
+F1/F2: no meta-only draft bind; no fuzzy /quellen?q= source link. ... ERROR
+test_search_source_without_draft_stays_source (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_source_without_draft_stays_source) ... ERROR
+test_search_triage_http_journey (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey)
+Shared /suche over synthetic heads. Does not replay Explorer F1–F3. ... ERROR
+test_search_triage_scan_budget_and_truncation (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_scan_budget_and_truncation)
+Corrective scan budget: exhaustion != truncation; FS load bounded. ... ERROR
+
+======================================================================
+ERROR: test_search_source_binding_correction_f1_f2 (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_source_binding_correction_f1_f2)
+F1/F2: no meta-only draft bind; no fuzzy /quellen?q= source link.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 868, in test_search_source_binding_correction_f1_f2
+    nonce = self.client.nonce()
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 69, in nonce
+    status, page, _ = self.request("GET", path)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 61, in request
+    conn.request(method, path, body=payload, headers=hdrs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1358, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1404, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1353, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1113, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1057, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1023, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_search_source_without_draft_stays_source (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_source_without_draft_stays_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 851, in test_search_source_without_draft_stays_source
+    nonce = self.client.nonce()
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 69, in nonce
+    status, page, _ = self.request("GET", path)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 61, in request
+    conn.request(method, path, body=payload, headers=hdrs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1358, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1404, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1353, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1113, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1057, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1023, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_search_triage_http_journey (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey)
+Shared /suche over synthetic heads. Does not replay Explorer F1–F3.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 684, in test_search_triage_http_journey
+    draft_a = self._capture_and_create(
+        "Quiet breath draft AlphaTitle",
+    ...<3 lines>...
+        "step-one",
+    )
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 367, in _capture_and_create
+    nonce = self.client.nonce()
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 69, in nonce
+    status, page, _ = self.request("GET", path)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 61, in request
+    conn.request(method, path, body=payload, headers=hdrs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1358, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1404, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1353, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1113, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1057, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1023, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_search_triage_scan_budget_and_truncation (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_scan_budget_and_truncation)
+Corrective scan budget: exhaustion != truncation; FS load bounded.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 977, in test_search_triage_scan_budget_and_truncation
+    self._capture_and_create(
+    ~~~~~~~~~~~~~~~~~~~~~~~~^
+        "Quiet breath draft AlphaTitle",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        "step-one",
+        ^^^^^^^^^^^
+    )
+    ^
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 367, in _capture_and_create
+    nonce = self.client.nonce()
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 69, in nonce
+    status, page, _ = self.request("GET", path)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/aydin/Documents/GitHub/CoachingStudios/KDB/tests/kdb/test_offline_authoring_workbench.py", line 61, in request
+    conn.request(method, path, body=payload, headers=hdrs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1358, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1404, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1353, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1113, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1057, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1023, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+PermissionError: [Errno 1] Operation not permitted
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.014s
+
+FAILED (errors=4)

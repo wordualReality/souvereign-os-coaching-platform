@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kdb.o1-policy-registry.record.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "candidate_id", "candidate_version", "candidate_sha256", "candidate_base64", "state", "grant_ref", "executor_receipt"],
+  "properties": {
+    "schema_version": {"const": "kdb.o1-policy-registry.record.v1"},
+    "candidate_id": {"const": "SC01-O1-INTAKE-REGISTRY-CANDIDATE-v1"},
+    "candidate_version": {"const": 1},
+    "candidate_sha256": {"const": "695891dcbf512a6ecafb95b89dc5434ee37ac6221b747abf86a60a465ad8c87c"},
+    "candidate_base64": {"type": "string", "minLength": 1},
+    "state": {"const": "REGISTERED_INACTIVE"},
+    "grant_ref": {"const": "CL-E08-SC01-O1-REGISTRY-IMPLEMENTATION-FOUNDER-GRANT-20261202-01"},
+    "executor_receipt": {"const": "CL-E08-SC01-O1-REGISTRY-LOCAL-IMPLEMENTATION-V1-20261202-01"}
+  }
+}

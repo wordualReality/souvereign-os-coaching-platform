@@ -1,0 +1,14 @@
+KDB-M01-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01
+ROUTE: GPT_BUILDER_KDB | one delta Owner QS
+STATUS: LOCAL_PG17_ROLE_PARITY_PASS
+NO HOSTED. NO SQL002 rewrite. NO commit. Founder grant remains consumed.
+
+Arm A (empty createrole_self_grant) reproduces live SQL002 SET ROLE abort and A0 rollback.
+Arm B: session SET inherit,set (not ALTER ROLE SET) + one persistent psql session
+completes the five pinned units and existing rollback. SET-only and inherit-only fail.
+kdb_ingest_runtime membership cannot be dropped: ACL needs SET; frozen DROP OWNED needs INHERIT.
+
+Harness 27796B sha256 b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4
+Stdout 7579B sha256 82a89b047278d67c18ac16e41c307def69d29fb109e2dda6f3726f03e77f4542
+PASS_PG17_A1_HOSTED_ROLE_PARITY_LOCAL_01
+A1 is not complete. Any Hosted retry needs a new exact Founder grant.

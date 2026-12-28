@@ -1,0 +1,84 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261122-04",
+  "CONSUMES": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-OWNER-DELTA-QS-20261121-01",
+  "SUPERSEDES_EXECUTOR_RETURN": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261121-03",
+  "LANE": "KDB",
+  "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "STATUS": "HOSTED_A1_STAGE_PACK_REPAIR_04_DRIVE_READBACK_PASS / OWNER_QS_PENDING / HOLD_HOSTED / FOUNDER_HOSTED_A1_STAGE_CLOSED / NO_COMMIT",
+  "RESULT": "PASS_PG17_A1_HOSTED_STAGING_PACK_REPAIR_02",
+  "RETEST_20261122": {
+    "hosted_like": "postgres rolsuper=false, allow_system_table_mods=off, CREATEROLE+CREATEDB, catalog DELETE permission denied",
+    "pg": "17.11",
+    "stdout_bytes": 7872,
+    "stdout_sha256": "3f7aa09100d6fc4e592a7d2b1aa9fd543b97ff643b35d70aec09df0d355a881f",
+    "byte_identical_to_drive_7872": true
+  },
+  "GAPS_CLOSED": {
+    "F02_ROLLBACK_CATALOG_DML": {
+      "drive_readback": "1SXlFTlyXP10obg_QhbSHgr3O-BD10wCD contains no DELETE FROM pg_catalog.pg_default_acl",
+      "supported_ddl": "DROP OWNED BY kdb_schema_owner, kdb_command_owner, kdb_ingest_runtime, kdb_migrator after OWNER TO postgres",
+      "remaining_check": "read-only SELECT FROM pg_catalog.pg_default_acl; RAISE A1_ROLLBACK_KDB_OPS_DEFAULT_ACL_REMAINS",
+      "not_used": "GRANT EXECUTE ON FUNCTIONS TO PUBLIC",
+      "proof": "A0 snapshot [] equals after SQL002-only, ACL, ATOMIC, and full-pack rollback",
+      "bytes": 5857,
+      "sha256": "479f74f3c428fa8b7befb27e6ceacaf07c0efe56f72b7b9ca19c08e165ad2856"
+    },
+    "F03_ATOMIC_AND_HARNESS_ORIGINALS": {
+      "owner_22831_pin": "superseded; tested harness is 25007 because NOSUPERUSER and catalog-DML-denied negatives were added",
+      "ignore_old_nine_hex_parts": "pg17_a1_hosted_staging_pack.py.utf8.hex.part00-part08 remain as failed 16797-byte pin only",
+      "harness_canonical": {
+        "name": "pg17_a1_hosted_staging_pack.py",
+        "drive_id": "1Xt69Pht8APp6C48yIjGnSmrYniNfnBXZ",
+        "bytes": 25007,
+        "sha256": "500c6625a52841d5acb667b18a88efceb7996f978b1e3d68a2d210251701b292"
+      },
+      "harness_hex_twin": {
+        "name": "REPAIR-20261121-03-pg17_a1_hosted_staging_pack.py.utf8.hex",
+        "drive_id": "17r2fZMBrih9fSu9V_EneLNe1tboW5toN",
+        "bytes": 50640,
+        "sha256": "c287863b9d9db0025cfd3585872645adca9fca2ef483cef5a3b20942fb65f411",
+        "decode": "bytes.fromhex reconstructs 25007 / 500c6625..."
+      },
+      "atomic": {
+        "name": "20261121180015__hosted_a1_sql003_p3_one_txn.sql",
+        "drive_id": "1IMmfyT1yghsvwluPMt97lUdXuL3_BRtg",
+        "bytes": 23941,
+        "sha256": "a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b",
+        "reconstruction": "mechanical one-COMMIT concat of frozen SQL003 dfd0496a... then hosted P3 a22a4bcb..."
+      }
+    },
+    "STDOUT_DISCREPANCY": {
+      "do_not_open": {
+        "name": "pg17_a1_hosted_staging_pack_repair.stdout.txt",
+        "drive_id": "1ZBS6RMlU-HaliJDRu2ppDnDBWH3QE6ZH",
+        "bytes": 4985,
+        "note": "omitted JSON pin dump; this is the 4985 Owner compared to the stale 7596 claim"
+      },
+      "this_return": {
+        "name": "pg17_a1_hosted_staging_pack_repair_02.stdout.txt",
+        "alias": "THIS_RETURN_STDOUT_7872.txt",
+        "drive_id": "1pEm_jwqzut1-TSX1B--7ljbka8b_1qOD",
+        "alias_drive_id": "1fbd9uaxb1k3zip1Gyke_fEcCQojAG4Bh",
+        "bytes": 7872,
+        "sha256": "3f7aa09100d6fc4e592a7d2b1aa9fd543b97ff643b35d70aec09df0d355a881f"
+      }
+    }
+  },
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "HOSTED": "NOT_MUTATED",
+  "SQL001_HOSTED": "NOT_REPLAYED",
+  "COMMIT": false,
+  "MERGE": false,
+  "PIAC": "OFF",
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.claude/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "specified implementation of Owner delta gaps",
+      "commit_overridden": true
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01",
+  "CONSUMES": "KDB-M01-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01",
+  "LANE": "KDB",
+  "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "WRITER": "EXCLUSIVE_KDB / NO_LOCK",
+  "STATUS": "BLOCKED_TECHNICAL / UNIT1_ABORTED_ROLLED_BACK / A0_INTACT / NO_COMPENSATION / NO_COMMIT / HOLD_HOSTED / FOUNDER_HOSTED_A1_STAGE_GRANTED_LIVE_CREATEROLE_CANNOT_SET_ROLE",
+  "RESULT": "BLOCKED_TECHNICAL",
+  "ROUTE_TO": "GPT_BUILDER_KDB",
+  "OWNER_QS": "PENDING_ONE_HOSTED_STAGE_OWNER_QS",
+  "OPEN_FIRST": "00_OPEN_THIS_FIRST-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01.txt",
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "TARGET": {
+    "project_ref": "ujdzahwlximlmndexgmx",
+    "project_name": "sovereign-os-kdb-dev",
+    "pg": "17.11",
+    "path": "session-pooler aws-0-eu-west-1.pooler.supabase.com:5432 sslmode=verify-full",
+    "user": "postgres.ujdzahwlximlmndexgmx",
+    "client_tls": "verify-full trusted-CA",
+    "pg_stat_ssl_backend": false
+  },
+  "PREFLIGHT": {
+    "result": "PASS",
+    "session_user": "postgres",
+    "current_user": "postgres",
+    "rolsuper": false,
+    "rolcreaterole": true,
+    "rolcreatedb": true,
+    "rolbypassrls_postfail_probe": true,
+    "allow_system_table_mods": "off",
+    "createrole_self_grant": "",
+    "kdb_tables": 12,
+    "force_rls": 12,
+    "kdb_funcs": 0,
+    "a1_roles": [],
+    "keep_roles": ["kdb_ingest_writer", "kdb_reviewer", "kdb_runtime"],
+    "last_migration": "20261121111106",
+    "ledger_rows": 7,
+    "canonical_protocol_id": "ad71f2ad-4939-4fc0-897c-0375baaa7a81",
+    "digest_public_execute": true,
+    "extensions_public_usage": false,
+    "kdb_ops_default_acl": [],
+    "conflicting_sessions": 0,
+    "snapshot_sha256": "6e1715e997ff281c6d0e575c725eb8dc49c7d4208b97d18da0794d59adf48703",
+    "snapshot_bytes": 4938
+  },
+  "SOURCE_PINS": {
+    "result": "PASS",
+    "frozen_sql002": {
+      "path": "database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql",
+      "bytes": 6142,
+      "sha256": "e0192986d700177f48bd9b5c04441dc999ce390db9213f36c637a32345d70702",
+      "git_blob": "02b443295bbcdf824ad76cafb3ec0de2f1660f98"
+    },
+    "acl": {
+      "bytes": 1430,
+      "sha256": "27442d80be8db2e422b0f78d8950a715f376a24dbaf66494e6f0d6aa5bee8464"
+    },
+    "atomic": {
+      "bytes": 23941,
+      "sha256": "a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b"
+    },
+    "p4": {
+      "bytes": 8906,
+      "sha256": "a50ef18f57d1e40a286a2050c2f8347a6ab1c83c338148461a99730ad738d343"
+    },
+    "hold": {
+      "bytes": 1463,
+      "sha256": "087cb16e55a1520e91177556b66da6f8943b0ad09dbbceb047dd5881b1ac7725"
+    },
+    "rollback": {
+      "bytes": 5877,
+      "sha256": "7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4",
+      "note": "not executed; aborted unit1 rolled back to A0"
+    }
+  },
+  "APPLY": {
+    "session": "ONE_PERSISTENT_PSQL",
+    "apply_pid": 1052461,
+    "guc": "KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01",
+    "units_committed": [],
+    "unit1_frozen_sql002": {
+      "status": "ABORTED_IN_TRANSACTION",
+      "error": "must be able to SET ROLE \"kdb_schema_owner\"",
+      "sql": "ALTER TABLE kdb_governance.source OWNER TO kdb_schema_owner",
+      "file_line": "20261023140100__kdb_m01_002__security_boundary.sql:33",
+      "observed_before_abort": ["CREATE ROLE x3", "GRANT schema/table privileges", "CREATE POLICY DO completed in-txn"],
+      "commit": false
+    },
+    "unit2_acl": "NOT_STARTED",
+    "unit3_atomic": "NOT_STARTED",
+    "unit4_p4": "NOT_STARTED",
+    "unit5_hold": "NOT_STARTED",
+    "receipt_bytes": 1784,
+    "receipt_sha256": "b7831e9874759a4b59e424d8fcff91ffeb5cc96c53f77744e0ba6331b2b5f1a6",
+    "stdout_sha256": "c749ede3e074384af1aeeda8ce8d8775869ccea9022591054535db834d1c4daf",
+    "stderr_sha256": "6729ce28507a09bb31f4537d4b9fd8c64fcb66b599fe45b13c163f4ee1276b54"
+  },
+  "POST_ABORT_READBACK": {
+    "result": "A0_INTACT",
+    "verify_pid": 1052462,
+    "a1_roles": [],
+    "kdb_policies": [],
+    "kdb_funcs": 0,
+    "table_owners": ["postgres"],
+    "schema_owners": ["postgres"],
+    "force_rls": 12,
+    "ledger_rows": 7,
+    "last_migration": "20261121111106",
+    "canonical_protocol_id": "ad71f2ad-4939-4fc0-897c-0375baaa7a81",
+    "digest_public_execute": true,
+    "kdb_ops_default_acl": [],
+    "keep_roles": ["kdb_ingest_writer", "kdb_reviewer", "kdb_runtime"],
+    "snapshot_sha256": "24a88f61e52e449fa14d3a71ff701f8d6dbcc30e3f1c2eb53c7743d2d0aabc84",
+    "snapshot_bytes": 2460
+  },
+  "COMPENSATION": {
+    "run": false,
+    "required": false,
+    "reason": "SQL002 BEGIN/COMMIT transaction aborted before COMMIT; CREATE ROLE/POLICY/GRANT rolled back. Independent read-only session proved A1 roles absent and A0 invariants intact. DROP OWNED predicates had no A1 targets. Rollback SQL not invoked."
+  },
+  "BLOCKER": {
+    "code": "HOSTED_CREATEROLE_CANNOT_SET_ROLE_CREATED_NOLOGIN",
+    "live_guc_createrole_self_grant": "",
+    "meaning": "Hosted postgres can CREATE ROLE but cannot ALTER TABLE ... OWNER TO that role because it is not a member and cannot SET ROLE. Replica harness used a non-empty createrole_self_grant; live ujdzahwlximlmndexgmx does not. Frozen SQL002 cannot be rewritten in this packet. Setting createrole_self_grant, using supabase_admin, or adding GRANT role TO postgres is outside the five admitted units and is not an independent executor grant.",
+    "fail_closed": true
+  },
+  "HOSTED": "MUTATION_ATTEMPTED_UNIT1_TXN_ROLLED_BACK / A0_INTACT",
+  "SQL001_HOSTED": "NOT_REPLAYED",
+  "PIAC": "OFF",
+  "COMMIT": false,
+  "PUSH": false,
+  "MERGE": false,
+  "RELEASE": false,
+  "SCOPE_EXPANSION": false,
+  "A1_COMPLETE": false,
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.claude/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "specified Founder-approved hosted A1 staging apply; commit overridden by packet",
+      "commit_overridden": true
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "purpose": "publish original return and redacted receipts to existing KDB staging folder and read back"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+=== STDOUT ===
+Timing is on.
+SET
+Time: 24.601 ms
+SET
+Time: 25.106 ms
+                 guc_set                  
+------------------------------------------
+ KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01
+(1 row)
+
+Time: 24.647 ms
+                                                                                                                                 jsonb_build_object                                                                                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"guc": "KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01", "pid": 1052461, "phase": "session_open", "database": "postgres", "rolsuper": false, "current_user": "postgres", "session_user": "postgres", "rolcreaterole": true, "server_version": "17.11", "allow_system_table_mods": "off"}
+(1 row)
+
+Time: 28.647 ms
+DO
+Time: 32.141 ms
+=== UNIT1_FROZEN_SQL002 ===
+BEGIN
+Time: 24.267 ms
+SET
+Time: 24.611 ms
+CREATE ROLE
+Time: 38.725 ms
+CREATE ROLE
+Time: 24.771 ms
+CREATE ROLE
+Time: 24.632 ms
+GRANT
+Time: 36.153 ms
+GRANT
+Time: 25.705 ms
+GRANT
+Time: 24.750 ms
+GRANT
+Time: 24.803 ms
+GRANT
+Time: 25.078 ms
+GRANT
+Time: 25.964 ms
+GRANT
+Time: 25.621 ms
+DO
+Time: 71.007 ms
+Time: 28.691 ms
+
+=== STDERR ===
+psql:/Users/aydin/Documents/GitHub/CoachingStudios/KDB/database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql:33: ERROR:  must be able to SET ROLE "kdb_schema_owner"
+CONTEXT:  SQL statement "ALTER TABLE kdb_governance.source OWNER TO kdb_schema_owner"
+PL/pgSQL function inline_code_block line 3 at EXECUTE

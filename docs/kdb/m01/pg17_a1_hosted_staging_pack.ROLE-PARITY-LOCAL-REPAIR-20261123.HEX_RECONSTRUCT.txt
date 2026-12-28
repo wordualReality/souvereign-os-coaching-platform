@@ -1,0 +1,31 @@
+KDB-M01-HOSTED-A1-ROLE-PARITY hex twin reconstruction
+Original already-tested harness (do not regenerate):
+  path tests/kdb/pg17_a1_hosted_staging_pack.py
+  bytes 27796
+  sha256 b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4
+  git blob 5190f78430240a8d1500eeeb38f417bd4c92217f
+
+Drive UTF-8 hex (lossless; whitespace ignored by fromhex):
+  pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py.utf8.hex
+  optional split:
+    .utf8.hex.part1 + .utf8.hex.part2  (concat in that order)
+
+python3 - <<'PY'
+from pathlib import Path
+import hashlib
+parts = [
+    Path('pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py.utf8.hex'),
+]
+if not parts[0].exists():
+    parts = [
+        Path('pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py.utf8.hex.part1'),
+        Path('pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py.utf8.hex.part2'),
+    ]
+h = ''.join(p.read_text() for p in parts).replace('\n','').replace(' ','')
+b = bytes.fromhex(h)
+out = Path('pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py')
+out.write_bytes(b)
+print(len(b), hashlib.sha256(b).hexdigest())
+assert len(b) == 27796
+assert hashlib.sha256(b).hexdigest() == 'b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4'
+PY

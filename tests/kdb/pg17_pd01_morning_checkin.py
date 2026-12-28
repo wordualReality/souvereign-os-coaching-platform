@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 
 from pa05_catalog_reader import read_catalog as read_pa05
-from pd01_detail_reader import read_detail, snapshot_schema_ok
+from pd01_detail_reader import read_detail, snapshot_schema_ok, reobserve
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = 'kdb-pd01-' + uuid.uuid4().hex[:12]
@@ -80,6 +80,12 @@ def assert_pa05_byte_exact():
 def deny(name, receipt):
     if receipt != {'status': 'DENY', 'candidate': None}:
         raise AssertionError(name + ' leaked detail: ' + json.dumps(receipt, ensure_ascii=False))
+    print('PD01_DENY ' + name + ' PASS')
+
+
+def deny_observation(name, receipt):
+    if receipt != {'status': 'DENY', 'observation': None}:
+        raise AssertionError(name + ' leaked observation: ' + json.dumps(receipt, ensure_ascii=False))
     print('PD01_DENY ' + name + ' PASS')
 
 
@@ -200,6 +206,56 @@ INSERT INTO kdb_canonical.lifecycle_event(protocol_version_id,kind,reason_code,o
         assert positive['contentHash'] != contract['pa05Preservation']['contentHash']
         print('PD01_PG17 NETWORK_NONE / SQL_READ_RECONNECT PASS')
         print('PD01_RECEIPT ' + json.dumps(positive, sort_keys=True, ensure_ascii=False))
+        original_ctx = json.loads(sql(
+            "SELECT jsonb_build_object('observed_at', observed_at, 'valid_until', valid_until) "
+            f"FROM pd01_test.read_context WHERE tenant='{TENANT}';").stdout)
+        corr = 'pd01-reobserve-' + uuid.uuid4().hex[:16]
+        producer = reobserve(NAME, PV, TENANT, SUBJECT, PURPOSE, corr)
+        assert producer['status'] == 'SYNTHETIC_REOBSERVED', producer
+        obs = producer['observation']
+        assert obs['protocolId'] == contract['protocolId']
+        assert obs['protocolVersionId'] == PV
+        assert obs['sourceVersionId'] == contract['sourceVersionId']
+        assert obs['contentHash'] == positive['contentHash']
+        assert obs['contentHash'] == contract['contentHash']
+        assert obs['canonicalSnapshot'] == positive['canonicalSnapshot']
+        assert obs['title'] == 'Morgen-Check-in'
+        assert obs['instruction'] == 'Notiere eine Priorität für heute.'
+        after_ctx = json.loads(sql(
+            "SELECT jsonb_build_object('observed_at', observed_at, 'valid_until', valid_until) "
+            f"FROM pd01_test.read_context WHERE tenant='{TENANT}';").stdout)
+        if after_ctx != original_ctx:
+            raise AssertionError('timestamp-only shift of original read_context: '
+                                 + json.dumps({'before': original_ctx, 'after': after_ctx}))
+        assert obs['originalObservedAt']
+        assert obs['originalValidUntil']
+        assert obs['validUntil'] <= obs['originalValidUntil']
+        assert obs['observedAt'] != original_ctx['observed_at']
+        producer_count = int(sql('SELECT count(*) FROM pd01_test.producer_observation;').stdout.strip())
+        if producer_count != 1:
+            raise AssertionError('expected one producer observation, got ' + str(producer_count))
+        replay = reobserve(NAME, PV, TENANT, SUBJECT, PURPOSE, corr)
+        assert replay['status'] == 'SYNTHETIC_REPLAYED', replay
+        assert replay['observation']['observationId'] == obs['observationId']
+        assert replay['observation']['observedAt'] == obs['observedAt']
+        assert replay['observation']['validUntil'] == obs['validUntil']
+        assert replay['observation']['contentHash'] == obs['contentHash']
+        replay_count = int(sql('SELECT count(*) FROM pd01_test.producer_observation;').stdout.strip())
+        if replay_count != 1:
+            raise AssertionError('replay inserted a second observation: ' + str(replay_count))
+        still_ctx = json.loads(sql(
+            "SELECT jsonb_build_object('observed_at', observed_at, 'valid_until', valid_until) "
+            f"FROM pd01_test.read_context WHERE tenant='{TENANT}';").stdout)
+        if still_ctx != original_ctx:
+            raise AssertionError('replay mutated original read_context')
+        print('PD01_PRODUCER_REOBSERVE IDENTITY_HASH_RETAINED / NO_TIMESTAMP_SHIFT / NO_EXTENDED_VALIDITY PASS')
+        print('PD01_PRODUCER_RECEIPT ' + json.dumps(obs, sort_keys=True, ensure_ascii=False))
+        deny_observation('reobserve_wrong_purpose',
+                         reobserve(NAME, PV, TENANT, SUBJECT, 'OTHER', 'pd01-reobserve-wrong-purpose'))
+        deny_observation('reobserve_missing_version',
+                         reobserve(NAME, PROTO, TENANT, SUBJECT, PURPOSE, 'pd01-reobserve-missing-version'))
+        deny_observation('reobserve_unverified_empty_correlation',
+                         reobserve(NAME, PV, TENANT, SUBJECT, PURPOSE, ''))
         pa05 = read_pa05(NAME.replace('pd01', 'pa05'), PA05_PV, PA05_TENANT, SUBJECT, PURPOSE)
         # PA05 adapter requires kdb-pa05-* container name; read through SQL as postgres then
         # compare the frozen PA05 contract from the same isolated database.
@@ -243,6 +299,25 @@ INSERT INTO kdb_canonical.lifecycle_event(protocol_version_id,kind,reason_code,o
             if out:
                 raise AssertionError(name + ' leaked candidate: ' + out)
             print('PD01_DENY ' + name + ' PASS')
+        producer_negatives = {
+            'reobserve_withdrawn': negatives['withdrawn'],
+            'reobserve_missing_source': f"DELETE FROM pd01_test.source_bytes WHERE source_version_id='{SV}';",
+            'reobserve_mismatched_source': negatives['tampered_source'],
+            'reobserve_unverified_review': negatives['missing_decision'],
+            'reobserve_wrong_purpose_sql': "UPDATE pd01_test.read_context SET tenant = tenant WHERE false;",
+            'reobserve_stale': negatives['stale_context'],
+        }
+        for name, mutation in producer_negatives.items():
+            if name == 'reobserve_wrong_purpose_sql':
+                call = f"SELECT pd01_test.reobserve('{PV}','{TENANT}','{SUBJECT}','OTHER','{name}');"
+            else:
+                call = f"SELECT pd01_test.reobserve('{PV}','{TENANT}','{SUBJECT}','{PURPOSE}','{name}');"
+            out = sql('BEGIN; ' + mutation + ' SET LOCAL ROLE pd01_fixture_reader; ' + call + ' ROLLBACK;').stdout.strip()
+            if out:
+                raise AssertionError(name + ' leaked producer receipt: ' + out)
+            print('PD01_DENY ' + name + ' PASS')
+        if int(sql('SELECT count(*) FROM pd01_test.producer_observation;').stdout.strip()) != 1:
+            raise AssertionError('producer negatives mutated durable observations')
         schema_negatives = {
             'extra_snapshot_key': '{"schemaVersion":"PD01_DETAIL_TEST_ONLY_V1","synthetic":true,"title":"Morgen-Check-in","instructions":["Notiere eine Priorität für heute."],"extra":true}',
             'title_not_string': '{"schemaVersion":"PD01_DETAIL_TEST_ONLY_V1","synthetic":true,"title":1,"instructions":["Notiere eine Priorität für heute."]}',
@@ -295,6 +370,15 @@ INSERT INTO kdb_canonical.lifecycle_event(protocol_version_id,kind,reason_code,o
         assert decoy['title'] != still['title']
         assert still['title'] != decoy['title']
         print('PD01_EXACT_VERSION_NO_LATEST_SUBSTITUTION PASS')
+        deny_observation('reobserve_conflict_other_version',
+                         reobserve(NAME, V2_PV, TENANT, SUBJECT, PURPOSE, corr))
+        if int(sql('SELECT count(*) FROM pd01_test.producer_observation;').stdout.strip()) != 1:
+            raise AssertionError('conflict inserted a second producer observation')
+        if json.loads(sql(
+            "SELECT jsonb_build_object('observed_at', observed_at, 'valid_until', valid_until) "
+            f"FROM pd01_test.read_context WHERE tenant='{TENANT}';").stdout) != original_ctx:
+            raise AssertionError('conflict mutated original read_context')
+        print('PD01_PRODUCER_REOBSERVE CONFLICT_DENY PASS')
         duplicate = sql(f"""INSERT INTO kdb_staging.submission(submission_id,tenant_scope,origin_owner,idempotency_key,request_sha256,principal_context_ref,access_decision_ref,purpose,source_version_id)
             SELECT gen_random_uuid(),tenant_scope,origin_owner,idempotency_key,repeat('f',64),principal_context_ref,access_decision_ref,purpose,source_version_id FROM kdb_staging.submission WHERE submission_id='{SUB}';""", check=False)
         assert duplicate.returncode != 0
@@ -304,6 +388,9 @@ INSERT INTO kdb_canonical.lifecycle_event(protocol_version_id,kind,reason_code,o
         p = sql('SELECT * FROM kdb_canonical.protocol_version;', 'pd01_fixture_reader', check=False)
         if p.returncode == 0:
             raise AssertionError('reader has direct table access')
+        p = sql('SELECT * FROM pd01_test.producer_observation;', 'pd01_fixture_reader', check=False)
+        if p.returncode == 0:
+            raise AssertionError('reader has producer_observation table access')
         print('PD01_DENY direct_table_access PASS')
         decisions = int(sql("SELECT count(*) FROM kdb_governance.human_review_decision;").stdout.strip())
         assert decisions == 3  # PA05 + PD01 v1 + PD01 v2 fixture rows only; no auto-approval

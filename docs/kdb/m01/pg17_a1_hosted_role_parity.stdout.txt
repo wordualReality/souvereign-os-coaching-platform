@@ -1,0 +1,82 @@
+ADMITTED_SQL003_P3_ONE_TXN PASS
+FROZEN_PIN database/migrations/kdb/20261023140000__kdb_m01_001__core_foundation.sql blob=368bb85d3fb841f813b8696f48d972b39ca2e8a2 sha256=1708e8ca498ac23729c772d5cb7a26fea71c5188a841ae9e740d9144ca418067
+FROZEN_PIN database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql blob=02b443295bbcdf824ad76cafb3ec0de2f1660f98 sha256=e0192986d700177f48bd9b5c04441dc999ce390db9213f36c637a32345d70702
+FROZEN_PIN database/migrations/kdb/20261023140200__kdb_m01_003__api_boundary.sql blob=c8cea0ab816024650e3b87d875064441e06ae1af sha256=dfd0496a0a6c56bda3d98dbf2a8ae164327e19640c8366ffa7f49c7bd978067c
+FROZEN_PIN database/migrations/kdb/20261024190000__kdb_m01_p3__fail_closed_security.sql blob=6805077c74d7c81308e109404440365caac6726c sha256=cf58cfdf24a604f01ef9b2bb684ef6f3d973f3cb08f17cf5bdedd4d3b64ffdad
+FROZEN_PIN database/migrations/kdb/20261024220000__kdb_m01_p4__digest_oracle_integrity.sql blob=2da2c2b57c2522fdd536748617c96caa0904e39f sha256=8ec18d80fbb22d2c78f915e60a899e4d7f00d468ba194b0c5eb98fafddfff098
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/20261121180000__hosted_a1_creator_default_acl.sql sha256=27442d80be8db2e422b0f78d8950a715f376a24dbaf66494e6f0d6aa5bee8464
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/20261121180010__hosted_a1_p3_extensions_digest_wrapper.sql sha256=a22a4bcbf0ccbb0aa4b3566e781f78cf509a4116de52d753101cb27087d4d372
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/20261121180015__hosted_a1_sql003_p3_one_txn.sql sha256=a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/20261121180020__hosted_a1_p4_extensions_digest_wrapper.sql sha256=a50ef18f57d1e40a286a2050c2f8347a6ab1c83c338148461a99730ad738d343
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/20261121180030__hosted_a1_runtime_activation_hold.sql sha256=087cb16e55a1520e91177556b66da6f8943b0ad09dbbceb047dd5881b1ac7725
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/20261121180090__hosted_a1_rollback.sql sha256=7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4
+PACK_SOURCE database/migrations/kdb/candidates/hosted_a1/APPLY_ORDER.txt sha256=ebe809c58f2233536105d303263d133e43a5f5b55ac8a19df412d7cf4450d135
+PACK_SOURCE docs/kdb/m01/HOSTED_A1_STAGE_GATE.txt sha256=69a3f05761b8d2d66da55a50a46e275b53ab2dcd88296d5aeb2b34e41a2221b0
+HARNESS_SOURCE tests/kdb/pg17_a1_hosted_staging_pack.py bytes=27796 sha256=b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4
+server_version 17.11 (Debian 17.11-1.pgdg13+2)
+HOSTED_LIKE_APPLY_IDENTITY {"allow_system_table_mods": "off", "createdb": true, "createrole": true, "createrole_self_grant": "", "session": "postgres", "super": false, "user": "postgres"}
+HOSTED_LIKE_POSTGRES_NOSUPERUSER PASS
+ALLOW_SYSTEM_TABLE_MODS_OFF PASS
+HOSTED_LIKE_CREATEROLE_SELF_GRANT_EMPTY PASS
+SESSION_SET_CREATEROLE_SELF_GRANT_AS_POSTGRES PASS
+NEG_PG_DEFAULT_ACL_CATALOG_DML_DENIED PASS
+PGCRYPTO_PRE {"extension": "pgcrypto", "namespace": "extensions", "owner_execute": true, "public_execute": true, "signature": "digest(bytea,text)"}
+APPLY FIXTURE_SEED_SQL001_DISPOSABLE_ONLY 20261023140000__kdb_m01_001__core_foundation.sql
+A0_DEFAULT_ACL []
+FIXTURE_A0_SEEDED
+=== ARM_A_BASELINE empty createrole_self_grant ===
+ARM_A_SQL002_SET_ROLE_FAIL_AND_A0_ROLLBACK PASS
+=== ARM_B_CANDIDATE session inherit,set + one persistent session ===
+ARM_B_ONE_PERSISTENT_SESSION 291
+ARM_B_MEMBERSHIPS [{"admin": false, "inherit": true, "member": "postgres", "role": "kdb_command_owner", "set": true}, {"admin": true, "inherit": false, "member": "postgres", "role": "kdb_command_owner", "set": false}, {"admin": false, "inherit": true, "member": "postgres", "role": "kdb_ingest_runtime", "set": true}, {"admin": true, "inherit": false, "member": "postgres", "role": "kdb_ingest_runtime", "set": false}, {"admin": false, "inherit": true, "member": "postgres", "role": "kdb_migrator", "set": true}, {"admin": true, "inherit": false, "member": "postgres", "role": "kdb_migrator", "set": false}, {"admin": false, "inherit": true, "member": "postgres", "role": "kdb_schema_owner", "set": true}, {"admin": true, "inherit": false, "member": "postgres", "role": "kdb_schema_owner", "set": false}]
+ARM_B_MEMBERSHIP_ALLOWLIST PASS
+NOTE_INGEST_RUNTIME_AND_MIGRATOR_INHERIT_REQUIRED_FOR_FROZEN_DROP_OWNED
+NEG_RUNTIME_EXECUTE_NEVER_AFTER_COMMIT AFTER_HOLD PASS
+NEG_O1_O2_O3_RUNTIME_AFTER_P3 PASS
+NEG_FUTURE_HELPER_CREATE_EXECUTE_DENIED PASS
+WRAPPER_MIGRATOR_EXECUTE PASS
+NEG_RUNTIME_INGEST_FAIL_CLOSED PASS
+NEG_PUBLIC_EXECUTE_TRUE_UNCHANGED PASS
+APPLY A1_ROLLBACK 20261121180090__hosted_a1_rollback.sql
+ROLLBACK_RESTORES_A0_DEFAULT_ACL_EQUALITY PASS
+ROLLBACK_RESTORES_A0_KEEPING_LEDGER_PROTOCOL_SHARED_ACL PASS
+{
+  "frozen": {
+    "database/migrations/kdb/20261023140000__kdb_m01_001__core_foundation.sql": {
+      "git_blob": "368bb85d3fb841f813b8696f48d972b39ca2e8a2",
+      "sha256": "1708e8ca498ac23729c772d5cb7a26fea71c5188a841ae9e740d9144ca418067"
+    },
+    "database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql": {
+      "git_blob": "02b443295bbcdf824ad76cafb3ec0de2f1660f98",
+      "sha256": "e0192986d700177f48bd9b5c04441dc999ce390db9213f36c637a32345d70702"
+    },
+    "database/migrations/kdb/20261023140200__kdb_m01_003__api_boundary.sql": {
+      "git_blob": "c8cea0ab816024650e3b87d875064441e06ae1af",
+      "sha256": "dfd0496a0a6c56bda3d98dbf2a8ae164327e19640c8366ffa7f49c7bd978067c"
+    },
+    "database/migrations/kdb/20261024190000__kdb_m01_p3__fail_closed_security.sql": {
+      "git_blob": "6805077c74d7c81308e109404440365caac6726c",
+      "sha256": "cf58cfdf24a604f01ef9b2bb684ef6f3d973f3cb08f17cf5bdedd4d3b64ffdad"
+    },
+    "database/migrations/kdb/20261024220000__kdb_m01_p4__digest_oracle_integrity.sql": {
+      "git_blob": "2da2c2b57c2522fdd536748617c96caa0904e39f",
+      "sha256": "8ec18d80fbb22d2c78f915e60a899e4d7f00d468ba194b0c5eb98fafddfff098"
+    }
+  },
+  "pack": {
+    "database/migrations/kdb/candidates/hosted_a1/20261121180000__hosted_a1_creator_default_acl.sql": "27442d80be8db2e422b0f78d8950a715f376a24dbaf66494e6f0d6aa5bee8464",
+    "database/migrations/kdb/candidates/hosted_a1/20261121180010__hosted_a1_p3_extensions_digest_wrapper.sql": "a22a4bcbf0ccbb0aa4b3566e781f78cf509a4116de52d753101cb27087d4d372",
+    "database/migrations/kdb/candidates/hosted_a1/20261121180015__hosted_a1_sql003_p3_one_txn.sql": "a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b",
+    "database/migrations/kdb/candidates/hosted_a1/20261121180020__hosted_a1_p4_extensions_digest_wrapper.sql": "a50ef18f57d1e40a286a2050c2f8347a6ab1c83c338148461a99730ad738d343",
+    "database/migrations/kdb/candidates/hosted_a1/20261121180030__hosted_a1_runtime_activation_hold.sql": "087cb16e55a1520e91177556b66da6f8943b0ad09dbbceb047dd5881b1ac7725",
+    "database/migrations/kdb/candidates/hosted_a1/20261121180090__hosted_a1_rollback.sql": "7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4",
+    "database/migrations/kdb/candidates/hosted_a1/APPLY_ORDER.txt": "ebe809c58f2233536105d303263d133e43a5f5b55ac8a19df412d7cf4450d135",
+    "docs/kdb/m01/HOSTED_A1_STAGE_GATE.txt": "69a3f05761b8d2d66da55a50a46e275b53ab2dcd88296d5aeb2b34e41a2221b0",
+    "tests/kdb/pg17_a1_hosted_staging_pack.py": "b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4"
+  }
+}
+PASS_PG17_A1_HOSTED_ROLE_PARITY_LOCAL_01
+NOTE_HOSTED_UJDX_NOT_MUTATED
+NOTE_SQL001_HOSTED_NOT_REPLAYED
+NOTE_NO_ALTER_ROLE_SET_CREATEROLE_SELF_GRANT
+NOTE_FOUNDER_HOSTED_A1_STAGE_GRANT_CONSUMED

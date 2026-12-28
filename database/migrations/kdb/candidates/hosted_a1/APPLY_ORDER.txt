@@ -1,0 +1,47 @@
+KDB-M01 HOSTED-A1 STAGING PACK
+PACKET_ID: KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01
+GATE: FOUNDER_HOSTED_A1_STAGE = CLOSED / HOLD_HOSTED
+TARGET: ujdzahwlximlmndexgmx (sovereign-os-kdb-dev)
+THIS FILE DOES NOT AUTHORIZE APPLY.
+
+Session identity for a future Founder-authorized apply:
+  postgres with CREATEROLE. Never service_role.
+  SELECT set_config('kdb.hosted_a1_stage','KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01', false);
+  One physical session for all admitted units below.
+
+Admitted committed units (stop on first error). After every COMMIT,
+kdb_ingest_runtime EXECUTE on any KDB function must be false:
+  1. database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql  (FROZEN)
+  2. 20261121180000__hosted_a1_creator_default_acl.sql
+  3. 20261121180015__hosted_a1_sql003_p3_one_txn.sql
+     Mechanical one-transaction concat of frozen SQL003 then hosted P3.
+     Frozen SQL003 and hosted P3 remain source pins, not standalone applies.
+  4. 20261121180020__hosted_a1_p4_extensions_digest_wrapper.sql
+  5. 20261121180030__hosted_a1_runtime_activation_hold.sql   (assert only)
+
+FORBIDDEN as a committed apply:
+  frozen SQL003 alone
+  hosted P3 without frozen SQL003 in the same transaction
+
+Compensation:
+  20261121180090__hosted_a1_rollback.sql
+  Same session GUC. Restores A0 owners/roles/functions and the A0
+  pg_default_acl rowset via supported DDL (DROP OWNED BY A1 creator
+  roles). Frozen SQL002 IN SCHEMA REVOKE creates no catalog row.
+  Does not DELETE pg_catalog.pg_default_acl.
+  Does not GRANT EXECUTE ON FUNCTIONS TO PUBLIC.
+  Leaves A0 tables, FORCE RLS, canonical.protocol,
+  schema_migrations ledger, extensions.digest ACL, and pre-existing
+  kdb_runtime / kdb_ingest_writer / kdb_reviewer untouched.
+
+Never in this pack:
+  SQL001 replay
+  REVOKE or GRANT on extensions.digest
+  GRANT future EXECUTE to kdb_ingest_runtime
+  GRANT EXECUTE on O1/O2/O3 after the admitted SQL003+P3 unit
+  security_context_ready = true
+  PIAC allow
+  DROP of kdb_runtime / kdb_ingest_writer / kdb_reviewer
+  DELETE from supabase_migrations.schema_migrations
+  DELETE from canonical.protocol
+  git commit / push / merge

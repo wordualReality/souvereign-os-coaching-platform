@@ -1,0 +1,38 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01",
+  "FOLDER_ID": "1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "READBACK": "PASS_SIZE_MATCH",
+  "files": [
+    {
+      "name": "KDB-M01-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01.EXECUTOR_RETURN.json",
+      "drive_id": "1wedzJpCSCpbUEqFctG7hDp0PTdulEm8q",
+      "bytes": 5929,
+      "sha256": "1d2bae121fe3a7b22aef44a8e2914b3a271a011522fa3bf5c39375f4f478862a",
+      "drive_size": 5929,
+      "link": "https://drive.google.com/file/d/1wedzJpCSCpbUEqFctG7hDp0PTdulEm8q/view"
+    },
+    {
+      "name": "00_OPEN_THIS_FIRST-HOSTED-A1-CREATEROLE-PARITY-LOCAL-REPAIR-20261123-01.txt",
+      "drive_id": "1Cic5vHrJnwNi0ouZYppAR_Zwq7ZPrrCb",
+      "bytes": 856,
+      "sha256": "abbe3c2fff33c3a6c2066599919829151b979c308a95903bece6feb37ad59a52",
+      "drive_size": 856,
+      "link": "https://drive.google.com/file/d/1Cic5vHrJnwNi0ouZYppAR_Zwq7ZPrrCb/view"
+    },
+    {
+      "name": "pg17_a1_hosted_role_parity.stdout.txt",
+      "drive_id": "1TpHK5WFl36vuDzUJHlae_qTmSBZo3T5q",
+      "bytes": 7579,
+      "sha256": "82a89b047278d67c18ac16e41c307def69d29fb109e2dda6f3726f03e77f4542",
+      "drive_size": 7579,
+      "link": "https://drive.google.com/file/d/1TpHK5WFl36vuDzUJHlae_qTmSBZo3T5q/view"
+    }
+  ],
+  "harness_worktree": {
+    "path": "tests/kdb/pg17_a1_hosted_staging_pack.py",
+    "bytes": 27796,
+    "sha256": "b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4",
+    "git_blob": "5190f78430240a8d1500eeeb38f417bd4c92217f",
+    "note": "source remains in the KDB worktree; SHA also printed in stdout HARNESS_SOURCE"
+  }
+}

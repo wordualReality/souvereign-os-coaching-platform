@@ -1,0 +1,52 @@
+KDB-M01-HOSTED-A1-ROLE-PARITY-BOUNDARY-EVIDENCE-20261124-01
+CONSUMES tested harness 27796B sha256 b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4
+git blob 5190f78430240a8d1500eeeb38f417bd4c92217f
+NO RETEST. Source from tests/kdb/pg17_a1_hosted_staging_pack.py as executed for PASS_PG17_A1_HOSTED_ROLE_PARITY_LOCAL_01.
+
+FAIL-CLOSED SESSION
+  sql() lines 119-141: docker exec -i one psql, -v ON_ERROR_STOP=1.
+  Any RAISE or SQL error aborts the remainder of ARM_B and raises RuntimeError.
+  ARM_B therefore cannot print ARM_B_ONE_PERSISTENT_SESSION / membership allowlist /
+  AFTER_HOLD PASS unless every in-session guard succeeded.
+
+SAME BACKEND PID
+  lines 587, 602: SELECT pg_backend_pid() at ARM_B open and close.
+  line 473: each after_commit_guard also SELECTs pg_backend_pid().
+  lines 607-610: Python keeps only digit-only stdout lines and requires a single pid.
+  Existing accepted stdout: ARM_B_ONE_PERSISTENT_SESSION 291
+
+PER-COMMIT RUNTIME EXECUTE GUARDS (in the same persistent stdin, after each unit COMMIT)
+  Guard factory lines 458-474 after_commit_guard(label):
+    DO $after_{label}$
+      IF any kdb_* function has has_function_privilege(kdb_ingest_runtime, EXECUTE)
+      THEN RAISE EXCEPTION 'A1_RUNTIME_EXECUTE_LEAK_{label}'
+    SELECT '{label}', pg_backend_pid()
+  Insertion points in ARM_B join list lines 584-605:
+    Unit1 SQL002  -> after_commit_guard("SQL002")  line 592
+    Unit2 ACL     -> after_commit_guard("ACL")     line 594
+    Unit3 ATOMIC  -> after_commit_guard("ATOMIC")  line 596
+    Unit4 P4      -> after_commit_guard("P4")      line 599
+    Unit5 HOLD    -> after_commit_guard("HOLD")    line 601
+  Why stdout did not print five NEG_* lines: those SELECT labels are tab-separated
+  (label + pid). Python line 607 keeps only isdigit() lines, so SQL002/ACL/ATOMIC/P4/HOLD
+  labels were consumed but not reprinted. That is a print-gap, not a missing assertion.
+  A leak at any of Units 1-5 would have raised A1_RUNTIME_EXECUTE_LEAK_{label} and
+  prevented the accepted ARM_B completion.
+
+GUC RESET AND DURABLE MEMBERSHIPS
+  line 588 SET createrole_self_grant = 'inherit, set'
+  line 597 RESET createrole_self_grant  (after ATOMIC CREATE ROLE kdb_migrator)
+  lines 612-616 assert_owner_set_inherit on all four A1 roles after RESET
+  Existing accepted stdout ARM_B_MEMBERSHIPS: eight rows; each of
+  kdb_schema_owner, kdb_command_owner, kdb_ingest_runtime, kdb_migrator has
+  postgres INHERIT true SET true plus separate ADMIN true INHERIT false SET false.
+
+POST-SESSION CORROBORATION (new psql after ARM_B, not a substitute for in-session guards)
+  line 618 assert_runtime_execute_never("AFTER_HOLD")
+  existing stdout: NEG_RUNTIME_EXECUTE_NEVER_AFTER_COMMIT AFTER_HOLD PASS
+  lines 621-627 additional EXECUTE denials on O1/O2/O3/wrapper
+
+ASSERTION CONCLUSION
+  Material per-boundary runtime EXECUTE checks exist in the tested source and abort
+  the same persistent session on failure. No missing assertion. No local retest added.
+  No Hosted, no commit, no PIAC, no harness rewrite.

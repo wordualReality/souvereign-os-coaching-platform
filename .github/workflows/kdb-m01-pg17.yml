@@ -294,6 +294,10 @@ jobs:
         run: python3 tests/kdb/pg17_pa05_catalog.py
       - name: PD01 network-isolated synthetic morning check-in detail SQL read
         run: python3 tests/kdb/pg17_pd01_morning_checkin.py
+      - name: A1 network-isolated roles ACL and O1-O3 command path
+        run: python3 tests/kdb/pg17_a1_roles_acl_commands.py
+      - name: A1 network-isolated pgcrypto extensions public-execute delta
+        run: python3 tests/kdb/pg17_a1_pgcrypto_extensions_delta.py
       - name: Step 8 C04 C05 adversarial SQL oracle
         env:
           KDB_PG17_MODE: libpq

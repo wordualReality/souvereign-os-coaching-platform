@@ -20,6 +20,26 @@ CREATE TABLE pd01_test.read_context (
   valid_until timestamptz NOT NULL,
   PRIMARY KEY (tenant, subject, purpose)
 );
+-- Producer re-observation is a new row, never an UPDATE of read_context timestamps.
+CREATE TABLE pd01_test.producer_observation (
+  observation_id uuid PRIMARY KEY,
+  protocol_version_id uuid NOT NULL,
+  source_version_id uuid NOT NULL,
+  content_sha256 text NOT NULL CHECK (content_sha256 ~ '^[0-9a-f]{64}$'),
+  tenant text NOT NULL,
+  subject text NOT NULL,
+  purpose text NOT NULL,
+  correlation_id text NOT NULL CHECK (char_length(correlation_id) BETWEEN 1 AND 128),
+  fingerprint text NOT NULL CHECK (fingerprint ~ '^[0-9a-f]{64}$'),
+  observed_at timestamptz NOT NULL,
+  valid_until timestamptz NOT NULL,
+  original_observed_at timestamptz NOT NULL,
+  original_valid_until timestamptz NOT NULL,
+  UNIQUE (correlation_id),
+  CHECK (valid_until <= original_valid_until),
+  CHECK (observed_at <= valid_until)
+);
+REVOKE ALL ON TABLE pd01_test.producer_observation FROM PUBLIC;
 
 -- Fixture-only role and function. No hosted identity or PIAC claim is made.
 CREATE ROLE pd01_fixture_reader LOGIN NOINHERIT NOBYPASSRLS;
@@ -106,3 +126,102 @@ WHERE v.protocol_version_id = p_version AND p_tenant = x.tenant
 $function$;
 REVOKE ALL ON FUNCTION pd01_test.read_detail(uuid,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION pd01_test.read_detail(uuid,text,text,text) TO pd01_fixture_reader;
+
+-- Re-runs eligibility now, then INSERTs a bounded observation. Never updates read_context.
+CREATE FUNCTION pd01_test.reobserve(p_version uuid, p_tenant text, p_subject text, p_purpose text, p_correlation text)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER
+SET search_path = pg_catalog AS $function$
+DECLARE
+  verified jsonb;
+  existing pd01_test.producer_observation%ROWTYPE;
+  fp text;
+  now_ts timestamptz;
+  orig_obs timestamptz;
+  orig_until timestamptz;
+  new_until timestamptz;
+  new_id uuid;
+  src_version uuid;
+BEGIN
+  IF p_correlation IS NULL OR char_length(p_correlation) NOT BETWEEN 1 AND 128 THEN
+    RETURN NULL;
+  END IF;
+  IF p_purpose IS DISTINCT FROM 'personal-plan-preview' OR p_subject IS DISTINCT FROM 'TEST_ONLY_SUBJECT' THEN
+    RETURN NULL;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtext(p_tenant || ':' || p_version::text));
+  verified := pd01_test.read_detail(p_version, p_tenant, p_subject, p_purpose);
+  IF verified IS NULL THEN
+    RETURN NULL;
+  END IF;
+  IF (verified->>'protocolVersionId') IS DISTINCT FROM p_version::text THEN
+    RETURN NULL;
+  END IF;
+  IF (verified->>'sourceStatus') IS DISTINCT FROM 'DATABASE_READ_SYNTHETIC_ONLY' THEN
+    RETURN NULL;
+  END IF;
+  IF (verified->'canonicalSnapshot'->>'synthetic') IS DISTINCT FROM 'true' THEN
+    RETURN NULL;
+  END IF;
+  IF (verified->>'lifecycle') IS DISTINCT FROM 'PUBLISHED' THEN
+    RETURN NULL;
+  END IF;
+  IF (verified->'provenance'->>'rightsStatus') IS DISTINCT FROM 'ADMITTED' THEN
+    RETURN NULL;
+  END IF;
+  IF (verified->'provenance'->>'reviewDecision') IS DISTINCT FROM 'APPROVED_FOR_PROMOTION' THEN
+    RETURN NULL;
+  END IF;
+  IF coalesce(verified->>'contentHash','') !~ '^[0-9a-f]{64}$' THEN
+    RETURN NULL;
+  END IF;
+  orig_obs := (verified->>'observedAt')::timestamptz;
+  orig_until := (verified->>'validUntil')::timestamptz;
+  IF orig_obs IS NULL OR orig_until IS NULL OR orig_until <= orig_obs THEN
+    RETURN NULL;
+  END IF;
+  src_version := (verified->>'sourceVersionId')::uuid;
+  fp := encode(public.digest(convert_to(
+    p_version::text || chr(31) || p_tenant || chr(31) || p_subject || chr(31) || p_purpose || chr(31) || (verified->>'contentHash'),
+    'UTF8'), 'sha256'), 'hex');
+  SELECT * INTO existing FROM pd01_test.producer_observation WHERE correlation_id = p_correlation;
+  IF FOUND THEN
+    IF existing.fingerprint IS DISTINCT FROM fp
+       OR existing.protocol_version_id IS DISTINCT FROM p_version
+       OR existing.content_sha256 IS DISTINCT FROM (verified->>'contentHash') THEN
+      RETURN NULL;
+    END IF;
+    RETURN verified || jsonb_build_object(
+      'status', 'SYNTHETIC_REPLAYED',
+      'observationId', existing.observation_id,
+      'correlationId', existing.correlation_id,
+      'observedAt', existing.observed_at,
+      'validUntil', existing.valid_until,
+      'originalObservedAt', existing.original_observed_at,
+      'originalValidUntil', existing.original_valid_until);
+  END IF;
+  now_ts := statement_timestamp();
+  new_until := LEAST(now_ts + interval '4 minutes', orig_until);
+  IF new_until <= now_ts THEN
+    RETURN NULL;
+  END IF;
+  new_id := gen_random_uuid();
+  INSERT INTO pd01_test.producer_observation(
+    observation_id, protocol_version_id, source_version_id, content_sha256,
+    tenant, subject, purpose, correlation_id, fingerprint,
+    observed_at, valid_until, original_observed_at, original_valid_until)
+  VALUES (
+    new_id, p_version, src_version, verified->>'contentHash',
+    p_tenant, p_subject, p_purpose, p_correlation, fp,
+    now_ts, new_until, orig_obs, orig_until);
+  RETURN verified || jsonb_build_object(
+    'status', 'SYNTHETIC_REOBSERVED',
+    'observationId', new_id,
+    'correlationId', p_correlation,
+    'observedAt', now_ts,
+    'validUntil', new_until,
+    'originalObservedAt', orig_obs,
+    'originalValidUntil', orig_until);
+END;
+$function$;
+REVOKE ALL ON FUNCTION pd01_test.reobserve(uuid,text,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION pd01_test.reobserve(uuid,text,text,text,text) TO pd01_fixture_reader;

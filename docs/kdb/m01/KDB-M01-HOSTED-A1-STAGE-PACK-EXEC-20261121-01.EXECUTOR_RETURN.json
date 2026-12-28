@@ -1,0 +1,144 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-STAGE-PACK-EXEC-20261121-01",
+  "PACKET_ID": "KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01",
+  "PARENT_OWNER_QS": "KDB-M01-A1-CODE-QS-REPAIR-OWNER-DECISION-20261121-01",
+  "LANE": "KDB",
+  "EXECUTOR": "CODEX_KDB_EXECUTOR",
+  "AUTHORIZATION": "Owner successor: one SHA-bound Hosted-A1 staging pack from accepted F01/F02/F03. No hosted SQL002/003/P3/P4 apply. No SQL001 replay. No commit/push/merge/release.",
+  "STATUS": "HOSTED_A1_STAGE_PACK_LOCAL_PASS / OWNER_QS_PENDING / HOLD_HOSTED_UNCHANGED / FOUNDER_HOSTED_A1_STAGE_CLOSED / NO_COMMIT",
+  "PLAN_POSITION": "Hosted A0 20261121111106 remains installed on ujdzahwlximlmndexgmx. SQL002/003/P3/P4 not applied hosted. Local isolated PG17.11 staging pack PASS. One Owner go/no-go at GPT_BUILDER_KDB, then optionally one named Founder grant FOUNDER_HOSTED_A1_STAGE.",
+  "REPO": "wordualReality/souvereign-os-coaching-platform",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+  "FULL_HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "EXCLUSIVE_WRITER": "This KDB checkout. No git index.lock. Foreign Codex process was PRODUCT_HUB_NOTION, not this worktree.",
+  "GATE": "FOUNDER_HOSTED_A1_STAGE=CLOSED / HOLD_HOSTED / NO_HOSTED_MUTATION / NO_PIAC / NO_COMMIT",
+  "ADMISSION_GATE": {
+    "gate_id": "FOUNDER_HOSTED_A1_STAGE",
+    "current": "CLOSED",
+    "opened_by": "none",
+    "mechanical_guc": "kdb.hosted_a1_stage=KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01 is a session fuse, not legal authority",
+    "who_may_open": "GPT_BUILDER_KDB one boundary Owner go/no-go; if technically sound Founder issues ONE grant named FOUNDER_HOSTED_A1_STAGE citing PACKET_ID and apply/rollback SHA-256 pins",
+    "authorized_now": ["local candidate SQL write", "isolated PG17 negatives", "Drive persist", "return to GPT_BUILDER_KDB"],
+    "forbidden_until_named_founder_grant": [
+      "any write on ujdzahwlximlmndexgmx",
+      "SET kdb.hosted_a1_stage on hosted",
+      "apply SQL002, additive ACL, SQL003, hosted P3/P4, rollback on hosted",
+      "replay SQL001",
+      "REVOKE PUBLIC or mutate extensions.digest shared ACL",
+      "GRANT O1/O2/O3 EXECUTE to kdb_ingest_runtime after P3",
+      "security_context_ready true",
+      "signed PIAC Allow",
+      "git commit/push/merge/CI merge"
+    ],
+    "future_grant_scope_only": "APPLY_ORDER.txt steps 1-6 as postgres/CREATEROLE, then stop. Runtime EXECUTE stays revoked. PIAC stays unsigned. Compensation is 20261121180090__hosted_a1_rollback.sql with the same GUC.",
+    "runtime_piac_gate": "Separate later named grant. Not this pack."
+  },
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.claude/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "smallest matching implementation skill for specified staging-pack delivery",
+      "override": "packet forbids commit; skill commit instruction not followed"
+    }
+  ],
+  "SHARED_ACL_RULE": "Live hosted extensions.digest(bytea,text) PUBLIC EXECUTE stays true. No global REVOKE. KDB uses kdb_ops.kdb_digest SECURITY DEFINER owned by kdb_command_owner. Hosted P3 grants USAGE ON SCHEMA extensions TO kdb_command_owner only. Rollback revokes that USAGE.",
+  "FROZEN_PINS": {
+    "database/migrations/kdb/20261023140000__kdb_m01_001__core_foundation.sql": {"git_blob": "368bb85d3fb841f813b8696f48d972b39ca2e8a2", "sha256": "1708e8ca498ac23729c772d5cb7a26fea71c5188a841ae9e740d9144ca418067"},
+    "database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql": {"git_blob": "02b443295bbcdf824ad76cafb3ec0de2f1660f98", "sha256": "e0192986d700177f48bd9b5c04441dc999ce390db9213f36c637a32345d70702"},
+    "database/migrations/kdb/20261023140200__kdb_m01_003__api_boundary.sql": {"git_blob": "c8cea0ab816024650e3b87d875064441e06ae1af", "sha256": "dfd0496a0a6c56bda3d98dbf2a8ae164327e19640c8366ffa7f49c7bd978067c"},
+    "database/migrations/kdb/20261024190000__kdb_m01_p3__fail_closed_security.sql": {"git_blob": "6805077c74d7c81308e109404440365caac6726c", "sha256": "cf58cfdf24a604f01ef9b2bb684ef6f3d973f3cb08f17cf5bdedd4d3b64ffdad", "note": "frozen P3 uses public.digest; not the hosted apply path"},
+    "database/migrations/kdb/20261024220000__kdb_m01_p4__digest_oracle_integrity.sql": {"git_blob": "2da2c2b57c2522fdd536748617c96caa0904e39f", "sha256": "8ec18d80fbb22d2c78f915e60a899e4d7f00d468ba194b0c5eb98fafddfff098", "note": "frozen P4 not the hosted apply path"}
+  },
+  "PACK_SOURCES": {
+    "database/migrations/kdb/candidates/hosted_a1/APPLY_ORDER.txt": {"bytes": 1575, "sha256": "7d75e66e99126d9d5a2d0a4ba2c0b4fd4efa71fedca8e906f06835c0017fe2a3", "git_blob": "f16e323cf0d7f66faca4d67003a5882f44e7c420", "drive": "1Ef89Qzl_TVggBmmwDcXiEkHqqCMq7tav"},
+    "docs/kdb/m01/HOSTED_A1_STAGE_GATE.txt": {"bytes": 3965, "sha256": "d7435f2c78ec3aaeba7933c40c45ecc88cce49c51064a4bec18abad57b09bcdb", "git_blob": "873d4df511022ec3af558789b64cdef4b0a7ac0f", "drive": "1dtRP5uesAZiZMjneHXPAA9OX5c2xoRyd"},
+    "database/migrations/kdb/candidates/hosted_a1/20261121180000__hosted_a1_creator_default_acl.sql": {"bytes": 1496, "sha256": "9edd87e49cda162de72b731864a6017290deb53d9bf0145e9795a4d09ebc3202", "git_blob": "4c25591ae7baed9d591a9124a382e529031d84b9", "drive": "1DMv6w_6xBw92AnUtUHYhTLnaahkQTVag"},
+    "database/migrations/kdb/candidates/hosted_a1/20261121180010__hosted_a1_p3_extensions_digest_wrapper.sql": {"bytes": 10304, "sha256": "a22a4bcbf0ccbb0aa4b3566e781f78cf509a4116de52d753101cb27087d4d372", "git_blob": "6363ec6307c3b5b36567a352fcacad999a28cf27", "drive": "110kNtohaJoRqgFtH4b70_25Uh4Z6AehR"},
+    "database/migrations/kdb/candidates/hosted_a1/20261121180020__hosted_a1_p4_extensions_digest_wrapper.sql": {"bytes": 8906, "sha256": "a50ef18f57d1e40a286a2050c2f8347a6ab1c83c338148461a99730ad738d343", "git_blob": "262925aa7ecc4162ba6b365b3fbaa4b9ed7341bc", "drive": "1fwmvYjClzrjYH5cab7F_d7NDmLSvRZ_Q"},
+    "database/migrations/kdb/candidates/hosted_a1/20261121180030__hosted_a1_runtime_activation_hold.sql": {"bytes": 1463, "sha256": "087cb16e55a1520e91177556b66da6f8943b0ad09dbbceb047dd5881b1ac7725", "git_blob": "c0a297733ee62f23c78cca9201bf64af071f7670", "drive": "16VVdRNCADVeNj_MkCDF1Ve_uDAi_T6ww"},
+    "database/migrations/kdb/candidates/hosted_a1/20261121180090__hosted_a1_rollback.sql": {"bytes": 5183, "sha256": "fa87e96c7fbe41f54cd3474031c0e121edfef328316677cb369396d209368f00", "git_blob": "e6ac48369a4a367611c5d01c1f81caaf176981a0", "drive": "1SXlFTlyXP10obg_QhbSHgr3O-BD10wCD"}
+  },
+  "CLOSED_OWNER_P3_GAP": {
+    "path": "tests/kdb/fixtures/a1_p3_hosted_pgcrypto_public_execute_true.sql",
+    "bytes": 10080,
+    "sha256": "a982a0ece198558b9ef453d67d182d4f38d79fde95ee4e65127b8130f07fe8b5",
+    "git_blob": "f6365d66d9a0c4051a061f3882114f55909fda33",
+    "class": "TEST-ONLY analog. Never hosted. Hosted apply P3 is 20261121180010.",
+    "drive_plaintext": "1Kuunv0KDbillSAzz73TEVhYFtKQ-H_xe",
+    "drive_utf8_hex_complete": "1Hvpe_tJjdO1mifwYwgdUHc9oQM_2QTUF",
+    "drive_utf8_hex_parts": {
+      "part00": "11Zl0Z3S69oGtG3ZnTIWhSqT-d6egiW4U",
+      "part01": "173IRMElZMhl0c9SdgjnuRJU6PcxlrlHX",
+      "part02": "1BlZ2yAZiE87ccqZH9U7Ak3YlQCNpZd5J",
+      "part03": "1M5BFNaaiI6j_vtXRvVrz4fSbChvzEfqB",
+      "part04": "1ATjPRBgUK0QjURLjVEJ9izRf0sqcfXlV",
+      "part05": "1WTXvxBcZJqRH95c6d53tiKmvQX87M5Wf"
+    },
+    "decode": "prefer plaintext SQL 10080B; or concat hex parts 00-05 then bytes.fromhex; or complete utf8.hex"
+  },
+  "HARNESS": {
+    "tests/kdb/pg17_a1_hosted_staging_pack.py": {
+      "bytes": 16797,
+      "sha256": "ace8aa5a86b5774fe10e863e87409f89d984418653a1dd33217e97cd9993b4f7",
+      "git_blob": "59ad33a179922c9edea62ee0636e3088ca03de61",
+      "hex_parts": {
+        "part00": "1yFeM9Uv37g9b4t0MMXJyZ1an6BF0xbuy",
+        "part01": "16YYBFe8eJWMI1GvZKdrVf-FtBHKLYoiK",
+        "part02": "1VhKVtBE5HG8hyY3m2Ji264jm5YuAHJS0",
+        "part03": "1t817XZlGrhxlcquR_wKa4PWwCf3AY9WG",
+        "part04": "1phxZ0Gp1I_4sjUcgqz2enekeqXoX_MmE",
+        "part05": "1z5hljIewjMgm8oVYbGMLKfiFutQg0ftJ",
+        "part06": "1HrPkk-pwjcPd5Hx9hZ5iIO7-dsaQkAel",
+        "part07": "1brIIpWZK2zmpLtbE7SgkO8X84c7mjEZ_",
+        "part08": "1-qhLhULQ5No-9qNCSxEyaInNuronQPks"
+      }
+    },
+    "tests/kdb/pg17_a1_roles_acl_commands.py": {
+      "bytes": 16577,
+      "sha256": "ed75b0c1df0a0feb2795967e1147838efa799d354f59b84fa62515cdc07d3d6e",
+      "note": "F01 accepted. Remaining original-folder hex parts 01-08 still incomplete; SHA listed for Owner. Not rerun.",
+      "drive_hex_part00": "1AVbTGLwSiJqMldafihS2azorDyHZW4tO"
+    },
+    "tests/kdb/fixtures/a1_creator_default_acl_additive.sql": {
+      "bytes": 1221,
+      "sha256": "82550eca29bfd02f3109fdddfac98df321c3d85295080486865015082b706d67",
+      "class": "TEST-ONLY. Hosted ACL is 20261121180000 without global postgres REVOKE."
+    }
+  },
+  "STDOUT": {
+    "bytes": 5799,
+    "sha256": "1425858fed8cad80b71feedc8c24958f8e4ae166a566a495bf081241ddfe7470",
+    "drive": "1Sv68jEfVVkHzgyok05BBM4fwsJg7CSR9",
+    "pass_line": "PASS_PG17_A1_HOSTED_STAGING_PACK"
+  },
+  "TESTS_CI": {
+    "local": "python3 tests/kdb/pg17_a1_hosted_staging_pack.py once PASS rc=0; postgres:17.11 --network none; container removed",
+    "github_actions": "NOT_EXECUTED",
+    "not_rerun": ["pg17_a1_roles_acl_commands.py", "pg17_a1_pgcrypto_extensions_delta.py", "hosted SQL001"]
+  },
+  "NEGATIVES_PASS": [
+    "NEG_STAGE_GUC_REQUIRED",
+    "SQL003_EXACT_O1_O2_O3_ALLOWLIST",
+    "NEG_O1_O2_O3_RUNTIME_AFTER_P3",
+    "NEG_FUTURE_HELPER_CREATE_EXECUTE_DENIED",
+    "WRAPPER_MIGRATOR_EXECUTE",
+    "NEG_RUNTIME_INGEST_FAIL_CLOSED",
+    "NEG_PUBLIC_EXECUTE_TRUE_UNCHANGED",
+    "ROLLBACK_RESTORES_A0_KEEPING_LEDGER_PROTOCOL_SHARED_ACL"
+  ],
+  "DRIVE_FOLDERS": {
+    "pack": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+    "prior_a1": "https://drive.google.com/drive/folders/1qVcui7bXz15tUQRq_A0PSajWFUaHVWkH"
+  },
+  "NO_COMMIT": true,
+  "NO_HOSTED_APPLY": true,
+  "NO_SQL001_REPLAY": true,
+  "NEXT_EXECUTOR": "GPT_BUILDER_KDB",
+  "NEXT_ACTION": "One boundary Owner go/no-go on this SHA-bound Hosted-A1 staging pack. Do not apply hosted. If technically sound, obtain ONE Founder grant FOUNDER_HOSTED_A1_STAGE citing PACKET_ID and apply/rollback SHA pins. No generic readiness substitute.",
+  "USER_ACTION": "GPT_BUILDER_KDB: consume KDB-M01-HOSTED-A1-STAGE-PACK-EXEC-20261121-01 from Drive folder https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY and this Kurzreturn. Independent source SHA of hosted P3/P4/ACL/rollback plus analog P3 10080B and staging stdout. No Mac/hosted mutation from this Owner step.",
+  "RETURN_TO": "GPT_BUILDER_KDB existing NORMAL chat",
+  "WA": "SAFE_OFF / USER_ACTION NONE / no n8n/MCP/proxy start"
+}

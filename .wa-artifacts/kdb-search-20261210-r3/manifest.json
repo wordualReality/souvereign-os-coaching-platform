@@ -1,0 +1,31 @@
+{
+  "preimages": {
+    "services/kdb/offline_authoring_workbench.py": {
+      "bytes": 85131,
+      "sha256": "f9783e3198580eb7ca0e8f8abfe1da5250ce52f6168c140d08593fa7f67619ce"
+    },
+    "tests/kdb/test_offline_authoring_workbench.py": {
+      "bytes": 43706,
+      "sha256": "ddc7c9eedb736186c9fa3d4d172361581cb9e7191f302a9888176740982539ab"
+    },
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+      "bytes": 18709,
+      "sha256": "06a08d20004db8b92d3c2b735cde70e1361d7bf4eae037533633a43e0d9307e2"
+    }
+  },
+  "postimages": {
+    "services/kdb/offline_authoring_workbench.py": {
+      "bytes": 91194,
+      "sha256": "651388129fbe35d27df2312099636f2e5b0b725fb1b96e2179f28a78a23a1332"
+    },
+    "tests/kdb/test_offline_authoring_workbench.py": {
+      "bytes": 50367,
+      "sha256": "b785672ff30b7bd904a068b14278d006726cebe3afd9f2be24f6ee7733e40da5"
+    },
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+      "bytes": 19546,
+      "sha256": "5b433b0f22a410852ce0a8d69cc142825eb266c42eaaed984681f5a674bd5cd9"
+    }
+  },
+  "generated_at": "2026-12-10T23:29:48.785437+00:00"
+}

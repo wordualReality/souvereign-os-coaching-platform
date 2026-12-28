@@ -1,0 +1,14 @@
+{
+  "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+    "bytes": 21330,
+    "sha256": "2d0aad469872044433477f3f96364871932862dfca6819698788277f2971c576"
+  },
+  "services/kdb/offline_authoring_workbench.py": {
+    "bytes": 95661,
+    "sha256": "555ee305b5d193c6dfe4e0047d21db2a95f152009ce6f31b6eeb7c821d92f836"
+  },
+  "tests/kdb/test_offline_authoring_workbench.py": {
+    "bytes": 62100,
+    "sha256": "f837ef9956eeae0918f6674168a42aa48141eb696f11719d8572ff6cb7ade6cb"
+  }
+}

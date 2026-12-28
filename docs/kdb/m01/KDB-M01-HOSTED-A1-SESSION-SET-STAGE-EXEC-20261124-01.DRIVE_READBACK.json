@@ -1,0 +1,46 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01",
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "RESULT": "PASS_SCOPED",
+  "files": [
+    {
+      "name": "KDB-M01-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01.EXECUTOR_RETURN.json",
+      "id": "1QAFwTo0vlmVh3z-C_fhAsAdODr6RgdA6",
+      "url": "https://drive.google.com/file/d/1QAFwTo0vlmVh3z-C_fhAsAdODr6RgdA6/view",
+      "local_bytes": 8410,
+      "drive_size": 8410,
+      "local_sha256": "5c82cb320c53bf7350e3c4762e93ec53d3d41ff95c7dc032be0931c4edcb4a0b",
+      "drive_size_match": true
+    },
+    {
+      "name": "00_OPEN_THIS_FIRST-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01.txt",
+      "id": "1iqLZMeJ7cVwmeV8S0NqB2qtkv3QVS4Bi",
+      "url": "https://drive.google.com/file/d/1iqLZMeJ7cVwmeV8S0NqB2qtkv3QVS4Bi/view",
+      "local_bytes": 882,
+      "drive_size": 882,
+      "local_sha256": "e9a62066f19ae27dd704899b5b479c11d8b9075ed230700fb77b154d03b4276b",
+      "drive_size_match": true
+    },
+    {
+      "name": "hosted_a1_session_set_preflight_20261124.sanitized.json",
+      "local_path": "docs/kdb/m01/hosted_a1_session_set_preflight_20261124.sanitized.json",
+      "local_bytes": 5066,
+      "local_sha256": "78f7ab88f420d32afe7e697a833d231fa08d99f71e2350c0e588b7660e6d7e53",
+      "drive": "LOCAL_WORKTREE_PIN"
+    },
+    {
+      "name": "hosted_a1_session_set_post_ro_20261124.sanitized.json",
+      "local_path": "docs/kdb/m01/hosted_a1_session_set_post_ro_20261124.sanitized.json",
+      "local_bytes": 11543,
+      "local_sha256": "84c67d9f6d56e00122814ca8fd3ab7fad838b33a007ab5482db4cd14777b51c3",
+      "drive": "LOCAL_WORKTREE_PIN"
+    },
+    {
+      "name": "hosted_a1_session_set_apply_20261124.receipt.txt",
+      "local_path": "docs/kdb/m01/hosted_a1_session_set_apply_20261124.receipt.txt",
+      "local_bytes": 30903,
+      "local_sha256": "a4153d595dda0b624edd5bf6aa1fa4b2132654a51f64ade735d7196cbbea4fdc",
+      "drive": "LOCAL_WORKTREE_PIN"
+    }
+  ]
+}

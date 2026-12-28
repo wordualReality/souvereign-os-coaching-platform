@@ -1,0 +1,19 @@
+OPEN THIS FIRST — KDB-M01-HOSTED-A1-ROLE-PARITY-EVIDENCE-COMPLETION-20261124-01
+
+PASS_SCOPED evidence completion. No retest. No Hosted. No commit. No PIAC.
+
+Harness pin UNCHANGED:
+  tests/kdb/pg17_a1_hosted_staging_pack.py
+  27796 bytes
+  sha256 b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4
+  git blob 5190f78430240a8d1500eeeb38f417bd4c92217f
+
+Runtime EXECUTE at Units 1-5 is in that source and abort-on-fail
+  (after_commit_guard RAISE A1_RUNTIME_EXECUTE_LEAK_{label} after SQL002/ACL/ATOMIC/P4/HOLD
+   in one persistent psql with ON_ERROR_STOP=1). ARM_B PASS implies all five guards passed.
+  Print gap only: labels were not reprinted. See boundary evidence file.
+
+Four durable memberships after RESET stay a Founder-grant requirement.
+
+Drive folder: 1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY
+Do not treat utf8.hex pointer or trashed part files as the harness bytes.

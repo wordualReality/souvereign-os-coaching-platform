@@ -1,0 +1,515 @@
+=== STDOUT ===
+Timing is on.
+SET
+Time: 25.283 ms
+SET
+Time: 25.600 ms
+                 guc_set                  
+------------------------------------------
+ KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01
+(1 row)
+
+Time: 26.148 ms
+ apply_pid 
+-----------
+ 1211439
+(1 row)
+
+Time: 26.540 ms
+                                                                                                                                                                     jsonb_build_object                                                                                                                                                                      
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"guc": "KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01", "pid": 1211439, "phase": "session_open", "database": "postgres", "rolsuper": false, "rolcreatedb": true, "current_user": "postgres", "rolbypassrls": true, "session_user": "postgres", "rolcreaterole": true, "server_version": "17.11", "createrole_self_grant": "", "allow_system_table_mods": "off"}
+(1 row)
+
+Time: 26.798 ms
+DO
+Time: 33.651 ms
+=== SET_CREATEROLE_SELF_GRANT ===
+SET
+Time: 25.756 ms
+ createrole_self_grant 
+-----------------------
+ inherit, set
+(1 row)
+
+Time: 25.879 ms
+DO
+Time: 27.277 ms
+=== UNIT1_FROZEN_SQL002 ===
+=== PID_CHECK_BEFORE_SQL002 ===
+DO
+Time: 25.993 ms
+   pid_label   | session_pid | current_user | session_user 
+---------------+-------------+--------------+--------------
+ BEFORE_SQL002 |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 26.016 ms
+BEGIN
+Time: 25.603 ms
+SET
+Time: 25.665 ms
+CREATE ROLE
+Time: 39.395 ms
+CREATE ROLE
+Time: 26.001 ms
+CREATE ROLE
+Time: 26.033 ms
+GRANT
+Time: 28.827 ms
+GRANT
+Time: 26.337 ms
+GRANT
+Time: 26.078 ms
+GRANT
+Time: 26.209 ms
+GRANT
+Time: 26.465 ms
+GRANT
+Time: 28.535 ms
+GRANT
+Time: 26.787 ms
+DO
+Time: 75.634 ms
+DO
+Time: 60.128 ms
+ALTER SCHEMA
+Time: 26.292 ms
+ALTER SCHEMA
+Time: 26.546 ms
+ALTER SCHEMA
+Time: 26.419 ms
+ALTER SCHEMA
+Time: 26.001 ms
+ALTER DEFAULT PRIVILEGES
+Time: 25.654 ms
+REVOKE
+Time: 26.078 ms
+REVOKE
+Time: 26.420 ms
+REVOKE
+Time: 26.750 ms
+REVOKE
+Time: 26.365 ms
+REVOKE
+Time: 26.415 ms
+REVOKE
+Time: 26.022 ms
+REVOKE
+Time: 25.821 ms
+REVOKE
+Time: 25.756 ms
+REVOKE
+Time: 25.936 ms
+ALTER TABLE
+Time: 26.410 ms
+ALTER TABLE
+Time: 25.993 ms
+ALTER TABLE
+Time: 26.241 ms
+ALTER TABLE
+Time: 26.194 ms
+ALTER TABLE
+Time: 26.067 ms
+ALTER TABLE
+Time: 25.997 ms
+ALTER TABLE
+Time: 26.743 ms
+ALTER TABLE
+Time: 26.169 ms
+ALTER TABLE
+Time: 26.112 ms
+ALTER TABLE
+Time: 26.099 ms
+ALTER TABLE
+Time: 25.804 ms
+ALTER TABLE
+Time: 25.958 ms
+ALTER TABLE
+Time: 25.888 ms
+ALTER TABLE
+Time: 25.947 ms
+ALTER TABLE
+Time: 25.928 ms
+ALTER TABLE
+Time: 25.908 ms
+ALTER TABLE
+Time: 26.055 ms
+ALTER TABLE
+Time: 26.154 ms
+ALTER TABLE
+Time: 26.107 ms
+ALTER TABLE
+Time: 26.169 ms
+ALTER TABLE
+Time: 25.971 ms
+ALTER TABLE
+Time: 26.042 ms
+ALTER TABLE
+Time: 25.977 ms
+ALTER TABLE
+Time: 26.111 ms
+COMMIT
+Time: 27.769 ms
+DO
+Time: 83.237 ms
+ after_commit_label | session_pid | current_user | session_user 
+--------------------+-------------+--------------+--------------
+ SQL002             |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.591 ms
+=== PID_CHECK_AFTER_SQL002 ===
+DO
+Time: 26.218 ms
+  pid_label   | session_pid | current_user | session_user 
+--------------+-------------+--------------+--------------
+ AFTER_SQL002 |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.958 ms
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         jsonb_build_object                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"pid": 1211439, "phase": "AFTER_SQL002_memberships", "roles": ["kdb_command_owner", "kdb_ingest_runtime", "kdb_schema_owner"], "memberships": [{"set": true, "role": "kdb_command_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_command_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_ingest_runtime", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_ingest_runtime", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_schema_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_schema_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}], "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": "inherit, set"}
+(1 row)
+
+Time: 27.412 ms
+DO
+Time: 32.024 ms
+=== UNIT2_HOSTED_ACL ===
+=== PID_CHECK_BEFORE_ACL ===
+DO
+Time: 26.424 ms
+ pid_label  | session_pid | current_user | session_user 
+------------+-------------+--------------+--------------
+ BEFORE_ACL |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.910 ms
+BEGIN
+Time: 25.334 ms
+SET
+Time: 25.956 ms
+DO
+Time: 27.115 ms
+ALTER DEFAULT PRIVILEGES
+Time: 27.167 ms
+ALTER DEFAULT PRIVILEGES
+Time: 26.214 ms
+ALTER DEFAULT PRIVILEGES
+Time: 26.214 ms
+ALTER DEFAULT PRIVILEGES
+Time: 26.144 ms
+COMMIT
+Time: 26.869 ms
+DO
+Time: 29.685 ms
+ after_commit_label | session_pid | current_user | session_user 
+--------------------+-------------+--------------+--------------
+ ACL                |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.935 ms
+=== PID_CHECK_AFTER_ACL ===
+DO
+Time: 26.058 ms
+ pid_label | session_pid | current_user | session_user 
+-----------+-------------+--------------+--------------
+ AFTER_ACL |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.928 ms
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       jsonb_build_object                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"pid": 1211439, "phase": "AFTER_ACL_memberships", "roles": ["kdb_command_owner", "kdb_ingest_runtime", "kdb_schema_owner"], "memberships": [{"set": true, "role": "kdb_command_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_command_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_ingest_runtime", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_ingest_runtime", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_schema_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_schema_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}], "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": "inherit, set"}
+(1 row)
+
+Time: 27.148 ms
+DO
+Time: 30.184 ms
+=== UNIT3_ATOMIC_SQL003_P3 ===
+=== PID_CHECK_BEFORE_ATOMIC ===
+DO
+Time: 26.217 ms
+   pid_label   | session_pid | current_user | session_user 
+---------------+-------------+--------------+--------------
+ BEFORE_ATOMIC |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 26.145 ms
+BEGIN
+Time: 25.765 ms
+SET
+Time: 25.963 ms
+SET
+Time: 26.112 ms
+SET
+Time: 26.134 ms
+SET
+Time: 25.954 ms
+CREATE FUNCTION
+Time: 32.973 ms
+CREATE FUNCTION
+Time: 27.084 ms
+CREATE FUNCTION
+Time: 28.357 ms
+REVOKE
+Time: 26.555 ms
+ALTER FUNCTION
+Time: 26.137 ms
+ALTER FUNCTION
+Time: 26.037 ms
+ALTER FUNCTION
+Time: 26.711 ms
+GRANT
+Time: 25.990 ms
+GRANT
+Time: 25.836 ms
+GRANT
+Time: 25.988 ms
+REVOKE
+Time: 26.045 ms
+REVOKE
+Time: 26.100 ms
+REVOKE
+Time: 25.939 ms
+SET
+Time: 25.561 ms
+SET
+Time: 25.678 ms
+DO
+Time: 26.563 ms
+DO
+Time: 26.498 ms
+GRANT
+Time: 26.134 ms
+ALTER DEFAULT PRIVILEGES
+Time: 25.763 ms
+ALTER DEFAULT PRIVILEGES
+Time: 25.807 ms
+GRANT
+Time: 25.904 ms
+CREATE FUNCTION
+Time: 26.116 ms
+ALTER FUNCTION
+Time: 26.041 ms
+REVOKE
+Time: 25.992 ms
+GRANT
+Time: 25.979 ms
+CREATE FUNCTION
+Time: 26.475 ms
+ALTER FUNCTION
+Time: 26.201 ms
+REVOKE
+Time: 26.025 ms
+CREATE FUNCTION
+Time: 26.717 ms
+ALTER FUNCTION
+Time: 25.990 ms
+REVOKE
+Time: 25.940 ms
+GRANT
+Time: 25.926 ms
+CREATE FUNCTION
+Time: 26.553 ms
+ALTER FUNCTION
+Time: 26.136 ms
+REVOKE
+Time: 26.277 ms
+GRANT
+Time: 26.432 ms
+CREATE FUNCTION
+Time: 26.553 ms
+CREATE FUNCTION
+Time: 26.309 ms
+CREATE FUNCTION
+Time: 27.251 ms
+ALTER FUNCTION
+Time: 25.785 ms
+ALTER FUNCTION
+Time: 28.736 ms
+ALTER FUNCTION
+Time: 26.931 ms
+REVOKE
+Time: 25.965 ms
+REVOKE
+Time: 25.903 ms
+REVOKE
+Time: 26.273 ms
+COMMIT
+Time: 26.731 ms
+DO
+Time: 30.578 ms
+ after_commit_label | session_pid | current_user | session_user 
+--------------------+-------------+--------------+--------------
+ ATOMIC             |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.455 ms
+=== PID_CHECK_AFTER_ATOMIC ===
+DO
+Time: 25.790 ms
+  pid_label   | session_pid | current_user | session_user 
+--------------+-------------+--------------+--------------
+ AFTER_ATOMIC |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.656 ms
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         jsonb_build_object                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"pid": 1211439, "phase": "AFTER_ATOMIC_memberships", "roles": ["kdb_command_owner", "kdb_ingest_runtime", "kdb_migrator", "kdb_schema_owner"], "memberships": [{"set": true, "role": "kdb_command_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_command_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_ingest_runtime", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_ingest_runtime", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_migrator", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_migrator", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_schema_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_schema_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}], "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": "inherit, set"}
+(1 row)
+
+Time: 27.166 ms
+DO
+Time: 31.781 ms
+=== RESET_CREATEROLE_SELF_GRANT ===
+RESET
+Time: 25.496 ms
+ createrole_self_grant 
+-----------------------
+ 
+(1 row)
+
+Time: 25.871 ms
+DO
+Time: 25.701 ms
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   jsonb_build_object                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"pid": 1211439, "phase": "AFTER_RESET_memberships", "roles": ["kdb_command_owner", "kdb_ingest_runtime", "kdb_migrator", "kdb_schema_owner"], "memberships": [{"set": true, "role": "kdb_command_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_command_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_ingest_runtime", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_ingest_runtime", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_migrator", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_migrator", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_schema_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_schema_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}], "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": ""}
+(1 row)
+
+Time: 26.773 ms
+DO
+Time: 32.091 ms
+=== UNIT4_HOSTED_P4 ===
+=== PID_CHECK_BEFORE_P4 ===
+DO
+Time: 25.870 ms
+ pid_label | session_pid | current_user | session_user 
+-----------+-------------+--------------+--------------
+ BEFORE_P4 |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.883 ms
+BEGIN
+Time: 25.743 ms
+SET
+Time: 25.598 ms
+SET
+Time: 25.876 ms
+DO
+Time: 26.117 ms
+CREATE FUNCTION
+Time: 26.572 ms
+ALTER FUNCTION
+Time: 26.193 ms
+REVOKE
+Time: 25.957 ms
+GRANT
+Time: 25.994 ms
+CREATE FUNCTION
+Time: 25.925 ms
+ALTER FUNCTION
+Time: 25.486 ms
+REVOKE
+Time: 25.893 ms
+CREATE FUNCTION
+Time: 26.343 ms
+CREATE FUNCTION
+Time: 26.490 ms
+CREATE FUNCTION
+Time: 26.527 ms
+ALTER FUNCTION
+Time: 26.069 ms
+ALTER FUNCTION
+Time: 25.992 ms
+ALTER FUNCTION
+Time: 27.158 ms
+REVOKE
+Time: 26.062 ms
+REVOKE
+Time: 26.838 ms
+REVOKE
+Time: 26.024 ms
+COMMIT
+Time: 27.231 ms
+DO
+Time: 30.133 ms
+ after_commit_label | session_pid | current_user | session_user 
+--------------------+-------------+--------------+--------------
+ P4                 |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.915 ms
+=== PID_CHECK_AFTER_P4 ===
+DO
+Time: 25.958 ms
+ pid_label | session_pid | current_user | session_user 
+-----------+-------------+--------------+--------------
+ AFTER_P4  |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.479 ms
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 jsonb_build_object                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"pid": 1211439, "phase": "AFTER_P4_memberships", "roles": ["kdb_command_owner", "kdb_ingest_runtime", "kdb_migrator", "kdb_schema_owner"], "memberships": [{"set": true, "role": "kdb_command_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_command_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_ingest_runtime", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_ingest_runtime", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_migrator", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_migrator", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_schema_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_schema_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}], "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": ""}
+(1 row)
+
+Time: 28.507 ms
+DO
+Time: 31.246 ms
+=== UNIT5_ACTIVATION_HOLD ===
+=== PID_CHECK_BEFORE_HOLD ===
+DO
+Time: 25.936 ms
+  pid_label  | session_pid | current_user | session_user 
+-------------+-------------+--------------+--------------
+ BEFORE_HOLD |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.875 ms
+BEGIN
+Time: 25.396 ms
+SET
+Time: 26.256 ms
+DO
+Time: 26.367 ms
+COMMIT
+Time: 25.732 ms
+DO
+Time: 30.658 ms
+ after_commit_label | session_pid | current_user | session_user 
+--------------------+-------------+--------------+--------------
+ HOLD               |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.811 ms
+=== PID_CHECK_AFTER_HOLD ===
+DO
+Time: 26.330 ms
+ pid_label  | session_pid | current_user | session_user 
+------------+-------------+--------------+--------------
+ AFTER_HOLD |     1211439 | postgres     | postgres
+(1 row)
+
+Time: 25.858 ms
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  jsonb_build_object                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"pid": 1211439, "phase": "AFTER_HOLD_memberships", "roles": ["kdb_command_owner", "kdb_ingest_runtime", "kdb_migrator", "kdb_schema_owner"], "memberships": [{"set": true, "role": "kdb_command_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_command_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_ingest_runtime", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_ingest_runtime", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_migrator", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_migrator", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}, {"set": true, "role": "kdb_schema_owner", "admin": false, "member": "postgres", "grantor": "postgres", "inherit": true}, {"set": false, "role": "kdb_schema_owner", "admin": true, "member": "postgres", "grantor": "supabase_admin", "inherit": false}], "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": ""}
+(1 row)
+
+Time: 27.282 ms
+DO
+Time: 31.326 ms
+=== FINAL_SAME_SESSION ===
+                                                                                                    jsonb_build_object                                                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"guc": "KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01", "pid": 1211439, "phase": "final_same_session", "current_user": "postgres", "session_user": "postgres", "createrole_self_grant": "", "security_context_ready": false}
+(1 row)
+
+Time: 26.788 ms
+
+=== STDERR ===
+empty

@@ -1,0 +1,13 @@
+test_search_triage_http_journey (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey)
+Shared /suche over synthetic heads. Does not replay Explorer F1–F3. ... ok
+test_search_triage_scan_budget_and_truncation (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_scan_budget_and_truncation)
+Corrective scan budget: exhaustion != truncation; FS load bounded. ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.364s
+
+OK
+
+EXIT:0
+ELAPSED_S:1.515
+TMPDIR:/private/tmp/wa-kdb4-_hnaqae6/kdb-search-r4-run-5ul999vb

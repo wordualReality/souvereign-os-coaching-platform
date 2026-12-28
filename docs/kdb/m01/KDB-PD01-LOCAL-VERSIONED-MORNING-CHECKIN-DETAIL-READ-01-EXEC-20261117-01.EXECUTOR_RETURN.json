@@ -1,0 +1,99 @@
+{
+  "RETURN_ID": "KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01-EXEC-20261117-01",
+  "PACKET_ID": "KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01",
+  "LANE": "KDB",
+  "EXECUTOR": "CURSOR_KDB_EXECUTOR",
+  "AUTHORIZATION": "CL-KDB-PD01-LOCAL-PRODUCER-ADMISSION-20261117-01",
+  "STATUS": "LOCAL_PG17_PRODUCER_PASS / OWNER_QS_PENDING / HOLD_HOSTED_UNCHANGED / PERSISTED_CANONICAL_GIT",
+  "PLAN_POSITION": "KDB-M01 Step10 HOLD_HOSTED; CL-PA-20261108-01 local post-PA05 producer packet",
+  "REPO": "wordualReality/souvereign-os-coaching-platform",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+  "FULL_HEAD": "8f4dc63b30fde4a149a249d0dab479e0af66a017",
+  "UPSTREAM": "origin/kdb/m01-p06-local-worktree-recovery",
+  "TESTED_SOURCE_SHA": "working-tree on 8f4dc63b30fde4a149a249d0dab479e0af66a017; GitHub blob of this return unavailable until commit",
+  "EVIDENCE_HEAD": "8f4dc63b30fde4a149a249d0dab479e0af66a017",
+  "WORKTREE_STATUS": "uncommitted PD01 producer files; AGENTS.md untracked and unmodified; no index.lock",
+  "WRITER_HANDOFF": "Cursor session completed the PD01 write phase. Next executor is read-only Owner-QS. Codex processes were present on the Mac but not writing this worktree.",
+  "GATE": "PD01 SYNTHETIC_TEST_ONLY locally evidenced; SOV consumer NOT_ADMITTED; HOSTED_NOT_ADMITTED; NOT_SECURITY_PASS",
+  "OPEN_GATES": ["BL-KDB-02", "BL-KDB-03", "HOLD_HOSTED", "SOV_UI_DETAIL_NOT_ADMITTED", "D06_AUTHORITY_NOT_VERIFIED", "NO_MERGE", "NO_PIAC"],
+  "BLOCKER": {
+    "blocked_user_action": "SOV exact-version protocol-detail open/confirm and any hosted/PIAC/live use",
+    "missing_criterion": "separate SOV Controller route after this producer proof and after R02; hosted recovery/PIAC evidence",
+    "owner": "GPT_BUILDER_SOV / CROSS_LANE_CONTROLLER for consumer; CROSS_LANE_CONTROLLER for hosted",
+    "reentry_signal": "GPT_BUILDER_KDB Owner-QS PASS on this record, then a distinct SOV packet after R02"
+  },
+  "CHANGED_FILES": [
+    {"path": "contracts/kdb/pd01_morning_checkin_detail.v1.schema.json", "git_hash_object": "fdd7b492439672e53c0da7fc8cea9a7adbae51ab"},
+    {"path": "tests/kdb/fixtures/pd01_morning_checkin_detail_contract.v1.json", "git_hash_object": "5ef01c8d7f3ac5953f488745808fa27a693013d5"},
+    {"path": "tests/kdb/pd01_detail_fixture.sql", "git_hash_object": "3eaa6284eec462d2f61ddc83dda9bd74b66933f4"},
+    {"path": "tests/kdb/pd01_detail_reader.py", "git_hash_object": "ba30582ec7568908dc613a01842739d0ed73da55"},
+    {"path": "tests/kdb/pg17_pd01_morning_checkin.py", "git_hash_object": "c1132e7c77ac8bf65be2eb00d467e3081c20a9b6"},
+    {"path": "docs/kdb/m01/PD01_LOCAL_VERSIONED_MORNING_CHECKIN.md", "git_hash_object": "339bc1b8fba396f399ae7006dfc2830e2876b471"},
+    {"path": ".github/workflows/kdb-m01-pg17.yml", "git_hash_object": "5f290993494b1cfca5cb9feaadec133bf7d09559"}
+  ],
+  "TESTS_CI": {
+    "local": "python3 tests/kdb/pg17_pd01_morning_checkin.py PASS; container kdb-pd01-2f960cc078fd removed; postgres:17 network=none",
+    "github_actions": "NOT_PUSHED / NOT_RUN"
+  },
+  "EVIDENCE": {
+    "canonical_record": "docs/kdb/m01/KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01-EXEC-20261117-01.EXECUTOR_RETURN.json",
+    "admission": "https://docs.google.com/document/d/1SSbRb94ij-3CS_miSXrTIX-kGvhY1DtPxzYwDInV5Zg/edit",
+    "packet": "https://docs.google.com/document/d/1TLtLz7JUbhFG4ZO540vYpXEdRtglzacWBSX-LB5QLvw/edit",
+    "kurzreturn_policy": "https://docs.google.com/document/d/1SSbRb94ij-3CS_miSXrTIX-kGvhY1DtPxzYwDInV5Zg/edit",
+    "pa05_contract_github": "https://github.com/wordualReality/souvereign-os-coaching-platform/blob/8f4dc63b30fde4a149a249d0dab479e0af66a017/tests/kdb/fixtures/pa05_catalog_contract.v1.json",
+    "pa05_contract_blob": "64bf958e77444d57c9cf63ac2939759b557372bd",
+    "pd01_contract": "tests/kdb/fixtures/pd01_morning_checkin_detail_contract.v1.json",
+    "pd01_schema": "contracts/kdb/pd01_morning_checkin_detail.v1.schema.json",
+    "protocolVersionId": "0d010000-0000-4000-8000-000000000010",
+    "title": "Morgen-Check-in",
+    "instruction": "Notiere eine Priorität für heute.",
+    "contentHash": "5393b2bdb7e8af010b795f740cd79d2adc419ab734d745d03a09db066c23eae8",
+    "positives": ["exact-version title/instruction", "provenance/review/lifecycle/taxonomy", "reconnect-stable", "PA05 same-DB preserved"],
+    "negatives": ["latest", "wrong ID including PA05 ID", "wrong tenant/subject/purpose", "withdrawn/unpublished", "revoked", "taxonomy orphan", "stale hash", "reader outage", "direct table access", "no latest substitution by v2 decoy", "no auto human approval"]
+  },
+  "RETURN_QUALITY": {
+    "score": "9/10",
+    "label": "EXECUTOR_SELF_REVIEW",
+    "reason": "Auftragstreue, Positiv-/Negativnachweis und PA-05-Bytepin sind lokal prüfbar; Restlücke ist der fehlende Git-Commit/CI-Run, weil nicht beauftragt."
+  },
+  "PROGRESS": {
+    "rating": "ANGEMESSEN",
+    "reason": "Soll war der isolierte PG17-Nachweis lesbaren Inhalts genau der neuen Version; Ist ist lokaler PASS mit unveränderter PA-05-Fixture; erste offene Abweichung zum GitHub-Pin ist der uncommittete Working Tree, nicht der Test."
+  },
+  "NEXT_EXECUTOR": "GPT_BUILDER_KDB",
+  "NEXT_ACTION": "Consume this record once in scoped Owner-QS against the linked blobs, PD01 contract and negative list; then decide whether to commit locally. No SOV, hosted or merge step.",
+  "USER_ACTION": "Prüfe KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01-EXEC-20261117-01 in docs/kdb/m01/KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01-EXEC-20261117-01.EXECUTOR_RETURN.json im vorgesehenen Owner-QS-Umfang.",
+  "RETURN_TO": "GPT_BUILDER_KDB existing NORMAL chat",
+  "RECURSIVE_MASTERPROMPT": {
+    "policy": "CL-RETURN-COMPACT-DRIVE-FIRST-POLICY-20261117-01",
+    "steps": [
+      "READ current canonical pointer and exact active Return",
+      "LOCK scope, owner, Git/environment preimage, privileges, gates and one writer",
+      "EXECUTE only admitted smallest user-flow action",
+      "PERSIST complete immutable source/test/decision evidence in approved record",
+      "READBACK revision, exact Return-ID, content/hash and preserved neighbor records",
+      "SELF_CHECK_AND_REPAIR within mandate, otherwise report fail-closed",
+      "independent OWNER_QS / CONTROLLER_QS in respective authority",
+      "GATE decide scoped status without synthetic-to-live promotion",
+      "derive exactly ONE next permitted task with source link, owner and acceptance",
+      "STOP/RETURN_TO with six-line chat pointer"
+    ]
+  },
+  "DEDUPE": {
+    "return_id": "KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01-EXEC-20261117-01",
+    "prior_canonical_copy": "NONE",
+    "not_written": [
+      "Drive folder 04_EXECUTOR_RETURNS (Product Hub, not KDB)",
+      "KDB Masterplan Drive record (owner/planner record; technical return stays Git-only to avoid a second copy)"
+    ]
+  },
+  "MANDATE_BOUNDARIES": [
+    "KDB only",
+    "no SOV file mutation",
+    "no hosted migration",
+    "no production publication",
+    "no PIAC",
+    "no merge"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261122-05",
+  "CONSUMES": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-OWNER-DELTA-QS-20261121-01",
+  "SUPERSEDES_EXECUTOR_RETURN": "KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261122-04",
+  "LANE": "KDB",
+  "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "STATUS": "HOSTED_A1_STAGE_PACK_REPAIR_05_DRIVE_READBACK_PASS / OWNER_QS_PENDING / HOLD_HOSTED / FOUNDER_HOSTED_A1_STAGE_CLOSED / NO_COMMIT",
+  "RESULT": "PASS_PG17_A1_HOSTED_STAGING_PACK_REPAIR_02",
+  "OPEN_FIRST": "00_OPEN_THIS_FIRST.txt",
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "OWNER_QS_PIN_CONTEXT": {
+    "masterplan_qs_hashed_rollback": "5756B sha256 c35b70d369581ca31da3bea47967a2c4ad15a3ad7153e174a5a81ba232b459cc contained catalog DELETE",
+    "this_return_rollback": "5877B sha256 7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4 no catalog DML"
+  },
+  "TEST": {
+    "pg": "17.11",
+    "hosted_like": "postgres rolsuper=false, allow_system_table_mods=off, CREATEROLE+CREATEDB, catalog DELETE permission denied",
+    "pass": "PASS_PG17_A1_HOSTED_STAGING_PACK_REPAIR_02",
+    "stdout_bytes": 7872,
+    "stdout_sha256": "a0134337659d82675f0d9bdf32c46f4f717772a8f47e8f54449841f8be0c964b"
+  },
+  "GAPS_CLOSED": {
+    "F02_ROLLBACK_CATALOG_DML": {
+      "drive_id": "1_QlaLMIFDA7tVHSZvhF_W6GEyGRiBmAd",
+      "name": "20261121180090__hosted_a1_rollback.sql",
+      "bytes": 5877,
+      "sha256": "7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4",
+      "git_blob": "2a56af577f73ddd4745e54ff8e1d4b93563995a1",
+      "drive_readback": "no DELETE FROM pg_catalog.pg_default_acl; no pg_catalog.pg_default_acl qualifier",
+      "supported_ddl": "DROP OWNED BY kdb_schema_owner, kdb_command_owner, kdb_ingest_runtime, kdb_migrator after OWNER TO postgres",
+      "remaining_check": "read-only EXISTS on pg_default_acl; RAISE A1_ROLLBACK_KDB_OPS_DEFAULT_ACL_REMAINS",
+      "proof": "A0 snapshot [] equals after SQL002-only, ACL, ATOMIC, and full-pack rollback under NOSUPERUSER",
+      "hex_twin_drive_id": "1pDPTa6gMbTLMMxm0szAYoG_2zmSodVUy"
+    },
+    "F03_ATOMIC_AND_HARNESS_ORIGINALS": {
+      "owner_22831_pin": "superseded EXEC-01 pin 0e819aefffab02e55ec83f3dea1dbf36d3d954370de8671f2f78c8160c501910; cannot prove hosted-like NOSUPERUSER",
+      "ignore_old_nine_hex_parts": "renamed IGNORE_FAILED_PIN_pg17_a1_hosted_staging_pack.py.utf8.hex.part00-part08",
+      "harness_canonical": {
+        "name": "pg17_a1_hosted_staging_pack.py",
+        "drive_id": "1Xt69Pht8APp6C48yIjGnSmrYniNfnBXZ",
+        "bytes": 25007,
+        "sha256": "500c6625a52841d5acb667b18a88efceb7996f978b1e3d68a2d210251701b292",
+        "git_blob": "12310a4289c4e66c8bcb2a0086bdc98386e00338"
+      },
+      "harness_hex_twin": {
+        "name": "REPAIR-20261121-03-pg17_a1_hosted_staging_pack.py.utf8.hex",
+        "drive_id": "17r2fZMBrih9fSu9V_EneLNe1tboW5toN",
+        "bytes": 50640,
+        "sha256": "c287863b9d9db0025cfd3585872645adca9fca2ef483cef5a3b20942fb65f411",
+        "decode": "bytes.fromhex reconstructs 25007 / 500c6625..."
+      },
+      "atomic": {
+        "name": "20261121180015__hosted_a1_sql003_p3_one_txn.sql",
+        "drive_id": "1IMmfyT1yghsvwluPMt97lUdXuL3_BRtg",
+        "bytes": 23941,
+        "sha256": "a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b",
+        "git_blob": "53bcc313a6e516af792e81235283cc956eff91c7",
+        "reconstruction": "mechanical one-COMMIT concat of frozen SQL003 dfd0496a... then hosted P3 a22a4bcb..."
+      }
+    },
+    "STDOUT_DISCREPANCY": {
+      "owner_opened": {
+        "now_named": "IGNORE_TRUNCATED_STDOUT_4985.txt",
+        "drive_id": "1ZBS6RMlU-HaliJDRu2ppDnDBWH3QE6ZH",
+        "bytes": 4985,
+        "sha256": "cbbf421b731e81d3f799966c089e698eb8e44ff0babdc04fccd52a84f3db1fe7",
+        "note": "EXEC-01 abbreviated dump; JSON pin block omitted"
+      },
+      "claimed_7596": {
+        "name": "IGNORE_EXEC01_CLAIMED_STDOUT_7596.txt",
+        "drive_id": "1DxfaRNCC6b2MpAYgKFxWo02du8VoLRJT",
+        "bytes": 7596,
+        "sha256": "82adff1097fb8f7da3647c141296b98322f5bb72109dc977039e12a86615f94f",
+        "note": "same EXEC-01 run with JSON pin dump; this was the chat claim that never landed under the canonical Drive name"
+      },
+      "this_return": {
+        "name": "pg17_a1_hosted_staging_pack_repair.stdout.txt",
+        "drive_id": "1G08eCHQYMvY-aq-8g5YpsDQA79OwTn_f",
+        "alias": "pg17_a1_hosted_staging_pack_repair_05.stdout.txt",
+        "alias_drive_id": "1E2ehMg2eBToTa5-OXMLHmWhCdMYptDwC",
+        "bytes": 7872,
+        "sha256": "a0134337659d82675f0d9bdf32c46f4f717772a8f47e8f54449841f8be0c964b"
+      }
+    }
+  },
+  "HOSTED": "NOT_MUTATED",
+  "SQL001_HOSTED": "NOT_REPLAYED",
+  "COMMIT": false,
+  "MERGE": false,
+  "PIAC": "OFF",
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.claude/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "purpose": "specified implementation of Owner delta gaps F02/F03/stdout",
+      "commit_overridden": true
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/skills/google-drive/SKILL.md",
+      "purpose": "Drive publish and readback of originals in existing staging folder"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-ROLE-PARITY-EVIDENCE-COMPLETION-20261124-01",
+  "FOLDER_ID": "1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "READBACK": "PASS_SIZE_MATCH_SCOPED",
+  "files": [
+    {
+      "name": "KDB-M01-HOSTED-A1-ROLE-PARITY-EVIDENCE-COMPLETION-20261124-01.EXECUTOR_RETURN.json",
+      "drive_id": "12jVgpo0jLkjTEYHNsms4g0BZsdSXSKqC",
+      "bytes": 5084,
+      "sha256": "6ac9d71f8722773081b3c0997cdffab4b1e3472cb44e30e14b8305d5e42bad55",
+      "drive_size": 5084,
+      "link": "https://drive.google.com/file/d/12jVgpo0jLkjTEYHNsms4g0BZsdSXSKqC/view"
+    },
+    {
+      "name": "00_OPEN_THIS_FIRST-HOSTED-A1-ROLE-PARITY-EVIDENCE-COMPLETION-20261124-01.txt",
+      "drive_id": "1yl3-DTdvAlTv1hNgc6wdW1XU3F6SMI-D",
+      "bytes": 883,
+      "sha256": "139259aadb1669b9d38cd6b294d11f122d2cfa2eca4a17697d8d21f8729c278f",
+      "drive_size": 883,
+      "drive_sha256_verified": "139259aadb1669b9d38cd6b294d11f122d2cfa2eca4a17697d8d21f8729c278f",
+      "link": "https://drive.google.com/file/d/1yl3-DTdvAlTv1hNgc6wdW1XU3F6SMI-D/view"
+    },
+    {
+      "name": "KDB-M01-HOSTED-A1-ROLE-PARITY-BOUNDARY-EVIDENCE-20261124-01.txt",
+      "drive_id": "1nQeoI4A3DBZOUwO1899ghJ-rKQSxGk_6",
+      "bytes": 3037,
+      "sha256": "d50108f61ad78998a8bac9df46d360d50a7832bddeff018237f518b0dc3943d2",
+      "drive_size": 3037,
+      "link": "https://drive.google.com/file/d/1nQeoI4A3DBZOUwO1899ghJ-rKQSxGk_6/view"
+    }
+  ],
+  "harness_worktree": {
+    "path": "tests/kdb/pg17_a1_hosted_staging_pack.py",
+    "bytes": 27796,
+    "sha256": "b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4",
+    "git_blob": "5190f78430240a8d1500eeeb38f417bd4c92217f",
+    "unique_local_copy": "docs/kdb/m01/pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py",
+    "drive_bytes": "NOT_BYTEIDENTICAL"
+  },
+  "existing_accepted_stdout_not_reuploaded": {
+    "drive_id": "1TpHK5WFl36vuDzUJHlae_qTmSBZo3T5q",
+    "bytes": 7579,
+    "sha256": "82a89b047278d67c18ac16e41c307def69d29fb109e2dda6f3726f03e77f4542"
+  }
+}

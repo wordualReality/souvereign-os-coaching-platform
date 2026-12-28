@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kdb-internal://m01/offline_consumer_lifecycle_impact.schema.json",
+  "title": "KDB LC01 offline consumer lifecycle impact report. TEST_ONLY.",
+  "description": "Non-admitted local projection of which bound ProtocolVersion pins in SOV or Arcava must be reviewed or blocked. Not a consumer write, replacement, or rebind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packet",
+    "contract",
+    "schema_id",
+    "kind",
+    "internal_only",
+    "test_only",
+    "final_authority",
+    "execution",
+    "snapshot_authority",
+    "snapshot_order",
+    "event_watermark",
+    "publication",
+    "db_write",
+    "c04_human_decision",
+    "c05_canonical_admission",
+    "outbox",
+    "replacement_issued",
+    "auto_rebind",
+    "consumer_write",
+    "hosted_verified",
+    "deny_code",
+    "row_count",
+    "unchanged_count",
+    "review_required_count",
+    "stale_review_required_count",
+    "blocked_count",
+    "abstain_count",
+    "rows",
+    "report_sha256"
+  ],
+  "properties": {
+    "packet": {
+      "type": "string",
+      "const": "KDB-LC01-OFFLINE-CONSUMER-LIFECYCLE-IMPACT-20261126-01"
+    },
+    "contract": {
+      "type": "string",
+      "const": "kdb.lc01.consumer-impact.v1"
+    },
+    "schema_id": {
+      "type": "string",
+      "const": "kdb-internal://m01/offline_consumer_lifecycle_impact.schema.json"
+    },
+    "kind": {
+      "type": "string",
+      "const": "KDB_CONSUMER_LIFECYCLE_IMPACT_PREVIEW"
+    },
+    "internal_only": { "type": "boolean", "const": true },
+    "test_only": { "type": "boolean", "const": true },
+    "final_authority": { "type": "string", "const": "NOT_ADMITTED" },
+    "execution": { "type": "string", "const": "NON_EXECUTABLE" },
+    "snapshot_authority": { "type": "string", "const": "SNAPSHOT_UNTRUSTED" },
+    "snapshot_order": { "type": "string", "const": "SNAPSHOT_ORDER_NOT_ATTESTED" },
+    "event_watermark": { "type": "string", "const": "EVENT_WATERMARK_UNKNOWN" },
+    "publication": { "type": "string", "const": "NOT_PUBLISHED" },
+    "db_write": { "type": "string", "const": "NOT_ADMITTED" },
+    "c04_human_decision": { "type": "string", "const": "NOT_WRITTEN" },
+    "c05_canonical_admission": { "type": "string", "const": "NOT_WRITTEN" },
+    "outbox": { "type": "string", "const": "NOT_EMITTED" },
+    "replacement_issued": { "type": "boolean", "const": false },
+    "auto_rebind": { "type": "boolean", "const": false },
+    "consumer_write": { "type": "string", "const": "NOT_ADMITTED" },
+    "hosted_verified": { "type": "boolean", "const": false },
+    "deny_code": { "type": ["string", "null"] },
+    "row_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+    "unchanged_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+    "review_required_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+    "stale_review_required_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+    "blocked_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+    "abstain_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "binding_id",
+          "owner_lane",
+          "protocol_id",
+          "protocol_version_id",
+          "declared_content_sha256",
+          "owning_module_ref",
+          "taxonomy_version_ref",
+          "purpose",
+          "disposition",
+          "reason_code",
+          "change_class",
+          "replacement_protocol_version_id",
+          "auto_rebind",
+          "stale_content_projected",
+          "eligibility_current"
+        ],
+        "properties": {
+          "binding_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          },
+          "owner_lane": { "type": "string", "enum": ["SOV", "ARCAVA"] },
+          "protocol_id": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "protocol_version_id": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "declared_content_sha256": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "owning_module_ref": { "type": ["string", "null"], "maxLength": 128 },
+          "taxonomy_version_ref": { "type": ["string", "null"], "maxLength": 128 },
+          "purpose": { "type": ["string", "null"] },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "UNCHANGED_TEST_ONLY",
+              "REVIEW_REQUIRED",
+              "STALE_REVIEW_REQUIRED",
+              "BLOCKED",
+              "ABSTAIN"
+            ]
+          },
+          "reason_code": { "type": "string", "minLength": 1 },
+          "change_class": { "type": "string", "minLength": 1 },
+          "replacement_protocol_version_id": { "type": "null" },
+          "auto_rebind": { "type": "boolean", "const": false },
+          "stale_content_projected": { "type": "boolean", "const": false },
+          "eligibility_current": {
+            "type": "string",
+            "enum": ["READ_ELIGIBLE_OFFLINE_ONLY", "DENIED", "ABSTAIN"]
+          }
+        }
+      }
+    }
+  }
+}

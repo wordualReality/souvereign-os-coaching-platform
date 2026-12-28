@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kdb-internal://m01/offline_lifecycle_signal_pack.schema.json",
+  "title": "KDB LC02 offline EV-KDB-001 lifecycle signal pack. TEST_ONLY.",
+  "description": "Non-admitted local CanonicalLifecycleChanged pack and replay oracle receipt. Not outbox, Hosted delivery, or a consumer write.",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": ["PUBLISHED", "REVALIDATION_REQUIRED", "SUPERSEDED", "WITHDRAWN"]
+    },
+    "exact_canonical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "object_type", "id", "version_id"],
+      "properties": {
+        "namespace": { "type": "string", "const": "KDB" },
+        "object_type": { "type": "string", "const": "CanonicalKnowledgeItem" },
+        "id": { "$ref": "#/$defs/uuid" },
+        "version_id": { "$ref": "#/$defs/uuid" }
+      }
+    },
+    "resource_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "object_type", "id"],
+      "properties": {
+        "namespace": { "type": "string", "const": "KDB" },
+        "object_type": { "type": "string", "const": "CanonicalKnowledgeVersion" },
+        "id": { "$ref": "#/$defs/uuid" }
+      }
+    },
+    "audit_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "object_type", "id"],
+      "properties": {
+        "namespace": { "type": "string", "const": "KDB" },
+        "object_type": { "type": "string", "const": "ProducerAuditRecord" },
+        "id": { "$ref": "#/$defs/uuid" }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_ref",
+        "previous_state",
+        "new_state",
+        "effective_at",
+        "lifecycle_revision",
+        "reason_codes",
+        "rights_state",
+        "safety_state",
+        "policy_version",
+        "evidence_refs"
+      ],
+      "properties": {
+        "canonical_ref": { "$ref": "#/$defs/exact_canonical" },
+        "previous_state": { "$ref": "#/$defs/lifecycle_state" },
+        "new_state": { "$ref": "#/$defs/lifecycle_state" },
+        "effective_at": { "$ref": "#/$defs/instant" },
+        "lifecycle_revision": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "reason_codes": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "rights_state": {
+          "type": "string",
+          "enum": ["ADMITTED", "REVOKED", "RIGHTS_RESTRICTED"]
+        },
+        "safety_state": { "type": "string", "enum": ["CLEAR"] },
+        "policy_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "replacement_ref": { "$ref": "#/$defs/exact_canonical" },
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/audit_ref" }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "producer",
+        "producer_namespace",
+        "occurred_at",
+        "emitted_at",
+        "correlation_id",
+        "sensitivity_class",
+        "tenant_scope",
+        "resource_ref",
+        "aggregate_revision",
+        "payload"
+      ],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/uuid" },
+        "event_type": { "type": "string", "const": "EV-KDB-001" },
+        "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+        "producer": { "type": "string", "const": "KDB" },
+        "producer_namespace": { "type": "string", "const": "KDB" },
+        "occurred_at": { "$ref": "#/$defs/instant" },
+        "emitted_at": { "$ref": "#/$defs/instant" },
+        "correlation_id": { "$ref": "#/$defs/uuid" },
+        "sensitivity_class": {
+          "type": "string",
+          "enum": ["PUBLIC", "INTERNAL", "PERSONAL", "RESTRICTED"]
+        },
+        "tenant_scope": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resource_ref": { "$ref": "#/$defs/resource_ref" },
+        "aggregate_revision": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "payload": { "$ref": "#/$defs/payload" }
+      }
+    },
+    "watermark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_ref",
+        "canonical_ref",
+        "baseline_revision",
+        "previous_state",
+        "rights_state"
+      ],
+      "properties": {
+        "resource_ref": { "$ref": "#/$defs/resource_ref" },
+        "canonical_ref": { "$ref": "#/$defs/exact_canonical" },
+        "baseline_revision": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "previous_state": { "$ref": "#/$defs/lifecycle_state" },
+        "rights_state": {
+          "type": "string",
+          "enum": ["ADMITTED", "REVOKED", "RIGHTS_RESTRICTED"]
+        }
+      }
+    },
+    "omitted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_ref",
+        "protocol_version_id",
+        "previous_state",
+        "new_state",
+        "omit_reason"
+      ],
+      "properties": {
+        "canonical_ref": { "$ref": "#/$defs/exact_canonical" },
+        "protocol_version_id": { "$ref": "#/$defs/uuid" },
+        "previous_state": { "$ref": "#/$defs/lifecycle_state" },
+        "new_state": { "$ref": "#/$defs/lifecycle_state" },
+        "omit_reason": { "type": "string", "const": "UNCHANGED_NO_EVENT" }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "owner_lane",
+        "protocol_id",
+        "protocol_version_id",
+        "disposition",
+        "reason_code",
+        "replacement_ref",
+        "auto_rebind",
+        "consumer_write"
+      ],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/uuid" },
+        "owner_lane": { "type": "string", "enum": ["SOV", "ARCAVA"] },
+        "protocol_id": { "$ref": "#/$defs/uuid" },
+        "protocol_version_id": { "$ref": "#/$defs/uuid" },
+        "disposition": {
+          "type": "string",
+          "enum": ["REVIEW_REQUIRED", "STALE_REVIEW_REQUIRED", "BLOCKED"]
+        },
+        "reason_code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "replacement_ref": {
+          "anyOf": [{ "$ref": "#/$defs/exact_canonical" }, { "type": "null" }]
+        },
+        "auto_rebind": { "type": "boolean", "const": false },
+        "consumer_write": { "type": "string", "const": "NOT_ADMITTED" }
+      }
+    },
+    "oracle_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "producer_namespace",
+        "event_id",
+        "outcome",
+        "reason_code",
+        "resource_id",
+        "aggregate_revision",
+        "consumer_disposition",
+        "auto_rebind",
+        "consumer_write",
+        "payload_included"
+      ],
+      "properties": {
+        "producer_namespace": { "type": "string", "const": "KDB" },
+        "event_id": { "type": ["string", "null"] },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "APPLIED",
+            "DUPLICATE_NO_EFFECT",
+            "QUARANTINE",
+            "UNSUPPORTED",
+            "RECONCILIATION_REQUIRED",
+            "STALE_NO_ROLLBACK",
+            "REJECTED",
+            "RECONCILED"
+          ]
+        },
+        "reason_code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "resource_id": { "type": ["string", "null"] },
+        "aggregate_revision": { "type": ["integer", "null"] },
+        "consumer_disposition": {
+          "type": ["string", "null"],
+          "enum": [
+            "REVIEW_REQUIRED",
+            "STALE_REVIEW_REQUIRED",
+            "BLOCKED",
+            null
+          ]
+        },
+        "auto_rebind": { "type": "boolean", "const": false },
+        "consumer_write": { "type": "string", "const": "NOT_ADMITTED" },
+        "payload_included": { "type": "boolean", "const": false }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packet",
+        "contract",
+        "schema_id",
+        "kind",
+        "event_family",
+        "event_family_name",
+        "contract_family",
+        "internal_only",
+        "test_only",
+        "final_authority",
+        "execution",
+        "snapshot_authority",
+        "outbox",
+        "publication",
+        "db_write",
+        "consumer_write",
+        "replacement_issued",
+        "auto_rebind",
+        "hosted_verified",
+        "deny_code",
+        "event_count",
+        "omitted_count",
+        "events",
+        "omitted",
+        "resource_watermarks",
+        "consumer_effects",
+        "mapping_gap",
+        "pack_sha256"
+      ],
+      "properties": {
+        "packet": {
+          "type": "string",
+          "const": "KDB-LC02-LOCAL-LIFECYCLE-SIGNAL-CONTRACT-20261126-01"
+        },
+        "contract": { "type": "string", "const": "kdb.lc02.lifecycle-signal-pack.v1" },
+        "schema_id": {
+          "type": "string",
+          "const": "kdb-internal://m01/offline_lifecycle_signal_pack.schema.json"
+        },
+        "kind": { "type": "string", "const": "KDB_LIFECYCLE_SIGNAL_PACK_PREVIEW" },
+        "event_family": { "type": "string", "const": "EV-KDB-001" },
+        "event_family_name": { "type": "string", "const": "CanonicalLifecycleChanged" },
+        "contract_family": { "type": "string", "const": "CT-KDB-006" },
+        "internal_only": { "type": "boolean", "const": true },
+        "test_only": { "type": "boolean", "const": true },
+        "final_authority": { "type": "string", "const": "NOT_ADMITTED" },
+        "execution": { "type": "string", "const": "NON_EXECUTABLE" },
+        "snapshot_authority": { "type": "string", "const": "SNAPSHOT_UNTRUSTED" },
+        "outbox": { "type": "string", "const": "NOT_EMITTED" },
+        "publication": { "type": "string", "const": "NOT_PUBLISHED" },
+        "db_write": { "type": "string", "const": "NOT_ADMITTED" },
+        "consumer_write": { "type": "string", "const": "NOT_ADMITTED" },
+        "replacement_issued": { "type": "boolean", "const": false },
+        "auto_rebind": { "type": "boolean", "const": false },
+        "hosted_verified": { "type": "boolean", "const": false },
+        "deny_code": { "type": ["string", "null"] },
+        "event_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "omitted_count": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "events": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/event" } },
+        "omitted": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/omitted" } },
+        "resource_watermarks": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/watermark" }
+        },
+        "consumer_effects": {
+          "type": "array",
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/effect" }
+        },
+        "mapping_gap": {
+          "type": "string",
+          "const": "NO_IN_REPO_EV_KDB_001_PRODUCER_SCHEMA_WRAPPER_ONLY"
+        },
+        "pack_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packet",
+        "contract",
+        "schema_id",
+        "kind",
+        "internal_only",
+        "test_only",
+        "final_authority",
+        "execution",
+        "snapshot_authority",
+        "outbox",
+        "consumer_write",
+        "auto_rebind",
+        "hosted_verified",
+        "deny_code",
+        "record_count",
+        "records",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "packet": {
+          "type": "string",
+          "const": "KDB-LC02-LOCAL-LIFECYCLE-SIGNAL-CONTRACT-20261126-01"
+        },
+        "contract": { "type": "string", "const": "kdb.lc02.lifecycle-signal-pack.v1" },
+        "schema_id": {
+          "type": "string",
+          "const": "kdb-internal://m01/offline_lifecycle_signal_pack.schema.json"
+        },
+        "kind": { "type": "string", "const": "KDB_LIFECYCLE_REPLAY_ORACLE_PREVIEW" },
+        "internal_only": { "type": "boolean", "const": true },
+        "test_only": { "type": "boolean", "const": true },
+        "final_authority": { "type": "string", "const": "NOT_ADMITTED" },
+        "execution": { "type": "string", "const": "NON_EXECUTABLE" },
+        "snapshot_authority": { "type": "string", "const": "SNAPSHOT_UNTRUSTED" },
+        "outbox": { "type": "string", "const": "NOT_EMITTED" },
+        "consumer_write": { "type": "string", "const": "NOT_ADMITTED" },
+        "auto_rebind": { "type": "boolean", "const": false },
+        "hosted_verified": { "type": "boolean", "const": false },
+        "deny_code": { "type": ["string", "null"] },
+        "record_count": { "type": "integer", "minimum": 0, "maximum": 64 },
+        "records": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/oracle_record" }
+        },
+        "receipt_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  ]
+}

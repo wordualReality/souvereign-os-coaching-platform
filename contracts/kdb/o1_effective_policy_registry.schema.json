@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kdb.o1-effective-policy-registry.v1",
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "utc_instant": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "state": {
+      "type": "string",
+      "enum": [
+        "DRAFT_POLICY",
+        "APPROVED_FOR_REGISTRATION",
+        "REGISTERED_INACTIVE",
+        "EFFECTIVE_POLICY",
+        "REVOKED",
+        "SUPERSEDED",
+        "WITHDRAWN_INACTIVE"
+      ]
+    },
+    "decision": {"type": "string", "enum": ["HOLD", "DENY"]},
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "policy_version", "candidate_id", "candidate_version",
+        "candidate_sha256", "source_sha256", "operation", "purpose", "tenant_ref",
+        "state", "effective", "runtime_authorizing", "decision", "purpose_class",
+        "grant_ref", "executor_receipt"
+      ],
+      "properties": {
+        "schema_version": {"const": "kdb.o1-effective-policy-registry.manifest.v1"},
+        "policy_version": {"type": "integer", "minimum": 1},
+        "candidate_id": {"const": "SC01-O1-INTAKE-REGISTRY-CANDIDATE-v1"},
+        "candidate_version": {"const": 1},
+        "candidate_sha256": {"const": "695891dcbf512a6ecafb95b89dc5434ee37ac6221b747abf86a60a465ad8c87c"},
+        "source_sha256": {"const": "49ac55c68caf6095b516dd3ac133772859cff044f0760c0f3325e55e8bb1fbe1"},
+        "operation": {"const": "SOURCE_INTAKE"},
+        "purpose": {"const": "kdb_knowledge_intake"},
+        "tenant_ref": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^TENANT_[A-Z0-9_]+$"},
+        "state": {
+          "type": "string",
+          "enum": [
+            "DRAFT_POLICY",
+            "APPROVED_FOR_REGISTRATION",
+            "REGISTERED_INACTIVE",
+            "EFFECTIVE_POLICY",
+            "REVOKED",
+            "SUPERSEDED",
+            "WITHDRAWN_INACTIVE"
+          ]
+        },
+        "effective": {"const": false},
+        "runtime_authorizing": {"const": false},
+        "decision": {"type": "string", "enum": ["HOLD", "DENY"]},
+        "purpose_class": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "grant_ref": {"const": "CL-E08-SC01-EFFECTIVE-REGISTRY-ADAPTER-LOCAL-FOUNDER-GRANT-20261203-01"},
+        "executor_receipt": {"const": "CL-E08-SC01-EFFECTIVE-REGISTRY-ADAPTER-LOCAL-V1-20261203-01"}
+      }
+    },
+    "approval_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_schema_version", "receipt_id", "approval_operation", "approved_decision",
+        "candidate_id", "candidate_version", "candidate_sha256", "policy_manifest_sha256",
+        "policy_version", "effective_at", "valid_until", "source_sha256", "tenant_ref",
+        "principal_ref", "actor_ref", "session_evidence_ref", "role_assignment_ref",
+        "access_decision_ref", "authz_policy_version", "verified_issuer", "verified_audience",
+        "issued_at", "nonce", "idempotency_key", "verification_evidence_ref", "purpose_class",
+        "nomination_ref", "target_ref", "resource_ref", "assigning_authority_ref",
+        "session_revision", "session_current", "role_assignment_revision", "role_current",
+        "tenant_membership_ref", "tenant_membership_valid", "entitlement_ref", "entitlement_valid",
+        "workload_ref", "correlation_ref", "verifier_profile", "integrity_profile"
+      ],
+      "properties": {
+        "receipt_schema_version": {"const": "kdb.o1-effective-policy-registry.receipt.v1-r1"},
+        "receipt_id": {"type": "string", "minLength": 8, "maxLength": 128},
+        "approval_operation": {
+          "type": "string",
+          "enum": [
+            "KDB_REGISTRY_POLICY_APPROVE",
+            "KDB_REGISTRY_POLICY_REGISTER",
+            "KDB_REGISTRY_POLICY_ACTIVATE",
+            "KDB_REGISTRY_POLICY_REVOKE",
+            "KDB_REGISTRY_POLICY_WITHDRAW"
+          ]
+        },
+        "approved_decision": {"type": "string", "enum": ["APPROVE"]},
+        "candidate_id": {"const": "SC01-O1-INTAKE-REGISTRY-CANDIDATE-v1"},
+        "candidate_version": {"const": 1},
+        "candidate_sha256": {"const": "695891dcbf512a6ecafb95b89dc5434ee37ac6221b747abf86a60a465ad8c87c"},
+        "policy_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "policy_version": {"type": "integer", "minimum": 1},
+        "effective_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+        "valid_until": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+        "source_sha256": {"const": "49ac55c68caf6095b516dd3ac133772859cff044f0760c0f3325e55e8bb1fbe1"},
+        "tenant_ref": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^TENANT_[A-Z0-9_]+$"},
+        "principal_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "actor_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "session_evidence_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "role_assignment_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "access_decision_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "authz_policy_version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "verified_issuer": {"type": "string", "minLength": 1, "maxLength": 128},
+        "verified_audience": {"const": "kdb.policy-registry.local-test"},
+        "issued_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+        "nonce": {"type": "string", "minLength": 8, "maxLength": 128},
+        "idempotency_key": {"type": "string", "minLength": 8, "maxLength": 256},
+        "verification_evidence_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "purpose_class": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "nomination_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "target_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "resource_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "assigning_authority_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "session_revision": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "session_current": {"const": false},
+        "role_assignment_revision": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "role_current": {"const": false},
+        "tenant_membership_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "tenant_membership_valid": {"const": false},
+        "entitlement_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "entitlement_valid": {"const": false},
+        "workload_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "correlation_ref": {"const": "TEST_ONLY_NOT_ADMITTED"},
+        "verifier_profile": {"const": "TEST_ONLY_UNWIRED"},
+        "integrity_profile": {"const": "TEST_ONLY_CANONICAL_JSON"}
+      }
+    },
+    "read_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "decision", "runtime_authorizing", "access_decision"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT_POLICY",
+            "APPROVED_FOR_REGISTRATION",
+            "REGISTERED_INACTIVE",
+            "EFFECTIVE_POLICY",
+            "REVOKED",
+            "SUPERSEDED",
+            "WITHDRAWN_INACTIVE",
+            "NOT_FOUND",
+            "STORE_UNAVAILABLE",
+            "DENY_CONFLICT",
+            "CAS_CONFLICT",
+            "VALIDATION_FAILED",
+            "EXACT_REPLAY",
+            "ACTIVATION_NOT_AVAILABLE"
+          ]
+        },
+        "decision": {"type": "string", "enum": ["HOLD", "DENY"]},
+        "runtime_authorizing": {"const": false},
+        "access_decision": {"const": "NOT_AN_ACCESS_DECISION"},
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "OPERATIVE_AUTHORITY",
+              "TENANT",
+              "AUTHENTICATED_APPROVER_BINDING",
+              "EFFECTIVE_POLICY",
+              "PIAC",
+              "O1_INVOCATION"
+            ]
+          }
+        },
+        "reason": {"type": "string", "maxLength": 64}
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+CMD: /opt/homebrew/bin/python3 -B -m unittest tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_visual_viewports -v
+EXIT: 0
+ELAPSED_S: 2.593
+
+=== STDOUT ===
+
+=== STDERR ===
+test_search_triage_http_journey (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey)
+Shared /suche over synthetic heads. Does not replay Explorer F1–F3. ... ok
+test_search_triage_visual_viewports (tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_visual_viewports) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.450s
+
+OK
+

@@ -1,0 +1,94 @@
+{
+  "RETURN_ID": "KDB-PD01-MATERIAL-OWNER-QS-REPAIR-20261117-01",
+  "PACKET_ID": "KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01",
+  "LANE": "KDB",
+  "EXECUTOR": "CURSOR_KDB_EXECUTOR",
+  "AUTHORIZATION": "KDB-PD01-MATERIAL-OWNER-QS-20261117-01",
+  "PARENT": "CL-KDB-PD01-LOCAL-PRODUCER-ADMISSION-20261117-01",
+  "STATUS": "BOUNDED_REPAIR_PASS / OWNER_QS_PENDING / NO_COMMIT / HOLD_HOSTED_UNCHANGED",
+  "PLAN_POSITION": "KDB-M01 Step10 HOLD_HOSTED; PD01 local synthetic producer after Owner-QS CHANGES_REQUIRED",
+  "REPO": "wordualReality/souvereign-os-coaching-platform",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "WORKTREE": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+  "FULL_HEAD": "8f4dc63b30fde4a149a249d0dab479e0af66a017",
+  "TESTED_SOURCE_SHA": "working-tree after bounded repair on 8f4dc63b30fde4a149a249d0dab479e0af66a017",
+  "EVIDENCE_HEAD": "8f4dc63b30fde4a149a249d0dab479e0af66a017",
+  "WORKTREE_STATUS": "uncommitted PD01 repair; original executor return JSON and AGENTS.md preserved; no commit",
+  "WRITER_HANDOFF": "Cursor completed this bounded write phase. Next executor is GPT_BUILDER_KDB Owner-QS, read-only.",
+  "GATE": "NO_COMMIT_ADMISSION / HOLD_HOSTED / SOV_CONSUMER_NOT_ADMITTED / NOT_SECURITY_PASS",
+  "OPEN_GATES": ["BL-KDB-02", "BL-KDB-03", "HOLD_HOSTED", "SOV_UI_DETAIL_NOT_ADMITTED", "D06_AUTHORITY_NOT_VERIFIED", "NO_MERGE", "NO_PIAC"],
+  "BLOCKER": {
+    "blocked_user_action": "commit, merge, SOV consumer, hosted/PIAC use",
+    "missing_criterion": "independent Owner-QS of repaired source plus original captured PG17 log/receipt",
+    "owner": "GPT_BUILDER_KDB",
+    "reentry_signal": "Owner-QS PASS on this repair record and captured test evidence"
+  },
+  "CHANGED_FILES": [
+    {"path": ".github/workflows/kdb-m01-pg17.yml", "git_hash_object": "61e0c8fb1342d05da6877f0eed869b70a0cf8bba", "change": "removed duplicate PD01 CI step; exactly one remains"},
+    {"path": "tests/kdb/pd01_detail_fixture.sql", "git_hash_object": "1fd949596eea557d714d811673ae03f8bc600845", "change": "JSON type, boolean synthetic, exact key set, string title/instructions"},
+    {"path": "tests/kdb/pd01_detail_reader.py", "git_hash_object": "a321500fa2a8eeacd9de4ecb9887b835f52e47f8", "change": "stdlib snapshot schema gate"},
+    {"path": "tests/kdb/pg17_pd01_morning_checkin.py", "git_hash_object": "16d1d2483b617cfa633998ab933717fec9c18e63", "change": "hash-rebound schema negatives"}
+  ],
+  "UNCHANGED_ALLOWLISTED_SOURCE": [
+    {"path": "contracts/kdb/pd01_morning_checkin_detail.v1.schema.json", "git_hash_object": "fdd7b492439672e53c0da7fc8cea9a7adbae51ab"},
+    {"path": "tests/kdb/fixtures/pd01_morning_checkin_detail_contract.v1.json", "git_hash_object": "5ef01c8d7f3ac5953f488745808fa27a693013d5"},
+    {"path": "docs/kdb/m01/PD01_LOCAL_VERSIONED_MORNING_CHECKIN.md", "git_hash_object": "339bc1b8fba396f399ae7006dfc2830e2876b471"}
+  ],
+  "PRESERVED": [
+    {"path": "docs/kdb/m01/KDB-PD01-LOCAL-VERSIONED-MORNING-CHECKIN-DETAIL-READ-01-EXEC-20261117-01.EXECUTOR_RETURN.json", "git_hash_object": "637a2f07cad3b0361588ec9b9e24a204973d6eec"},
+    {"path": "AGENTS.md", "note": "untracked, not modified, not a product file"}
+  ],
+  "TESTS_CI": {
+    "local": "python3 tests/kdb/pg17_pd01_morning_checkin.py once PASS rc=0; container kdb-pd01-5093247fb1aa removed",
+    "github_actions": "NOT_EXECUTED"
+  },
+  "EVIDENCE": {
+    "owner_qs": "https://docs.google.com/document/d/1TLtLz7JUbhFG4ZO540vYpXEdRtglzacWBSX-LB5QLvw/edit",
+    "this_record": "docs/kdb/m01/KDB-PD01-MATERIAL-OWNER-QS-REPAIR-20261117-01.EXECUTOR_RETURN.json",
+    "runtime_dir": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB_PD01_MATERIAL_REPAIR_EVIDENCE_20261117",
+    "stdout": "pg17_pd01_morning_checkin.stdout.txt",
+    "stderr": "pg17_pd01_morning_checkin.stderr.txt empty",
+    "receipt": "PD01_RECEIPT.json extracted from original stdout, not reconstructed",
+    "stdout_sha256": "6e29fc5e33168b831cc0083e2608c4914526302a757a3fb3f876fd968e5e6298",
+    "receipt_sha256": "041aab084d83b34e5d76b5ebc2c9a3b2ccd4a1f088936bef4367c886cd920462",
+    "pa05_contract_blob": "64bf958e77444d57c9cf63ac2939759b557372bd",
+    "schema_negatives_with_rebound_hashes": ["extra_snapshot_key", "title_not_string", "instruction_not_string", "synthetic_not_boolean", "empty_title_rebound", "title_too_long", "instruction_too_long", "instructions_empty"]
+  },
+  "RETURN_QUALITY": {
+    "score": "9/10",
+    "label": "EXECUTOR_SELF_REVIEW",
+    "reason": "Beide Owner-QS-Mängel und ein einmaliger originaler PG17-Lauf mit gespeichertem stdout/Receipt sind belegt; Restlücke ist nur die unabhängige Owner-Prüfung und fehlender Commit."
+  },
+  "PROGRESS": {
+    "rating": "ANGEMESSEN",
+    "reason": "Soll war begrenzte Korrektur plus dokumentierter Testnachweis; Ist ist ein CI-Schritt, typsichere Schema-Negativorakel mit rebound hashes und originaler rc=0-Log; keine Commit-Abnahme."
+  },
+  "NEXT_EXECUTOR": "GPT_BUILDER_KDB",
+  "NEXT_ACTION": "Independently inspect repaired source blobs, original stdout/receipt and schema-negative oracles, then decide Owner-QS PASS or further CHANGES_REQUIRED. No commit until that decision.",
+  "USER_ACTION": "Prüfe KDB-PD01-MATERIAL-OWNER-QS-REPAIR-20261117-01 in docs/kdb/m01/KDB-PD01-MATERIAL-OWNER-QS-REPAIR-20261117-01.EXECUTOR_RETURN.json und /Users/aydin/Documents/GitHub/CoachingStudios/KDB_PD01_MATERIAL_REPAIR_EVIDENCE_20261117 im vorgesehenen Owner-QS-Umfang.",
+  "RETURN_TO": "GPT_BUILDER_KDB existing NORMAL chat",
+  "RECURSIVE_MASTERPROMPT": {
+    "policy": "CL-RETURN-COMPACT-DRIVE-FIRST-POLICY-20261117-01",
+    "steps": [
+      "READ current canonical pointer and exact active Return",
+      "LOCK scope, owner, Git/environment preimage, privileges, gates and one writer",
+      "EXECUTE only admitted smallest user-flow action",
+      "PERSIST complete immutable source/test/decision evidence in approved record",
+      "READBACK revision, exact Return-ID, content/hash and preserved neighbor records",
+      "SELF_CHECK_AND_REPAIR within mandate, otherwise report fail-closed",
+      "independent OWNER_QS / CONTROLLER_QS in respective authority",
+      "GATE decide scoped status without synthetic-to-live promotion",
+      "derive exactly ONE next permitted task with source link, owner and acceptance",
+      "STOP/RETURN_TO with six-line chat pointer"
+    ]
+  },
+  "MANDATE_BOUNDARIES": [
+    "no commit",
+    "no push",
+    "no merge",
+    "no SOV mutation",
+    "no hosted/PIAC",
+    "PA05 byte-identical",
+    "historical executor return not rewritten"
+  ]
+}

@@ -1,0 +1,17 @@
+KDB-M01-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01
+ROUTE: GPT_BUILDER_KDB | one Hosted-Stage Owner QS
+STATUS: BLOCKED_TECHNICAL
+FOUNDER_HOSTED_A1_STAGE: GRANTED, live apply not satisfiable on this CREATEROLE session
+
+Live preflight PASS on ujdzahwlximlmndexgmx (A0 intact, A1 roles absent).
+One persistent TLS session set the pack GUC and started frozen SQL002.
+Unit 1 aborted in-transaction: must be able to SET ROLE "kdb_schema_owner"
+(ALTER TABLE ... OWNER TO). CREATE ROLE/POLICY/GRANT rolled back with the txn.
+Independent read-only session proved A0 intact. Compensation NOT RUN.
+Units 2–5 NOT STARTED. No PIAC, SQL001, commit, push, merge, or rewrite.
+
+Root cause (live, not replica): createrole_self_grant is empty.
+Frozen SQL002 cannot be altered in this packet.
+
+Canonical return:
+KDB-M01-HOSTED-A1-FOUNDER-APPROVED-STAGE-EXEC-20261123-01.EXECUTOR_RETURN.json

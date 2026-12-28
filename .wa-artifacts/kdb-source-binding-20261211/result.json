@@ -1,0 +1,43 @@
+{
+  "command": "/opt/homebrew/bin/python3 -B -m unittest tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_source_binding_correction_f1_f2 tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_source_without_draft_stays_source tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_http_journey tests.kdb.test_offline_authoring_workbench.KnowledgeStudioTest.test_search_triage_scan_budget_and_truncation -v",
+  "elapsed_s": 2.176,
+  "exit_code": 1,
+  "increment": "source_binding_f1_f2_correction",
+  "log": ".wa-artifacts/kdb-source-binding-20261211/targeted-tests.log",
+  "post_edit_manifest": {
+    "docs/kdb/m01/LOCAL_PROTOCOL_AUTHORING.md": {
+      "bytes": 21330,
+      "sha256": "2d0aad469872044433477f3f96364871932862dfca6819698788277f2971c576"
+    },
+    "services/kdb/offline_authoring_workbench.py": {
+      "bytes": 95661,
+      "sha256": "555ee305b5d193c6dfe4e0047d21db2a95f152009ce6f31b6eeb7c821d92f836"
+    },
+    "tests/kdb/test_offline_authoring_workbench.py": {
+      "bytes": 62100,
+      "sha256": "f837ef9956eeae0918f6674168a42aa48141eb696f11719d8572ff6cb7ade6cb"
+    }
+  },
+  "return_id": "KDB-LOCAL-STUDIO-SEARCH-TRIAGE-01-OWNER-QS-20261211-01",
+  "screenshots": [],
+  "status": "FAIL",
+  "tests": [
+    {
+      "name": "F1/F2:",
+      "result": "ERROR"
+    },
+    {
+      "name": "test_search_source_without_draft_stays_source",
+      "result": "ERROR"
+    },
+    {
+      "name": "Shared",
+      "result": "ERROR"
+    },
+    {
+      "name": "Corrective",
+      "result": "ERROR"
+    }
+  ],
+  "visual": "VISUAL_NOT_RUN"
+}

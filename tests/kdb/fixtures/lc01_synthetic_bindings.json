@@ -1,0 +1,362 @@
+{
+  "contract": "kdb.lc01.consumer-impact.v1",
+  "expected_tenant_scope": "TENANT_SYNTH_A",
+  "baseline": {
+    "role": "baseline",
+    "chains": {
+      "chain-sov-published": {
+        "protocol": {
+          "protocol_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa1",
+          "owning_module_ref": "module-synth-a",
+          "taxonomy_version_ref": "taxo-v1"
+        },
+        "protocol_version": {
+          "protocol_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa2",
+          "protocol_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa1",
+          "version_no": 1,
+          "source_candidate_revision_id": "aaaaaaaa-bbbb-4ccc-8ddd-555555555555",
+          "human_decision_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa3",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "canonical_snapshot": {
+            "title": "synthetic-protocol"
+          },
+          "taxonomy_version_ref": "taxo-v1",
+          "published_at": "2026-10-29T10:00:00Z"
+        },
+        "lifecycle_events": [
+          {
+            "lifecycle_event_id": "aaaaaaaa-bbbb-4ccc-8ddd-bbbbbbbbbbb1",
+            "protocol_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa2",
+            "kind": "PUBLISHED",
+            "reason_code": "synthetic-published",
+            "prior_event_id": null,
+            "occurred_at": "2026-10-29T10:00:00Z",
+            "recorded_at": "2026-10-29T10:00:00Z",
+            "decision_ref": "decision-published"
+          }
+        ],
+        "source": {
+          "source_id": "aaaaaaaa-bbbb-4ccc-8ddd-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_class": "OWNER_AUTHORED",
+          "external_locator": "synthetic://kdb/p10/source",
+          "rights_status": "ADMITTED",
+          "owner_namespace": "KDB"
+        },
+        "source_version": {
+          "source_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-222222222222",
+          "source_id": "aaaaaaaa-bbbb-4ccc-8ddd-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rights_snapshot": {
+            "rights_status": "ADMITTED",
+            "rights_basis": "owner-authored-fixture",
+            "allowed_purposes": [
+              "KNOWLEDGE_INTAKE"
+            ]
+          },
+          "rights_snapshot_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "media_type": "text/plain",
+          "source_version_no": 1,
+          "acquired_at": "2026-10-28T00:00:00Z"
+        },
+        "candidate_revision": {
+          "candidate_revision_id": "aaaaaaaa-bbbb-4ccc-8ddd-555555555555",
+          "candidate_id": "aaaaaaaa-bbbb-4ccc-8ddd-444444444444",
+          "revision_no": 1,
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-222222222222",
+          "submission_id": "aaaaaaaa-bbbb-4ccc-8ddd-333333333333",
+          "proposal_command_id": "aaaaaaaa-bbbb-4ccc-8ddd-666666666666",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evidence_span_refs": [
+            {
+              "source_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-222222222222",
+              "locator": "bytes:0-31"
+            }
+          ],
+          "proposal_payload": {
+            "title": "synthetic-candidate"
+          },
+          "validation_state": "STRUCTURE_VALIDATED",
+          "review_state": "PENDING_REVIEW"
+        }
+      },
+      "chain-arcava-published": {
+        "protocol": {
+          "protocol_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa1",
+          "owning_module_ref": "module-synth-b",
+          "taxonomy_version_ref": "taxo-v1"
+        },
+        "protocol_version": {
+          "protocol_version_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa2",
+          "protocol_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa1",
+          "version_no": 1,
+          "source_candidate_revision_id": "bbbbbbbb-cccc-4ddd-8eee-555555555555",
+          "human_decision_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa3",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "canonical_snapshot": {
+            "title": "synthetic-protocol-b"
+          },
+          "taxonomy_version_ref": "taxo-v1",
+          "published_at": "2026-10-29T10:00:00Z"
+        },
+        "lifecycle_events": [
+          {
+            "lifecycle_event_id": "bbbbbbbb-cccc-4ddd-8eee-bbbbbbbbbbb1",
+            "protocol_version_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa2",
+            "kind": "PUBLISHED",
+            "reason_code": "synthetic-published",
+            "prior_event_id": null,
+            "occurred_at": "2026-10-29T10:00:00Z",
+            "recorded_at": "2026-10-29T10:00:00Z",
+            "decision_ref": "decision-published"
+          }
+        ],
+        "source": {
+          "source_id": "bbbbbbbb-cccc-4ddd-8eee-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_class": "OWNER_AUTHORED",
+          "external_locator": "synthetic://kdb/lc01/arcava-source",
+          "rights_status": "ADMITTED",
+          "owner_namespace": "KDB"
+        },
+        "source_version": {
+          "source_version_id": "bbbbbbbb-cccc-4ddd-8eee-222222222222",
+          "source_id": "bbbbbbbb-cccc-4ddd-8eee-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rights_snapshot": {
+            "rights_status": "ADMITTED",
+            "rights_basis": "owner-authored-fixture",
+            "allowed_purposes": [
+              "KNOWLEDGE_INTAKE"
+            ]
+          },
+          "rights_snapshot_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "media_type": "text/plain",
+          "source_version_no": 1,
+          "acquired_at": "2026-10-28T00:00:00Z"
+        },
+        "candidate_revision": {
+          "candidate_revision_id": "bbbbbbbb-cccc-4ddd-8eee-555555555555",
+          "candidate_id": "bbbbbbbb-cccc-4ddd-8eee-444444444444",
+          "revision_no": 1,
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_version_id": "bbbbbbbb-cccc-4ddd-8eee-222222222222",
+          "submission_id": "bbbbbbbb-cccc-4ddd-8eee-333333333333",
+          "proposal_command_id": "bbbbbbbb-cccc-4ddd-8eee-666666666666",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evidence_span_refs": [
+            {
+              "source_version_id": "bbbbbbbb-cccc-4ddd-8eee-222222222222",
+              "locator": "bytes:0-31"
+            }
+          ],
+          "proposal_payload": {
+            "title": "synthetic-candidate-b"
+          },
+          "validation_state": "STRUCTURE_VALIDATED",
+          "review_state": "PENDING_REVIEW"
+        }
+      }
+    }
+  },
+  "current": {
+    "role": "current",
+    "chains": {
+      "chain-sov-published": {
+        "protocol": {
+          "protocol_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa1",
+          "owning_module_ref": "module-synth-a",
+          "taxonomy_version_ref": "taxo-v1"
+        },
+        "protocol_version": {
+          "protocol_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa2",
+          "protocol_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa1",
+          "version_no": 1,
+          "source_candidate_revision_id": "aaaaaaaa-bbbb-4ccc-8ddd-555555555555",
+          "human_decision_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa3",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "canonical_snapshot": {
+            "title": "synthetic-protocol"
+          },
+          "taxonomy_version_ref": "taxo-v1",
+          "published_at": "2026-10-29T10:00:00Z"
+        },
+        "lifecycle_events": [
+          {
+            "lifecycle_event_id": "aaaaaaaa-bbbb-4ccc-8ddd-bbbbbbbbbbb1",
+            "protocol_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa2",
+            "kind": "PUBLISHED",
+            "reason_code": "synthetic-published",
+            "prior_event_id": null,
+            "occurred_at": "2026-10-29T10:00:00Z",
+            "recorded_at": "2026-10-29T10:00:00Z",
+            "decision_ref": "decision-published"
+          }
+        ],
+        "source": {
+          "source_id": "aaaaaaaa-bbbb-4ccc-8ddd-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_class": "OWNER_AUTHORED",
+          "external_locator": "synthetic://kdb/p10/source",
+          "rights_status": "ADMITTED",
+          "owner_namespace": "KDB"
+        },
+        "source_version": {
+          "source_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-222222222222",
+          "source_id": "aaaaaaaa-bbbb-4ccc-8ddd-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rights_snapshot": {
+            "rights_status": "ADMITTED",
+            "rights_basis": "owner-authored-fixture",
+            "allowed_purposes": [
+              "KNOWLEDGE_INTAKE"
+            ]
+          },
+          "rights_snapshot_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "media_type": "text/plain",
+          "source_version_no": 1,
+          "acquired_at": "2026-10-28T00:00:00Z"
+        },
+        "candidate_revision": {
+          "candidate_revision_id": "aaaaaaaa-bbbb-4ccc-8ddd-555555555555",
+          "candidate_id": "aaaaaaaa-bbbb-4ccc-8ddd-444444444444",
+          "revision_no": 1,
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-222222222222",
+          "submission_id": "aaaaaaaa-bbbb-4ccc-8ddd-333333333333",
+          "proposal_command_id": "aaaaaaaa-bbbb-4ccc-8ddd-666666666666",
+          "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "evidence_span_refs": [
+            {
+              "source_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-222222222222",
+              "locator": "bytes:0-31"
+            }
+          ],
+          "proposal_payload": {
+            "title": "synthetic-candidate"
+          },
+          "validation_state": "STRUCTURE_VALIDATED",
+          "review_state": "PENDING_REVIEW"
+        }
+      },
+      "chain-arcava-published": {
+        "protocol": {
+          "protocol_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa1",
+          "owning_module_ref": "module-synth-b",
+          "taxonomy_version_ref": "taxo-v1"
+        },
+        "protocol_version": {
+          "protocol_version_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa2",
+          "protocol_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa1",
+          "version_no": 1,
+          "source_candidate_revision_id": "bbbbbbbb-cccc-4ddd-8eee-555555555555",
+          "human_decision_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa3",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "canonical_snapshot": {
+            "title": "synthetic-protocol-b"
+          },
+          "taxonomy_version_ref": "taxo-v1",
+          "published_at": "2026-10-29T10:00:00Z"
+        },
+        "lifecycle_events": [
+          {
+            "lifecycle_event_id": "bbbbbbbb-cccc-4ddd-8eee-bbbbbbbbbbb1",
+            "protocol_version_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa2",
+            "kind": "PUBLISHED",
+            "reason_code": "synthetic-published",
+            "prior_event_id": null,
+            "occurred_at": "2026-10-29T10:00:00Z",
+            "recorded_at": "2026-10-29T10:00:00Z",
+            "decision_ref": "decision-published"
+          },
+          {
+            "lifecycle_event_id": "bbbbbbbb-cccc-4ddd-8eee-bbbbbbbbbbb2",
+            "protocol_version_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa2",
+            "kind": "REVALIDATION_REQUIRED",
+            "reason_code": "synthetic-revalidation_required",
+            "prior_event_id": "bbbbbbbb-cccc-4ddd-8eee-bbbbbbbbbbb1",
+            "occurred_at": "2026-10-29T11:00:00Z",
+            "recorded_at": "2026-10-29T11:00:00Z",
+            "decision_ref": "decision-revalidation_required"
+          }
+        ],
+        "source": {
+          "source_id": "bbbbbbbb-cccc-4ddd-8eee-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_class": "OWNER_AUTHORED",
+          "external_locator": "synthetic://kdb/lc01/arcava-source",
+          "rights_status": "ADMITTED",
+          "owner_namespace": "KDB"
+        },
+        "source_version": {
+          "source_version_id": "bbbbbbbb-cccc-4ddd-8eee-222222222222",
+          "source_id": "bbbbbbbb-cccc-4ddd-8eee-111111111111",
+          "tenant_scope": "TENANT_SYNTH_A",
+          "content_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rights_snapshot": {
+            "rights_status": "ADMITTED",
+            "rights_basis": "owner-authored-fixture",
+            "allowed_purposes": [
+              "KNOWLEDGE_INTAKE"
+            ]
+          },
+          "rights_snapshot_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "media_type": "text/plain",
+          "source_version_no": 1,
+          "acquired_at": "2026-10-28T00:00:00Z"
+        },
+        "candidate_revision": {
+          "candidate_revision_id": "bbbbbbbb-cccc-4ddd-8eee-555555555555",
+          "candidate_id": "bbbbbbbb-cccc-4ddd-8eee-444444444444",
+          "revision_no": 1,
+          "tenant_scope": "TENANT_SYNTH_A",
+          "source_version_id": "bbbbbbbb-cccc-4ddd-8eee-222222222222",
+          "submission_id": "bbbbbbbb-cccc-4ddd-8eee-333333333333",
+          "proposal_command_id": "bbbbbbbb-cccc-4ddd-8eee-666666666666",
+          "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "evidence_span_refs": [
+            {
+              "source_version_id": "bbbbbbbb-cccc-4ddd-8eee-222222222222",
+              "locator": "bytes:0-31"
+            }
+          ],
+          "proposal_payload": {
+            "title": "synthetic-candidate-b"
+          },
+          "validation_state": "STRUCTURE_VALIDATED",
+          "review_state": "PENDING_REVIEW"
+        }
+      }
+    }
+  },
+  "bindings": [
+    {
+      "binding_id": "bind-arcava-revalidate",
+      "owner_lane": "ARCAVA",
+      "protocol_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa1",
+      "protocol_version_id": "bbbbbbbb-cccc-4ddd-8eee-aaaaaaaaaaa2",
+      "content_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "owning_module_ref": "module-synth-b",
+      "taxonomy_version_ref": "taxo-v1",
+      "purpose": "personal-plan-preview",
+      "tenant_scope": "TENANT_SYNTH_A",
+      "chain_id": "chain-arcava-published"
+    },
+    {
+      "binding_id": "bind-sov-stable",
+      "owner_lane": "SOV",
+      "protocol_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa1",
+      "protocol_version_id": "aaaaaaaa-bbbb-4ccc-8ddd-aaaaaaaaaaa2",
+      "content_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "owning_module_ref": "module-synth-a",
+      "taxonomy_version_ref": "taxo-v1",
+      "purpose": "personal-plan-preview",
+      "tenant_scope": "TENANT_SYNTH_A",
+      "chain_id": "chain-sov-published"
+    }
+  ]
+}

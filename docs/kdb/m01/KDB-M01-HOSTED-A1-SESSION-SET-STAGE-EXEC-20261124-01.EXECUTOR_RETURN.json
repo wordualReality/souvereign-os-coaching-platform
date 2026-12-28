@@ -1,0 +1,228 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01",
+  "CONSUMES": "KDB-M01-HOSTED-A1-SESSION-SET-FOUNDER-DECISION-20261124-01",
+  "DISPATCH_ID": "KDB-M01-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01",
+  "LANE": "KDB",
+  "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+  "ORIGIN": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+  "BRANCH": "kdb/m01-p06-local-worktree-recovery",
+  "WRITER": "EXCLUSIVE_KDB / NO_LOCK",
+  "STATUS": "PASS_SCOPED / FIVE_UNITS_COMMITTED / GRANT_CONSUMED / A1_STAGE_APPLIED_NOT_RELEASE / PIAC_OFF / NO_COMMIT / NO_PUSH / NO_MERGE",
+  "RESULT": "PASS_SCOPED",
+  "ROUTE_TO": "GPT_BUILDER_KDB",
+  "OWNER_QS": "PENDING_ONE_HOSTED_STAGE_OWNER_QS",
+  "OPEN_FIRST": "00_OPEN_THIS_FIRST-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01.txt",
+  "DRIVE_FOLDER": "https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+  "TARGET": {
+    "project_ref": "ujdzahwlximlmndexgmx",
+    "project_name": "sovereign-os-kdb-dev",
+    "pg": "17.11",
+    "path": "session-pooler aws-0-eu-west-1.pooler.supabase.com:5432 sslmode=verify-full",
+    "user": "postgres.ujdzahwlximlmndexgmx",
+    "client_tls": "verify-full trusted-CA",
+    "pg_stat_ssl_backend": false
+  },
+  "PREFLIGHT": {
+    "result": "PASS",
+    "session_user": "postgres",
+    "current_user": "postgres",
+    "rolsuper": false,
+    "rolcreaterole": true,
+    "rolcreatedb": true,
+    "rolbypassrls": true,
+    "allow_system_table_mods": "off",
+    "createrole_self_grant": "",
+    "kdb_tables": 12,
+    "force_rls": 12,
+    "kdb_funcs": 0,
+    "kdb_policies": 0,
+    "a1_roles": [],
+    "a1_memberships": [],
+    "keep_roles": [
+      "kdb_ingest_writer",
+      "kdb_reviewer",
+      "kdb_runtime"
+    ],
+    "last_migration": "20261121111106",
+    "ledger_rows": 7,
+    "canonical_protocol_id": "ad71f2ad-4939-4fc0-897c-0375baaa7a81",
+    "digest_public_execute": true,
+    "extensions_public_usage": false,
+    "digest_acl": "{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",
+    "kdb_ops_default_acl": [],
+    "conflicting_sessions": 0,
+    "snapshot_sha256": "78f7ab88f420d32afe7e697a833d231fa08d99f71e2350c0e588b7660e6d7e53",
+    "snapshot_bytes": 5066
+  },
+  "SOURCE_PINS": {
+    "result": "PASS",
+    "frozen_sql002": {
+      "path": "database/migrations/kdb/20261023140100__kdb_m01_002__security_boundary.sql",
+      "bytes": 6142,
+      "sha256": "e0192986d700177f48bd9b5c04441dc999ce390db9213f36c637a32345d70702",
+      "git_blob": "02b443295bbcdf824ad76cafb3ec0de2f1660f98"
+    },
+    "acl": {
+      "bytes": 1430,
+      "sha256": "27442d80be8db2e422b0f78d8950a715f376a24dbaf66494e6f0d6aa5bee8464"
+    },
+    "atomic": {
+      "bytes": 23941,
+      "sha256": "a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b"
+    },
+    "p4": {
+      "bytes": 8906,
+      "sha256": "a50ef18f57d1e40a286a2050c2f8347a6ab1c83c338148461a99730ad738d343"
+    },
+    "hold": {
+      "bytes": 1463,
+      "sha256": "087cb16e55a1520e91177556b66da6f8943b0ad09dbbceb047dd5881b1ac7725"
+    },
+    "rollback": {
+      "bytes": 5877,
+      "sha256": "7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4",
+      "note": "not executed; five units committed"
+    },
+    "apply_order": {
+      "bytes": 2132,
+      "sha256": "ebe809c58f2233536105d303263d133e43a5f5b55ac8a19df412d7cf4450d135"
+    },
+    "hosted_a1_stage_gate": {
+      "bytes": 4339,
+      "sha256": "69a3f05761b8d2d66da55a50a46e275b53ab2dcd88296d5aeb2b34e41a2221b0"
+    },
+    "tested_harness": {
+      "path": "tests/kdb/pg17_a1_hosted_staging_pack.py",
+      "bytes": 27796,
+      "sha256": "b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4",
+      "git_blob": "5190f78430240a8d1500eeeb38f417bd4c92217f",
+      "note": "byte-identical, not rewritten; hosted apply used frozen SQL files plus session SET/RESET, not the docker harness"
+    }
+  },
+  "APPLY": {
+    "session": "ONE_PERSISTENT_PSQL",
+    "apply_pid": 1211439,
+    "guc": "KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01",
+    "set_createrole_self_grant_before_sql002": "inherit, set",
+    "show_before_sql002": "inherit, set",
+    "reset_after_atomic_guard": true,
+    "show_before_p4": "",
+    "units_committed": [
+      "UNIT1_FROZEN_SQL002",
+      "UNIT2_HOSTED_ACL",
+      "UNIT3_ATOMIC_SQL003_P3",
+      "UNIT4_HOSTED_P4",
+      "UNIT5_ACTIVATION_HOLD"
+    ],
+    "after_commit_guards": [
+      "SQL002",
+      "ACL",
+      "ATOMIC",
+      "P4",
+      "HOLD"
+    ],
+    "after_commit_guard_pid": 1211439,
+    "pid_drift": false,
+    "membership_after_sql002_roles": 3,
+    "membership_after_sql002_rows": 6,
+    "membership_after_atomic_roles": 4,
+    "membership_after_atomic_rows": 8,
+    "memberships_durable_after_reset": true,
+    "security_context_ready_same_session": false,
+    "receipt_bytes": 30903,
+    "receipt_sha256": "a4153d595dda0b624edd5bf6aa1fa4b2132654a51f64ade735d7196cbbea4fdc",
+    "stdout_sha256": "488d83b29c0a9d51a874e7abffe691a7a8a9429a5994c87443de7ded7c46ddb4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "MEMBERSHIPS_DURABLE": {
+    "count": 8,
+    "roles": [
+      "kdb_command_owner",
+      "kdb_ingest_runtime",
+      "kdb_migrator",
+      "kdb_schema_owner"
+    ],
+    "per_role": {
+      "inherit_set_admin_false_grantor": "postgres",
+      "admin_true_inherit_false_set_false_grantor": "supabase_admin",
+      "member": "postgres"
+    },
+    "note": "RESET cleared session GUC only. ADMIN option grantor on hosted is supabase_admin; INHERIT/SET self-grant grantor is postgres."
+  },
+  "POST_HOLD_INDEPENDENT_RO": {
+    "result": "PASS",
+    "verify_pid": 1211439,
+    "a1_roles": [
+      "kdb_command_owner",
+      "kdb_ingest_runtime",
+      "kdb_migrator",
+      "kdb_schema_owner"
+    ],
+    "membership_rows": 8,
+    "kdb_funcs": 8,
+    "table_owners": [
+      "kdb_schema_owner"
+    ],
+    "schema_owners_kdb": "kdb_schema_owner",
+    "force_rls": 12,
+    "ledger_rows": 7,
+    "last_migration": "20261121111106",
+    "canonical_protocol_id": "ad71f2ad-4939-4fc0-897c-0375baaa7a81",
+    "security_context_ready": false,
+    "runtime_execute_denied": true,
+    "public_anon_authenticated_service_role_rpc_execute": false,
+    "default_acl_public_execute": false,
+    "helper_created": false,
+    "digest_public_execute": true,
+    "extensions_public_usage": false,
+    "command_owner_extensions_usage": true,
+    "kdb_ops_default_acl": [],
+    "keep_roles": [
+      "kdb_ingest_writer",
+      "kdb_reviewer",
+      "kdb_runtime"
+    ],
+    "snapshot_sha256": "84c67d9f6d56e00122814ca8fd3ab7fad838b33a007ab5482db4cd14777b51c3",
+    "snapshot_bytes": 11543
+  },
+  "COMPENSATION": {
+    "run": false,
+    "required": false,
+    "reason": "All five admitted units committed. Independent read-only session confirmed staged A1 object/role/membership state and A0 ledger/protocol/shared digest ACL. Pinned rollback not invoked."
+  },
+  "HOSTED": "MUTATION_APPLIED_FIVE_UNITS_COMMITTED / A1_STAGE_PRESENT / A0_LEDGER_PROTOCOL_SHARED_ACL_INTACT",
+  "SQL001_HOSTED": "NOT_REPLAYED",
+  "PIAC": "OFF",
+  "RUNTIME_ACTIVATION": false,
+  "A1_COMPLETE": false,
+  "COMMIT": false,
+  "PUSH": false,
+  "MERGE": false,
+  "RELEASE": false,
+  "SCOPE_EXPANSION": false,
+  "GRANT_STATUS": "CONSUMED",
+  "SKILLS_USED": [
+    {
+      "name": "implement",
+      "path": "/Users/aydin/.claude/skills/implement/SKILL.md",
+      "sha256": "483bdc4ccf4ac31d86ac7beeaa0d0db80313e71e120bb8c59b3196ae5decd53d",
+      "bytes": 622,
+      "purpose": "specified Founder-approved hosted A1 session-SET staging apply; commit overridden by packet",
+      "commit_overridden": true
+    },
+    {
+      "name": "supabase",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/supabase/release_v0.1.4/skills/supabase/SKILL.md",
+      "sha256": "3c3f8be0662aaaed8900a2bb9bb8817a72a8eb91312ae9594b6c136dbd0ab875",
+      "bytes": 7628,
+      "purpose": "hosted DEV apply via existing TLS/Keychain psql path; MCP execute_sql not used"
+    },
+    {
+      "name": "google-drive",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "bytes": 4581,
+      "purpose": "publish original return and sanitized receipts to existing KDB staging folder and read back"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "RETURN_ID": "KDB-M01-HOSTED-A1-ROLE-PARITY-EVIDENCE-COMPLETION-20261124-01",
+  "ROLE": "CODEX_KDB_EXECUTOR",
+  "PLAN_POSITION": "Step10",
+  "STATUS": "PASS_SCOPED",
+  "CONSUMES": "KDB-M01-HOSTED-A1-ROLE-PARITY-OWNER-DELTA-QS-20261124-01",
+  "SCOPE": "Evidence completion only. No rebuild, no full retest, no Hosted, no commit, no PIAC.",
+  "IDENTITY": {
+    "git_root": "/Users/aydin/Documents/GitHub/CoachingStudios/KDB",
+    "origin": "https://github.com/wordualReality/souvereign-os-coaching-platform.git",
+    "branch": "kdb/m01-p06-local-worktree-recovery",
+    "HEAD": "e58f25ca609b4c5d56f6e0a11499ded904638e34",
+    "lock": "NO_LOCK",
+    "writer": "KDB exclusive"
+  },
+  "BYTEIDENTICAL_PIN": {
+    "path": "tests/kdb/pg17_a1_hosted_staging_pack.py",
+    "bytes": 27796,
+    "sha256": "b7c3c5c3b9312ac6398188cfa1e746e67a8186b85e7f6f38e592751aecc092e4",
+    "git_blob": "5190f78430240a8d1500eeeb38f417bd4c92217f",
+    "status": "PASS",
+    "unchanged_from_tested_run": true,
+    "unique_local_name": "docs/kdb/m01/pg17_a1_hosted_staging_pack.ROLE-PARITY-LOCAL-REPAIR-20261123.py",
+    "unique_local_sha256_match": true
+  },
+  "RUNTIME_EXECUTE_BOUNDARIES": {
+    "retest": "NOT_RUN",
+    "missing_assertion": false,
+    "fail_closed": {
+      "sql_helper": "tests/kdb/pg17_a1_hosted_staging_pack.py:119-141",
+      "psql": "ON_ERROR_STOP=1",
+      "leak_raise": "A1_RUNTIME_EXECUTE_LEAK_{label}",
+      "python": "RuntimeError on non-zero rc"
+    },
+    "same_backend_pid": {
+      "open": "line 587 SELECT pg_backend_pid() AS arm_b_open_pid",
+      "close": "line 602 SELECT pg_backend_pid() AS arm_b_close_pid",
+      "per_guard": "line 473 SELECT label, pg_backend_pid()",
+      "python_assert": "lines 607-610 single distinct digit pid",
+      "accepted_stdout": "ARM_B_ONE_PERSISTENT_SESSION 291"
+    },
+    "after_commit_guard": {
+      "factory": "lines 458-474",
+      "unit1_SQL002": "line 592 after_commit_guard(\"SQL002\")",
+      "unit2_ACL": "line 594 after_commit_guard(\"ACL\")",
+      "unit3_ATOMIC": "line 596 after_commit_guard(\"ATOMIC\")",
+      "unit4_P4": "line 599 after_commit_guard(\"P4\")",
+      "unit5_HOLD": "line 601 after_commit_guard(\"HOLD\")"
+    },
+    "stdout_print_gap": "SELECT labels are tab-separated; Python keeps isdigit() lines only. Absence of five NEG_* prints is not a missing assertion. ARM_B completion implies no RAISE at any of the five boundaries.",
+    "guc_reset": {
+      "set": "line 588 SET createrole_self_grant = 'inherit, set'",
+      "reset_after_atomic": "line 597 RESET createrole_self_grant"
+    },
+    "membership_allowlist": {
+      "asserts": "lines 612-616 assert_owner_set_inherit on four A1 roles after RESET",
+      "accepted_stdout": "ARM_B_MEMBERSHIP_ALLOWLIST PASS",
+      "durable_after_reset": true,
+      "founder_grant_must_include": [
+        "kdb_schema_owner postgres INHERIT true SET true",
+        "kdb_command_owner postgres INHERIT true SET true",
+        "kdb_ingest_runtime postgres INHERIT true SET true",
+        "kdb_migrator postgres INHERIT true SET true"
+      ]
+    },
+    "post_session_corroboration": {
+      "line": 618,
+      "accepted_stdout": "NEG_RUNTIME_EXECUTE_NEVER_AFTER_COMMIT AFTER_HOLD PASS",
+      "not_a_substitute_for_in_session_guards": true
+    }
+  },
+  "DRIVE": {
+    "folder_id": "1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+    "stdout_reupload": "NOT_DONE existing accepted 1TpHK5WFl36vuDzUJHlae_qTmSBZo3T5q",
+    "harness_bytes_on_drive": "NOT_BYTEIDENTICAL",
+    "harness_bytes_reason": "Drive MCP create_file has no filesystem path. Transcribing the 27796-byte tested source or its hex/gzip twin into textContent is not SHA-safe (hex part1 landed 13913 bytes vs 13899; gzip part1 unverified and trashed). Byte-identical original remains the worktree pin plus uniquely named local copy.",
+    "trashed_non_evidence": [
+      "14f1izWIGIWwz0yj18b4apiyfgpV56hC-",
+      "1xR5DwrbXxquKBpS7NsI0sK5KYknzf_Bg",
+      "1S7ZFPdBPrFXfhYgHAf7cenEiku9SuVU_"
+    ]
+  },
+  "NOT_DONE": [
+    "Hosted",
+    "SQL001 hosted replay",
+    "PIAC",
+    "commit",
+    "push",
+    "merge",
+    "CI",
+    "full harness retest",
+    "harness rewrite"
+  ],
+  "SKILLS_USED": [
+    {
+      "name": "google-drive",
+      "purpose": "Publish boundary evidence and Drive readback into existing staging folder 1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY",
+      "path": "/Users/aydin/.cursor/plugins/cache/cursor-public/google-drive/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347/skills/google-drive/SKILL.md",
+      "sha256": "f34e2877924e63e1c7231a697c7e703d3f427f9ffaa7653ea1778e3875a914e7",
+      "bytes": 4581
+    }
+  ],
+  "SKILLS_NOT_USED": [
+    "diagnosing-bugs: no missing material assertion, no local reproduction added",
+    "implement: no harness rewrite"
+  ],
+  "NEXT_EXECUTOR": "GPT_BUILDER_KDB",
+  "NEXT_ACTION": "Owner QS of evidence completion. Session-SET inherit,set remains the accepted candidate. Four durable A1 memberships must be in any future Founder grant. Byte-identical harness is the worktree pin 27796/b7c3c5c3/5190f784; Drive holds the per-boundary source map. No Hosted retry."
+}

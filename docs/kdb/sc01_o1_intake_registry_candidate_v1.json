@@ -1,0 +1,198 @@
+{
+  "candidate_id": "SC01-O1-INTAKE-REGISTRY-CANDIDATE-v1",
+  "candidate_version": 1,
+  "design_ref": "SC01-O1-INTAKE-POLICY-DESIGN-v1",
+  "approval_ref": "CL-E08-SC01-POLICY-DESIGN-FOUNDER-GRANT-20261202-01",
+  "state": "INACTIVE_NOT_REGISTERED",
+  "effective": false,
+  "runtime_authorizing": false,
+  "decision": "HOLD",
+  "source": {
+    "nomination_ref": "KDB-CT-ARC-002-E08-SC01-NOMINATION-20261201-01",
+    "editorial_rights_decision_ref": "KDB-CT-ARC-002-E08-SC01-RIGHTS-CONSUMPTION-20261201-01",
+    "title": "Tagesfokus festlegen",
+    "editorial_revision": "draft-v1",
+    "language": "de",
+    "source_class": "SC-01 EDITORIAL_STRUCTURED",
+    "bytes": 474,
+    "sha256": "49ac55c68caf6095b516dd3ac133772859cff044f0760c0f3325e55e8bb1fbe1",
+    "encoding": "UTF-8",
+    "line_endings": "LF_FINAL_LF_NO_BOM",
+    "attribution": "ASSISTANT_GENERATED_EDITORIAL_TEXT_HUMAN_NOMINATION",
+    "origin_owner": "KDB",
+    "data_family": "NONPERSONAL_EDITORIAL_SOURCE",
+    "source_version_id": null
+  },
+  "operation": {
+    "contract_id": "CT-KDB-R03-PIPE-001",
+    "contract_version": "1.0",
+    "piac_operation": "KDB_SOURCE_INTAKE",
+    "command": "SOURCE_INTAKE",
+    "proposed_wire_purpose": "kdb_knowledge_intake",
+    "purpose_aliases": [],
+    "proposed_entitlement": "KDB_INTAKE",
+    "stages": [
+      "P10",
+      "P20",
+      "P30"
+    ],
+    "proposed_target": {
+      "name": "sovereign-os-kdb-dev",
+      "project_ref": "ujdzahwlximlmndexgmx",
+      "route": "PRIVATE_KDB_O1_FACADE",
+      "required_db_login": "kdb_ingest_runtime",
+      "effective_endpoint": null,
+      "effective_grant_ref": null
+    },
+    "scope_type": "TENANT",
+    "tenant_scope": null,
+    "tenant_wildcard_allowed": false
+  },
+  "source_class_mapping": {
+    "proposed_wire_class": "OWNER_AUTHORED",
+    "mapping_effective": false,
+    "condition": "ACTUAL_SOURCE_CLASS_AUTHORITY_ACCEPTS_RESTRICTED_OWNER_CONTROLLED_ASSISTANT_GENERATED_EDITORIAL_DEFINITION",
+    "preserve_attribution": true,
+    "require_immutable_verified_rights_assessment": true,
+    "on_unresolved": "DENY_OR_EXPLICITLY_ADMITTED_VERSIONED_MAPPING"
+  },
+  "rights": {
+    "editorial_use_confirmed": true,
+    "verified_assessment_ref": null,
+    "rights_basis_ref": null,
+    "proposed_intake_use": [
+      "ACQUIRE_SOURCE",
+      "RECORD_SOURCE",
+      "REVIEW_SOURCE"
+    ],
+    "use_labels_are_registered_codes": false,
+    "proposed_status_mapping": {
+      "from": [
+        "VERIFIED_ALLOWED",
+        "LIMITED"
+      ],
+      "to": "ADMITTED",
+      "condition": "INDEPENDENTLY_VALIDATED_EXACT_INTAKE_PURPOSE_RIGHTS_BASIS_VALIDITY_REVOCATION_TENANT_PRINCIPAL_POLICY_RETENTION"
+    },
+    "effective_status": null,
+    "rights_snapshot": null,
+    "rights_snapshot_sha256": null,
+    "snapshot_required_bindings": [
+      "immutable_editorial_decision_ref",
+      "verified_assessment_ref",
+      "rights_basis_ref",
+      "source_sha256",
+      "attribution",
+      "actual_tenant",
+      "origin_owner",
+      "registered_purpose",
+      "allowed_use",
+      "effective_policy_version",
+      "validity_and_revocation",
+      "effective_retention_policy_ref"
+    ],
+    "consumer_read_grant": false
+  },
+  "retention": {
+    "design_owner": "KDB",
+    "start_trigger": "ADMITTED_CAPTURE",
+    "intended_purpose": "SOURCE_REVIEW_AND_PROVENANCE",
+    "revoke_expiry_or_purpose_loss": "IMMEDIATE_USE_RESTRICTION",
+    "retain_only_if": "EFFECTIVE_AUTHORIZED_RETENTION_OR_LEGAL_BASIS",
+    "deletion_revalidation_derivatives": "OWNER_GOVERNED_ACTION_REQUIRED",
+    "retention_class": null,
+    "rule_or_duration": null,
+    "deletion_trigger": null,
+    "hold_rule": null,
+    "export_correction_rule": null,
+    "audit_rule": null,
+    "policy_version": null,
+    "effective_date": null,
+    "legal_basis_ref": null,
+    "automatic_delete": false,
+    "indefinite_retention_authorized": false
+  },
+  "registry": {
+    "domain_owner": "KDB",
+    "project_design_approver": "FOUNDER",
+    "operative_registry_approver_ref": null,
+    "effective_registry_location": null,
+    "effective_registry_id": null,
+    "effective_policy_version": null,
+    "effective_date": null,
+    "registered_purpose_id": null,
+    "registered_allowed_use_codes": null,
+    "source_class_authority_ref": null,
+    "registration_authorized": false,
+    "activation_authorized": false
+  },
+  "authority": {
+    "human_principal_ref": null,
+    "subject_principal_ref": null,
+    "facade_workload_ref": null,
+    "principal_context_ref": null,
+    "access_decision_ref": null,
+    "session_currentness_ref": null,
+    "tenant_scope_ref": null,
+    "consent_entitlement_policy_ref": null,
+    "piac_issuer": null,
+    "piac_audience": null,
+    "piac_kid": null,
+    "signer_custody_ref": null,
+    "consumer_adoption_ref": null,
+    "independent_security_admission_ref": null,
+    "durable_replay_ref": null,
+    "target_recovery_preimage_ref": null,
+    "least_privilege_activation_ref": null,
+    "operation_grant_ref": null,
+    "slot8": "VERIFIED_PRE_INTAKE_SOURCE_CONTENT_SHA256",
+    "slot9": "VERIFIED_AUTHORITATIVE_RIGHTS_SNAPSHOT_SHA256"
+  },
+  "activation_gate": {
+    "require_all": [
+      "VERIFIED_EXACT_SOURCE_BYTES",
+      "AUTHORIZED_SOURCE_CLASS_MAPPING",
+      "REGISTERED_EXACT_PURPOSE_AND_ALLOWED_USE",
+      "IMMUTABLE_VERIFIED_RIGHTS_ASSESSMENT",
+      "EFFECTIVE_RETENTION_POLICY",
+      "AUTHORIZED_REGISTRY_OWNER_AND_EFFECTIVE_POLICY",
+      "EXACT_TENANT_AND_PRINCIPAL",
+      "CURRENT_SESSION_AND_ENTITLEMENT",
+      "ADMITTED_PRIVATE_FACADE_AND_WORKLOAD",
+      "ADOPTED_VERIFIED_PIAC_PROOF_AND_DURABLE_REPLAY",
+      "LEAST_PRIVILEGE_TARGET_AND_RECOVERY",
+      "EXACT_OPERATION_ADMISSION"
+    ],
+    "any_unknown_or_mismatch": "DENY",
+    "candidate_can_authorize": false,
+    "o1_execution_authorized": false
+  },
+  "excluded": [
+    "O2",
+    "O3",
+    "PROMOTION",
+    "PUBLICATION",
+    "ARCAVA_CONSUMER_READ",
+    "CROSS_TENANT",
+    "PARTICIPANT_DATA",
+    "NEW_EXTERNAL_PROCESSING",
+    "HOSTED_MUTATION",
+    "SQL",
+    "GRANTS",
+    "A1_ACTIVATION",
+    "KEYS_CREDENTIALS",
+    "MERGE_RELEASE"
+  ],
+  "downstream": {
+    "d06_taxonomy_version": null,
+    "d06_module_ref": null,
+    "d06_required_at": "P70",
+    "p80": "SEPARATE_QUALIFIED_REVIEW",
+    "p90": "SEPARATE_ADMISSION",
+    "arcava_read": "SEPARATE_CT-KDB-001_PROTOCOL_DETAIL_AUTHORITY"
+  },
+  "rollback": {
+    "candidate_only": "REJECT_OR_WITHDRAW_INACTIVE_CANDIDATE_NO_ACTIVE_STATE_CHANGE",
+    "future_intake": "FAIL_BEFORE_TRANSACTION_OR_ROLLBACK_ON_FAILURE_SAME_ID_RECONCILIATION_NO_BLIND_RETRY"
+  }
+}

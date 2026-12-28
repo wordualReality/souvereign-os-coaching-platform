@@ -1,0 +1,63 @@
+DECODE_RECIPE v8 2026-11-22
+Folder: https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY
+Packet: KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01
+Return: KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261122-05
+Open first: 00_OPEN_THIS_FIRST.txt
+
+IGNORE every older harness hex pin:
+  IGNORE_FAILED_PIN_pg17_a1_hosted_staging_pack.py.utf8.hex.part00-part08
+  (16797-byte pin). Do not reuse. Owner 22831-byte pin SHA
+  0e819aefffab02e55ec83f3dea1dbf36d3d954370de8671f2f78c8160c501910
+  is superseded: it cannot prove hosted-like NOSUPERUSER.
+
+This return harness identity:
+  pg17_a1_hosted_staging_pack.py
+  drive_id=1Xt69Pht8APp6C48yIjGnSmrYniNfnBXZ
+  bytes=25007
+  sha256=500c6625a52841d5acb667b18a88efceb7996f978b1e3d68a2d210251701b292
+  git blob=12310a4289c4e66c8bcb2a0086bdc98386e00338
+  Reconstruct from wrap-hex
+  REPAIR-20261121-03-pg17_a1_hosted_staging_pack.py.utf8.hex
+  drive_id=17r2fZMBrih9fSu9V_EneLNe1tboW5toN
+  bytes=50640
+  sha256=c287863b9d9db0025cfd3585872645adca9fca2ef483cef5a3b20942fb65f411
+  Decode: bytes.fromhex(text)  # ASCII whitespace ignored
+  Result must be 25007 bytes, sha256 500c6625...
+
+Atomic SQL original:
+  20261121180015__hosted_a1_sql003_p3_one_txn.sql
+  drive_id=1IMmfyT1yghsvwluPMt97lUdXuL3_BRtg
+  bytes=23941
+  sha256=a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b
+  git blob=53bcc313a6e516af792e81235283cc956eff91c7
+  Mechanical one-COMMIT concat of frozen SQL003
+  dfd0496a0a6c56bda3d98dbf2a8ae164327e19640c8366ffa7f49c7bd978067c
+  then hosted P3
+  a22a4bcbf0ccbb0aa4b3566e781f78cf509a4116de52d753101cb27087d4d372
+
+Rollback original (F02):
+  20261121180090__hosted_a1_rollback.sql
+  drive_id=1_QlaLMIFDA7tVHSZvhF_W6GEyGRiBmAd
+  bytes=5877
+  sha256=7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4
+  git blob=2a56af577f73ddd4745e54ff8e1d4b93563995a1
+  No DELETE FROM pg_catalog.pg_default_acl. Inverse = DROP OWNED BY.
+  Hex twin: REPAIR-20261122-05-hosted_a1_rollback.sql.utf8.hex
+  hex_drive_id=1pDPTa6gMbTLMMxm0szAYoG_2zmSodVUy
+
+Stdout of this return:
+  pg17_a1_hosted_staging_pack_repair.stdout.txt
+  drive_id=1G08eCHQYMvY-aq-8g5YpsDQA79OwTn_f
+  and pg17_a1_hosted_staging_pack_repair_05.stdout.txt
+  drive_id=1E2ehMg2eBToTa5-OXMLHmWhCdMYptDwC
+  bytes=7872
+  sha256=a0134337659d82675f0d9bdf32c46f4f717772a8f47e8f54449841f8be0c964b
+  Hosted-like postgres NOSUPERUSER, allow_system_table_mods=off.
+
+Discrepancy vs Owner QS:
+  IGNORE_TRUNCATED_STDOUT_4985.txt drive_id=1ZBS6RMlU-HaliJDRu2ppDnDBWH3QE6ZH
+  = Drive 4985 SHA cbbf421b... (EXEC-01 abbreviated; JSON pin dump omitted)
+  IGNORE_EXEC01_CLAIMED_STDOUT_7596.txt drive_id=1DxfaRNCC6b2MpAYgKFxWo02du8VoLRJT
+  = 7596 SHA 82adff10...
+  (same EXEC-01 run with JSON pin dump; this is the chat claim)
+  Neither is this return.

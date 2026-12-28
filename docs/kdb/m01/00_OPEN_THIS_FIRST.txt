@@ -1,0 +1,54 @@
+KDB-M01 HOSTED-A1 STAGE PACK — OPEN THIS FIRST
+RETURN: KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-EXEC-20261122-05
+CONSUMES: KDB-M01-HOSTED-A1-STAGE-PACK-REPAIR-OWNER-DELTA-QS-20261121-01
+Folder: https://drive.google.com/drive/folders/1diYqibS2gklYTQ0qBphTUnFsuxiCQVPY
+
+Do not use these leftover names (failed / truncated pins):
+  pg17_a1_hosted_staging_pack.py.utf8.hex.part00 .. part08
+  IGNORE_FAILED_PIN_* after rename
+  IGNORE_TRUNCATED_STDOUT_4985.txt
+  IGNORE_EXEC01_CLAIMED_STDOUT_7596.txt
+
+1) Rollback original (F02)
+   20261121180090__hosted_a1_rollback.sql
+   drive_id=1_QlaLMIFDA7tVHSZvhF_W6GEyGRiBmAd
+   bytes=5877
+   sha256=7fe95d35f75892a1a0cac645a11daee1fd03fb8537d6775c061568245b4892f4
+   Grep of this file for DELETE FROM pg_catalog.pg_default_acl = none.
+   Inverse is DROP OWNED BY after OWNER TO postgres.
+   Remaining check is read-only EXISTS on pg_default_acl.
+
+2) Harness original (F03) — Owner 22831 pin is superseded
+   pg17_a1_hosted_staging_pack.py
+   drive_id=1Xt69Pht8APp6C48yIjGnSmrYniNfnBXZ
+   bytes=25007
+   sha256=500c6625a52841d5acb667b18a88efceb7996f978b1e3d68a2d210251701b292
+   Why not 22831: that EXEC-01 pin SHA 0e819aef... ran privileged postgres
+   and cannot prove hosted-like NOSUPERUSER / catalog-DML-denied.
+   Reconstruct independently from wrap-hex
+   REPAIR-20261121-03-pg17_a1_hosted_staging_pack.py.utf8.hex
+   drive_id=17r2fZMBrih9fSu9V_EneLNe1tboW5toN
+   bytes.fromhex → 25007 / 500c6625...
+
+3) Atomic SQL003/P3 original (F03)
+   20261121180015__hosted_a1_sql003_p3_one_txn.sql
+   drive_id=1IMmfyT1yghsvwluPMt97lUdXuL3_BRtg
+   bytes=23941
+   sha256=a2245d7ba4328d784ce906eb6edd4cf91101f623aa86cb960313b066f4e84d5b
+   Mechanical one-COMMIT concat of frozen SQL003 dfd0496a... then hosted P3 a22a4bcb...
+
+4) This-return stdout (gap 3)
+   pg17_a1_hosted_staging_pack_repair.stdout.txt  (canonical name, this return)
+   drive_id=1G08eCHQYMvY-aq-8g5YpsDQA79OwTn_f
+   bytes=7872
+   sha256=a0134337659d82675f0d9bdf32c46f4f717772a8f47e8f54449841f8be0c964b
+   Also: pg17_a1_hosted_staging_pack_repair_05.stdout.txt
+   drive_id=1E2ehMg2eBToTa5-OXMLHmWhCdMYptDwC (same bytes)
+
+Stdout discrepancy vs Owner QS:
+  Drive 4985 SHA cbbf421b... = EXEC-01 abbreviated dump (JSON pin block omitted).
+  Claimed 7596 SHA 82adff10... = same EXEC-01 run with JSON pin block, local only
+  until IGNORE_EXEC01_CLAIMED_STDOUT_7596.txt. Neither is this return.
+  This return is 7872 / a0134337... under hosted-like postgres NOSUPERUSER.
+
+HOLD_HOSTED. No A0 replay. No hosted mutation. No commit/merge. PIAC off.

@@ -1,0 +1,84 @@
+KDB-M01 HOSTED A1 ZULASSUNGS-GATE
+GATE_ID: FOUNDER_HOSTED_A1_STAGE
+PACKET_ID: KDB-M01-HOSTED-A1-STAGE-PACK-20261121-01
+DATE: 2026-11-21
+CURRENT: CLOSED / HOLD_HOSTED
+OPENED_BY: none
+OPENED_SHA: none
+
+1. What this packet is allowed to do now
+   Local Mac worktree only: write candidate SQL, run isolated PG17 negatives,
+   persist SHA-bound sources to Drive, return to GPT_BUILDER_KDB.
+   Read-only SELECT on hosted A0 is evidence, not admission.
+
+2. What remains forbidden until a named Founder grant
+   Any write on project ujdzahwlximlmndexgmx.
+   SET kdb.hosted_a1_stage on hosted.
+   Apply SQL002, additive ACL, SQL003, hosted P3/P4, rollback on hosted.
+   Replay SQL001.
+   REVOKE PUBLIC or otherwise mutate extensions.digest / extensions schema shared ACL.
+   GRANT EXECUTE on ingest_source / propose_candidate / request_review_handoff
+     to kdb_ingest_runtime after P3.
+   SET security_context_ready true.
+   Signed PIAC Allow.
+   git commit, push, merge, CI merge.
+   Export/restore, WA/n8n/MCP mutation, new cost.
+
+3. Who may open the gate
+   GPT_BUILDER_KDB performs one boundary Owner go/no-go on this pack.
+   If technically sound, Founder issues ONE grant named FOUNDER_HOSTED_A1_STAGE
+   that cites this PACKET_ID and the SHA-256 pins of every apply/rollback file.
+   No generic readiness substitute. No executor self-authorization.
+   Mechanical GUC kdb.hosted_a1_stage is a session fuse, not legal authority.
+
+4. Scope of that future Founder grant (and nothing else)
+   Apply APPLY_ORDER.txt admitted units 1-5 on ujdzahwlximlmndexgmx as
+   postgres/CREATEROLE in one physical session. Unit 3 is the one-transaction
+   SQL003+P3 concat. Frozen SQL003 is never a standalone committed apply.
+   Stop. Runtime EXECUTE stays revoked. PIAC stays unsigned.
+   Compensation is 20261121180090__hosted_a1_rollback.sql with the same GUC.
+
+5. Hosted A0 preconditions (read 2026-11-21, SELECT only)
+   project: ujdzahwlximlmndexgmx  name: sovereign-os-kdb-dev  PG 17.11
+   last migration: 20261121111106 kdb_m01_001_core_foundation_a0
+   kdb tables: 12  FORCE RLS: 12  kdb funcs: 0  owners: postgres
+   pgcrypto: schema extensions  digest(bytea,text)
+     proacl {=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}
+     PUBLIC/anon/authenticated/service_role EXECUTE true
+     extensions USAGE: anon/authenticated/service_role true, PUBLIC false
+   pre-A0 kdb roles KEEP: kdb_runtime, kdb_ingest_writer, kdb_reviewer
+     (postgres member, grantor supabase_admin, ADMIN true). Not A1 roles.
+   A1 roles ABSENT: kdb_schema_owner, kdb_command_owner, kdb_ingest_runtime, kdb_migrator
+   ledger KEEP (do not delete): six historical + A0
+     20261022205952 kdb_m01_core_foundation
+     20261022210203 kdb_m01_security_boundary
+     20261022210217 kdb_m01_api_boundary
+     20261022210310 kdb_m01_idempotency_repair
+     20261022210536 kdb_m01_publication_fk_index
+     20261022211240 kdb_m01_rollback_objects_test_v2
+     20261121111106 kdb_m01_001_core_foundation_a0
+   canonical.protocol KEEP: 1 row protocol_id=ad71f2ad-4939-4fc0-897c-0375baaa7a81
+     RLS on, FORCE RLS off, column protocol_id uuid only
+   kdb_canonical.protocol: 0 rows
+   Shared default ACLs in public/storage/extensions/graphql/auth/realtime stay
+     unmodified. Hosted additive binds KDB creator roles only.
+     No FOR ROLE postgres IN SCHEMA kdb_ops. No global postgres REVOKE
+     EXECUTE FROM PUBLIC. Rollback must restore the A0 pg_default_acl rowset
+     exactly via supported DDL (DROP OWNED BY A1 creator roles). It must
+     not DELETE pg_catalog.pg_default_acl and must not GRANT EXECUTE ON
+     FUNCTIONS TO PUBLIC.
+
+6. Shared-ACL rule for extensions.digest
+   Do not REVOKE PUBLIC. Do not GRANT additional shared roles.
+   KDB uses kdb_ops.kdb_digest SECURITY DEFINER owned by kdb_command_owner.
+   Hosted P3 grants USAGE ON SCHEMA extensions TO kdb_command_owner only
+     (PUBLIC USAGE remains false). Rollback revokes that USAGE.
+
+7. Runtime / PIAC remain a separate later gate
+   After a Founder A1 stage apply, O1/O2/O3 stay fail-closed.
+   Activation and signed PIAC require a different named grant, not this one.
+
+8. Test-only artifacts (never hosted)
+   tests/kdb/fixtures/a1_creator_default_acl_additive.sql
+   tests/kdb/fixtures/a1_p3_hosted_pgcrypto_public_execute_true.sql
+   Those keep kdb.a1_disposable=1. This pack does not.

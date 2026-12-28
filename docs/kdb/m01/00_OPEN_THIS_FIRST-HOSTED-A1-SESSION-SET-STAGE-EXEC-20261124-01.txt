@@ -1,0 +1,12 @@
+OPEN THIS FIRST — KDB-M01-HOSTED-A1-SESSION-SET-STAGE-EXEC-20261124-01
+
+STATUS: PASS_SCOPED / FIVE_UNITS_COMMITTED / GRANT_CONSUMED / A1_STAGE_APPLIED_NOT_RELEASE
+GRANT: KDB-M01-HOSTED-A1-SESSION-SET-FOUNDER-DECISION-20261124-01 CONSUMED (single attempt)
+TARGET: ujdzahwlximlmndexgmx sovereign-os-kdb-dev PG17.11 DEV only
+SESSION: one persistent psql backend pid 1211439; SET inherit,set before SQL002; RESET after ATOMIC
+UNITS COMMITTED: SQL002, ACL, ATOMIC SQL003+P3, P4, HOLD
+MEMBERSHIPS: 8 durable rows on 4 A1 roles (INHERIT+SET grantor postgres; ADMIN grantor supabase_admin)
+RUNTIME: kdb_ingest_runtime / public / anon / authenticated / service_role EXECUTE denied
+PIAC: OFF  security_context_ready: false  SQL001: not replayed  COMMIT/PUSH/MERGE: none
+COMPENSATION: not required / not run
+ROUTE: GPT_BUILDER_KDB for one scoped hosted-stage Owner QS and distinct next gate

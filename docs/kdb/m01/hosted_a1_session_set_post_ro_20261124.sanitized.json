@@ -1,0 +1,448 @@
+{
+  "a1_roles": [
+    {
+      "bypassrls": false,
+      "createrole": false,
+      "inherit": true,
+      "login": false,
+      "rolname": "kdb_command_owner",
+      "super": false
+    },
+    {
+      "bypassrls": false,
+      "createrole": false,
+      "inherit": false,
+      "login": true,
+      "rolname": "kdb_ingest_runtime",
+      "super": false
+    },
+    {
+      "bypassrls": false,
+      "createrole": false,
+      "inherit": false,
+      "login": false,
+      "rolname": "kdb_migrator",
+      "super": false
+    },
+    {
+      "bypassrls": false,
+      "createrole": false,
+      "inherit": true,
+      "login": false,
+      "rolname": "kdb_schema_owner",
+      "super": false
+    }
+  ],
+  "canonical_protocol": {
+    "force_rls": false,
+    "owner": "postgres",
+    "protocol_id": "ad71f2ad-4939-4fc0-897c-0375baaa7a81",
+    "rls": true,
+    "rows": 1
+  },
+  "default_acl": [
+    {
+      "acl": "{kdb_command_owner=X/kdb_command_owner}",
+      "nsp": "-",
+      "public_execute": false,
+      "role": "kdb_command_owner",
+      "type": "f"
+    },
+    {
+      "acl": "{kdb_ingest_runtime=X/kdb_ingest_runtime}",
+      "nsp": "-",
+      "public_execute": false,
+      "role": "kdb_ingest_runtime",
+      "type": "f"
+    },
+    {
+      "acl": "{kdb_migrator=X/kdb_migrator}",
+      "nsp": "-",
+      "public_execute": false,
+      "role": "kdb_migrator",
+      "type": "f"
+    },
+    {
+      "acl": "{kdb_schema_owner=X/kdb_schema_owner}",
+      "nsp": "-",
+      "public_execute": false,
+      "role": "kdb_schema_owner",
+      "type": "f"
+    }
+  ],
+  "identity": {
+    "allow_system_table_mods": "off",
+    "createrole_self_grant": "",
+    "current_user": "postgres",
+    "database": "postgres",
+    "pid": 1211439,
+    "rolbypassrls": true,
+    "rolcreatedb": true,
+    "rolcreaterole": true,
+    "rolsuper": false,
+    "server_version": "17.11",
+    "session_user": "postgres",
+    "transaction_read_only": "on"
+  },
+  "kdb_canonical_protocol_rows": 0,
+  "kdb_force_rls_count": 12,
+  "kdb_funcs": [
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_kind text, p_command_id uuid, p_tenant_scope text, p_origin_owner text, p_purpose text, p_source_class text, p_external_locator text, p_content_sha256 text, p_rights_digest text, p_principal_context_ref text, p_access_decision_ref text, p_idempotency_key text, p_submission_id uuid",
+      "name": "kdb_ops.canonical_command_digest",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_fields jsonb",
+      "name": "kdb_ops.canonical_digest_v2",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_command_id uuid, p_submission_id uuid, p_tenant_scope text, p_origin_owner text, p_idempotency_key text, p_request_sha256 text, p_source_class text, p_external_locator text, p_content_sha256 text, p_rights_snapshot jsonb, p_rights_snapshot_sha256 text, p_principal_context_ref text, p_access_decision_ref text, p_purpose text, p_correlation_id uuid, p_acquired_at timestamp with time zone",
+      "name": "kdb_ops.ingest_source",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_doc jsonb",
+      "name": "kdb_ops.jsonb_sha256",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_data bytea, p_algo text",
+      "name": "kdb_ops.kdb_digest",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_command_id uuid, p_tenant_scope text, p_submission_id uuid, p_source_version_id uuid, p_candidate_id uuid, p_revision_no bigint, p_request_sha256 text, p_content_sha256 text, p_evidence_spans jsonb, p_payload jsonb, p_actor_ref text, p_access_decision_ref text, p_correlation_id uuid",
+      "name": "kdb_ops.propose_candidate",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "p_command_id uuid, p_tenant_scope text, p_candidate_revision_id uuid, p_request_sha256 text, p_actor_ref text, p_access_decision_ref text, p_correlation_id uuid",
+      "name": "kdb_ops.request_review_handoff",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    },
+    {
+      "anon_execute": false,
+      "authenticated_execute": false,
+      "identity": "",
+      "name": "kdb_ops.security_context_ready",
+      "owner": "kdb_command_owner",
+      "public_execute": false,
+      "runtime_execute": false,
+      "service_role_execute": false
+    }
+  ],
+  "kdb_ops_default_acl": [],
+  "kdb_table_count": 12,
+  "kdb_tables": [
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_canonical",
+      "table": "lifecycle_event"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_canonical",
+      "table": "protocol"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_canonical",
+      "table": "protocol_version"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_governance",
+      "table": "human_review_decision"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_governance",
+      "table": "source"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_governance",
+      "table": "source_version"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_ops",
+      "table": "audit_event"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_ops",
+      "table": "command_receipt"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_ops",
+      "table": "outbox_event"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_staging",
+      "table": "candidate_revision"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_staging",
+      "table": "review_work_item"
+    },
+    {
+      "force_rls": true,
+      "owner": "kdb_schema_owner",
+      "rls": true,
+      "schema": "kdb_staging",
+      "table": "submission"
+    }
+  ],
+  "keep_memberships": [
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "member": "postgres",
+      "role": "kdb_ingest_writer"
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "member": "postgres",
+      "role": "kdb_reviewer"
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "member": "postgres",
+      "role": "kdb_runtime"
+    }
+  ],
+  "keep_roles_present": [
+    "kdb_ingest_writer",
+    "kdb_reviewer",
+    "kdb_runtime"
+  ],
+  "last_migration": "20261121111106",
+  "ledger": [
+    {
+      "name": "kdb_m01_core_foundation",
+      "version": "20261022205952"
+    },
+    {
+      "name": "kdb_m01_security_boundary",
+      "version": "20261022210203"
+    },
+    {
+      "name": "kdb_m01_api_boundary",
+      "version": "20261022210217"
+    },
+    {
+      "name": "kdb_m01_idempotency_repair",
+      "version": "20261022210310"
+    },
+    {
+      "name": "kdb_m01_publication_fk_index",
+      "version": "20261022210536"
+    },
+    {
+      "name": "kdb_m01_rollback_objects_test_v2",
+      "version": "20261022211240"
+    },
+    {
+      "name": "kdb_m01_001_core_foundation_a0",
+      "version": "20261121111106"
+    }
+  ],
+  "memberships": [
+    {
+      "admin": false,
+      "grantor": "postgres",
+      "inherit": true,
+      "member": "postgres",
+      "role": "kdb_command_owner",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "postgres",
+      "role": "kdb_command_owner",
+      "set": false
+    },
+    {
+      "admin": false,
+      "grantor": "postgres",
+      "inherit": true,
+      "member": "postgres",
+      "role": "kdb_ingest_runtime",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "postgres",
+      "role": "kdb_ingest_runtime",
+      "set": false
+    },
+    {
+      "admin": false,
+      "grantor": "postgres",
+      "inherit": true,
+      "member": "postgres",
+      "role": "kdb_migrator",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "postgres",
+      "role": "kdb_migrator",
+      "set": false
+    },
+    {
+      "admin": false,
+      "grantor": "postgres",
+      "inherit": true,
+      "member": "postgres",
+      "role": "kdb_schema_owner",
+      "set": true
+    },
+    {
+      "admin": true,
+      "grantor": "supabase_admin",
+      "inherit": false,
+      "member": "postgres",
+      "role": "kdb_schema_owner",
+      "set": false
+    }
+  ],
+  "pgcrypto": {
+    "anon_execute": true,
+    "authenticated_execute": true,
+    "command_owner_usage_extensions": true,
+    "digest_acl": "{=X/postgres,postgres=X*/postgres,dashboard_user=X/postgres}",
+    "extension": "pgcrypto",
+    "namespace": "extensions",
+    "public_execute": true,
+    "public_usage_extensions": false,
+    "service_role_execute": true
+  },
+  "rpc_execute": {
+    "anon": {
+      "ingest_source": false,
+      "propose_candidate": false,
+      "request_review_handoff": false
+    },
+    "authenticated": {
+      "ingest_source": false,
+      "propose_candidate": false,
+      "request_review_handoff": false
+    },
+    "ingest_runtime": {
+      "ingest_source": false,
+      "kdb_digest": false,
+      "propose_candidate": false,
+      "request_review_handoff": false
+    },
+    "public": {
+      "ingest_source": false,
+      "kdb_digest": false,
+      "propose_candidate": false,
+      "request_review_handoff": false
+    },
+    "service_role": {
+      "ingest_source": false,
+      "propose_candidate": false,
+      "request_review_handoff": false
+    }
+  },
+  "schema_owners": [
+    {
+      "owner": "postgres",
+      "schema": "canonical"
+    },
+    {
+      "owner": "postgres",
+      "schema": "extensions"
+    },
+    {
+      "owner": "kdb_schema_owner",
+      "schema": "kdb_canonical"
+    },
+    {
+      "owner": "kdb_schema_owner",
+      "schema": "kdb_governance"
+    },
+    {
+      "owner": "kdb_schema_owner",
+      "schema": "kdb_ops"
+    },
+    {
+      "owner": "kdb_schema_owner",
+      "schema": "kdb_staging"
+    }
+  ],
+  "security_context_ready": false
+}
