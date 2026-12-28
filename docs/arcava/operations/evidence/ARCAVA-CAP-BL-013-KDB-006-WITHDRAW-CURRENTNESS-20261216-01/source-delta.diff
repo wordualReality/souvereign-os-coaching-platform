@@ -1,0 +1,358 @@
+diff --git a/apps/web/app/ui01-fixture.tsx b/apps/web/app/ui01-fixture.tsx
+index 24e7afd..e4e3924 100644
+--- a/apps/web/app/ui01-fixture.tsx
++++ b/apps/web/app/ui01-fixture.tsx
+@@ -267,6 +267,7 @@ export function Ui01Fixture({
+   const mediaRetry = useRef<{ url: string; title: string; key: string } | null>(null);
+   const mediaWithdrawKey = useRef<string | null>(null);
+   const generation = useRef(0);
++  const progressEpoch = useRef(0);
+   const inFlight = useRef<AbortController | null>(null);
+   const client = action === "open";
+   const sharing = progressKind(visibility, completed, lastProgress);
+@@ -290,7 +291,11 @@ export function Ui01Fixture({
+     generation.current += 1;
+     const controller = new AbortController();
+     inFlight.current = controller;
+-    return { seq: generation.current, signal: controller.signal };
++    return { seq: generation.current, epoch: progressEpoch.current, signal: controller.signal };
++  }
++
++  function isReleasedPayload(data: Result["data"] | undefined) {
++    return data?.visibility === "RELEASED";
+   }
+ 
+   function exposeDiagnostic(status: number, payload: { error?: { code: string }; data?: Result["data"] }, allowData: boolean) {
+@@ -398,7 +403,21 @@ export function Ui01Fixture({
+     clearMedia();
+   }
+ 
+-  function applyClientProgress(data: Result["data"] | undefined, operation: string, ok: boolean, status: number) {
++  function applyClientProgress(
++    data: Result["data"] | undefined,
++    operation: string,
++    ok: boolean,
++    status: number,
++    requestEpoch = progressEpoch.current,
++  ) {
++    if (requestEpoch < progressEpoch.current) {
++      if (!ok && (status === 401 || status === 403)) {
++        setLastProgress("denied");
++        setVisibility(null);
++        setCompleted(null);
++      }
++      return;
++    }
+     if (!ok) {
+       setLastProgress(status === 401 || status === 403 ? "denied" : "unavailable");
+       setVisibility(null);
+@@ -411,11 +430,19 @@ export function Ui01Fixture({
+     setVisibility(nextVisibility);
+     setCompleted(nextCompleted);
+     setLastProgress(operation === "revoke" ? "revoke" : operation);
++    if (operation === "revoke") progressEpoch.current += 1;
+   }
+ 
+-  function applyCoachProgress(ok: boolean, status: number, data: Result["data"] | undefined) {
++  function applyCoachProgress(
++    ok: boolean,
++    status: number,
++    data: Result["data"] | undefined,
++    requestEpoch = progressEpoch.current,
++  ) {
++    if (requestEpoch < progressEpoch.current) return;
+     if (!ok) {
+       setCoachProgress(status === 401 || status === 403 ? "denied" : "unavailable");
++      if (status === 404 || status === 401 || status === 403) progressEpoch.current += 1;
+       return;
+     }
+     setCoachProgress(data?.step_completed === true ? "released" : "unavailable");
+@@ -444,7 +471,7 @@ export function Ui01Fixture({
+     }
+   }
+ 
+-  async function silentClientResume(seq: number, signal: AbortSignal) {
++  async function silentClientResume(seq: number, epoch: number, signal: AbortSignal) {
+     if (!clientUnlocked()) return;
+     setProgressStale(true);
+     setThreadStale(true);
+@@ -459,7 +486,7 @@ export function Ui01Fixture({
+       const ownPayload = await ownResponse.json();
+       const listPayload = await listResponse.json();
+       if (seq !== generation.current || !clientUnlocked()) return;
+-      applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status);
++      applyClientProgress(ownPayload.data, "own", ownResponse.ok, ownResponse.status, epoch);
+       applyThread(listPayload.data, listResponse.ok, listResponse.status, "list");
+       setProgressStale(false);
+       setThreadStale(false);
+@@ -480,7 +507,7 @@ export function Ui01Fixture({
+ 
+   async function run(operation: "assign" | "open" | "send" | "list" | "complete" | "share" | "revoke" | "own" | "released"
+     | "attach-media" | "view-media" | "withdraw-media") {
+-    const { seq, signal } = beginGeneration();
++    const { seq, epoch, signal } = beginGeneration();
+     const timed = timedFetchSignal(signal);
+     setPending(true);
+     setActiveOp(operation);
+@@ -545,10 +572,15 @@ export function Ui01Fixture({
+           setAssignmentNotice(current => ({ binding: "unknown", receiptId: current.receiptId }));
+         }
+       }
+-      if (progress && client && clientUnlocked()) applyClientProgress(payload.data, operation, response.ok, response.status);
++      if (progress && client && clientUnlocked()) {
++        const staleRelease = epoch < progressEpoch.current && response.ok && isReleasedPayload(payload.data)
++          && operation !== "revoke";
++        if (staleRelease) exposeDiagnostic(response.status, payload, false);
++        else applyClientProgress(payload.data, operation, response.ok, response.status, epoch);
++      }
+       if (operation === "released") {
+-        applyCoachProgress(response.ok, response.status, payload.data);
+-        if (response.ok && payload.data?.step_completed === true) {
++        applyCoachProgress(response.ok, response.status, payload.data, epoch);
++        if (response.ok && payload.data?.step_completed === true && epoch >= progressEpoch.current) {
+           setAssignmentNotice(current => current.binding === "assigned" ? current : { ...current, binding: "bound" });
+         }
+       }
+@@ -582,7 +614,7 @@ export function Ui01Fixture({
+           clearMedia();
+           onOpenOutcomeRef.current?.("validated");
+           exposeDiagnostic(response.status, payload, true);
+-          void silentClientResume(seq, signal);
++          void silentClientResume(seq, epoch, signal);
+         } else {
+           const denied = isContextDenied(response.status);
+           purgeCurrent(denied ? "denied" : "unavailable");
+@@ -633,11 +665,11 @@ export function Ui01Fixture({
+         setNotice("This step is not available.");
+       }
+       if (["complete", "share", "revoke", "own"].includes(operation) && client && clientUnlocked()) {
+-        applyClientProgress(undefined, operation, false, 503);
++        applyClientProgress(undefined, operation, false, 503, epoch);
+         setProgressStale(false);
+       }
+       if (operation === "released") {
+-        applyCoachProgress(false, 503, undefined);
++        applyCoachProgress(false, 503, undefined, epoch);
+         setProgressStale(false);
+       }
+       if ((operation === "send" || operation === "list") && clientUnlocked()) {
+@@ -668,6 +700,8 @@ export function Ui01Fixture({
+   }
+   const locked = client && !step;
+   const pendingOpen = activeOp === "open";
++  const progressReadPending = activeOp === "own" || activeOp === "released";
++  const blockProgressMutations = Boolean(pending && !progressReadPending);
+   const canComplete = !!step && sharing !== "released";
+   const canShare = !!step && sharing === "private";
+   const canWithdrawProgress = !!step && sharing === "released";
+@@ -772,23 +806,23 @@ export function Ui01Fixture({
+           <p data-member-progress={sharing}>{locked ? "Open the assigned step to update progress." : progressCopy(sharing)}</p>
+           {canComplete ? (
+             <button type="button" className={progressPrimary === "complete" ? "primary-action" : undefined}
+-              onClick={() => run("complete")} disabled={pending || locked}>Complete step</button>
++              onClick={() => run("complete")} disabled={locked || blockProgressMutations}>Complete step</button>
+           ) : null}
+-          <button type="button" onClick={() => run("own")} disabled={pending || locked}>View my step progress</button>
++          <button type="button" onClick={() => run("own")} disabled={locked || activeOp === "own"}>View my step progress</button>
+           {canShare ? (
+             <button type="button" className={progressPrimary === "share" ? "primary-action" : undefined}
+-              onClick={() => run("share")} disabled={pending || locked}>Share completed status with assigned coach</button>
++              onClick={() => run("share")} disabled={locked || blockProgressMutations}>Share completed status with assigned coach</button>
+           ) : null}
+           {canWithdrawProgress ? (
+             <button type="button" className={progressPrimary === "revoke" ? "primary-action" : undefined}
+-              onClick={() => run("revoke")} disabled={pending || locked}>Withdraw progress sharing</button>
++              onClick={() => run("revoke")} disabled={locked || blockProgressMutations}>Withdraw progress sharing</button>
+           ) : null}
+         </ActivityCard>
+       ) : (
+         <ActivityCard kind="progress" data-client360-card="progress"
+           data-coach-progress={coachProgress} data-progress-stale={progressStale ? "true" : undefined}>
+           <p>{coachProgressCopy(coachProgress)}</p>
+-          <button type="button" onClick={() => run("released")} disabled={pending}>View released step progress</button>
++          <button type="button" onClick={() => run("released")}>View released step progress</button>
+         </ActivityCard>
+       )}
+       <details className="fixture-diagnostics">
+diff --git a/apps/web/scripts/arcava-contextual-communication.mjs b/apps/web/scripts/arcava-contextual-communication.mjs
+index f83904c..978c717 100644
+--- a/apps/web/scripts/arcava-contextual-communication.mjs
++++ b/apps/web/scripts/arcava-contextual-communication.mjs
+@@ -95,6 +95,12 @@ function contrastRatio(foreground, background) {
+   return (hi + 0.05) / (lo + 0.05);
+ }
+ 
++function requestBody(item) {
++  if (item.request.postData) return item.request.postData;
++  const bytes = item.request.postDataEntries?.[0]?.bytes;
++  return bytes ? Buffer.from(bytes, "base64").toString() : "";
++}
++
+ function attach(wsUrl) {
+   const socket = new WebSocket(wsUrl);
+   const commands = new Map();
+@@ -544,17 +550,87 @@ try {
+   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "desktop activity after mobile");
+   note("member visual 360/390/desktop ready");
+ 
++  await activate("client");
+   await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
+   await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach released");
+   assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
+ 
+-  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201, clientSession);
++  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/client/progress", requestStage: "Response" }] });
++  await clickLabel(ui01Root, "View my step progress", clientSession);
++  await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client/progress" && item.request.method === "POST"), "held own paused");
++  const heldOwn = clientSession.paused.filter(item => item.request.url === ui01 + "/client/progress" && item.request.method === "POST");
++  clientSession.paused.length = 0;
++  await clickLabel(ui01Root, "Withdraw progress sharing", clientSession);
++  await until(() => clientSession.paused.some(item => requestBody(item).includes('"operation":"revoke"')), "paused revoke");
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+   await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn");
++  await clickStatus(ui01Root, "Open assigned step", ui01, 200, clientSession);
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "reopen after withdraw");
++  const poisonReleased = Buffer.from(JSON.stringify({
++    data: { visibility: "RELEASED", step_completed: true, completion_id: "poison-released" },
++  })).toString("base64");
++  for (const item of heldOwn) {
++    await clientSession.cdp("Fetch.fulfillRequest", {
++      requestId: item.requestId,
++      responseCode: 200,
++      responseHeaders: [{ name: "content-type", value: "application/json" }],
++      body: poisonReleased,
++    });
++  }
++  await new Promise(resolve => setTimeout(resolve, 500));
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  await clientSession.cdp("Fetch.disable");
++  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
++  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "released");
++  assert.equal(await clientSession.evaluate("document.body.textContent.includes('poison-released')"), false);
++  note("held own RELEASED after withdraw and reopen does not restore sharing");
++  const shareReady = await clientSession.evaluate(`(() => {
++    return Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
++      .some(candidate => candidate.textContent.trim() === "Share completed status with assigned coach"
++        && !candidate.disabled && candidate.getBoundingClientRect().height > 0);
++  })()`);
++  if (!shareReady) {
++    await clickStatus(ui01Root, "View my step progress", ui01 + "/client/progress", 200, clientSession);
++    await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private after current own");
++  }
++
+   await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
+   assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
+   assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
+   note("coach reread after withdraw is 404; binding not cleared by progress 404");
+ 
++  await clickStatus(ui01Root, "Share completed status with assigned coach", ui01 + "/client/progress", 201, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "shared again");
++  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach released again");
++  await cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/coach/progress", requestStage: "Response" }] });
++  await clickLabel(ui01Root, "View released step progress");
++  await until(() => coachSession.paused.some(item => item.request.url === ui01 + "/coach/progress" && item.request.method === "POST"), "held coach released paused");
++  const heldReleased = coachSession.paused.filter(item => item.request.url === ui01 + "/coach/progress" && item.request.method === "POST");
++  coachSession.paused.length = 0;
++  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201, clientSession);
++  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn again");
++  await clickLabel(ui01Root, "View released step progress");
++  await until(() => coachSession.paused.some(item => item.request.url === ui01 + "/coach/progress" && item.request.method === "POST"), "paused coach 404");
++  for (const item of coachSession.paused.splice(0)) await coachSession.continueOrIgnore(item);
++  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'unavailable'"), "coach unavailable after withdraw");
++  for (const item of heldReleased) {
++    await cdp("Fetch.fulfillRequest", {
++      requestId: item.requestId,
++      responseCode: 200,
++      responseHeaders: [{ name: "content-type", value: "application/json" }],
++      body: poisonReleased,
++    });
++  }
++  await new Promise(resolve => setTimeout(resolve, 500));
++  for (const item of coachSession.paused.splice(0)) await coachSession.continueOrIgnore(item);
++  await cdp("Fetch.disable");
++  for (const item of coachSession.paused.splice(0)) await coachSession.continueOrIgnore(item);
++  assert.notEqual(await evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress')"), "released");
++  assert.equal(await evaluate("document.body.textContent.includes('poison-released')"), false);
++  note("held coach released late body after withdraw does not restore shared completion");
++
+   await clientSession.cdp("Page.navigate", { url: origin + "/client/member-home" });
+   await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "member reload");
+   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"plan\"]')?.getAttribute('aria-current') === 'page'"), "plan after reload");
+@@ -688,6 +764,7 @@ try {
+     malformed_open_no_payload: true,
+     timeout_vs_network: true,
+     held_list_invalidation: true,
++    held_progress_withdraw_currentness: true,
+     focused_conversation: true,
+     booking_unavailable: true,
+     contrast_member: ratio,
+diff --git a/docs/arcava/contextual-communication.md b/docs/arcava/contextual-communication.md
+index 2f91f10..d3425e5 100644
+--- a/docs/arcava/contextual-communication.md
++++ b/docs/arcava/contextual-communication.md
+@@ -17,7 +17,7 @@ A member starts on Plan. A sessionStorage title is a local hint only. Activity b
+ | Validated open | Exact version/step/source | Bound only after `sameSource` + PA-05 step; failed/denied/timeout distinct |
+ | Conversation | Ordered send/reply/read | Existing `/api/arcava-ui01` coach/client messages; `data-conversation` |
+ | Material | Attach/open/withdraw, no external fetch | Allowlisted href only; withdraw clears clickable link |
+-| Progress | Private complete, share, withdraw | Unchanged UI01 progress; independent `data-progress-stale` / `data-thread-stale` |
++| Progress | Private complete, share, withdraw; CAP-BL-013 currentness | Withdraw remains available during in-flight own/released reads; epoch ignores stale RELEASED after withdraw/reopen; coach late 200 cannot restore shared copy |
+ | Receipt vs binding | Historical receipt ≠ current | `data-assignment-receipt` vs `data-assignment-status`; 404 progress does not clear receipt as absence proof |
+ | Booking/calendar | Unavailable | `data-client360-calendar` / `data-client360-booking` |
+ | http_new | NONE | Existing UI01/C19 only |
+diff --git a/docs/arcava/local-product-experience.md b/docs/arcava/local-product-experience.md
+index 4c03968..e537708 100644
+--- a/docs/arcava/local-product-experience.md
++++ b/docs/arcava/local-product-experience.md
+@@ -15,7 +15,7 @@ A member starts on Plan, opens the exact assigned step, then a focused conversat
+ | --- | --- | --- |
+ | A1 focused conversation | Own pane; send/list only when that pane is visible | `data-member-nav=conversation`; fixture host `data-member-fixture`; unrelated cards hidden |
+ | A2 one primary / eligibility | Complete unless released; share only when private; withdraw only when released | Action-level buttons; released Withdraw is primary |
+-| A3 fail-closed currentness | Pending re-open hides protected state; deny purges; timeout ≠ network | `data-pending-open`; `data-open-outcome`; context 401/403 purge; 404 progress does not |
++| A3 fail-closed currentness | Pending re-open hides protected state; deny purges; timeout ≠ network; withdraw survives reopen and late bodies | `data-pending-open`; `data-open-outcome`; context 401/403 purge; 404 progress does not; withdraw stays available during in-flight own/released reads; progress epoch ignores stale RELEASED |
+ | A4 held invalidation | Newer command wins without aborting the prior body | Generation seq ignore; late list fulfill cannot paint `POISON_STALE_LIST` |
+ 
+ Remaining nonlocal: E08 HOLD, Q1–Q4 OPEN, T110/A09 not admitted, Hosted/SQL/PIAC none, visual owner approval of this R1.
+diff --git a/docs/arcava/security/control-manifest.json b/docs/arcava/security/control-manifest.json
+index 2a3b13a..c34b0c8 100644
+--- a/docs/arcava/security/control-manifest.json
++++ b/docs/arcava/security/control-manifest.json
+@@ -1,5 +1,5 @@
+ {
+-  "manifest_version": "1.18",
++  "manifest_version": "1.20",
+   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
+   "status": "PROPOSED_NOT_ADMITTED",
+   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
+@@ -68,9 +68,9 @@
+     "apps/web/app/client/ClientMemberHome.tsx": "8eb90ee069c300f897feea8f1738b8663b3ef0397ba2775653772b710637d3b1",
+     "apps/web/app/client/member-home.css": "24997744254cf5791c6228d9765258f8d4c734c0925d23c08db4d9a2c7a783ee",
+     "apps/web/app/activity-status.ts": "4376bd4bc1dde3b17509991ffe7d9fc0f04a7598023117ae525c50ec8707cb4d",
+-    "docs/arcava/contextual-communication.md": "3aa36c1884495ba0cba572b01a0ecfa45f1527f45607e96e41d4e56b110e1a9e",
+-    "docs/arcava/local-product-experience.md": "4eab23c93dd1ba8b9e150071c7342c56ab5447a1cd8fa8cb3ddca0db880e3091",
+-    "apps/web/scripts/arcava-contextual-communication.mjs": "7525d1eac63283f95d49f9b035607ff82f1e202f963d6f8437743f6a40997a5c",
++    "docs/arcava/contextual-communication.md": "8a96dfa4acc16c8c0244c49008a98a6a2fba1a328ae9b3f7b24123e24ee9c1e5",
++    "docs/arcava/local-product-experience.md": "3930f2a278b013cae48723082c2222bf2cfadbdf3894ee20b44ea3b7b97547d9",
++    "apps/web/scripts/arcava-contextual-communication.mjs": "6e21f288aa1a8ec982cf0b1f925a0f22068d4f10ca373fe921ff433aa16470b3",
+     "apps/web/scripts/arcava-member-activity.mjs": "86de262b00d514beddb1a59f9156c32ff977c45de09712b84f96021a1b68d4ba",
+     "apps/web/scripts/arcava-ui01-smoke.mjs": "67d4084ee514199580c8374d9e3e74c717f9014c0d6a4770a76149907d26139e",
+     "apps/web/app/coach/journeys/page.tsx": "2f2dde07453705faf769464a6f494639b5e9af753d4e2e042024466c16b9fca8",
+@@ -96,7 +96,7 @@
+     "apps/web/scripts/arcava-journey-studio.mjs": "5f9c3a788ffb902baac08937a2592936a87bf24c2c969c1217c7eb48406b7a68",
+     "docs/arcava/client360-attention.md": "128d6ce70557107661e4e3765f7d9a2623a1a1fd40b2c50fa85f0bdc0e94db7a",
+     "apps/web/README.md": "37f85f1b4901cd8a364e95e66d8c7c23514638016635ad3dd5993c840dcf8f4e",
+-    "apps/web/app/ui01-fixture.tsx": "56a55c7f37720495d821345559da4fcf97442134aa827b67afeb9514e92dc70a"
++    "apps/web/app/ui01-fixture.tsx": "1235f45b926e6b0bd38e14f7abed155c25b45cee624f032fe8eb62de63012cab"
+   },
+   "gates": [
+     "SESSION",
+@@ -183,7 +183,7 @@
+       "Ui01Fixture action=open",
+       "workspace.css tokens"
+     ],
+-    "progress": "complete private by default; share released; withdraw private; coach 404 clears payload",
++    "progress": "complete private by default; share released; withdraw private; withdraw available during in-flight own/released reads; coach 404 clears payload; CAP-BL-013 stale RELEASED after withdraw/reopen ignored",
+     "http_new": "NONE",
+     "T020": "CLOSED_SCOPED_LOCAL not reopened",
+     "E08": "HOLD"

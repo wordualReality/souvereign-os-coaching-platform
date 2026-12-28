@@ -1,0 +1,15 @@
+{
+  "lane": "ARCAVA",
+  "role": "GPT_BUILDER_ARCAVA sequential exclusive local writer",
+  "checkout_name": "Arcava",
+  "physical_git_root": "/Users/aydin/Documents/GitHub/CoachingStudios/Arcava",
+  "origin": "github.com/wordualReality/souvereign-os-coaching-platform",
+  "branch": "feat/arc36p25-journey-service-integration",
+  "source_head": "957167d831951dfd93017eaf7f3b2e81a2d6d076",
+  "head_subject": "docs(arcava): record local product experience R1 evidence",
+  "working_tree": "uncommitted CAP-BL-013 delta on that HEAD; no commit this packet",
+  "agents_md": "MATCH",
+  "pr": "12 OPEN DRAFT",
+  "single_writer": true,
+  "second_writer": false
+}

@@ -1,0 +1,10 @@
+tree 744c0c1d73d67bf049ec0b585159ada1b90fbb39
+parent 9c1fd0e02e17b86a7e4099e3b7a61764097e9577
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796989889 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796989889 +0100
+
+docs(arcava): record local product experience R1 evidence
+
+Owner residuals closed with original renderer bytes, self-excluding checksums, and the independent evidence-commit raw for Owner-QS.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

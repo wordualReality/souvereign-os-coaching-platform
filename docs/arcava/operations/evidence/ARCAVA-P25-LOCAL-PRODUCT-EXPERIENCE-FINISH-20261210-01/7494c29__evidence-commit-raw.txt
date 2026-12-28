@@ -1,0 +1,10 @@
+tree 24f925d96ca98c06e2e739c28802af09b8317e2e
+parent d19fa8581b6577ff9973c6b07ef23907af7bf524
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796942693 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796942693 +0100
+
+docs(arcava): record local product experience finish evidence
+
+Store the source delta, ready Plan/activity/conversation/coach shots, fail-closed CDP log, and Drive pointer for the local product-experience finish.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

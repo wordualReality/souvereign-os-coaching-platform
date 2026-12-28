@@ -1,0 +1,10 @@
+tree 3672930714d0ab024d9901acafa68b7ca3053d33
+parent 158a3b25def6d87dfc0dd6b40491b84d509d65a5
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796922018 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796922018 +0100
+
+docs(arcava): record local member activity evidence
+
+Store CDP, smoke, renderer, and screenshot originals for the versioned delivery / Member Activity increment.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

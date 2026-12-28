@@ -1,0 +1,8 @@
+tree 0433c9305f945da6a3d0cd5f159e1f67e49151b9
+parent a77605b7144e3346a3502d05daef5f4851eea94e
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796845884 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796845884 +0100
+
+docs(arcava): record local coach-client feedback evidence
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

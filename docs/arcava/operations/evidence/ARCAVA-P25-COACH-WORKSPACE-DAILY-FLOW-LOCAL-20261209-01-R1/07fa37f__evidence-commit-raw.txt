@@ -1,0 +1,8 @@
+tree 79b88d7a4fa824e664969d5212ded1ac381bf08b
+parent 9847d7f98b5935ff15a6cb88a36e6bbf5677d978
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796837722 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796837722 +0100
+
+docs(arcava): record coach workspace R1 evidence
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

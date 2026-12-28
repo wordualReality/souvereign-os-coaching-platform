@@ -1,0 +1,10 @@
+tree 64e781684e0b51465ef393d1ac510b0fea6c237f
+parent 192d9560be9038162ad5312e619f88f524b0b137
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795811866 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795811866 +0100
+
+docs(arcava): record same-QS C19 material-link correction evidence
+
+Capture the editor-only incomplete-ref fix, focused browser PASS log, Next BUILD_ID, and Drive add-only originals for owner M-D1 review.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

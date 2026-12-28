@@ -15,7 +15,7 @@ A member starts on Plan, opens the exact assigned step, then a focused conversat
 | --- | --- | --- |
 | A1 focused conversation | Own pane; send/list only when that pane is visible | `data-member-nav=conversation`; fixture host `data-member-fixture`; unrelated cards hidden |
 | A2 one primary / eligibility | Complete unless released; share only when private; withdraw only when released | Action-level buttons; released Withdraw is primary |
-| A3 fail-closed currentness | Pending re-open hides protected state; deny purges; timeout ≠ network | `data-pending-open`; `data-open-outcome`; context 401/403 purge; 404 progress does not |
+| A3 fail-closed currentness | Pending re-open hides protected state; deny purges; timeout ≠ network; withdraw survives reopen and late bodies | `data-pending-open`; `data-open-outcome`; context 401/403 purge; 404 progress does not; withdraw stays available during in-flight own/released reads; progress epoch ignores stale RELEASED |
 | A4 held invalidation | Newer command wins without aborting the prior body | Generation seq ignore; late list fulfill cannot paint `POISON_STALE_LIST` |
 
 Remaining nonlocal: E08 HOLD, Q1–Q4 OPEN, T110/A09 not admitted, Hosted/SQL/PIAC none, visual owner approval of this R1.

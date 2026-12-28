@@ -1,0 +1,10 @@
+tree 90fa368ccbc2471e538fed35a4ab250501c902b1
+parent 4f8f3521f9d9268508bc653c7c91c34bd38ac46a
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796857827 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796857827 +0100
+
+docs(arcava): record local Journey Studio evidence
+
+Immutable local return for the Journey Studio review-to-preview vertical slice, including Drive child hashes.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

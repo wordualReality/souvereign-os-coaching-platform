@@ -1,0 +1,24 @@
+{
+  "packet": "ARCAVA-CAP-BL-013-KDB-006-WITHDRAW-CURRENTNESS-20261216-01",
+  "status": "DELIVERY_PASS_SCOPED_LOCAL",
+  "owner_qs": "PENDING",
+  "source_head": "957167d831951dfd93017eaf7f3b2e81a2d6d076",
+  "committed": false,
+  "requirement_ids": ["CAP-BL-013", "KDB-006", "B-013"],
+  "matrix": {
+    "sheet": "17CYAueihS-T2cqwHdijJM0ntaMBkfDr5nen9wvJS9gE",
+    "gid": 20,
+    "row": 12,
+    "sheet_write": "403_drive.file",
+    "mapping_in_return": true
+  },
+  "tests": {
+    "contextual_cdp": "PASS",
+    "held_progress_withdraw_currentness": true,
+    "ui01_smoke": "PASS",
+    "web_build": "PASS",
+    "next": "16.4.6"
+  },
+  "limits": ["E08_HOLD", "Q1-Q4_OPEN", "T110_A09_NOT_ADMITTED", "HOSTED_SQL_PIAC_NONE"],
+  "test_only": true
+}

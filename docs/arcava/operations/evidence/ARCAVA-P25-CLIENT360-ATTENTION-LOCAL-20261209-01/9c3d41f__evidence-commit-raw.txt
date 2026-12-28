@@ -1,0 +1,10 @@
+tree a0ab7098b757be1b4035826b04f6af2b6e5218a3
+parent 8ad6b3da8dfb3744e91018b2753357e702abbff1
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796855808 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796855808 +0100
+
+docs(arcava): record local Client360 attention evidence
+
+Immutable local return for the Client360 and Attention vertical slice, including Drive child hashes.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

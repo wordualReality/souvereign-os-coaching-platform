@@ -1,0 +1,8 @@
+tree 8c34a3a5946f5d4006877d5412f6440a39a2d61b
+parent 600c4795f29599a6afee927f67b1ee0e81519f5f
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796645654 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796645654 +0100
+
+docs(arcava): record local BusinessTenant lifecycle evidence
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

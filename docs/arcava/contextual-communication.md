@@ -17,7 +17,7 @@ A member starts on Plan. A sessionStorage title is a local hint only. Activity b
 | Validated open | Exact version/step/source | Bound only after `sameSource` + PA-05 step; failed/denied/timeout distinct |
 | Conversation | Ordered send/reply/read | Existing `/api/arcava-ui01` coach/client messages; `data-conversation` |
 | Material | Attach/open/withdraw, no external fetch | Allowlisted href only; withdraw clears clickable link |
-| Progress | Private complete, share, withdraw | Unchanged UI01 progress; independent `data-progress-stale` / `data-thread-stale` |
+| Progress | Private complete, share, withdraw; CAP-BL-013 currentness | Withdraw remains available during in-flight own/released reads; epoch ignores stale RELEASED after withdraw/reopen; coach late 200 cannot restore shared copy |
 | Receipt vs binding | Historical receipt ≠ current | `data-assignment-receipt` vs `data-assignment-status`; 404 progress does not clear receipt as absence proof |
 | Booking/calendar | Unavailable | `data-client360-calendar` / `data-client360-booking` |
 | http_new | NONE | Existing UI01/C19 only |

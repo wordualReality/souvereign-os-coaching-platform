@@ -1,0 +1,91 @@
+{
+  "FILE_SHA256_json": {
+    "excluded": true
+  },
+  "files": {
+    "EXECUTOR_RETURN.json": {
+      "bytes": 739,
+      "sha256": "fbb658a2bd55cf727442ab028ad9361322fb194d7b013ed179c1bb849811e933"
+    },
+    "MANIFEST.json": {
+      "bytes": 1301,
+      "sha256": "3bdf5c38009ee17e22c9d8a1e11c4c1ec1b7d82e521e7c10ced1e8978bcc4da0"
+    },
+    "MASTER_PROMPT.md": {
+      "bytes": 863,
+      "sha256": "8a81b49025e1444375e410646e16fe9543b7bce98297ea952dd3c01725458c2a"
+    },
+    "SCOPE_ADMISSION.md": {
+      "bytes": 1289,
+      "sha256": "200359e30df4b1d7c128d4d69943d89c622aa7cac5fbe0189e4a1a19174f9c2c"
+    },
+    "VOLLRETURN.md": {
+      "bytes": 4818,
+      "sha256": "e88f4751021f6f2173761017b484716215d30bb55335dde4de7f0b07fb93e276"
+    },
+    "WRITER_IDENTITY.json": {
+      "bytes": 653,
+      "sha256": "c2048033eab971a1acda2e54216b9c95cfaea7fde75de1ae80f9aa6398180f8f"
+    },
+    "arcava-contextual-communication.mjs": {
+      "bytes": 51901,
+      "sha256": "6e21f288aa1a8ec982cf0b1f925a0f22068d4f10ca373fe921ff433aa16470b3"
+    },
+    "contextual-communication-cdp.log": {
+      "bytes": 7345,
+      "sha256": "1831cc51945c8d94227878487e646ddd9f75310cc8421d7cd9532f131d1ff2ec"
+    },
+    "contextual-communication.md": {
+      "bytes": 2559,
+      "sha256": "8a96dfa4acc16c8c0244c49008a98a6a2fba1a328ae9b3f7b24123e24ee9c1e5"
+    },
+    "control-manifest.json": {
+      "bytes": 23217,
+      "sha256": "d77e4362ede71181bf5fdc0ea7833ca8f570f163f7d83c46c48a410c429a8c77"
+    },
+    "local-product-experience.md": {
+      "bytes": 3673,
+      "sha256": "3930f2a278b013cae48723082c2222bf2cfadbdf3894ee20b44ea3b7b97547d9"
+    },
+    "shots/desktop-activity.png": {
+      "bytes": 70853,
+      "sha256": "9eb41c4104b8c92ccee74afe74b5f401fbf25fb84f24af0674e9ea71eacc0fee"
+    },
+    "shots/desktop-coach.png": {
+      "bytes": 175609,
+      "sha256": "55d2d2df1ed60321b5538acf74297ae2d9c1316e09096cbb980cbbd8b764107b"
+    },
+    "shots/desktop-conversation.png": {
+      "bytes": 57892,
+      "sha256": "cf758b5675cd99efa87017eb16ae550634fd91f9a64c24d28e5d6c7a784671f0"
+    },
+    "shots/desktop-plan.png": {
+      "bytes": 42945,
+      "sha256": "802a59b48a3756bad0dfc4f86c4942e3cc4b61648e6f09a517b3368d5401e217"
+    },
+    "shots/mobile-360-activity.png": {
+      "bytes": 153002,
+      "sha256": "9113eb663226ab9ab6fecf9a8941b87ef2054180ff5be6654d4608880edb717d"
+    },
+    "shots/mobile-360-conversation.png": {
+      "bytes": 129230,
+      "sha256": "a68266213c25eda36ba34df836b07260e98fc5c95b4a191d547e2ebc1a2a3822"
+    },
+    "shots/mobile-390-activity.png": {
+      "bytes": 151680,
+      "sha256": "6db460ffe4d325d11c5a7e01c724b4b2d54ba91abf63e21c7923af12edc5d1c5"
+    },
+    "shots/mobile-390-conversation.png": {
+      "bytes": 130252,
+      "sha256": "a08b9a57161a0d70fb44c2763f946dcc9ea578aed247ce527ce2243ce364d7ba"
+    },
+    "source-delta.diff": {
+      "bytes": 23364,
+      "sha256": "f4941d0a384d4dd10199e6a91af6c8896b63a7572f09c3b2a044469364ff4e2a"
+    },
+    "ui01-fixture.tsx": {
+      "bytes": 36748,
+      "sha256": "1235f45b926e6b0bd38e14f7abed155c25b45cee624f032fe8eb62de63012cab"
+    }
+  }
+}

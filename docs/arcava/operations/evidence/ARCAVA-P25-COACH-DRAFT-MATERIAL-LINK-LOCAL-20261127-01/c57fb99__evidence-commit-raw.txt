@@ -1,0 +1,8 @@
+tree e6419cdb469c637ee863b1e8073917187d378854
+parent 36678e4f58a9a7dbdc1294d7db4c5979602e9706
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795810421 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795810421 +0100
+
+docs(arcava): record C19 draft material-link evidence
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

@@ -1,5 +1,5 @@
 {
-  "manifest_version": "1.18",
+  "manifest_version": "1.20",
   "decision_id": "ARC36P25-ARCAVA-RLS-BINDING-CONTRACT-DRAFT-01",
   "status": "PROPOSED_NOT_ADMITTED",
   "scope": "ARC-07 owner guard / ARC10-T110 foundation, local ARC10-T020 guarded enrollment read, and local BusinessTenant lifecycle journal",
@@ -68,9 +68,9 @@
     "apps/web/app/client/ClientMemberHome.tsx": "8eb90ee069c300f897feea8f1738b8663b3ef0397ba2775653772b710637d3b1",
     "apps/web/app/client/member-home.css": "24997744254cf5791c6228d9765258f8d4c734c0925d23c08db4d9a2c7a783ee",
     "apps/web/app/activity-status.ts": "4376bd4bc1dde3b17509991ffe7d9fc0f04a7598023117ae525c50ec8707cb4d",
-    "docs/arcava/contextual-communication.md": "3aa36c1884495ba0cba572b01a0ecfa45f1527f45607e96e41d4e56b110e1a9e",
-    "docs/arcava/local-product-experience.md": "4eab23c93dd1ba8b9e150071c7342c56ab5447a1cd8fa8cb3ddca0db880e3091",
-    "apps/web/scripts/arcava-contextual-communication.mjs": "7525d1eac63283f95d49f9b035607ff82f1e202f963d6f8437743f6a40997a5c",
+    "docs/arcava/contextual-communication.md": "8a96dfa4acc16c8c0244c49008a98a6a2fba1a328ae9b3f7b24123e24ee9c1e5",
+    "docs/arcava/local-product-experience.md": "3930f2a278b013cae48723082c2222bf2cfadbdf3894ee20b44ea3b7b97547d9",
+    "apps/web/scripts/arcava-contextual-communication.mjs": "6e21f288aa1a8ec982cf0b1f925a0f22068d4f10ca373fe921ff433aa16470b3",
     "apps/web/scripts/arcava-member-activity.mjs": "86de262b00d514beddb1a59f9156c32ff977c45de09712b84f96021a1b68d4ba",
     "apps/web/scripts/arcava-ui01-smoke.mjs": "67d4084ee514199580c8374d9e3e74c717f9014c0d6a4770a76149907d26139e",
     "apps/web/app/coach/journeys/page.tsx": "2f2dde07453705faf769464a6f494639b5e9af753d4e2e042024466c16b9fca8",
@@ -96,7 +96,7 @@
     "apps/web/scripts/arcava-journey-studio.mjs": "5f9c3a788ffb902baac08937a2592936a87bf24c2c969c1217c7eb48406b7a68",
     "docs/arcava/client360-attention.md": "128d6ce70557107661e4e3765f7d9a2623a1a1fd40b2c50fa85f0bdc0e94db7a",
     "apps/web/README.md": "37f85f1b4901cd8a364e95e66d8c7c23514638016635ad3dd5993c840dcf8f4e",
-    "apps/web/app/ui01-fixture.tsx": "56a55c7f37720495d821345559da4fcf97442134aa827b67afeb9514e92dc70a"
+    "apps/web/app/ui01-fixture.tsx": "1235f45b926e6b0bd38e14f7abed155c25b45cee624f032fe8eb62de63012cab"
   },
   "gates": [
     "SESSION",
@@ -183,7 +183,7 @@
       "Ui01Fixture action=open",
       "workspace.css tokens"
     ],
-    "progress": "complete private by default; share released; withdraw private; coach 404 clears payload",
+    "progress": "complete private by default; share released; withdraw private; withdraw available during in-flight own/released reads; coach 404 clears payload; CAP-BL-013 stale RELEASED after withdraw/reopen ignored",
     "http_new": "NONE",
     "T020": "CLOSED_SCOPED_LOCAL not reopened",
     "E08": "HOLD"

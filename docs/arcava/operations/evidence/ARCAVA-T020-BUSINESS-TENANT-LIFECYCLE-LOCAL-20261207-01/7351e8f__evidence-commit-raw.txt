@@ -1,0 +1,8 @@
+tree 00103dcb98f2920d1444ba209bde3ffa37cfab7c
+parent 5c957f6b92376f2bec7f37101b2959f97d72eab4
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796648824 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796648824 +0100
+
+docs(arcava): record T020 R1 replay and journal evidence
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

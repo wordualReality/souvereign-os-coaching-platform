@@ -1,0 +1,10 @@
+tree 1bfedc29fad3067ea73cbd8cddf237a2ba48724b
+parent 8214d4123a05467ec81c17d1b1fcc91b717f81c7
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795640369 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795640369 +0100
+
+docs(arcava): record same-QS C19 draft-reuse correction evidence
+
+Owner-QS D1/D2 originals, targeted logs, and hashes for the bound retry-identity fix. Not pushed.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

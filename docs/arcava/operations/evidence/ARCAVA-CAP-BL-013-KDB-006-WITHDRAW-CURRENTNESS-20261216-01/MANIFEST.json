@@ -1,0 +1,30 @@
+{
+  "packet": "ARCAVA-CAP-BL-013-KDB-006-WITHDRAW-CURRENTNESS-20261216-01",
+  "source_head": "957167d831951dfd93017eaf7f3b2e81a2d6d076",
+  "committed": false,
+  "requirement_ids": ["CAP-BL-013", "KDB-006", "B-013"],
+  "scope_ref": "SCOPE_ADMISSION.md",
+  "writer_ref": "WRITER_IDENTITY.json",
+  "control_manifest_version": "1.20",
+  "originals": {
+    "source_delta.diff": "git diff of the five reported files vs HEAD 957167d",
+    "ui01-fixture.tsx": "working-tree original",
+    "arcava-contextual-communication.mjs": "working-tree original",
+    "local-product-experience.md": "working-tree original",
+    "contextual-communication.md": "working-tree original",
+    "control-manifest.json": "working-tree original manifest 1.20",
+    "contextual-communication-cdp.log": "original CDP log from 2026-12-16 15:16 tmp run AhHcF0",
+    "shots": "original CDP captures 360/390/desktop from the same run",
+    "VOLLRETURN.md": "executor vollreturn",
+    "EXECUTOR_RETURN.json": "machine return"
+  },
+  "original_absent": {
+    "ui01-smoke.log": "session stdout was not persisted to disk; PASS facts are in EXECUTOR_RETURN.json and VOLLRETURN.md; no reconstructed log"
+  },
+  "not_included": [
+    "AGENTS.md",
+    "leftover evidence-raw/pointer files",
+    ".DS_Store",
+    "Area-Load / CAP-BL-014"
+  ]
+}

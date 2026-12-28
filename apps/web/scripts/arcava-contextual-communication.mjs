@@ -95,6 +95,12 @@ function contrastRatio(foreground, background) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+function requestBody(item) {
+  if (item.request.postData) return item.request.postData;
+  const bytes = item.request.postDataEntries?.[0]?.bytes;
+  return bytes ? Buffer.from(bytes, "base64").toString() : "";
+}
+
 function attach(wsUrl) {
   const socket = new WebSocket(wsUrl);
   const commands = new Map();
@@ -544,16 +550,86 @@ try {
   await until(() => clientSession.evaluate("document.querySelector('[data-member-nav=\"activity\"]')?.getAttribute('aria-current') === 'page'"), "desktop activity after mobile");
   note("member visual 360/390/desktop ready");
 
+  await activate("client");
   await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
   await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach released");
   assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
 
-  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201, clientSession);
+  await clientSession.cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/client/progress", requestStage: "Response" }] });
+  await clickLabel(ui01Root, "View my step progress", clientSession);
+  await until(() => clientSession.paused.some(item => item.request.url === ui01 + "/client/progress" && item.request.method === "POST"), "held own paused");
+  const heldOwn = clientSession.paused.filter(item => item.request.url === ui01 + "/client/progress" && item.request.method === "POST");
+  clientSession.paused.length = 0;
+  await clickLabel(ui01Root, "Withdraw progress sharing", clientSession);
+  await until(() => clientSession.paused.some(item => requestBody(item).includes('"operation":"revoke"')), "paused revoke");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
   await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn");
+  await clickStatus(ui01Root, "Open assigned step", ui01, 200, clientSession);
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  await until(() => clientSession.evaluate("document.querySelector('[data-step-title]')?.getAttribute('data-step-title') === 'Breathing'"), "reopen after withdraw");
+  const poisonReleased = Buffer.from(JSON.stringify({
+    data: { visibility: "RELEASED", step_completed: true, completion_id: "poison-released" },
+  })).toString("base64");
+  for (const item of heldOwn) {
+    await clientSession.cdp("Fetch.fulfillRequest", {
+      requestId: item.requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: "content-type", value: "application/json" }],
+      body: poisonReleased,
+    });
+  }
+  await new Promise(resolve => setTimeout(resolve, 500));
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  await clientSession.cdp("Fetch.disable");
+  for (const item of clientSession.paused.splice(0)) await clientSession.continueOrIgnore(item);
+  assert.notEqual(await clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress')"), "released");
+  assert.equal(await clientSession.evaluate("document.body.textContent.includes('poison-released')"), false);
+  note("held own RELEASED after withdraw and reopen does not restore sharing");
+  const shareReady = await clientSession.evaluate(`(() => {
+    return Array.from(document.querySelectorAll(${JSON.stringify(ui01Root + " button")}))
+      .some(candidate => candidate.textContent.trim() === "Share completed status with assigned coach"
+        && !candidate.disabled && candidate.getBoundingClientRect().height > 0);
+  })()`);
+  if (!shareReady) {
+    await clickStatus(ui01Root, "View my step progress", ui01 + "/client/progress", 200, clientSession);
+    await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'private'"), "private after current own");
+  }
+
   await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 404);
   assert.equal(await evaluate("document.querySelector(" + JSON.stringify(ui01Root + " pre") + ")"), null);
   assert.equal(await evaluate("document.querySelector('[data-delivery=\"assignment\"]')?.getAttribute('data-assignment-status')"), "assigned");
   note("coach reread after withdraw is 404; binding not cleared by progress 404");
+
+  await clickStatus(ui01Root, "Share completed status with assigned coach", ui01 + "/client/progress", 201, clientSession);
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'released'"), "shared again");
+  await clickStatus(ui01Root, "View released step progress", ui01 + "/coach/progress", 200);
+  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'released'"), "coach released again");
+  await cdp("Fetch.enable", { patterns: [{ urlPattern: ui01 + "/coach/progress", requestStage: "Response" }] });
+  await clickLabel(ui01Root, "View released step progress");
+  await until(() => coachSession.paused.some(item => item.request.url === ui01 + "/coach/progress" && item.request.method === "POST"), "held coach released paused");
+  const heldReleased = coachSession.paused.filter(item => item.request.url === ui01 + "/coach/progress" && item.request.method === "POST");
+  coachSession.paused.length = 0;
+  await clickStatus(ui01Root, "Withdraw progress sharing", ui01 + "/client/progress", 201, clientSession);
+  await until(() => clientSession.evaluate("document.querySelector('[data-member-progress]')?.getAttribute('data-member-progress') === 'withdrawn'"), "withdrawn again");
+  await clickLabel(ui01Root, "View released step progress");
+  await until(() => coachSession.paused.some(item => item.request.url === ui01 + "/coach/progress" && item.request.method === "POST"), "paused coach 404");
+  for (const item of coachSession.paused.splice(0)) await coachSession.continueOrIgnore(item);
+  await until(() => evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress') === 'unavailable'"), "coach unavailable after withdraw");
+  for (const item of heldReleased) {
+    await cdp("Fetch.fulfillRequest", {
+      requestId: item.requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: "content-type", value: "application/json" }],
+      body: poisonReleased,
+    });
+  }
+  await new Promise(resolve => setTimeout(resolve, 500));
+  for (const item of coachSession.paused.splice(0)) await coachSession.continueOrIgnore(item);
+  await cdp("Fetch.disable");
+  for (const item of coachSession.paused.splice(0)) await coachSession.continueOrIgnore(item);
+  assert.notEqual(await evaluate("document.querySelector('[data-coach-progress]')?.getAttribute('data-coach-progress')"), "released");
+  assert.equal(await evaluate("document.body.textContent.includes('poison-released')"), false);
+  note("held coach released late body after withdraw does not restore shared completion");
 
   await clientSession.cdp("Page.navigate", { url: origin + "/client/member-home" });
   await until(() => clientSession.evaluate("location.pathname === '/client/member-home' && document.querySelector('[data-member-home]') !== null"), "member reload");
@@ -688,6 +764,7 @@ try {
     malformed_open_no_payload: true,
     timeout_vs_network: true,
     held_list_invalidation: true,
+    held_progress_withdraw_currentness: true,
     focused_conversation: true,
     booking_unavailable: true,
     contrast_member: ratio,

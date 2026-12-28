@@ -1,0 +1,8 @@
+tree 898a43a271c5436faeb7bf0453272b409c35743a
+parent eca3a95732e5907ba8ee55fc781a87c471e2ae29
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795825576 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1795825576 +0100
+
+docs(arcava): record C19 goal-source-plan evidence
+
+Co-authored-by: Cursor <cursoragent@cursor.com>

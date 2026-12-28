@@ -1,0 +1,10 @@
+tree b8482931b90fb543e65a8cc41e2b4d1cd573fb8e
+parent 56e51daa5a4277a53986e5a90ad725d5fd47e0b8
+author maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796941247 +0100
+committer maskedmaster <167016285+maskedmaster@users.noreply.github.com> 1796941247 +0100
+
+docs(arcava): record local contextual communication evidence
+
+Store originals, CDP/smoke logs, screenshots, and Drive pointers for the Plan-first member-coach conversation slice without publishing or reopening closed gates.
+
+Co-authored-by: Cursor <cursoragent@cursor.com>
