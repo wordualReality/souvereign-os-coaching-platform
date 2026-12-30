@@ -45,3 +45,54 @@ export function bestaetigteZiele(a: Pick<Assessment, "status" | "ziele"> | undef
   if (a?.status !== "freigegeben") return [];
   return a.ziele.filter(z => z.entscheidung === "aktiv").map(({ id, area, ziel, warum, zeit_pro_woche_min }) => ({ id, area, ziel, warum, zeit_pro_woche_min }));
 }
+
+export const AKTIONEN = ["speichern", "uebergeben", "zuruecknehmen", "abschliessen"] as const;
+export type Aktion = (typeof AKTIONEN)[number];
+/** Text, der nicht gespeichert wurde. Die Seite zeigt ihn wieder an, damit nichts verloren geht. */
+export type Rest = { l: string; v: string };
+export type Meldung = "gespeichert" | "uebergeben" | "zurueckgenommen" | "abgeschlossen" | "konflikt_geteilt" | "konflikt_geaendert" | "konflikt_abgeschlossen";
+export type GespraechErgebnis = { meldung: Meldung; reste: Rest[] };
+/** Was ein Formular mitschickt. id und stand sagen, welche Seite es zeigte, leer heißt: noch keine. wert gibt null für Felder, die es nicht zeigte. */
+export type Eingabe = { id: string | null; stand: string | null; aktion: string; wert: (k: string) => string | null };
+
+const BESCHRIFTUNG: { k: keyof PrepFelder; l: string }[] = [...VOR_FELDER, { k: "programm", l: "So geht es mir mit dem Programm" }, NICHT_SPRECHEN, ...NACH_FELDER, { k: "naechstes_am", l: "Nächstes Gespräch am" }];
+
+/** Jeder Schreibvorgang bekommt einen neuen Stand, auch zwei in derselben Millisekunde. */
+function neuerStand(alt: string, zeit: string): string {
+  return zeit > alt ? zeit : new Date(Date.parse(alt) + 1).toISOString();
+}
+
+/**
+ * Wendet ein Formular auf die Seiten des Klienten an und ändert alle direkt.
+ * Zeigte das Formular einen anderen Stand als den gespeicherten (Zurück-Taste, zweites Fenster), wird kein Text geschrieben:
+ * Sonst läse der Coach etwas, das der Klient für privat hielt. Nur Zurücknehmen gilt auch dann, weil es weniger zeigt und nicht mehr.
+ */
+export function wendeGespraechAn(alle: SessionPrep[], clientId: string, e: Eingabe, zeit: string, neueId: string): GespraechErgebnis {
+  const aktion: Aktion = AKTIONEN.find(a => a === e.aktion) ?? "speichern";
+  const gelesen = leseFelder(k => e.wert(k) ?? "");
+  const gezeigt = Object.fromEntries(Object.entries(gelesen).filter(([k]) => e.wert(k) !== null)) as Partial<PrepFelder>;
+  const offen = offeneSeite(alle, clientId);
+
+  if (e.id !== (offen?.id ?? "") || e.stand !== (offen?.updated_at ?? "")) {
+    const gemeint = alle.find(p => p.id === e.id && p.client_id === clientId);
+    const vergleich = gemeint ?? offen;
+    const reste = BESCHRIFTUNG.filter(({ k }) => gezeigt[k] && gezeigt[k] !== vergleich?.[k])
+      .map(({ k, l }) => ({ l, v: k === "programm" ? PROGRAMM_GEFUEHL.find(p => p.v === gezeigt[k])!.l : gezeigt[k]! }));
+    if (aktion === "zuruecknehmen" && gemeint?.status === "geteilt") {
+      Object.assign(gemeint, { status: "entwurf", shared_at: null, updated_at: neuerStand(gemeint.updated_at, zeit) });
+      return { meldung: "zurueckgenommen", reste };
+    }
+    return { meldung: gemeint?.status === "abgeschlossen" ? "konflikt_abgeschlossen" : offen?.status === "geteilt" ? "konflikt_geteilt" : "konflikt_geaendert", reste };
+  }
+
+  let p = offen;
+  if (!p) {
+    p = { id: neueId, client_id: clientId, status: "entwurf", ...leseFelder(() => ""), created_at: zeit, updated_at: "", shared_at: null };
+    alle.push(p);
+  }
+  Object.assign(p, gezeigt, { updated_at: p.updated_at ? neuerStand(p.updated_at, zeit) : zeit });
+  if (aktion === "uebergeben" && p.status === "entwurf") { p.status = "geteilt"; p.shared_at = zeit; return { meldung: "uebergeben", reste: [] }; }
+  if (aktion === "zuruecknehmen" && p.status === "geteilt") { p.status = "entwurf"; p.shared_at = null; return { meldung: "zurueckgenommen", reste: [] }; }
+  if (aktion === "abschliessen" && p.status === "geteilt") { p.status = "abgeschlossen"; return { meldung: "abgeschlossen", reste: [] }; }
+  return { meldung: "gespeichert", reste: [] };
+}

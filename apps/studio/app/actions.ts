@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
 import { pruefeJourney } from "@/lib/journey";
-import { leseFelder, offeneSeite } from "@/lib/gespraech";
+import { eintragId } from "@/lib/eingabe";
+import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
 import { leseBudget } from "@/lib/zeitbudget";
 import { leseSichtbarkeit } from "@/lib/reflexion";
 import * as K from "@/lib/katalog";
@@ -231,8 +232,9 @@ export async function sendCoachMessage(form: FormData) {
   const body = text(form, "body");
   if (!body) return;
   await write(s => {
-    if (!s.clients.some(c => c.id === clientId)) return;
-    s.messages.push({ id: newId(), client_id: clientId, author: "coach", body, sent_at: now(), step: schrittBezug(s, clientId, form) });
+    const id = eintragId(s.messages, clientId, text(form, "eingabe_id"), body, newId());
+    if (!id || !s.clients.some(c => c.id === clientId)) return;
+    s.messages.push({ id, client_id: clientId, author: "coach", body, sent_at: now(), step: schrittBezug(s, clientId, form) });
   });
   revalidatePath("/coach/clients/" + clientId);
 }
@@ -263,8 +265,9 @@ export async function sendClientMessage(form: FormData) {
   if (!body) return;
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
-    if (!c) return;
-    s.messages.push({ id: newId(), client_id: c.id, author: "client", body, sent_at: now(), step: schrittBezug(s, c.id, form) });
+    const id = c && eintragId(s.messages, c.id, text(form, "eingabe_id"), body, newId());
+    if (!id) return;
+    s.messages.push({ id, client_id: c.id, author: "client", body, sent_at: now(), step: schrittBezug(s, c.id, form) });
   });
   revalidatePath("/k/" + token);
 }
@@ -277,8 +280,9 @@ export async function addReflection(form: FormData) {
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     const st = c && schrittBezug(s, c.id, form);
-    if (!st) return;
-    s.step_reflections.push({ id: newId(), client_id: c.id, program_id: st.program_id, step_id: st.step_id, step_title: st.title, body,
+    const id = st && eintragId(s.step_reflections, c.id, text(form, "eingabe_id"), body, newId());
+    if (!id) return;
+    s.step_reflections.push({ id, client_id: c.id, program_id: st.program_id, step_id: st.step_id, step_title: st.title, body,
       visibility: leseSichtbarkeit(form.get("visibility")), created_at: now(), updated_at: now() });
   });
   revalidatePath("/k/" + token);
@@ -302,25 +306,19 @@ export async function deleteReflection(form: FormData) {
   await aendereReflexion(form, (s, i) => { s.step_reflections.splice(i, 1); });
 }
 
-/** Seite „Zum Mitbringen“: speichern, übergeben, zurücknehmen oder nach dem Gespräch abschließen. */
-export async function saveSessionPrep(form: FormData) {
+/** Seite „Zum Mitbringen“: speichern, übergeben, zurücknehmen oder nach dem Gespräch abschließen. Gibt nicht gespeicherten Text zurück. */
+export async function saveSessionPrep(vorher: GespraechErgebnis | null, form: FormData): Promise<GespraechErgebnis | null> {
   const token = text(form, "token");
-  const aktion = text(form, "aktion");
-  const ok = await write(s => {
+  const wert = (k: string) => (form.has(k) ? text(form, k) : null);
+  const ergebnis = await write(s => {
     const c = s.clients.find(x => x.access_token === token);
-    if (!c) return false;
-    let p = offeneSeite(s.session_preps, c.id);
-    if (!p) {
-      p = { id: newId(), client_id: c.id, status: "entwurf", ...leseFelder(() => ""), created_at: now(), updated_at: now(), shared_at: null };
-      s.session_preps.push(p);
-    }
-    Object.assign(p, leseFelder(k => text(form, k)), { updated_at: now() });
-    if (aktion === "uebergeben" && p.status === "entwurf") { p.status = "geteilt"; p.shared_at = now(); }
-    if (aktion === "zuruecknehmen" && p.status === "geteilt") { p.status = "entwurf"; p.shared_at = null; }
-    if (aktion === "abschliessen" && p.status === "geteilt") p.status = "abgeschlossen";
-    return true;
+    return c ? wendeGespraechAn(s.session_preps, c.id, { id: wert("prep_id"), stand: wert("prep_stand"), aktion: text(form, "aktion"), wert }, now(), newId()) : null;
   });
-  if (ok) redirect("/k/" + token + "/gespraech?ok=" + (["uebergeben", "zuruecknehmen", "abschliessen"].includes(aktion) ? aktion : "gespeichert"));
+  if (!ergebnis) return null;
+  revalidatePath("/k/" + token, "layout");
+  // Früher nicht gespeicherter Text bleibt stehen, bis der Klient ihn ausblendet.
+  const alt = (vorher?.reste ?? []).filter(r => !ergebnis.reste.some(x => x.l === r.l && x.v === r.v));
+  return { ...ergebnis, reste: [...alt, ...ergebnis.reste] };
 }
 
 const clamp = (v: unknown, lo: number, hi: number) => {

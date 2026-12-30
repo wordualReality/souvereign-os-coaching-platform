@@ -50,5 +50,6 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 - **Reflexion und Frage** steht unter jedem Schritt.
   - Eine Reflexion ist privat, bis du sie teilst. Unter "Deine Reflexionen" kannst du sie wieder privat machen oder löschen. Was dein Coach schon gelesen hat, kennt er.
   - Eine Frage geht sofort an deinen Coach.
-- **Zum Mitbringen** ist deine Seite für das nächste Gespräch. Speichern behält sie bei dir, Übergeben zeigt sie dem Coach, Zurücknehmen verbirgt sie wieder. Auch das Stichwort unter "Darüber möchte ich noch nicht sprechen" liest dein Coach nach dem Übergeben. Nach dem Gespräch schließt du sie ab, dann beginnt eine neue.
+- **Zum Mitbringen** ist deine Seite für das nächste Gespräch. Speichern behält sie bei dir, Übergeben zeigt sie dem Coach, Zurücknehmen verbirgt sie wieder. Auch das Stichwort unter "Darüber möchte ich noch nicht sprechen" liest dein Coach nach dem Übergeben. Nach dem Gespräch schließt du sie ab, dann beginnt eine neue. Eine abgeschlossene Seite kann dein Coach weiter lesen, du kannst sie nicht mehr ändern oder zurücknehmen.
+  - Ist die Seite in zwei Fenstern offen und wurde inzwischen geändert, speichert Arcava nicht und sagt es dir. Dein Text steht dann oben auf der Seite, dein Coach bekommt ihn nicht.
 - **Akut** oben rechts öffnet eine kurze Anleitung für schwere Momente. Dein Coach bekommt keinen Alarm. In Gefahr: Notruf 112. Zum Reden, rund um die Uhr und kostenlos: 0800 111 0 111.

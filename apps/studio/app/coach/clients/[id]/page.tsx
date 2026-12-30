@@ -9,7 +9,7 @@ import { uebergebeneSeiten } from "@/lib/gespraech";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { AREAS as ALT_AREAS, assignedPrograms, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
+import { AREAS as ALT_AREAS, assignedPrograms, newId, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +113,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       <nav className="tabs" aria-label="Bereiche des Klienten">
         {TABS.map(([k, l]) => <Link key={k} href={"/coach/clients/" + c.id + "?tab=" + k} className={k === tab ? "on" : ""}>{l}</Link>)}
       </nav>
-      {sp.fehler && FEHLER[sp.fehler] && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
+      {sp.fehler && Object.hasOwn(FEHLER, sp.fehler) && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
 
       {tab === "ueberblick" && (
         <div className="grid">
@@ -383,6 +383,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
             {msgs.map(m => <div key={m.id} className={"bubble " + (m.author === "coach" ? "me" : "them")}>{m.step && <strong className="bezug">Zu „{m.step.title}“</strong>}{m.body}<small>{m.author === "coach" ? "Du" : c.name} · {fmt(m.sent_at)}</small></div>)}
           </div>
           <form action={sendCoachMessage} className="stack">
+            <input type="hidden" name="eingabe_id" value={newId()} />
             <input type="hidden" name="client_id" value={c.id} />
             <textarea name="body" required placeholder={"Nachricht an " + c.name} />
             <button type="submit">Senden</button>

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, setStepDone } from "../../actions";
-import { assignedPrograms, kadenzText, progressFor, read, type Step } from "@/lib/store";
+import { assignedPrograms, kadenzText, newId, progressFor, read, type Step } from "@/lib/store";
 import { hatGliederung, hatSchritte, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { Video } from "../../video";
@@ -142,6 +142,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
               ))}
             </div>
             <form action={sendClientMessage} className="stack">
+              <input type="hidden" name="eingabe_id" value={newId()} />
               <input type="hidden" name="token" value={token} />
               <textarea name="body" required placeholder="Frage oder kurze Rückmeldung" />
               <button type="submit" className={styles.knopf}>Senden</button>

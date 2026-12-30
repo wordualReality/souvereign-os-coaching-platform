@@ -35,7 +35,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     npm i -D playwright-core   # einmalig, nutzt installiertes Chrome
     node e2e/flow.mjs ./screens
     ARCAVA_STUDIO_DATA=/tmp/journey.json node e2e/journey.mjs ./screens   # Server auf Port 3113 mit derselben Datei, sie wird überschrieben
-    ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3114
+    ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3115
 
 ## Bewusst noch nicht drin
 

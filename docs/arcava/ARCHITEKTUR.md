@@ -29,7 +29,8 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 | `fortschritt.ts` | Nächste Aktion, Stand je Phase, Meilensteine |
 | `zeitbudget.ts` | Minuten je Phase und Woche gegen das Budget |
 | `reflexion.ts` | Wer welche Reflexion sieht, Nachrichten zum Schritt |
-| `gespraech.ts` | Seite "Zum Mitbringen", bestätigte Ziele |
+| `gespraech.ts` | Seite "Zum Mitbringen" samt Schutz vor alten Fenstern, bestätigte Ziele |
+| `eingabe.ts` | Zweimal getippt wird einmal gespeichert |
 | `aktivitaet.ts` | Zeitleiste für den Coach |
 | `risiko.ts` | Wer den Coach heute braucht |
 | `katalog.ts`, `profile.ts`, `kdb/` | Fragen, Lebensbereiche, Fachrichtungen, Konstitution |
@@ -60,6 +61,8 @@ Neue Felder sind immer optional oder bekommen in `read()` einen Standard. So ble
 
 **Regel für neue Coach-Seiten:** `step_reflections` und `session_preps` nie direkt lesen, immer über diese beiden Funktionen. `e2e/begleitung.mjs` prüft, dass ein privater Text in keiner Antwort an den Coach steht.
 Jede Aktion des Klienten sucht den Datensatz zusätzlich über seinen Link. Eine fremde Kennung ändert nichts.
+**Alte Fenster:** Das Formular "Zum Mitbringen" schickt Kennung und Stand (`updated_at`) der gezeigten Seite mit. Passt beides nicht zur gespeicherten Seite, schreibt `wendeGespraechAn` keinen Text und gibt ihn dem Klienten zurück. Nur Zurücknehmen gilt trotzdem, weil der Coach danach weniger sieht. Felder, die das Formular nicht zeigte, bleiben unverändert.
+
 Das ist Trennung in der Anzeige, kein Zugriffsschutz. Den gibt es erst mit Anmeldung.
 
 ## Festlegungen ohne Vorgabe

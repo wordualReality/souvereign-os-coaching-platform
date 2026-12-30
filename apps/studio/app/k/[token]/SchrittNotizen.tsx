@@ -1,6 +1,6 @@
 import { addReflection, sendClientMessage } from "../../actions";
 import { eigeneReflexionen, nachrichtenZuSchritt, zuSchritt } from "@/lib/reflexion";
-import type { Step, Store } from "@/lib/store";
+import { newId, type Step, type Store } from "@/lib/store";
 import styles from "./klient.module.css";
 
 /** Unter jedem Schritt: Reflexion für sich (privat, außer der Klient teilt sie) und Frage an den Coach. */
@@ -21,6 +21,7 @@ export function SchrittNotizen({ s, clientId, token, programId, st }: { s: Store
       <h3>Reflexion</h3>
       <form key={"r" + refl.length} action={addReflection} className="stack" data-testid="reflexion-form">
         {schritt}
+        <input type="hidden" name="eingabe_id" value={newId()} />
         <label>Was nimmst du aus diesem Schritt mit?<textarea name="body" required /></label>
         <label className="choice small"><input type="checkbox" name="visibility" value="coach" />Mit meinem Coach teilen</label>
         <p className="muted">Ohne Haken bleibt die Reflexion privat. Dein Coach sieht sie dann nicht in seiner Ansicht.</p>
@@ -38,6 +39,7 @@ export function SchrittNotizen({ s, clientId, token, programId, st }: { s: Store
       )}
       <form key={"m" + msgs.length} action={sendClientMessage} className="stack" data-testid="schritt-nachricht">
         {schritt}
+        <input type="hidden" name="eingabe_id" value={newId()} />
         <label>Deine Nachricht<textarea name="body" required placeholder="Was ist bei diesem Schritt unklar?" /></label>
         <button type="submit" className={"ghost " + styles.knopf}>An Coach senden</button>
       </form>

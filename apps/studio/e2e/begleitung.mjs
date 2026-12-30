@@ -1,11 +1,11 @@
 // E2E Begleitung: Reflexion mit Sichtbarkeit (ARC-C25, C54), Nachricht zum Schritt (C62), Aktivität (C10, C11), Zeitbudget (C13).
 // Aufruf: ARCAVA_STUDIO_DATA=<Datenablage des Servers> node e2e/begleitung.mjs <screenshot-ordner>
-// Server auf Port 3114 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
+// Server auf Port 3115 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const out = process.argv[2] || "/tmp/arcava-begleitung-shots";
-const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3114";
+const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3115";
 const dataFile = process.env.ARCAVA_STUDIO_DATA;
 if (!dataFile) { console.error("FAIL: ARCAVA_STUDIO_DATA fehlt"); process.exit(1); }
 mkdirSync(out, { recursive: true });
@@ -158,6 +158,82 @@ await k.waitForSelector("[data-testid=letztes-gespraech]:has-text('Nur noch werk
 ok(await k.inputValue("textarea[name=haengt]") === "", "Nach dem Abschluss beginnt eine leere Seite");
 await k.goto(base + "/k/tok-lena");
 await bild(k, "8-klient-start-390");
+
+// 7b Alte Fenster der Gesprächsseite: nichts geht ungewollt an den Coach, nichts geht verloren
+const pfad = "/k/tok-lena/gespraech", meldung = "[data-testid=gespraech-meldung]", offen = () => lies().session_preps.find(p => p.client_id === "lena" && p.status !== "abgeschlossen");
+await k.goto(base + "/k/tok-lena");
+await k.click("text=Nächstes Gespräch vorbereiten");
+await k.waitForSelector("textarea[name=haengt]");
+await k.fill("textarea[name=haengt]", "eins");
+await k.click("button:has-text('An Coach übergeben')");
+await k.waitForSelector("textarea[name=vereinbart]");
+await k.goBack();
+await k.waitForSelector("text=Nächstes Gespräch vorbereiten");
+await k.goForward();
+await k.waitForSelector("[data-testid=gespraech-stand]");
+ok((await k.textContent("[data-testid=gespraech-stand]")).startsWith("Dein Coach sieht diese Seite"), "Zurück und vor: Seite zeigt, dass sie übergeben ist");
+await k.click("button:has-text('Zurücknehmen')");
+await k.waitForSelector(meldung + ":has-text('Zurückgenommen')");
+// Fenster eins zeigt den Entwurf, Fenster zwei übergibt und trägt die Vereinbarung ein
+const zwei = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), w1 = await zwei.newPage(), w2 = await zwei.newPage();
+await w1.goto(base + pfad); await w2.goto(base + pfad);
+await w2.click("button:has-text('An Coach übergeben')");
+await w2.waitForSelector("textarea[name=vereinbart]");
+await w2.fill("textarea[name=vereinbart]", "Bleibt stehen");
+await w2.click("button:has-text('Speichern')");
+await w2.waitForSelector(meldung + ":has-text('Gespeichert')");
+await w1.fill("textarea[name=haengt]", "Das soll mein Coach noch nicht wissen");
+await w1.click("button:has-text('Speichern')");
+await w1.waitForSelector(meldung + ":has-text('Nicht gespeichert')");
+ok(!(await coachHtml()).includes("noch nicht wissen") && offen().haengt === "eins", "Altes Fenster: Text erreicht den Coach nicht");
+ok(offen().vereinbart === "Bleibt stehen", "Altes Fenster: Vereinbarung wird nicht geleert");
+ok((await w1.textContent("[data-testid=nicht-gespeichert]")).includes("Das soll mein Coach noch nicht wissen"), "Altes Fenster: getippter Text bleibt sichtbar");
+ok((await w1.textContent("[data-testid=gespraech-stand]")).startsWith("Dein Coach sieht diese Seite") && await w1.inputValue("textarea[name=haengt]") === "eins", "Altes Fenster zeigt danach den aktuellen Stand");
+await bild(w1, "9-klient-nicht-gespeichert-390");
+await w1.click("button:has-text('Speichern')");
+await w1.waitForSelector(meldung + ":text-is('Gespeichert.')");
+ok(await w1.locator("[data-testid=nicht-gespeichert]").count() === 1, "Nicht gespeicherter Text bleibt nach dem nächsten Speichern stehen");
+await w1.click("button:has-text('Ausblenden')");
+ok(await w1.locator("[data-testid=nicht-gespeichert]").count() === 0, "Nicht gespeicherter Text lässt sich ausblenden");
+// Volle Zurück-Taste des Browsers aus einer fremden Seite (Seite kommt aus dem Browserspeicher)
+await w2.goto(base + pfad); await w2.click("button:has-text('Zurücknehmen')");
+await w2.waitForSelector(meldung + ":has-text('Zurückgenommen')");
+await w1.goto(base + pfad); await w1.goto("about:blank");
+await w2.click("button:has-text('An Coach übergeben')");
+await w2.waitForSelector("textarea[name=vereinbart]");
+await w1.goBack(); await w1.waitForSelector("textarea[name=haengt]");
+const zeigtPrivat = (await w1.textContent("[data-testid=gespraech-stand]")).startsWith("Nur du siehst");
+await w1.fill("textarea[name=haengt]", "Nach der Zurück-Taste");
+await w1.click("button:has-text('Speichern')");
+await w1.waitForSelector(meldung);
+console.log("Nach der Zurück-Taste zeigte die Seite: " + (zeigtPrivat ? "privat (alter Stand)" : "übergeben (aktueller Stand)"));
+ok((await coachHtml()).includes("Nach der Zurück-Taste") !== zeigtPrivat, "Zurück-Taste: Der Coach bekommt den Text nur, wenn die Seite das vorher sagte");
+// Doppelt abschließen
+await w1.goto(base + pfad); await w2.goto(base + pfad);
+const vorher = lies().session_preps.length;
+await w1.click("button:has-text('Gespräch abschließen')");
+await w1.waitForSelector(meldung + ":has-text('Abgeschlossen')");
+await w2.click("button:has-text('Gespräch abschließen')");
+await w2.waitForSelector(meldung + ":has-text('schon abgeschlossen')");
+ok(lies().session_preps.length === vorher && !offen(), "Doppelt abgeschlossen: keine neue Seite mit altem Inhalt");
+ok(await w2.inputValue("textarea[name=haengt]") === "", "Danach steht dort eine leere Seite");
+ok((await k.request.get(base + pfad + "?ok=constructor")).status() === 200 && (await k.request.get(base + "/coach/clients/lena?fehler=constructor")).status() === 200, "Veränderte Adresse gibt keinen Fehler");
+await zwei.close();
+
+// 7c Zweimal schnell tippen, langer Link
+await k.goto(base + "/k/tok-lena");
+await k.locator("[data-testid=schritt-notizen] > summary").first().click();
+for (const [form, liste] of [["reflexion-form", "step_reflections"], ["schritt-nachricht", "messages"]]) {
+  const wort = "Doppelt" + form + "x".repeat(120), feld = k.locator("[data-testid=" + form + "]").first();
+  await feld.locator("textarea").fill(wort);
+  await feld.locator("button").evaluate(e => { e.click(); e.click(); });
+  await bis(() => lies()[liste].some(x => x.body === wort), "Zweimal getippt: " + form + " ist gespeichert");
+  await new Promise(r => setTimeout(r, 800));
+  ok(lies()[liste].filter(x => x.body === wort).length === 1, "Zweimal getippt: " + form + " steht nur einmal da");
+}
+await k.setViewportSize({ width: 320, height: 700 });
+ok(await k.evaluate(() => document.documentElement.scrollWidth <= 320), "Langer Link bei 320 Pixel: kein waagerechtes Scrollen");
+await k.setViewportSize({ width: 390, height: 844 });
 
 // 8 Zeitbudget
 await coach.goto(base + "/coach/programs/p");
