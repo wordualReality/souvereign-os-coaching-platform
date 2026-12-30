@@ -4,11 +4,16 @@ Bedienbare Coach- und Klienten-App. Erstes Ziel erfüllt: Coach legt Klient an,
 baut ein Programm mit YouTube-Video, weist es zu, Klient sieht es über seinen
 persönlichen Link, hakt Schritte ab und schreibt dem Coach.
 
+Betriebshandbuch: [docs/arcava/BETRIEBSHANDBUCH.md](../../docs/arcava/BETRIEBSHANDBUCH.md) ·
+Bedienung: [BEDIENUNG.md](../../docs/arcava/BEDIENUNG.md) ·
+Architektur: [ARCHITEKTUR.md](../../docs/arcava/ARCHITEKTUR.md)
+
 ## Starten (Mac)
 
     cd apps/studio
     npm install
-    npm run build && npm start      # http://localhost:3100
+    npm run build && npm start      # http://localhost:3100, nur auf diesem Rechner
+    npm run start:wlan              # im WLAN, für den Test am Handy, nur mit Testdaten
 
 Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 
@@ -16,18 +21,21 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 
 - `/coach` Klienten, Fortschritt, neue Nachrichten, Klient anlegen
 - `/coach/programs` Journeys: Bibliothek mit Version und Entwurf, neue Journey anlegen
-- `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen
-- `/coach/clients/[id]` Programm zuweisen, Fortschritt je Schritt, Chat, Klientenlink
+- `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen, Zeitbudget pro Woche mit Warnung
+- `/coach/clients/[id]` Programm zuweisen, Fortschritt je Schritt mit geteilten Reflexionen und Fragen, Reiter Aktivität mit Filter, übergebene Gesprächsseite, Chat, Klientenlink
 - `/coach/akut` Akut-Protokolle pflegen (Schritte, Video, KDB-Kennung)
 - `/k/[token]/akut` Akut-Knopf: Protokoll wählen, Stärke vorher/nachher, Notiz an Coach, Krisennummern
-- `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion, Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Chat
+- `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion, Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Reflexion und Frage je Schritt, bestätigte Ziele, Chat
 - `/k/[token]/fortschritt` Meilensteine, Stand je Phase, erledigte Schritte
+- `/k/[token]/reflexionen` alle eigenen Reflexionen, teilen, wieder privat machen, löschen
+- `/k/[token]/gespraech` Seite „Zum Mitbringen“ für das nächste Gespräch, privat bis zur Übergabe
 
 ## Durchklick-Test
 
     npm i -D playwright-core   # einmalig, nutzt installiertes Chrome
     node e2e/flow.mjs ./screens
     ARCAVA_STUDIO_DATA=/tmp/journey.json node e2e/journey.mjs ./screens   # Server auf Port 3113 mit derselben Datei, sie wird überschrieben
+    ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3114
 
 ## Bewusst noch nicht drin
 

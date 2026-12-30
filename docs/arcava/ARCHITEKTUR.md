@@ -1,0 +1,91 @@
+# Arcava Studio: Architektur
+
+Stand 30.12.2026. Beschreibt `apps/studio`. Der ältere Kern unter `apps/web`, `packages` und `database` ist ein eigener Strang.
+Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
+
+## Schichten
+
+    Browser
+      app/coach/...      Coach-Bereich, Server-Komponenten
+      app/k/[token]/...  Klientenansicht, Zugang nur über den Link
+          |  Formulare
+      app/actions.ts     alle Schreibvorgänge (Server Actions)
+          |
+      lib/*.ts           Regeln ohne Datenzugriff, dadurch einzeln testbar
+          |
+      lib/store.ts       Typen, Lesen, Schreiben, Übernahme alter Ablagen
+          |
+      data/store.json
+
+- Seiten lesen über `read()`, geschrieben wird nur in `actions.ts` über `write()`.
+- `write()` reiht Schreibvorgänge ein und ersetzt die Datei in einem Zug. Das gilt je Prozess, deshalb nur ein Server je Datei.
+- Fast alles funktioniert als gewöhnliches Formular.
+
+## Regeldateien
+
+| Datei | Wofür |
+|---|---|
+| `journey.ts` | Entwurf, Prüfung, Phasen und Schritte |
+| `fortschritt.ts` | Nächste Aktion, Stand je Phase, Meilensteine |
+| `zeitbudget.ts` | Minuten je Phase und Woche gegen das Budget |
+| `reflexion.ts` | Wer welche Reflexion sieht, Nachrichten zum Schritt |
+| `gespraech.ts` | Seite "Zum Mitbringen", bestätigte Ziele |
+| `aktivitaet.ts` | Zeitleiste für den Coach |
+| `risiko.ts` | Wer den Coach heute braucht |
+| `katalog.ts`, `profile.ts`, `kdb/` | Fragen, Lebensbereiche, Fachrichtungen, Konstitution |
+| `youtube.ts` | Video-Kennung aus einem Link |
+
+## Datenmodell
+
+Die Namen folgen `database/migrations/001`, damit ein späterer Umzug auf Postgres eine Zuordnung und kein Neuentwurf ist.
+
+- `clients` mit `access_token` (Klientenlink), `coach_profile`, `coach_notes`
+- `programs` ist die neueste veröffentlichte Fassung, `journey_versions` jede veröffentlichte Fassung (wird nie geändert), `journey_drafts` höchstens ein Entwurf je Journey
+- `assignments` bindet einen Klienten an eine feste Version
+- `step_completions`, `step_reflections`, `messages` (mit `step`, wenn sie sich auf einen Schritt bezieht)
+- `session_preps` mit den Zuständen `entwurf`, `geteilt`, `abgeschlossen`
+- `assessments`, `onboarding_sessions` (Vorversion), `acute_protocols`, `acute_uses`
+
+Kennungen von Phasen und Schritten bleiben über Versionen gleich, daran hängt der Fortschritt. Reflexion und Nachricht speichern zusätzlich den Titel des Schritts und bleiben lesbar, wenn er später entfällt.
+Neue Felder sind immer optional oder bekommen in `read()` einen Standard. So bleiben alte Ablagen lesbar.
+
+## Sichtbarkeit
+
+| Inhalt | Standard | Coach sieht ihn |
+|---|---|---|
+| Reflexion | privat | nur bei `visibility = "coach"`, über `geteilteReflexionen` |
+| Gesprächsseite | Entwurf | erst nach dem Übergeben, über `uebergebeneSeiten` |
+| Bereich im Assessment | geteilt, je Bereich abschaltbar | nur wenn geteilt |
+| Ziele beim Klienten | verborgen | Klient sieht sie nach Freigabe, ohne interne Felder und ohne Stufe |
+
+**Regel für neue Coach-Seiten:** `step_reflections` und `session_preps` nie direkt lesen, immer über diese beiden Funktionen. `e2e/begleitung.mjs` prüft, dass ein privater Text in keiner Antwort an den Coach steht.
+Jede Aktion des Klienten sucht den Datensatz zusätzlich über seinen Link. Eine fremde Kennung ändert nichts.
+Das ist Trennung in der Anzeige, kein Zugriffsschutz. Den gibt es erst mit Anmeldung.
+
+## Festlegungen ohne Vorgabe
+
+Diese Punkte standen in keiner Quelle. Sie sind Lesarten von PRODUKTBAU und leicht zu ändern.
+
+- "Mehrmals pro Woche" zählt im Zeitbudget dreimal, ein einmaliger Schritt einmal. Verglichen wird jede Phase, nicht die ganze Journey. Die Warnung sperrt nicht.
+- Der Coach erfährt nicht, dass es private Reflexionen gibt.
+- Das Stichwort "Darüber möchte ich noch nicht sprechen" geht mit der Gesprächsseite an den Coach. Ein Hinweis am Feld sagt das.
+- Der Klient sieht seine Stufe (Alarm, Stabil, Wachstum) an den Zielen nicht.
+- Die Phasen der ersten Journey heißen weiter Stabilisieren, Ordnen, Wachsen.
+
+## Tests
+
+| Was | Befehl | Braucht |
+|---|---|---|
+| Regeln | `npm test` | Node ab 22.6 |
+| Typen und Bau | `npm run build` | |
+| Durchklick | `e2e/*.mjs`, Aufruf im [README](../../apps/studio/README.md) | Chrome, je Test einen Server |
+
+Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richten. Beide Testarten laufen noch nicht in der CI, dort laufen nur Vertragsprüfungen.
+`npm test` lädt TypeScript direkt. Dateien, die zur Laufzeit andere Dateien ohne Endung importieren (`journey.ts`, `store.ts`), gehen dort nicht.
+
+## Bekannte Lücken
+
+- Anmeldung, Rechte, Hosting, Löschen von Klienten
+- Gegenanzeigen-Prüfung (ARC-C55): Schritte haben keine Verbindung zu KDB-Einträgen, und die KDB hat noch keinen freigegebenen Eintrag
+- Tägliche Schritte erneut abhaken: Entwurf im Pull Request 32
+- Hinweis auf eine übergebene Gesprächsseite in der Klientenliste, Formular für den Wochenrückblick

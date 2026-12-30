@@ -143,3 +143,4 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 }
 /* Bezug einer Nachricht zu einem Schritt (ARC-C62) */
 .bezug { display: block; font-size: .8rem; opacity: .85; overflow-wrap: anywhere; }
+a.chip { text-decoration: none; }

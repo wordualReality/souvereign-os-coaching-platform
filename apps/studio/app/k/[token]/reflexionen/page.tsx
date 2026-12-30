@@ -29,7 +29,7 @@ export default async function Reflexionen({ params }: { params: Promise<{ token:
         {liste.length === 0 ? (
           <p className="empty" data-testid="keine-reflexionen">Noch keine Reflexion. Du schreibst sie direkt unter einem Schritt.</p>
         ) : (
-          <ul className={"card " + styles.liste}>
+          <div className="card"><ul className={styles.liste} style={{ marginTop: 0 }}>
             {liste.map(r => {
               const geteilt = r.visibility === "coach";
               const kopf = <><input type="hidden" name="token" value={token} /><input type="hidden" name="reflection_id" value={r.id} /></>;
@@ -52,7 +52,7 @@ export default async function Reflexionen({ params }: { params: Promise<{ token:
                 </li>
               );
             })}
-          </ul>
+          </ul></div>
         )}
       </main>
     </>
