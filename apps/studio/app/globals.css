@@ -141,3 +141,5 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
   .coach-top .brand { flex-basis: 100%; }
   .coach-top a { padding: .45rem 0; }
 }
+/* Bezug einer Nachricht zu einem Schritt (ARC-C62) */
+.bezug { display: block; font-size: .8rem; opacity: .85; overflow-wrap: anywhere; }

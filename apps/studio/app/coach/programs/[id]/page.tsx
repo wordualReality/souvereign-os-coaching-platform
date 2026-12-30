@@ -7,6 +7,7 @@ import {
 import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { Video } from "../../../video";
+import { Zeitbudget } from "./Zeitbudget";
 import styles from "../journey.module.css";
 
 export const dynamic = "force-dynamic";
@@ -270,6 +271,7 @@ export default async function JourneyPage({ params, searchParams }: {
       <div className={styles.layout}>
         {gewaehlt ? <VersionAnsicht j={gewaehlt} /> : <Entwurf d={d!} zeigeFehler={sp.pruefung === "1"} />}
         <aside className={styles.spalte}>
+          <Zeitbudget id={id} j={zeigt} bearbeitbar={!gewaehlt} />
           {versionen.length > 0 && (
             <section className="card" data-testid="versionen">
               <h2>Versionen</h2>

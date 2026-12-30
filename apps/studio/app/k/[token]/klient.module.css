@@ -144,3 +144,32 @@
     font-size: 1.25rem;
   }
 }
+.notizen {
+  margin-top: .8rem;
+  border-top: 1px solid var(--line);
+}
+.notizen > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  font-weight: 600;
+}
+.notizen > summary:focus-visible {
+  outline: 2px solid var(--soft);
+  outline-offset: 2px;
+}
+.notizen h3 {
+  margin-top: 1rem;
+}
+.eintrag {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.eintragAktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}

@@ -1,0 +1,36 @@
+import * as K from "@/lib/katalog";
+import type { KlientZiel } from "@/lib/gespraech";
+import styles from "./klient.module.css";
+
+/** Unter der Journey: bestätigte Ziele und der Weg zu Gesprächsseite und Reflexionen. */
+export function FuerDich({ token, ziele }: { token: string; ziele: KlientZiel[] }) {
+  return (
+    <div className="grid" style={{ marginTop: "1.25rem" }}>
+      {ziele.length > 0 && (
+        <section className="card" data-testid="deine-ziele">
+          <h2>Deine Ziele</h2>
+          <p className="muted">So hast du sie mit deinem Coach festgelegt.</p>
+          <ul className={styles.liste}>
+            {ziele.map(z => {
+              const ar = K.AREAS.find(x => x.key === z.area);
+              return (
+                <li key={z.id}>
+                  <strong className={styles.eintrag}>{z.ziel}</strong>
+                  {z.warum && <span className={"muted " + styles.eintrag}>{z.warum}</span>}
+                  <span className="pill">{ar?.label ?? "Bereich"}{z.zeit_pro_woche_min > 0 && ", " + z.zeit_pro_woche_min + " Min pro Woche"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <section className="card">
+        <h2>Für dich</h2>
+        <ul className={styles.liste}>
+          <li><a href={"/k/" + token + "/gespraech"}>Nächstes Gespräch vorbereiten</a><span className="muted">Was läuft, wo du hängst, was du klären willst.</span></li>
+          <li><a href={"/k/" + token + "/reflexionen"}>Deine Reflexionen</a><span className="muted">Lesen, teilen, löschen.</span></li>
+        </ul>
+      </section>
+    </div>
+  );
+}

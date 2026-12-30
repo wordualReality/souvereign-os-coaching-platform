@@ -2,8 +2,11 @@ import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, setStepDone } from "../../actions";
 import { assignedPrograms, kadenzText, progressFor, read, type Step } from "@/lib/store";
 import { hatGliederung, hatSchritte, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
+import { bestaetigteZiele } from "@/lib/gespraech";
 import { Video } from "../../video";
 import { ErledigtKnopf } from "./ErledigtKnopf";
+import { FuerDich } from "./FuerDich";
+import { SchrittNotizen } from "./SchrittNotizen";
 import styles from "./klient.module.css";
 
 export const dynamic = "force-dynamic";
@@ -102,6 +105,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                         </div>
                       );
                     })()}
+                    <SchrittNotizen s={s} clientId={c.id} token={token} programId={program.id} st={st} />
                   </article>
                 );
               };
@@ -133,7 +137,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
               {msgs.length === 0 && <p className="muted">Noch keine Nachrichten.</p>}
               {msgs.map(m => (
                 <div key={m.id} className={"bubble " + (m.author === "client" ? "me" : "them")}>
-                  {m.body}<small>{m.author === "client" ? "Du" : "Coach"} · {fmt(m.sent_at)}</small>
+                  {m.step && <strong className="bezug">Zu „{m.step.title}“</strong>}{m.body}<small>{m.author === "client" ? "Du" : "Coach"} · {fmt(m.sent_at)}</small>
                 </div>
               ))}
             </div>
@@ -144,6 +148,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             </form>
           </section>
         </div>
+        <FuerDich token={token} ziele={bestaetigteZiele(assessment)} />
       </main>
     </>
   );

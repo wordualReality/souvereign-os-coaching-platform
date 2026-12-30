@@ -197,10 +197,10 @@ await shot(coach, "17-coach-assessment-alle-antworten");
 await rh.locator("textarea[name=begruendung]").fill("Schlafmangel trägt alle anderen Bereiche.");
 await rh.locator("button:has-text('Bereich speichern')").click(); await coach.waitForSelector("[data-testid=area-rhythm] .pill.S");
 const fi = coach.locator("[data-testid=area-finance]");
-await fi.locator("label.chip:has-text('S Stabilisieren')").click(); await fi.locator("button:has-text('Bereich speichern')").click();
+await fi.locator("label.chip:has-text('S Alarm, stabilisieren')").click(); await fi.locator("button:has-text('Bereich speichern')").click();
 await coach.waitForSelector("[data-testid=area-finance] .pill.S");
 const wo = coach.locator("[data-testid=area-work]");
-await wo.locator("label.chip:has-text('W Wachsen')").click(); await wo.locator("button:has-text('Bereich speichern')").click();
+await wo.locator("label.chip:has-text('W Wachstum, wachsen')").click(); await wo.locator("button:has-text('Bereich speichern')").click();
 await coach.waitForSelector("[data-testid=area-work] .pill.W");
 ok(true, "Phasen gesetzt: Rhythmus S, Finanzen S, Arbeit W");
 

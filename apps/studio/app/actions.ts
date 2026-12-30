@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
 import { pruefeJourney } from "@/lib/journey";
+import { leseFelder, offeneSeite } from "@/lib/gespraech";
+import { leseBudget } from "@/lib/zeitbudget";
+import { leseSichtbarkeit } from "@/lib/reflexion";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -57,6 +60,11 @@ async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => void)
 
 export async function saveJourneyDraft(form: FormData) {
   await aendereEntwurf(form, d => { d.title = text(form, "title"); d.description = text(form, "description"); });
+}
+
+/** Optionales Zeitbudget in Minuten pro Woche. Leer löscht es, eine Überschreitung sperrt nichts. */
+export async function saveZeitbudget(form: FormData) {
+  await aendereEntwurf(form, d => { d.budget_min_woche = leseBudget(text(form, "budget_min_woche")); });
 }
 
 export async function addPhase(form: FormData) {
@@ -177,7 +185,7 @@ export async function cloneProgram(form: FormData) {
     if (!v) return false;
     const phasen = new Map(v.phases.map(ph => [ph.id, newId()]));
     s.journey_drafts.push({ journey_id: id, base_version: null, cloned_from: { journey_id: quelle, version: v.version, title: v.title },
-      title: "Kopie von " + v.title, description: v.description,
+      title: "Kopie von " + v.title, description: v.description, budget_min_woche: v.budget_min_woche ?? null,
       phases: v.phases.map(ph => ({ ...ph, id: phasen.get(ph.id)! })),
       steps: v.steps.map(st => ({ ...st, id: newId(), phase_id: phasen.get(st.phase_id)! })),
       created_at: now(), updated_at: now() });
@@ -210,12 +218,21 @@ export async function assignProgram(form: FormData) {
   revalidatePath("/coach/clients/" + clientId);
 }
 
+/** Schritt aus der Version dieses Klienten. Fremde oder unbekannte Schritte ergeben keinen Bezug. */
+function schrittBezug(s: Store, clientId: string, form: FormData) {
+  const programId = text(form, "program_id");
+  const a = s.assignments.find(x => x.client_id === clientId && x.program_id === programId);
+  const st = a && programInVersion(s, programId, a.version)?.steps.find(x => x.id === text(form, "step_id"));
+  return st ? { program_id: programId, step_id: st.id, title: st.title } : null;
+}
+
 export async function sendCoachMessage(form: FormData) {
   const clientId = text(form, "client_id");
   const body = text(form, "body");
   if (!body) return;
   await write(s => {
-    s.messages.push({ id: newId(), client_id: clientId, author: "coach", body, sent_at: now() });
+    if (!s.clients.some(c => c.id === clientId)) return;
+    s.messages.push({ id: newId(), client_id: clientId, author: "coach", body, sent_at: now(), step: schrittBezug(s, clientId, form) });
   });
   revalidatePath("/coach/clients/" + clientId);
 }
@@ -247,9 +264,63 @@ export async function sendClientMessage(form: FormData) {
   await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c) return;
-    s.messages.push({ id: newId(), client_id: c.id, author: "client", body, sent_at: now() });
+    s.messages.push({ id: newId(), client_id: c.id, author: "client", body, sent_at: now(), step: schrittBezug(s, c.id, form) });
   });
   revalidatePath("/k/" + token);
+}
+
+// Reflexion je Schritt (ARC-C25, ARC-C54). Nur der Klient legt an, ändert und löscht.
+export async function addReflection(form: FormData) {
+  const token = text(form, "token");
+  const body = text(form, "body");
+  if (!body) return;
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    const st = c && schrittBezug(s, c.id, form);
+    if (!st) return;
+    s.step_reflections.push({ id: newId(), client_id: c.id, program_id: st.program_id, step_id: st.step_id, step_title: st.title, body,
+      visibility: leseSichtbarkeit(form.get("visibility")), created_at: now(), updated_at: now() });
+  });
+  revalidatePath("/k/" + token);
+}
+
+async function aendereReflexion(form: FormData, change: (s: Store, i: number) => void) {
+  const token = text(form, "token");
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    const i = c ? s.step_reflections.findIndex(r => r.id === text(form, "reflection_id") && r.client_id === c.id) : -1;
+    if (i >= 0) change(s, i);
+  });
+  revalidatePath("/k/" + token + "/reflexionen");
+}
+
+export async function setReflectionVisibility(form: FormData) {
+  await aendereReflexion(form, (s, i) => { Object.assign(s.step_reflections[i], { visibility: leseSichtbarkeit(form.get("visibility")), updated_at: now() }); });
+}
+
+export async function deleteReflection(form: FormData) {
+  await aendereReflexion(form, (s, i) => { s.step_reflections.splice(i, 1); });
+}
+
+/** Seite „Zum Mitbringen“: speichern, übergeben, zurücknehmen oder nach dem Gespräch abschließen. */
+export async function saveSessionPrep(form: FormData) {
+  const token = text(form, "token");
+  const aktion = text(form, "aktion");
+  const ok = await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    if (!c) return false;
+    let p = offeneSeite(s.session_preps, c.id);
+    if (!p) {
+      p = { id: newId(), client_id: c.id, status: "entwurf", ...leseFelder(() => ""), created_at: now(), updated_at: now(), shared_at: null };
+      s.session_preps.push(p);
+    }
+    Object.assign(p, leseFelder(k => text(form, k)), { updated_at: now() });
+    if (aktion === "uebergeben" && p.status === "entwurf") { p.status = "geteilt"; p.shared_at = now(); }
+    if (aktion === "zuruecknehmen" && p.status === "geteilt") { p.status = "entwurf"; p.shared_at = null; }
+    if (aktion === "abschliessen" && p.status === "geteilt") p.status = "abgeschlossen";
+    return true;
+  });
+  if (ok) redirect("/k/" + token + "/gespraech?ok=" + (["uebergeben", "zuruecknehmen", "abschliessen"].includes(aktion) ? aktion : "gespeichert"));
 }
 
 const clamp = (v: unknown, lo: number, hi: number) => {
