@@ -532,10 +532,43 @@ async function ziel(id) {
     g?.status === "geprueft" && h("details", { class: "karte" }, h("summary", {}, `Version ${g.version} zurückziehen`), aktion("Zurückziehen", "Der Baum bleibt mit diesem Status im Export, damit die Apps ihn ausblenden.", [zurueck.felder, feld("Grund", grund)], "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("baum_rueckzug", { bid: id, grund: grund.value, ...zurueck.werte() }), "Zurückgezogen"))),
   ];
 }
+const NIVEAU = { einstieg: "Einstieg", mittel: "Mittel", fortgeschritten: "Fortgeschritten" };
+const uhr = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+async function videos() {
+  const minuten = h("input", { type: "number", min: 1, max: 600, value: 15, inputmode: "numeric" });
+  const area = auswahl(N.areas, "", "Alle Bereiche"), niveau = auswahl(NIVEAU, "", "Egal");
+  const ohne = h("input", { type: "checkbox" }), ergebnis = h("div", { id: "treffer", "aria-live": "polite" });
+  let nr = 0;
+  const zeile = (r) => h("li", {}, h("div", { class: "weit" },
+    h("a", { class: "titel", href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.titel),
+    h("div", { class: "leise" }, `${r.anbieter}, ${ortsname(r)}${r.start_sekunden ? `, beginnt bei ${uhr(r.start_sekunden)}` : ""}`),
+    h("div", { class: "leise" }, r.ausruestung === null ? "Ausrüstung unbekannt" : r.ausruestung.length ? `Braucht: ${r.ausruestung.join(", ")}` : "Ohne Geräte"),
+    r.vorsicht && h("p", { class: "leise" }, r.vorsicht)),
+  marker(`${r.dauer_min} Min`, "clock", "gut"), marker(r.niveau ? NIVEAU[r.niveau] : "Niveau unbekannt"),
+  r.privat && marker("Nur auf diesem Rechner"), r.status === "entwurf" && marker("Entwurf", "file-text", "offen"));
+  async function suche() {
+    const lauf = ++nr;
+    const r = await versuche(ergebnis, "Die Suche ging nicht", () => api("videos", { minuten: Number(minuten.value), area: area.value || null, niveau: niveau.value || null, ohne_geraete: ohne.checked }));
+    if (!r || lauf !== nr) return;
+    ergebnis.replaceChildren(...[
+      r.defekt.length > 0 && fehlerbox(r.defekt, "Diese Videoliste ist nicht lesbar"),
+      h("section", { class: "karte" }, h("h2", {}, r.treffer.length ? mehr(r.treffer.length, "Video passt", "Videos passen") : "Nichts Passendes dabei"),
+        r.treffer.length > 0 && h("ul", { class: "liste" }, r.treffer.map(zeile)),
+        h("p", { class: "leise" }, r.gesamt ? `Durchsucht: ${mehr(r.gesamt, "Video", "Videos")}.${r.ohne_dauer ? ` Bei ${r.ohne_dauer} fehlt die Dauer, sie werden nicht vorgeschlagen.` : ""}` : "Die Liste ist noch leer. Wie Videos hineinkommen, steht in der Anleitung der Werkstatt.")),
+    ].filter(Boolean));
+  }
+  for (const e of [minuten, area, niveau, ohne]) e.addEventListener("input", suche);
+  await suche();
+  return [
+    kopf("Videos", "Wie viel Zeit hast du gerade?"),
+    h("section", { class: "karte" }, h("div", { class: "zwei" }, feld("Minuten", minuten), feld("Bereich", area), feld("Höchstens Niveau", niveau)), h("label", { class: "haken" }, ohne, "Ohne Geräte")),
+    ergebnis,
+  ];
+}
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, neu: (thema) => bearbeiten(null, thema) };
-const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["export", "Export", "download"]];
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, neu: (thema) => bearbeiten(null, thema) };
+const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["videos", "Videos", "clock"], ["export", "Export", "download"]];
 const ELTERN = { bereich: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;
 

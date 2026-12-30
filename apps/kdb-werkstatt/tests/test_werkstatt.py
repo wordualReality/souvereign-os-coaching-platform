@@ -395,5 +395,35 @@ class BaumTest(Basis):
         self.abgelehnt("Feld fehlt", self.a.exportiere)
 
 
+class VideoTest(Basis):
+    VIDEO = {"id": "v", "titel": "Erfunden", "art": "video", "url": "https://example.org/v", "anbieter": "Erfunden", "start_sekunden": 0,
+             "dauer_min": 12, "niveau": None, "ausruestung": None, "area": "MIND", "modul": "ATTENTION_OS", "weitere_module": [],
+             "vorsicht": None, "vorschlagen": True, "status": "entwurf", "geprueft_von": None, "geprueft_am": None,
+             "fachfreigabe_von": None, "fachfreigabe_am": None}
+
+    def privat(self, *videos):
+        (self.quelle / "ressourcen.privat.json").write_bytes(kdb.als_bytes({"schema": "ressourcen.v1", "version": "1.0.0", "ressourcen": list(videos)}))
+
+    def test_private_liste_wird_gezeigt_aber_nicht_exportiert(self):
+        self.privat(self.VIDEO)
+        r = self.a.videos(15)
+        self.assertEqual([(v["id"], v["privat"]) for v in r["treffer"]], [("v", True)])
+        self.assertEqual(self.a.videos(10)["treffer"], [])
+        self.assertEqual(self.a.videos(15, ohne_geraete=True)["treffer"], [])
+        self.a.exportiere(mit_entwuerfen=True)
+        self.assertEqual(kdb.lade(self.a.testausgabe / "ressourcen.json")["ressourcen"], [])
+
+    def test_kaputte_private_liste_wird_gemeldet(self):
+        self.privat({**self.VIDEO, "modul": "GIBT_ES_NICHT"})
+        r = self.a.videos(15)
+        self.assertEqual(r["treffer"], [])
+        self.assertIn("unbekanntes Modul", r["defekt"][0])
+
+    def test_ungueltige_zeit(self):
+        for minuten in (0, 601, "15", True, None):
+            with self.subTest(minuten):
+                self.abgelehnt("zwischen 1 und 600", self.a.videos, minuten)
+
+
 if __name__ == "__main__":
     unittest.main()

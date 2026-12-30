@@ -79,8 +79,8 @@ KDB und Werkstatt (Zweig `main`, Python 3.12):
 ```bash
 python3 -m pip install -r requirements-dev.txt        # einmal
 python3 kdb/katalog/export.py --nur-pruefen           # Inhalte und Regeln prüfen, schreibt nichts
-python3 -m unittest discover -s kdb/katalog/tests     # 104 Tests
-python3 -m unittest discover -s apps/kdb-werkstatt/tests   # 33 Tests
+python3 -m unittest discover -s kdb/katalog/tests     # 115 Tests
+python3 -m unittest discover -s apps/kdb-werkstatt/tests   # 36 Tests
 python3 scripts/validate_repo.py                      # dazu die anderen scripts/validate_*.py, siehe .github/workflows/ci.yml
 ```
 

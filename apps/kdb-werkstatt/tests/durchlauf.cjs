@@ -30,6 +30,8 @@ async function main() {
   baum.baeume[0].hinweis = "Ersetzt keine Beratung durch eine Fachperson.";
   fs.mkdirSync(path.join(quelle, "baeume/entwuerfe"), { recursive: true });
   fs.writeFileSync(path.join(quelle, "baeume/entwuerfe/erfundenes-ziel.json"), JSON.stringify(baum));
+  const video = (n, dauer_min, ausruestung) => ({ id: `erfunden-${n}`, titel: `Erfunden ${n}`, art: "video", url: `https://example.org/${n}`, anbieter: "Erfundener Kanal", start_sekunden: 21, dauer_min, niveau: "einstieg", ausruestung, area: "MIND", modul: "ATTENTION_OS", weitere_module: [], vorsicht: null, vorschlagen: true, status: "entwurf", geprueft_von: null, geprueft_am: null, fachfreigabe_von: null, fachfreigabe_am: null });
+  fs.writeFileSync(path.join(quelle, "ressourcen.privat.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [video(9, 9, []), video(15, 15, ["Matte"]), video(30, 30, []), video(99, null, [])] }));
   const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test")]);
   server.stderr.pipe(process.stderr);
   const adresse = await new Promise((ja, nein) => { server.stdout.on("data", (d) => { const m = /http:\S+/.exec(d); if (m) ja(m[0]); }); server.on("exit", () => nein(new Error("Server startet nicht"))); });
@@ -274,6 +276,20 @@ async function main() {
     await seite.getByRole("button", { name: "Exportieren" }).click();
     await seite.getByText("1 Fähigkeitsbaum dabei").waitFor();
     pruefe("Freigegebener Baum steht im Export", JSON.parse(fs.readFileSync(path.join(TMP, "ausgabe/baeume.json"), "utf8")).baeume.map((b) => b.status).join() === "geprueft");
+
+    // Videos nach Zeit
+    await geh("videos", "Videos");
+    await seite.getByRole("heading", { name: "2 Videos passen" }).waitFor();
+    pruefe("15 Minuten: das längste passende Video steht oben", (await seite.locator("#treffer a.titel").allTextContents()).join() === "Erfunden 15,Erfunden 9");
+    await bild("15_videos");
+    await seite.getByLabel("Ohne Geräte").check();
+    await seite.getByRole("heading", { name: "1 Video passt" }).waitFor();
+    await seite.getByLabel("Minuten").fill("5");
+    await seite.getByRole("heading", { name: "Nichts Passendes dabei" }).waitFor();
+    pruefe("Ohne Geräte und fünf Minuten: nichts wird erfunden", true);
+    await seite.getByLabel("Minuten").fill("0");
+    await seite.getByRole("alert").filter({ hasText: "zwischen 1 und 600" }).waitFor();
+    pruefe("Ungültige Zeit wird erklärt", true);
 
     pruefe(`Keine Fehler in der Browserkonsole ${probleme.join(" | ")}`, !probleme.length);
     pruefe(`Kein Zugriff ins Netz ${fremd.join(" ")}`, !fremd.length);
