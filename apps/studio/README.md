@@ -35,3 +35,9 @@ Login (Klient kommt über geheimen Link, Coach-Bereich ist offen, also nur lokal
 betreiben), Anbindung echter KDB-Protokolle (bisher nur Kennung kdb_ref), Hosting.
 Datenmodell-Namen folgen `database/migrations/001` (client_profiles, assignments,
 step_completions, messages), damit später auf Postgres umgestellt werden kann.
+
+## Logiktests
+
+    npm test        # Node ab 22.6, ohne Browser und ohne Server
+
+Die Tests liegen in `tests/`, ein Test je Datei aus `lib/`. Muster: `tests/youtube.test.ts`.
