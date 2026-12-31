@@ -232,6 +232,8 @@ ok(true, "Entwurf ohne Version verschwindet nach dem Verwerfen");
 const vor10 = new Date(Date.now() - 10 * 864e5).toISOString();
 const dash = lies();
 dash.assignments = [{ id: "z-9", client_id: "tom", program_id: jid, version: 1, assigned_at: vor10 }];
+// Nur einmalige Schritte: Ein täglicher Schritt, der zehn Tage liegen bleibt, ist seit alltag.mjs zu Recht ein Hinweis.
+dash.journey_versions.find(v => v.journey_id === jid && v.version === 1).steps.forEach(x => { x.cadence = "einmalig"; });
 dash.step_completions = dash.journey_versions.find(v => v.journey_id === jid && v.version === 1).steps.map(x => ({ client_id: "tom", program_id: jid, step_id: x.id, completed_at: vor10, note: "" }));
 writeFileSync(dataFile, JSON.stringify(dash));
 await coach.goto(base + "/coach");

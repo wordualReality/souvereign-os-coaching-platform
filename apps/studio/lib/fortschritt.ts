@@ -1,3 +1,4 @@
+import { istWiederkehrend, rhythmusFuer, type Zeit } from "./rhythmus";
 import type { Kadenz, Phase, Program, Rating, Step, StepCompletion } from "./store";
 
 export const MEILENSTEINE = [25, 50, 75, 100] as const;
@@ -23,6 +24,8 @@ export type ErledigterSchritt = {
   stepId: string;
   title: string;
   completed_at: string;
+  /** Verschiedene Tage, an denen der Schritt gemacht wurde. */
+  tage: number;
   rating: Rating | null;
 };
 
@@ -35,6 +38,7 @@ export type ProgrammFortschritt = {
   total: number;
   percent: number;
   ohneSchritte: boolean;
+  wiederkehrend: boolean;
   meilensteine: Meilenstein[];
   erledigt: ErledigterSchritt[];
   /** Leer, wenn die Journey keine sichtbare Gliederung hat. */
@@ -71,11 +75,23 @@ export function phasenFuer(program: Program, done: Set<string>): PhaseFortschrit
   }).filter(p => p.steps.length > 0);
 }
 
-/** Erster offener Schritt über alle zugewiesenen Programme, in Zuweisungs- und Schrittfolge. */
-export function naechsteAktion(zugewiesen: Zugewiesen[], completions: StepCompletion[], clientId: string): NaechsteAktion | null {
+export const abschluesseFuer = (completions: StepCompletion[], clientId: string, programId: string, stepId: string) =>
+  completions.filter(c => c.client_id === clientId && c.program_id === programId && c.step_id === stepId);
+
+/**
+ * Erster fälliger Schritt einer Journey in Schrittfolge. Wiederkehrende Schritte aus erreichten Phasen kommen jeden Tag oder
+ * jede Woche zurück. Spätere Phasen beginnen erst, wenn in den früheren jeder Schritt einmal gemacht ist.
+ */
+export function faelligerSchritt(program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): Step | undefined {
+  const spaeter = new Set(phasenFuer(program, erledigtIds(completions, clientId, program.id)).filter(p => p.stand === "spaeter").map(p => p.phase.id));
+  return program.steps.find(st => !spaeter.has(st.phase_id)
+    && rhythmusFuer(st.cadence, abschluesseFuer(completions, clientId, program.id, st.id), zeit).faellig);
+}
+
+/** Erster fälliger Schritt über alle zugewiesenen Programme, in Zuweisungsfolge. */
+export function naechsteAktion(zugewiesen: Zugewiesen[], completions: StepCompletion[], clientId: string, zeit: Zeit): NaechsteAktion | null {
   for (const { program } of zugewiesen) {
-    const done = erledigtIds(completions, clientId, program.id);
-    const step = program.steps.find(st => !done.has(st.id));
+    const step = faelligerSchritt(program, completions, clientId, zeit);
     if (step) {
       return {
         programId: program.id,
@@ -96,20 +112,21 @@ export function hatSchritte(zugewiesen: Zugewiesen[]): boolean {
   return zugewiesen.some(x => x.program.steps.length > 0);
 }
 
-export function erledigteSchritte(program: Program, completions: StepCompletion[], clientId: string): ErledigterSchritt[] {
-  const byId = new Map(program.steps.map(s => [s.id, s]));
-  return completions
-    .filter(c => c.client_id === clientId && c.program_id === program.id && byId.has(c.step_id))
-    .map(c => ({
-      stepId: c.step_id,
-      title: byId.get(c.step_id)!.title,
-      completed_at: c.completed_at,
-      rating: c.rating ?? null,
-    }))
+export function hatWiederkehrende(zugewiesen: Zugewiesen[]): boolean {
+  return zugewiesen.some(x => x.program.steps.some(st => istWiederkehrend(st.cadence)));
+}
+
+/** Eine Zeile je Schritt mit dem letzten Abschluss, der zuletzt gemachte zuerst. */
+export function erledigteSchritte(program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): ErledigterSchritt[] {
+  return program.steps
+    .flatMap(st => {
+      const { letzter, tage } = rhythmusFuer(st.cadence, abschluesseFuer(completions, clientId, program.id, st.id), zeit);
+      return letzter ? [{ stepId: st.id, title: st.title, completed_at: letzter.completed_at, tage, rating: letzter.rating ?? null }] : [];
+    })
     .sort((a, b) => b.completed_at.localeCompare(a.completed_at));
 }
 
-export function programmFortschritt(program: Program, completions: StepCompletion[], clientId: string): ProgrammFortschritt {
+export function programmFortschritt(program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): ProgrammFortschritt {
   const done = erledigtIds(completions, clientId, program.id);
   const total = program.steps.length;
   const count = program.steps.filter(s => done.has(s.id)).length;
@@ -121,12 +138,13 @@ export function programmFortschritt(program: Program, completions: StepCompletio
     total,
     percent,
     ohneSchritte: total === 0,
+    wiederkehrend: hatWiederkehrende([{ program }]),
     meilensteine: meilensteineFuer(percent),
-    erledigt: erledigteSchritte(program, completions, clientId),
+    erledigt: erledigteSchritte(program, completions, clientId, zeit),
     phasen: hatGliederung(program) ? phasenFuer(program, done) : [],
   };
 }
 
-export function fortschrittFuerKlient(zugewiesen: Zugewiesen[], completions: StepCompletion[], clientId: string): ProgrammFortschritt[] {
-  return zugewiesen.map(({ program }) => programmFortschritt(program, completions, clientId));
+export function fortschrittFuerKlient(zugewiesen: Zugewiesen[], completions: StepCompletion[], clientId: string, zeit: Zeit): ProgrammFortschritt[] {
+  return zugewiesen.map(({ program }) => programmFortschritt(program, completions, clientId, zeit));
 }

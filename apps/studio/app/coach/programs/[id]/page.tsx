@@ -7,6 +7,7 @@ import {
 import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { Video } from "../../../video";
+import { EntwurfFormular, VeroeffentlichenFormular, VerwerfenFormular } from "./EntwurfFormular";
 import styles from "../journey.module.css";
 
 export const dynamic = "force-dynamic";
@@ -74,7 +75,7 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
   );
 }
 
-/** Bearbeitbarer Entwurf. key an jedem Formular, damit gespeicherte Werte auch in Auswahlfeldern sofort stehen. */
+/** Bearbeitbarer Entwurf. Änderungen speichern sich selbst, neue Phasen und Schritte merkt sich der Browser bis zum Hinzufügen. */
 function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) {
   const id = d.journey_id;
   const befunde = pruefeJourney(d);
@@ -90,13 +91,12 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
       )}
       <section className="card" id="journey-angaben">
         <h2>Titel und Beschreibung</h2>
-        <form key={d.title + "|" + d.description} action={saveJourneyDraft} className="stack" data-testid="angaben">
-          <Id id={id} />
+        <EntwurfFormular action={saveJourneyDraft} journeyId={id} name="angaben" art="speichern" testId="angaben">
           <label>Titel<input name="title" defaultValue={d.title} /></label>
           <Fehler befunde={an("journey", "titel")} />
           <label>Worum geht es<textarea name="description" defaultValue={d.description} /></label>
           <button type="submit" className="ghost">Angaben speichern</button>
-        </form>
+        </EntwurfFormular>
       </section>
       <Fehler befunde={an("journey", "phasen")} />
       {d.phases.map((ph, i) => {
@@ -113,12 +113,12 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
             <Fehler befunde={an("phase", ph.id)} />
             <details className={styles.auf}>
               <summary>Phase umbenennen oder entfernen</summary>
-              <form key={ph.title + "|" + ph.goal} action={savePhase} className="stack" data-testid="phase-form">
-                <Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
+              <EntwurfFormular action={savePhase} journeyId={id} name={"phase-" + ph.id} art="speichern" testId="phase-form">
+                <input type="hidden" name="phase_id" value={ph.id} />
                 <label>Name der Phase<input name="phase_title" defaultValue={ph.title} /></label>
                 <label>Ziel der Phase<input name="goal" defaultValue={ph.goal} placeholder="Was ist danach anders?" /></label>
                 <button type="submit" className="ghost">Phase speichern</button>
-              </form>
+              </EntwurfFormular>
               <form action={removePhase}>
                 <Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
                 <button type="submit" className="ghost">{steps.length ? "Phase mit " + (steps.length === 1 ? "1 Schritt" : steps.length + " Schritten") + " entfernen" : "Phase entfernen"}</button>
@@ -134,11 +134,11 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
                   <Fehler befunde={an("schritt", st.id)} />
                   <details className={styles.auf}>
                     <summary>Schritt bearbeiten</summary>
-                    <form key={JSON.stringify(st)} action={saveStep} className="stack" data-testid="schritt-form">
-                      <Id id={id} /><input type="hidden" name="step_id" value={st.id} />
+                    <EntwurfFormular action={saveStep} journeyId={id} name={"schritt-" + st.id} art="speichern" testId="schritt-form">
+                      <input type="hidden" name="step_id" value={st.id} />
                       <SchrittFelder phases={d.phases} phaseId={ph.id} st={st} />
                       <button type="submit">Schritt speichern</button>
-                    </form>
+                    </EntwurfFormular>
                     <form action={removeStep}>
                       <Id id={id} /><input type="hidden" name="step_id" value={st.id} />
                       <button type="submit" className="ghost">Schritt entfernen</button>
@@ -149,23 +149,21 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
             </ol>
             <details className={styles.auf} open={steps.length === 0}>
               <summary>Schritt hinzufügen</summary>
-              <form action={addStep} className="stack" data-testid="neuer-schritt">
-                <Id id={id} />
+              <EntwurfFormular action={addStep} journeyId={id} name={"neuer-schritt-" + ph.id} art="hinzufuegen" testId="neuer-schritt">
                 <SchrittFelder phases={d.phases} phaseId={ph.id} />
                 <button type="submit">Schritt hinzufügen</button>
-              </form>
+              </EntwurfFormular>
             </details>
           </section>
         );
       })}
       <section className="card">
         <h2>Neue Phase</h2>
-        <form action={addPhase} className="stack" data-testid="neue-phase">
-          <Id id={id} />
+        <EntwurfFormular action={addPhase} journeyId={id} name="neue-phase" art="hinzufuegen" testId="neue-phase">
           <label>Name der Phase<input name="phase_title" required placeholder="z. B. Ankommen" /></label>
           <label>Ziel der Phase<input name="goal" placeholder="Was ist danach anders?" /></label>
           <button type="submit" className="ghost">Phase hinzufügen</button>
-        </form>
+        </EntwurfFormular>
       </section>
     </div>
   );
@@ -262,7 +260,7 @@ export default async function JourneyPage({ params, searchParams }: {
               </form>
             </>
           ) : (
-            <form action={publishDraft}><Id id={id} /><button type="submit" data-testid="veroeffentlichen">Prüfen und veröffentlichen</button></form>
+            <VeroeffentlichenFormular action={publishDraft} journeyId={id} />
           )}
         </div>
         {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist.</p>}
@@ -286,7 +284,7 @@ export default async function JourneyPage({ params, searchParams }: {
             <details className="card">
               <summary>Entwurf verwerfen</summary>
               <p className="muted">{kopf ? "Die veröffentlichten Versionen bleiben." : "Diese Journey hat noch keine Version. Sie verschwindet damit ganz."}</p>
-              <form action={discardDraft}><Id id={id} /><button type="submit" className="ghost">Entwurf endgültig verwerfen</button></form>
+              <VerwerfenFormular action={discardDraft} journeyId={id} />
             </details>
           )}
         </aside>
