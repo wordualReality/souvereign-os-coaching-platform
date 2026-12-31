@@ -304,6 +304,17 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "zwischen 1 und 600" }).waitFor();
     pruefe("Ungültige Zeit wird erklärt", true);
 
+    // Suche
+    await geh("suche", "Suche");
+    await seite.getByLabel("Suchwort").fill("KALENDER fünf");
+    await seite.locator("#treffer a.titel").first().waitFor();
+    pruefe("Suche findet Wörter in den Schritten", (await seite.locator("#treffer a.titel").allTextContents()).join() === "Beispiel: Tagesfokus festlegen");
+    await seite.getByLabel("Suchwort").fill("Erfundener Eintrag 2");
+    pruefe("Ungeprüfter Treffer ist gekennzeichnet", await seite.locator("#treffer").getByText("Gegenanzeigen nicht geprüft").count() === 1);
+    await bild("16_suche");
+    await seite.getByRole("combobox", { name: /^Bereich/ }).selectOption("HOME");
+    pruefe("Filter nach Bereich", await seite.locator("#treffer").getByText("Nichts gefunden.").isVisible());
+
     pruefe(`Keine Fehler in der Browserkonsole ${probleme.join(" | ")}`, !probleme.length);
     pruefe(`Kein Zugriff ins Netz ${fremd.join(" ")}`, !fremd.length);
   } finally {

@@ -606,10 +606,33 @@ async function videos() {
     ergebnis,
   ];
 }
+// Sucht in Protokollen, Entwürfen, Themen und Quellen. Jedes Wort muss vorkommen.
+function suche() {
+  const wort = h("input", { type: "search", placeholder: "zum Beispiel Kalender" }), area = auswahl(N.areas, "", "Alle Bereiche"), status = auswahl(STATUS, "", "Jeder Status");
+  const treffer = h("div", { id: "treffer", class: "felder", "aria-live": "polite" }), glatt = (t) => t.normalize("NFKC").toLocaleLowerCase("de");
+  const gruppe = (titel, zeilen) => zeilen.length > 0 && h("section", { class: "karte" }, h("h2", {}, titel), h("ul", { class: "liste" }, zeilen));
+  const zeige = () => {
+    const worte = glatt(wort.value).split(/\s+/).filter(Boolean), passt = (...texte) => worte.every((w) => glatt(texte.join(" ")).includes(w));
+    if (!worte.length && !area.value && !status.value) return treffer.replaceChildren(h("p", { class: "leise" }, "Gib ein Wort ein oder wähle einen Bereich."));
+    const eintraege = S.eintraege.filter((e) => (!area.value || e.area === area.value) && (!status.value || e.gueltig === status.value || (status.value === "entwurf" && e.entwurf)) && passt(e.titel, ortsname(e), e.suchtext));
+    const themen = status.value ? [] : S.themen.filter((t) => t.offen && (!area.value || t.area === area.value) && passt(t.titel, t.frage, ortsname(t)));
+    const quellen = status.value || area.value ? [] : S.quellen.filter((q) => passt(q.titel, q.kennung.wert));
+    treffer.replaceChildren(...[
+      gruppe("Protokolle", eintraege.map((e) => eintragZeile(e, !e.gegenanzeigen_geprueft && e.gueltig !== "zurueckgezogen" && marker("Gegenanzeigen nicht geprüft", "shield-alert", "warn")))),
+      gruppe("Offene Themen", themen.map((t) => h("li", {}, h("div", { class: "weit" }, h("a", { class: "titel", href: "#/themen" }, t.titel), h("div", { class: "leise" }, t.frage))))),
+      gruppe("Quellen", quellen.map((q) => h("li", {}, h("div", { class: "weit" }, quellKopf(q))))),
+      !eintraege.length && !themen.length && !quellen.length && h("p", { class: "leise" }, "Nichts gefunden."),
+    ].filter(Boolean));
+  };
+  for (const e of [wort, area, status]) e.addEventListener("input", zeige);
+  zeige();
+  return [kopf("Suche", "Durchsucht Protokolle, Entwürfe, Themen und Quellen."),
+    h("section", { class: "karte" }, feld("Suchwort", wort), h("div", { class: "zwei" }, feld("Bereich", area), feld("Status", status)), h("p", { class: "leise" }, "Quellen haben keinen Bereich. Mit einem Filter erscheinen sie nicht, mit einem Status auch die Themen nicht.")), treffer];
+}
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, neu: (thema) => bearbeiten(null, thema) };
-const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["videos", "Videos", "clock"], ["export", "Export", "download"]];
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, suche, neu: (thema) => bearbeiten(null, thema) };
+const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
 const ELTERN = { bereich: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;
 

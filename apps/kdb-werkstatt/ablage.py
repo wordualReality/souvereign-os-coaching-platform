@@ -147,14 +147,17 @@ class Ablage:
     def stand(self):
         with self.sperre:
             bestand = self._bestand()
-            eintraege, defekt = [], []
+            eintraege, defekt, sperren = [], [], gegenanzeigen.Sperren(bestand)
             for pid in bestand.ids():
                 daten = bestand.entwuerfe.get(pid)
                 fehler = kdb.pruefe_protokolle(bestand.katalog, daten, "protokoll") if daten else []
                 try:
                     p, gueltig = self._aktuell(bestand, pid), bestand.gueltig(pid)
-                    offen = bestand.entwurf(pid) is not None
+                    offen, geprueft = bestand.entwurf(pid) is not None, sperren.fuer(p)[0]
                     eintraege.append({
+                        "gegenanzeigen_geprueft": bool(geprueft) and not gegenanzeigen.offene_punkte(p, geprueft),
+                        "suchtext": " ".join(filter(None, [*p["schritte"], p["voraussetzung"], p["gegenanzeige"], p["hinweis"],
+                                                           *(a["text"] for a in p["aussagen"]), *(q["titel"] for q in p["quellen"])])),
                         "id": pid, "titel": p["titel"], "area": p["area"], "modul": p["modul"],
                         "heikel": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"], "herkunft": p["evidenz"]["herkunft"],
                         "entwurf": offen, "gueltig": gueltig and gueltig["status"], "version": gueltig and gueltig["version"],

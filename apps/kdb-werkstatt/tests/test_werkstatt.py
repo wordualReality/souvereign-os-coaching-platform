@@ -65,6 +65,12 @@ class AblageTest(Basis):
         self.assertFalse((self.quelle / f"entwuerfe/{pid}.json").exists())
         self.assertEqual([r["protokoll"]["status"] for r in self.a.protokoll(pid)["verlauf"]], ["entwurf", "geprueft"])
 
+    def test_stand_liefert_suchtext_und_offene_gegenanzeigen(self):
+        e = next(e for e in self.a.stand()["eintraege"] if e["id"] == BEISPIEL["id"])
+        self.assertIn("Trage dafür eine feste Zeit in den Kalender ein.", e["suchtext"])
+        self.assertIn("Does time management work", e["suchtext"])
+        self.assertFalse(e["gegenanzeigen_geprueft"])
+
     def test_ablehnung_schreibt_nichts(self):
         vorher = self.dateien()
         ohne = {**BEISPIEL, "quellen": [], "aussagen": [], "quelle": None}
