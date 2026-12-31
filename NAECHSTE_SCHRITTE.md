@@ -4,7 +4,7 @@ Stand 28.12.2026. Diese Datei gilt in der Fassung von `main`. Vorher `AGENTS.md`
 
 ## Stand in fünf Sätzen
 
-1. Auf `main` liegt die KDB: Katalog, Regeln, Sperren und Export in `kdb/katalog/`, dazu die KDB-Werkstatt in `apps/kdb-werkstatt/`, mit 104 und 33 grünen Tests und CI.
+1. Auf `main` liegt die KDB: Katalog, Regeln, Sperren und Export in `kdb/katalog/`, dazu die KDB-Werkstatt in `apps/kdb-werkstatt/`, mit 115 und 36 grünen Tests und CI.
 2. Die KDB enthält sechs Entwürfe und keinen freigegebenen Eintrag, der Export in `kdb/katalog/ausgabe/` ist deshalb inhaltlich leer.
 3. Befüllt wird das Wissen zurzeit außerhalb dieses Repositorys als privates Wiki; die Prüfschicht der Werkstatt wird erst wieder ausgebaut, wenn Programme für Kunden entstehen.
 4. Arcava Studio (Coach legt Klient und Journey an, Klient arbeitet über seinen Link) liegt nur auf dem Zweig `claude/arcava-studio` in `apps/studio/`, läuft lokal und hat Durchklick-Tests, aber fast keine Logiktests.
@@ -84,7 +84,7 @@ Diese Aufgaben sind zu groß, berühren Sicherheit oder brauchen eine Entscheidu
 - **`lib/journey.ts` und `lib/store.ts` testbar machen** (Importe ohne Dateiendung, Dateizugriff), danach Tests für `pruefeJourney`, `linkArt`, `normalisiereJourneys`, `schritteFuer`.
 - **Anmeldung für Arcava.** Der Coach-Bereich ist offen, der Klient kommt über einen geheimen Link. Vor jedem Betrieb außerhalb des eigenen Rechners: Anmeldung, Rechte, Umstellung von der Datei `store.json` auf Postgres nach `database/migrations/`.
 - **Arcava, noch ohne Auftrag:** Gegenanzeigen-Prüfung (ARC-C55), Reflexion (ARC-C25), Tracking-Module (ARC-C27), Assessment in kleineren Schritten, Anbindung echter KDB-Protokolle statt der Kennung `kdb_ref`.
-- **KDB: Weg vom privaten Wiki in den Export.** Felder und Struktur des Wikis sind breiter als das Schema hier. Es fehlt die Abbildung in `protokolle.v1_1`, eine Ressourcen-Datei für Videos (KDB-C07) und die Pflichtfelder Phase, Tageszeit, Ort, Ausstattung (KDB-C28). Schemaänderung, also Claude.
+- **KDB: Weg vom privaten Wiki in den Export.** Felder und Struktur des Wikis sind breiter als das Schema hier. Die Ressourcen-Datei für Videos (KDB-C07) gibt es als `ressourcen.v1`, die Liste ist noch leer. Es fehlen die Abbildung in `protokolle.v1_1`, die Freigabe von Videos in der Werkstatt und die Pflichtfelder Phase, Tageszeit, Ort, Ausstattung (KDB-C28). Schemaänderung, also Claude.
 - **KDB: neue Entwürfe nach `docs/kdb/RECHERCHE.md`** (zuerst Wochenrückblick und Postfach-Routine). Braucht verlässliches Lesen von Quellen mit wörtlicher Fundstelle. Kleine Modelle erfinden hier Zitate, deshalb nicht freigegeben.
 - **KDB: Freigaben.** Kein Eintrag ist freigegeben. Heikle Bereiche brauchen eine Fachperson und eine zweite Person. Im Fokusblock sind drei Angaben noch von einem Menschen gegen die Quelle zu lesen.
 - **Sperren und Gesundheitsfragen** (`kdb/katalog/sperren.py`, `gesundheitsfragen.json`): Änderungen nur zusammen mit der SOV-App und mit Abnahme.

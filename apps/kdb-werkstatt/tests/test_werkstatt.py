@@ -65,6 +65,12 @@ class AblageTest(Basis):
         self.assertFalse((self.quelle / f"entwuerfe/{pid}.json").exists())
         self.assertEqual([r["protokoll"]["status"] for r in self.a.protokoll(pid)["verlauf"]], ["entwurf", "geprueft"])
 
+    def test_stand_liefert_suchtext_und_offene_gegenanzeigen(self):
+        e = next(e for e in self.a.stand()["eintraege"] if e["id"] == BEISPIEL["id"])
+        self.assertIn("Trage dafür eine feste Zeit in den Kalender ein.", e["suchtext"])
+        self.assertIn("Does time management work", e["suchtext"])
+        self.assertFalse(e["gegenanzeigen_geprueft"])
+
     def test_ablehnung_schreibt_nichts(self):
         vorher = self.dateien()
         ohne = {**BEISPIEL, "quellen": [], "aussagen": [], "quelle": None}
@@ -393,6 +399,36 @@ class BaumTest(Basis):
         self.a._schreibe(f"baeume/entwuerfe/{self.bid}.json", {"schema": "baeume.v1"})
         self.assertTrue(self.a.stand()["baeume"][0]["fehler"])
         self.abgelehnt("Feld fehlt", self.a.exportiere)
+
+
+class VideoTest(Basis):
+    VIDEO = {"id": "v", "titel": "Erfunden", "art": "video", "url": "https://example.org/v", "anbieter": "Erfunden", "start_sekunden": 0,
+             "dauer_min": 12, "niveau": None, "ausruestung": None, "area": "MIND", "modul": "ATTENTION_OS", "weitere_module": [],
+             "vorsicht": None, "vorschlagen": True, "status": "entwurf", "geprueft_von": None, "geprueft_am": None,
+             "fachfreigabe_von": None, "fachfreigabe_am": None}
+
+    def privat(self, *videos):
+        (self.quelle / "ressourcen.privat.json").write_bytes(kdb.als_bytes({"schema": "ressourcen.v1", "version": "1.0.0", "ressourcen": list(videos)}))
+
+    def test_private_liste_wird_gezeigt_aber_nicht_exportiert(self):
+        self.privat(self.VIDEO)
+        r = self.a.videos(15)
+        self.assertEqual([(v["id"], v["privat"]) for v in r["treffer"]], [("v", True)])
+        self.assertEqual(self.a.videos(10)["treffer"], [])
+        self.assertEqual(self.a.videos(15, ohne_geraete=True)["treffer"], [])
+        self.a.exportiere(mit_entwuerfen=True)
+        self.assertEqual(kdb.lade(self.a.testausgabe / "ressourcen.json")["ressourcen"], [])
+
+    def test_kaputte_private_liste_wird_gemeldet(self):
+        self.privat({**self.VIDEO, "modul": "GIBT_ES_NICHT"})
+        r = self.a.videos(15)
+        self.assertEqual(r["treffer"], [])
+        self.assertIn("unbekanntes Modul", r["defekt"][0])
+
+    def test_ungueltige_zeit(self):
+        for minuten in (0, 601, "15", True, None):
+            with self.subTest(minuten):
+                self.abgelehnt("zwischen 1 und 600", self.a.videos, minuten)
 
 
 if __name__ == "__main__":

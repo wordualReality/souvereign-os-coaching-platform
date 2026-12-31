@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes, hebe_an, lade,  # noqa: E402,F401
                      pruefe_katalog, pruefe_protokolle, schema_fehler)
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
+from regeln import nur_belegte_stufen  # noqa: E402
+from ressourcen import export_datei, lies, pruefe_ressourcen  # noqa: E402
 from sperren import SCHEMA_BELEGE, Sperren  # noqa: E402
 
 
@@ -31,7 +33,8 @@ def pruefe_quelle(quelle):
     """Liest und prüft alles aus quelle/. Bäume und Sperren erst danach, sie hängen an den Protokollen."""
     bestand = Bestand(quelle)
     baeume, sperren = Baeume(bestand), Sperren(bestand)
-    fehler = bestand.pruefe() or baeume.pruefe() + sperren.pruefe()
+    fehler = bestand.pruefe() or (baeume.pruefe() + sperren.pruefe()
+                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json")))
     if fehler:
         raise Pruefung("\n".join(fehler))
     return bestand, baeume, sperren
@@ -45,7 +48,7 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     # Zurückgezogene bleiben drin, damit SOV und Arcava sie bei sich ausblenden können.
     auswahl, version = bestand.auswahl(mit_entwuerfen), bestand.version()
     felder = _v1_felder()
-    v1_1 = {"schema": SCHEMA_V1_1, "version": version, "protokolle": [hebe_an(p) for p in auswahl]}
+    v1_1 = {"schema": SCHEMA_V1_1, "version": version, "protokolle": [nur_belegte_stufen(hebe_an(p)) for p in auswahl]}
     fehler = pruefe_protokolle(bestand.katalog, v1_1, "protokolle.v1_1.json")
     baum_datei = {"schema": SCHEMA_BAEUME, "version": baeume.version(),
                   "baeume": [{**LEER, **b} for b in wege]}
@@ -54,6 +57,7 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     fehler += schema_fehler(SCHEMA_BELEGE, belege, "belege.json")
     if fehler:
         raise Pruefung("\n".join(fehler))
+    videos = export_datei(lies(Path(quelle) / "ressourcen.json"), mit_entwuerfen)
     dateien = {
         "katalog.json": als_bytes(bestand.katalog),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
@@ -62,9 +66,11 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         "protokolle.v1_1.json": als_bytes(v1_1),
         "baeume.json": als_bytes(baum_datei),
         "belege.json": als_bytes(belege),
+        "ressourcen.json": als_bytes(videos),
     }
     versionen = {"katalog.json": bestand.katalog["version"], "baeume.json": baum_datei["version"],
-                 "belege.json": belege["version"]}
+                 "belege.json": belege["version"],
+                 "ressourcen.json": videos["version"]}
     dateien["manifest.json"] = als_bytes({
         "schema": "manifest.v1",
         "mit_entwuerfen": mit_entwuerfen,

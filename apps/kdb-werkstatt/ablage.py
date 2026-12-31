@@ -17,6 +17,7 @@ import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
 import regeln  # noqa: E402
+import ressourcen  # noqa: E402
 import sperren as gegenanzeigen  # noqa: E402
 
 ANLEITUNG = REPO / "docs" / "kdb" / "RECHERCHE.md"
@@ -146,14 +147,17 @@ class Ablage:
     def stand(self):
         with self.sperre:
             bestand = self._bestand()
-            eintraege, defekt = [], []
+            eintraege, defekt, sperren = [], [], gegenanzeigen.Sperren(bestand)
             for pid in bestand.ids():
                 daten = bestand.entwuerfe.get(pid)
                 fehler = kdb.pruefe_protokolle(bestand.katalog, daten, "protokoll") if daten else []
                 try:
                     p, gueltig = self._aktuell(bestand, pid), bestand.gueltig(pid)
-                    offen = bestand.entwurf(pid) is not None
+                    offen, geprueft = bestand.entwurf(pid) is not None, sperren.fuer(p)[0]
                     eintraege.append({
+                        "gegenanzeigen_geprueft": bool(geprueft) and not gegenanzeigen.offene_punkte(p, geprueft),
+                        "suchtext": " ".join(filter(None, [*p["schritte"], p["voraussetzung"], p["gegenanzeige"], p["hinweis"],
+                                                           *(a["text"] for a in p["aussagen"]), *(q["titel"] for q in p["quellen"])])),
                         "id": pid, "titel": p["titel"], "area": p["area"], "modul": p["modul"],
                         "heikel": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"], "herkunft": p["evidenz"]["herkunft"],
                         "entwurf": offen, "gueltig": gueltig and gueltig["status"], "version": gueltig and gueltig["version"],
@@ -172,6 +176,32 @@ class Ablage:
                     "sperren": {k: name for k, (name, _) in gegenanzeigen.SPERREN.items()},
                     "schluessel": gegenanzeigen.SCHLUESSEL,
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
+
+    def _videoliste(self, bestand):
+        """Öffentliche Liste und die private Datei dieses Rechners. Die private geht nie in den Export."""
+        videos, fehler = [], []
+        for name, privat in (("ressourcen.json", False), ("ressourcen.privat.json", True)):
+            try:
+                daten = ressourcen.lies(self.quelle / name)
+                gefunden = ressourcen.pruefe_ressourcen(bestand.katalog, daten, name)
+            except kdb.Pruefung as f:
+                gefunden = str(f).splitlines()
+            fehler += gefunden
+            if not gefunden:
+                videos += [{**r, "privat": privat} for r in daten["ressourcen"]]
+        return videos, fehler
+
+    def videos(self, minuten, area=None, niveau=None, ohne_geraete=False):
+        """Vorschläge für die Werkstatt, auch Entwürfe. Die Apps sehen nur Freigegebenes aus dem Export."""
+        if isinstance(minuten, bool) or not isinstance(minuten, int) or not 1 <= minuten <= 600:
+            raise Abgelehnt("Bitte eine Zeit zwischen 1 und 600 Minuten eingeben")
+        if niveau is not None and niveau not in ressourcen.NIVEAUS:
+            raise Abgelehnt("Dieses Niveau gibt es nicht")
+        with self.sperre:
+            liste, fehler = self._videoliste(self._bestand())
+        treffer = ressourcen.vorschlaege(liste, minuten, area, None, niveau, [] if ohne_geraete else None, mit_entwuerfen=True)
+        ohne_dauer = sum(r["dauer_min"] is None and r["vorschlagen"] for r in liste)
+        return {"treffer": treffer, "gesamt": len(liste), "ohne_dauer": ohne_dauer, "defekt": fehler}
 
     def protokoll(self, pid):
         with self.sperre:

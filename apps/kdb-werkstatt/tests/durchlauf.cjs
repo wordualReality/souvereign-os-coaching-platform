@@ -30,6 +30,8 @@ async function main() {
   baum.baeume[0].hinweis = "Ersetzt keine Beratung durch eine Fachperson.";
   fs.mkdirSync(path.join(quelle, "baeume/entwuerfe"), { recursive: true });
   fs.writeFileSync(path.join(quelle, "baeume/entwuerfe/erfundenes-ziel.json"), JSON.stringify(baum));
+  const video = (n, dauer_min, ausruestung) => ({ id: `erfunden-${n}`, titel: `Erfunden ${n}`, art: "video", url: `https://example.org/${n}`, anbieter: "Erfundener Kanal", start_sekunden: 21, dauer_min, niveau: "einstieg", ausruestung, area: "MIND", modul: "ATTENTION_OS", weitere_module: [], vorsicht: null, vorschlagen: true, status: "entwurf", geprueft_von: null, geprueft_am: null, fachfreigabe_von: null, fachfreigabe_am: null });
+  fs.writeFileSync(path.join(quelle, "ressourcen.privat.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [video(9, 9, []), video(15, 15, ["Matte"]), video(30, 30, []), video(99, null, [])] }));
   const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test")]);
   server.stderr.pipe(process.stderr);
   const adresse = await new Promise((ja, nein) => { server.stdout.on("data", (d) => { const m = /http:\S+/.exec(d); if (m) ja(m[0]); }); server.on("exit", () => nein(new Error("Server startet nicht"))); });
@@ -130,10 +132,23 @@ async function main() {
     await ernaehrung.check();
     pruefe("Claim-Feld erscheint nur bei Ernährungsaussagen", versteckt && await claim.isVisible());
     await ernaehrung.uncheck();
+    const karteLeichter = seite.locator("#leichter");
+    await karteLeichter.getByRole("button", { name: "Leichter" }).click();
+    await karteLeichter.getByRole("button", { name: "Kleinste Stufe" }).click();
+    const [mittel, kleinste] = [karteLeichter.getByRole("group", { name: "Leichter" }), karteLeichter.getByRole("group", { name: "Kleinste Stufe" })];
+    await kleinste.getByLabel("Schritt 3 ist Pflicht").check();
+    pruefe("Ein Pflichtschritt gilt in jeder Stufe", await mittel.getByLabel(/^3\. /).isChecked() && await mittel.getByLabel(/^3\. /).isDisabled());
+    await mittel.getByLabel(/^4\. /).check();
+    await mittel.getByLabel("Quelle der Stufe").selectOption("aeon-2021");
+    await mittel.getByLabel("Fundstelle der Stufe").fill("Erfundene Fundstelle.");
+    await seite.getByLabel("Schritt 1 entfernen", { exact: true }).click();
+    pruefe("Nummern ziehen nach, wenn ein Schritt wegfällt", await mittel.getByLabel(/^2\. Trage dafür/).isChecked() && await mittel.getByLabel(/^3\. Schütze/).isChecked() && !(await mittel.getByLabel(/^4\. /).isChecked()));
+    await seite.getByLabel("Schritt 1", { exact: true }).fill("Schreibe höchstens fünf Dinge auf.");
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
+    pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
     await bild("08_vergleich");
 
     // Freigabe ohne Quelle
@@ -274,6 +289,31 @@ async function main() {
     await seite.getByRole("button", { name: "Exportieren" }).click();
     await seite.getByText("1 Fähigkeitsbaum dabei").waitFor();
     pruefe("Freigegebener Baum steht im Export", JSON.parse(fs.readFileSync(path.join(TMP, "ausgabe/baeume.json"), "utf8")).baeume.map((b) => b.status).join() === "geprueft");
+
+    // Videos nach Zeit
+    await geh("videos", "Videos");
+    await seite.getByRole("heading", { name: "2 Videos passen" }).waitFor();
+    pruefe("15 Minuten: das längste passende Video steht oben", (await seite.locator("#treffer a.titel").allTextContents()).join() === "Erfunden 15,Erfunden 9");
+    await bild("15_videos");
+    await seite.getByLabel("Ohne Geräte").check();
+    await seite.getByRole("heading", { name: "1 Video passt" }).waitFor();
+    await seite.getByLabel("Minuten").fill("5");
+    await seite.getByRole("heading", { name: "Nichts Passendes dabei" }).waitFor();
+    pruefe("Ohne Geräte und fünf Minuten: nichts wird erfunden", true);
+    await seite.getByLabel("Minuten").fill("0");
+    await seite.getByRole("alert").filter({ hasText: "zwischen 1 und 600" }).waitFor();
+    pruefe("Ungültige Zeit wird erklärt", true);
+
+    // Suche
+    await geh("suche", "Suche");
+    await seite.getByLabel("Suchwort").fill("KALENDER fünf");
+    await seite.locator("#treffer a.titel").first().waitFor();
+    pruefe("Suche findet Wörter in den Schritten", (await seite.locator("#treffer a.titel").allTextContents()).join() === "Beispiel: Tagesfokus festlegen");
+    await seite.getByLabel("Suchwort").fill("Erfundener Eintrag 2");
+    pruefe("Ungeprüfter Treffer ist gekennzeichnet", await seite.locator("#treffer").getByText("Gegenanzeigen nicht geprüft").count() === 1);
+    await bild("16_suche");
+    await seite.getByRole("combobox", { name: /^Bereich/ }).selectOption("HOME");
+    pruefe("Filter nach Bereich", await seite.locator("#treffer").getByText("Nichts gefunden.").isVisible());
 
     pruefe(`Keine Fehler in der Browserkonsole ${probleme.join(" | ")}`, !probleme.length);
     pruefe(`Kein Zugriff ins Netz ${fremd.join(" ")}`, !fremd.length);

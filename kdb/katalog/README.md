@@ -9,6 +9,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `protokolle.v1_1.json` | Dieselben Protokolle mit Evidenz, Quellen, Fundstellen und Freigaben |
 | `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
 | `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
+| `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -43,6 +44,7 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `baeume/entwuerfe/ID.json` | Offener Entwurf eines Fähigkeitsbaums, ein Baum je Datei, ohne Freigaben |
 | `baeume/revisionen/`, `baeume/fachfreigaben/` | Feste Stände und Fachfreigaben, schreibt nur die Werkstatt |
 | `sperren/ID/0001.json` | Prüfungen der Gegenanzeigen, werden nie geändert, schreibt nur die Werkstatt |
+| `ressourcen.json` | Videos zum Mitmachen |
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
 Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `heilkunde_bezug` braucht `geprueft` eine Fachfreigabe durch eine zweite Person, und der Hinweis enthält den Beratungssatz. Ohne Modul gilt ein Eintrag als heikel, sobald seine Area eine heikle Domain hat.
@@ -56,6 +58,29 @@ Ein Baum beschreibt ein Ziel vom Ende her: Fähigkeiten mit Test und Stufen, Mei
 - Berührt der Baum eine Area mit heikler Domain oder ein heikles Protokoll, braucht er Fachfreigabe, zweite Person und den Beratungssatz. Ändert sich der Entwurf, gilt die Fachfreigabe nicht mehr.
 
 Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Protokoll stehen in `belege.json`.
+
+## Leichtere Stufen
+
+Ein Protokoll kann bis zu zwei leichtere Stufen haben, `leichter` und `kleinste` (KDB-C22). Das Feld `leichtere_stufen` in `protokolle.v1_1.json` ist freiwillig, wer es nicht liest, muss nichts ändern.
+
+- `schritte` nennt Nummern aus dem vollen Ablauf, die erste ist 1. Eine Stufe lässt nur weg, sie ergänzt nichts und wird mit jeder Stufe kürzer.
+- `pflicht` nennt Schritte, die nie wegfallen. Ein Pflichtschritt gilt in allen Stufen.
+- **Ohne Quelle und Fundstelle bleibt die Stufe offen.** Sie steht in der Werkstatt, aber nie im Export, auch nicht im Testexport.
+
+## Videos nach verfügbarer Zeit
+
+`quelle/ressourcen.json` hält Videos zum Mitmachen: Adresse, Anbieter, Startsekunde, Dauer, Niveau, Ausrüstung, Modul. Gespeichert wird nur der Verweis, nie das Video. Die Liste ist zurzeit leer. Regeln und Suche stehen in `ressourcen.py`:
+
+```bash
+python3 kdb/katalog/ressourcen.py 15 --ohne-geraete
+```
+
+- **Unbekannt heißt nicht passend.** Ohne Dauer wird ein Video nie vorgeschlagen. `ausruestung: []` heißt "nichts nötig", `null` heißt "unbekannt".
+- Das längste Video, das in die Zeit passt, steht oben. Niveau ist eine Obergrenze.
+- `vorschlagen: false` ist für Einträge, die nur warnen. Der Grund steht in `vorsicht`.
+- Heikle Bereiche brauchen den Beratungssatz und zur Freigabe zwei Menschen, wie bei Protokollen. Hier zählen auch die weiteren Module. Freigegeben wird bisher nur in der Datei, die Werkstatt zeigt die Videos an.
+- Der Export enthält nur freigegebene und zurückgezogene Videos. Leser zeigen nur `status: geprueft` und nur bei `vorschlagen: true`, und sie wenden dieselbe Suche an wie `vorschlaege()`.
+- **Dieses Repository ist öffentlich.** Private Sammlungen kommen nach `quelle/ressourcen.privat.json`. Git ignoriert die Datei, der Export liest sie nicht, die Werkstatt zeigt sie auf dem eigenen Rechner.
 
 ## Gegenanzeigen als Sperren
 

@@ -1,5 +1,33 @@
 {
-  "protokolle": [],
+  "protokolle": [
+    {
+      "area": "MIND",
+      "dauer_min": 60,
+      "evidenzklasse": "forschung",
+      "gegenanzeige": "Nicht, wenn andere gerade ohne deine Hilfe nicht weiterkommen (Käser 2013). Nicht, wenn du für Notfälle, Kinder oder zu pflegende Menschen sofort erreichbar sein musst und dich niemand vertritt. Beende den Block bei Schmerzen oder starker Erschöpfung. Für Notfälle, Betreuung, Schmerzen und Erschöpfung gilt: Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": "2026-12-31",
+      "geprueft_von": "Aydin",
+      "haeufigkeit": "einmal am Arbeitstag",
+      "hinweis": "Eine beste Länge ist nicht belegt. 25 bis 50 Minuten sind ein Startwert zum Ausprobieren. Wer für Notfälle erreichbar sein muss, lässt diesen einen Weg offen.",
+      "id": "fokusblock",
+      "modul": "ATTENTION_OS",
+      "quelle": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences (2025, doi 10.3390/bs15070861); Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology (2023, doi 10.1111/bjep.12593); Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE (2022, doi 10.1371/journal.pone.0272460); Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance (2015, doi 10.1037/xhp0000100); Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics (2021, doi 10.1016/j.apergo.2021.103506); König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology (2013, doi 10.1016/j.erap.2012.12.003); Käser, Fischbacher, König: Helping and Quiet Hours: Interruption-Free Time Spans Can Harm Performance. Applied Psychology (2013, doi 10.1111/j.1464-0597.2012.00517.x)",
+      "schritte": [
+        "Schreibe in einem Satz auf, was am Ende fertig sein soll.",
+        "Trage eine feste Zeit in den Kalender ein. Starte mit 25 bis 50 Minuten.",
+        "Schalte Meldungen am Telefon und am Rechner aus.",
+        "Sag den Menschen um dich herum, ab wann du wieder erreichbar bist.",
+        "Arbeite nur an der einen Sache.",
+        "Wirst du gestört, notiere zuerst den nächsten Handgriff.",
+        "Mach danach eine Pause. War es sehr anstrengend, länger als zehn Minuten.",
+        "Passe die Länge beim nächsten Mal an: kürzer, wenn du abschweifst, länger, wenn du im Fluss bist."
+      ],
+      "status": "geprueft",
+      "titel": "Fokusblock",
+      "version": "1.0.0",
+      "voraussetzung": "Eine Aufgabe, die Ruhe braucht, und ein Kalender"
+    }
+  ],
   "schema": "protokolle.v1",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

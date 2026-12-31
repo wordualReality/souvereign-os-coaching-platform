@@ -122,6 +122,42 @@ def _aussagen_fehler(p, ernaehrung_pflicht):
     return fehler
 
 
+def stufe_belegt(stufe):
+    return not leer(stufe["quelle_id"]) and not leer(stufe["fundstelle"])
+
+
+def stufen_fehler(p):
+    """Leichtere Stufen (KDB-C22): Teil desselben Ablaufs, Pflichtschritte fallen nie weg. Ohne Beleg bleibt eine Stufe offen."""
+    stufen, fehler, bekannt = p.get("leichtere_stufen", []), [], {q["id"] for q in p["quellen"]}
+    pflicht = {nr for s in stufen for nr in s["pflicht"]}
+    if [s["stufe"] for s in stufen] not in ([], ["leichter"], ["kleinste"], ["leichter", "kleinste"]):
+        fehler.append("leichtere_stufen: jede Stufe nur einmal, erst leichter, dann kleinste")
+    schritte, dauer = list(range(1, len(p["schritte"]) + 1)), p["dauer_min"]
+    for s in stufen:
+        wo = f"Stufe {s['stufe']}"
+        if s["schritte"] != sorted(s["schritte"]) or not set(s["schritte"]) <= set(schritte):
+            fehler.append(f"{wo}: Schritte müssen aus der größeren Stufe kommen und in derselben Reihenfolge stehen")
+        if fehlend := sorted(pflicht - set(s["schritte"])):
+            fehler.append(f"{wo}: Pflichtschritt fehlt: {', '.join(map(str, fehlend))}")
+        if s["dauer_min"] >= dauer:
+            fehler.append(f"{wo}: muss kürzer sein als {dauer} Minuten")
+        if s["quelle_id"] is not None and s["quelle_id"] not in bekannt:
+            fehler.append(f"{wo}: keine gültige Quelle")
+        if anzahl_saetze(s["fundstelle"] or "") > 2:
+            fehler.append(f"{wo}: Fundstelle hat mehr als zwei Sätze")
+        schritte, dauer = s["schritte"], s["dauer_min"]
+    return fehler
+
+
+def nur_belegte_stufen(p):
+    """Für den Export: Stufen ohne Quelle und Fundstelle bleiben in der Werkstatt."""
+    if "leichtere_stufen" not in p:
+        return p
+    belegt = [s for s in p["leichtere_stufen"] if stufe_belegt(s)]
+    rest = {k: w for k, w in p.items() if k != "leichtere_stufen"}
+    return {**rest, "leichtere_stufen": belegt} if belegt else rest
+
+
 def fachfreigabe_fehler(p):
     """Heikles braucht zwei verschiedene Menschen, die Fachperson zuerst."""
     fehler = []
@@ -191,6 +227,7 @@ def protokoll_fehler(katalog, p, v1_1):
     for q in p["quellen"]:
         fehler += quellen_fehler(q)
     fehler += _aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
+    fehler += stufen_fehler(p)
     if geprueft:
         fehler += _freigabe_fehler(p, heikel)
     return fehler

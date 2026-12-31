@@ -3,6 +3,88 @@
   "fragen_version": "2026-12-22.6",
   "quellen": [],
   "schema": "belege.v1",
-  "ungeprueft": [],
-  "version": "1.0.0"
+  "ungeprueft": [
+    {
+      "gegenanzeigen": [
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Nicht"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "wenn andere gerade ohne deine Hilfe nicht weiterkommen (Käser 2013)"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Nicht"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "wenn du für Notfälle"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Kinder"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "zu pflegende Menschen sofort erreichbar sein musst"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "dich niemand vertritt"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Beende den Block bei Schmerzen"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "starker Erschöpfung"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Für Notfälle"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Betreuung"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Schmerzen"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Erschöpfung gilt"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "Diese Angabe ist eine Vorsicht ohne eigene Quelle"
+        },
+        {
+          "feld": "gegenanzeige",
+          "schluessel": [],
+          "text": "die Fachperson prüft sie"
+        }
+      ],
+      "grund": "Gegenanzeigen noch nicht geprüft",
+      "protokoll": "fokusblock"
+    }
+  ],
+  "version": "1.0.1"
 }

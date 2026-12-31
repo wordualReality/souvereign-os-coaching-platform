@@ -18,9 +18,14 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 
 1. **Themen**: Thema anlegen, Auftrag kopieren, in Claude Code einfügen. Claude legt einen Entwurf mit Quellen ab.
 2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum.
+   Unter Bearbeiten lassen sich leichtere Stufen für Tage mit wenig Kraft anlegen. Ohne Quelle und Fundstelle bleibt eine Stufe offen und fehlt im Export.
 3. **Ziele**: Fähigkeitsbäume mit ihren Verbindungen in andere Bereiche ansehen und freigeben. Entwürfe kommen als Datei nach `kdb/katalog/quelle/baeume/entwuerfe/`, bearbeiten kann die Oberfläche sie nicht.
 4. **Gegenanzeigen**: Auf der Seite des Eintrags festhalten, bei welchen Beschwerden die App sperrt. Ohne diese Prüfung bleibt der Eintrag in SOV gesperrt, auch wenn er freigegeben ist.
 5. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.
+
+6. **Videos**: Minuten eingeben, dazu Bereich, Niveau und "Ohne Geräte". Gezeigt werden auch Entwürfe. Die Einträge stehen in `kdb/katalog/quelle/ressourcen.json`, private in `ressourcen.privat.json` daneben. Die private Datei bleibt auf diesem Rechner.
+
+7. **Suche**: findet Wörter in Protokollen, Entwürfen, offenen Themen und Quellen, mit Filter nach Bereich und Status (KDB-C11). Fehlt die Prüfung der Gegenanzeigen, steht das am Treffer.
 
 Heikle Bereiche bleiben Entwurf, bis eine Fachperson und danach eine zweite Person freigibt. Alle anderen Entwürfe gehen auch gesammelt, wenn vorher jeder fünfte gelesen ist. Ändert sich danach ein Eintrag, verwirfst du die Stichprobe und ziehst neu. Freigaben landen als Dateien in `kdb/katalog/quelle/` und werden wie Code committet. Vorher exportieren, sonst meldet die CI eine veraltete Ausgabe.
 

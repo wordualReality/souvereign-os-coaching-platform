@@ -55,6 +55,40 @@ class RegelTest(unittest.TestCase):
         self.gruen(geprueft())
         self.gruen(body())
 
+    # Leichtere Stufen (KDB-C22)
+    @staticmethod
+    def stufe(**felder):
+        return {"stufe": "leichter", "schritte": [1, 2, 3], "pflicht": [2], "dauer_min": 5, "quelle_id": "aeon-2021",
+                "fundstelle": "Erfundene Fundstelle.", **felder}
+
+    def test_leichtere_stufen_gueltig(self):
+        self.gruen(geprueft(leichtere_stufen=[self.stufe(), self.stufe(stufe="kleinste", schritte=[2], dauer_min=2)]))
+        self.gruen(geprueft(leichtere_stufen=[self.stufe(quelle_id=None, fundstelle=None)]))
+
+    def test_leichtere_stufen_abgelehnt(self):
+        klein = self.stufe(stufe="kleinste", schritte=[2], dauer_min=2)
+        for stufen, text in (
+                ([klein, self.stufe()], "erst leichter"),
+                ([self.stufe(), self.stufe(dauer_min=3)], "nur einmal"),
+                ([self.stufe(schritte=[2, 9])], "aus der größeren Stufe"),
+                ([self.stufe(schritte=[3, 2])], "derselben Reihenfolge"),
+                ([self.stufe(), {**klein, "schritte": [2, 4]}], "aus der größeren Stufe"),
+                ([self.stufe(schritte=[1])], "Pflichtschritt fehlt: 2"),
+                ([self.stufe(pflicht=[1, 2]), klein], "Pflichtschritt fehlt: 1"),
+                ([self.stufe(dauer_min=10)], "kürzer sein als 10"),
+                ([self.stufe(), {**klein, "dauer_min": 5}], "kürzer sein als 5"),
+                ([self.stufe(quelle_id="fremd")], "keine gültige Quelle"),
+                ([self.stufe(fundstelle="Eins. Zwei. Drei.")], "mehr als zwei Sätze")):
+            with self.subTest(text=text):
+                self.rot(geprueft(leichtere_stufen=stufen), text)
+
+    def test_stufe_ohne_beleg_geht_nicht_in_den_export(self):
+        offen = self.stufe(stufe="kleinste", schritte=[2], dauer_min=2, fundstelle=" ")
+        p = geprueft(leichtere_stufen=[self.stufe(), offen])
+        self.assertEqual([s["stufe"] for s in regeln.nur_belegte_stufen(p)["leichtere_stufen"]], ["leichter"])
+        self.assertEqual(len(p["leichtere_stufen"]), 2)
+        self.assertNotIn("leichtere_stufen", regeln.nur_belegte_stufen(geprueft(leichtere_stufen=[offen])))
+
     # Teil B
     def test_geprueft_ohne_quelle(self):
         self.rot(geprueft(quellen=[], aussagen=[]), "mindestens eine Quelle")
