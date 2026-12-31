@@ -19,7 +19,12 @@
           "text": "Eine frühere Studie fand das Gegenteil bei der Stimmung: Wer Pausen selbst wählte, war müder und abgelenkter. Geschafft wurde gleich viel."
         },
         {
-          "fundstelle": "Ergebnisteil: \"a non-significant effect on increasing overall performance (d = .16, p = .116; k = 15, n = 1132).\"",
+          "fundstelle": "Abstract (87 Studierende, ein Tag Selbststudium): \"appeared to have efficiency benefits (i.e., similar task completion in shorter time)\"",
+          "quelle_id": "biwer-2023",
+          "text": "In dieser Studie schafften Studierende mit festen Pausen ähnlich viel in kürzerer Zeit. Die Autoren formulieren das vorsichtig."
+        },
+        {
+          "fundstelle": "Abstract: \"a non-significant effect on increasing overall performance (d = .16, p = .116; k = 15, n = 1132).\"",
           "quelle_id": "albulescu-2022",
           "text": "Für kurze Pausen ist über alle Aufgaben kein sicherer Gewinn an Leistung belegt."
         },
@@ -42,6 +47,11 @@
           "fundstelle": "Abstract: \"overall performance was higher on days with a quiet hour than on days without one\"; Teilnehmerzahl und Selbsteinschätzung laut Pressemitteilung idw 522989.",
           "quelle_id": "koenig-2013",
           "text": "In einer zweiwöchigen Tagebuchstudie schätzten 27 Führungskräfte ihre eigene Leistung an Tagen mit stiller Stunde höher ein als an Tagen ohne. Gemessen wurde die Leistung nicht."
+        },
+        {
+          "fundstelle": "Abstract: \"both the helper's and the requester's performance were lower with quiet hours\"; \"fewer but longer spans without interruptions\"",
+          "quelle_id": "kaeser-2013",
+          "text": "In einem Laborversuch leisteten beide Seiten weniger, wenn einer Hilfe brauchte und Fragen nur zu festen Zeiten erlaubt waren. Die Autoren vermuten, dass wenige lange Ruhezeiten weniger kosten als viele kurze."
         }
       ],
       "dauer_min": 60,
@@ -54,7 +64,7 @@
       "fachfreigabe_am": null,
       "fachfreigabe_von": null,
       "freigabe_art": null,
-      "gegenanzeige": null,
+      "gegenanzeige": "Nicht, wenn andere gerade ohne deine Hilfe nicht weiterkommen (Käser 2013). Nicht, wenn du für Notfälle, Kinder oder zu pflegende Menschen sofort erreichbar sein musst und dich niemand vertritt. Beende den Block bei Schmerzen oder starker Erschöpfung. Für Notfälle, Betreuung, Schmerzen und Erschöpfung gilt: Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
       "geprueft_am": null,
       "geprueft_von": null,
       "haeufigkeit": "einmal am Arbeitstag",
@@ -62,7 +72,7 @@
       "hinweis": "Eine beste Länge ist nicht belegt. 25 bis 50 Minuten sind ein Startwert zum Ausprobieren. Wer für Notfälle erreichbar sein muss, lässt diesen einen Weg offen.",
       "id": "fokusblock",
       "modul": "ATTENTION_OS",
-      "quelle": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences (2025, doi 10.3390/bs15070861); Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology (2023, doi 10.1111/bjep.12593); Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE (2022, doi 10.1371/journal.pone.0272460); Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance (2015, doi 10.1037/xhp0000100); Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics (2021, doi 10.1016/j.apergo.2021.103506); König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology (2013, doi 10.1016/j.erap.2012.12.003)",
+      "quelle": "Smits, Wenzel, de Bruin: Investigating the Effectiveness of Self-Regulated, Pomodoro, and Flowtime Break-Taking Techniques Among Students. Behavioral Sciences (2025, doi 10.3390/bs15070861); Biwer, Wiradhany, oude Egbrink, de Bruin: Understanding effort regulation: Comparing Pomodoro breaks and self-regulated breaks. British Journal of Educational Psychology (2023, doi 10.1111/bjep.12593); Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE (2022, doi 10.1371/journal.pone.0272460); Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance (2015, doi 10.1037/xhp0000100); Guo, Chen, Xie, Or: Effects of interventions to reduce the negative consequences of interruptions on task performance. Applied Ergonomics (2021, doi 10.1016/j.apergo.2021.103506); König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology (2013, doi 10.1016/j.erap.2012.12.003); Käser, Fischbacher, König: Helping and Quiet Hours: Interruption-Free Time Spans Can Harm Performance. Applied Psychology (2013, doi 10.1111/j.1464-0597.2012.00517.x)",
       "quellen": [
         {
           "id": "smits-2025",
@@ -134,6 +144,18 @@
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen",
           "titel": "König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "kaeser-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/j.1464-0597.2012.00517.x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Käser, Fischbacher, König: Helping and Quiet Hours: Interruption-Free Time Spans Can Harm Performance. Applied Psychology",
           "typ": "studie"
         }
       ],
