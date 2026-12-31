@@ -1,24 +1,24 @@
 {
   "dateien": {
     "baeume.json": {
-      "sha256": "fb08de18988340533d061a147d715455f029ca6d53b005395a26a3f299321c64",
-      "version": "1.0.0"
+      "sha256": "d691831d78dec4b9de3e56f48f66a692536ceb3b5a8f3f444da106a4a81d8c47",
+      "version": "1.0.1"
     },
     "belege.json": {
-      "sha256": "78cd82d61a299c89952cdb84ef4ec1bd25e44369989fa9a3d68a8df741efa857",
-      "version": "1.0.0"
+      "sha256": "a4f585be1557e8ea40faecc557dc1f40ff6a3224791ef7aa522c07f53711ed44",
+      "version": "1.0.1"
     },
     "katalog.json": {
       "sha256": "b79c0765d40f8b646eec1747b01e49178b19d80e32b572b3e7aac9fd58929a77",
       "version": "1.1.0"
     },
     "protokolle.json": {
-      "sha256": "9794b859edab7d6728e118aa0738120af44e3c5df1d7c7a250c9c9b0b023707a",
-      "version": "1.0.0"
+      "sha256": "1f0e5025ebee6aa858231dd3ecc66e3c4afb56b85b18902f2e03399ad53c0f15",
+      "version": "1.0.1"
     },
     "protokolle.v1_1.json": {
-      "sha256": "e475651c7c97ec4f041ad70e0e2943a08f631ed73e4328621924b9c10c0b7b70",
-      "version": "1.0.0"
+      "sha256": "b35190536a9f8eeb2aa90a4687dc1c829d2f115a893ed5f87a0be1c08cc5d581",
+      "version": "1.0.1"
     },
     "ressourcen.json": {
       "sha256": "fcb7c7876317849dd08f2da218225e32b26ae841d734fbb3a14b8a41114776b6",
