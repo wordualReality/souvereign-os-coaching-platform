@@ -268,6 +268,7 @@
           "minLength": 1,
           "format": "date"
         },
+        "leichtere_stufen": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/stufe" }, "description": "Freiwillig (KDB-C22). Der volle Ablauf steht in schritte. Ohne Beleg geht eine Stufe nicht in den Export" },
         "rueckzug_grund": {
           "type": [
             "string",
@@ -276,6 +277,19 @@
           "minLength": 1,
           "pattern": "\\S"
         }
+      }
+    },
+    "stufe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stufe", "schritte", "pflicht", "dauer_min", "quelle_id", "fundstelle"],
+      "properties": {
+        "stufe": { "enum": ["leichter", "kleinste"] },
+        "schritte": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1 }, "description": "Nummern aus schritte des Protokolls, die erste ist 1" },
+        "pflicht": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1 }, "description": "Schritte, die nie wegfallen dürfen" },
+        "dauer_min": { "type": "integer", "minimum": 1 },
+        "quelle_id": { "type": ["string", "null"], "minLength": 1 },
+        "fundstelle": { "type": ["string", "null"], "maxLength": 800 }
       }
     },
     "quelle": {

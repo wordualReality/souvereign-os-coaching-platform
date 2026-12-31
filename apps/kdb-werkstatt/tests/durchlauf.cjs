@@ -132,10 +132,23 @@ async function main() {
     await ernaehrung.check();
     pruefe("Claim-Feld erscheint nur bei Ernährungsaussagen", versteckt && await claim.isVisible());
     await ernaehrung.uncheck();
+    const karteLeichter = seite.locator("#leichter");
+    await karteLeichter.getByRole("button", { name: "Leichter" }).click();
+    await karteLeichter.getByRole("button", { name: "Kleinste Stufe" }).click();
+    const [mittel, kleinste] = [karteLeichter.getByRole("group", { name: "Leichter" }), karteLeichter.getByRole("group", { name: "Kleinste Stufe" })];
+    await kleinste.getByLabel("Schritt 3 ist Pflicht").check();
+    pruefe("Ein Pflichtschritt gilt in jeder Stufe", await mittel.getByLabel(/^3\. /).isChecked() && await mittel.getByLabel(/^3\. /).isDisabled());
+    await mittel.getByLabel(/^4\. /).check();
+    await mittel.getByLabel("Quelle der Stufe").selectOption("aeon-2021");
+    await mittel.getByLabel("Fundstelle der Stufe").fill("Erfundene Fundstelle.");
+    await seite.getByLabel("Schritt 1 entfernen", { exact: true }).click();
+    pruefe("Nummern ziehen nach, wenn ein Schritt wegfällt", await mittel.getByLabel(/^2\. Trage dafür/).isChecked() && await mittel.getByLabel(/^3\. Schütze/).isChecked() && !(await mittel.getByLabel(/^4\. /).isChecked()));
+    await seite.getByLabel("Schritt 1", { exact: true }).fill("Schreibe höchstens fünf Dinge auf.");
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
+    pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
     await bild("08_vergleich");
 
     // Freigabe ohne Quelle

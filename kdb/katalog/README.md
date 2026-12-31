@@ -59,6 +59,14 @@ Ein Baum beschreibt ein Ziel vom Ende her: Fähigkeiten mit Test und Stufen, Mei
 
 Noten stehen nur am Protokoll, von A bis D. Sperre, Alternative und Art je Protokoll stehen in `belege.json`.
 
+## Leichtere Stufen
+
+Ein Protokoll kann bis zu zwei leichtere Stufen haben, `leichter` und `kleinste` (KDB-C22). Das Feld `leichtere_stufen` in `protokolle.v1_1.json` ist freiwillig, wer es nicht liest, muss nichts ändern.
+
+- `schritte` nennt Nummern aus dem vollen Ablauf, die erste ist 1. Eine Stufe lässt nur weg, sie ergänzt nichts und wird mit jeder Stufe kürzer.
+- `pflicht` nennt Schritte, die nie wegfallen. Ein Pflichtschritt gilt in allen Stufen.
+- **Ohne Quelle und Fundstelle bleibt die Stufe offen.** Sie steht in der Werkstatt, aber nie im Export, auch nicht im Testexport.
+
 ## Videos nach verfügbarer Zeit
 
 `quelle/ressourcen.json` hält Videos zum Mitmachen: Adresse, Anbieter, Startsekunde, Dauer, Niveau, Ausrüstung, Modul. Gespeichert wird nur der Verweis, nie das Video. Die Liste ist zurzeit leer. Regeln und Suche stehen in `ressourcen.py`:
