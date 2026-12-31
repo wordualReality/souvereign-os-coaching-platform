@@ -2,20 +2,24 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { addCoachNote, assignProgram, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
+import { Aktivitaet } from "./Aktivitaet";
+import { Gespraech } from "./Gespraech";
+import { SchrittBegleitung } from "./SchrittBegleitung";
+import { uebergebeneSeiten } from "@/lib/gespraech";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { AREAS as ALT_AREAS, assignedPrograms, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
+import { AREAS as ALT_AREAS, assignedPrograms, newId, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
-const TABS = [["ueberblick", "Überblick"], ["assessment", "Assessment"], ["ziele", "Ziele"], ["journey", "Journey"], ["nachrichten", "Nachrichten"], ["notizen", "Notizen"]] as const;
+const TABS = [["ueberblick", "Überblick"], ["assessment", "Assessment"], ["ziele", "Ziele"], ["journey", "Journey"], ["aktivitaet", "Aktivität"], ["nachrichten", "Nachrichten"], ["notizen", "Notizen"]] as const;
 type Tab = (typeof TABS)[number][0];
-const PHASE_TEXT: Record<string, string> = { S: "Stabilisieren", O: "Ordnen", W: "Wachsen" };
+const PHASE_TEXT: Record<string, string> = { S: "Alarm, stabilisieren", O: "Stabil, ordnen", W: "Wachstum, wachsen" };
 const FEHLER: Record<string, string> = {
   max3: "Pro Bereich sind höchstens 3 aktive Ziele erlaubt. Setz ein anderes Ziel auf später.",
-  wminimal: "Solange ein Bereich auf Stabilisieren steht, bekommen Wachstums-Bereiche nur ein Minimalziel: höchstens 15 Minuten am Tag, also 105 Minuten pro Woche.",
+  wminimal: "Solange ein Bereich auf Alarm steht, bekommen Wachstums-Bereiche nur ein Minimalziel: höchstens 15 Minuten am Tag, also 105 Minuten pro Woche.",
   kapazitaet: "Die aktiven Ziele brauchen mehr Zeit als die verfügbare Kapazität. Kürze Zeiten oder setz Ziele auf später.",
   keineziele: "Für die Freigabe braucht es mindestens ein aktives Ziel.",
   status: "Der Klient hat das Assessment noch nicht abgeschickt.",
@@ -66,7 +70,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string }> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -109,7 +113,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       <nav className="tabs" aria-label="Bereiche des Klienten">
         {TABS.map(([k, l]) => <Link key={k} href={"/coach/clients/" + c.id + "?tab=" + k} className={k === tab ? "on" : ""}>{l}</Link>)}
       </nav>
-      {sp.fehler && FEHLER[sp.fehler] && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
+      {sp.fehler && Object.hasOwn(FEHLER, sp.fehler) && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
 
       {tab === "ueberblick" && (
         <div className="grid">
@@ -142,9 +146,10 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                     </div>
                   );
                 })}
-                <p className="muted">Zahl = Last 0 bis 10 laut Klient. Rechts die Phase, die du gesetzt hast: S stabilisieren, O ordnen, W wachsen.</p>
+                <p className="muted">Zahl = Last 0 bis 10 laut Klient. Rechts die Phase, die du gesetzt hast: S Alarm (stabilisieren), O Stabil (ordnen), W Wachstum (wachsen).</p>
               </>
             )}
+            <Gespraech seiten={uebergebeneSeiten(s.session_preps, c.id)} vorname={vor} />
             {uses.length > 0 && (
               <>
                 <h2 style={{ marginTop: "1rem" }}>Akut-Nutzungen</h2>
@@ -351,6 +356,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                     return <li key={st.id}><span>{st.title}{st.minutes ? <span className="muted"> · {st.minutes} Min/Tag</span> : null}</span><span className="pill">{comp ? "erledigt " + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
                   })}
                 </ul>
+                <SchrittBegleitung s={s} clientId={c.id} vorname={vor} program={program} />
                 <Link href={"/coach/programs/" + program.id}>Journey bearbeiten und Version umstellen</Link>
               </div>
             );
@@ -367,14 +373,17 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
         </section>
       )}
 
+      {tab === "aktivitaet" && <Aktivitaet s={s} clientId={c.id} vorname={vor} art={sp.art} />}
+
       {tab === "nachrichten" && (
         <section className="card" aria-labelledby="chat">
           <h2 id="chat">Nachrichten</h2>
           <div className="chat">
             {msgs.length === 0 && <p className="muted">Noch keine Nachrichten.</p>}
-            {msgs.map(m => <div key={m.id} className={"bubble " + (m.author === "coach" ? "me" : "them")}>{m.body}<small>{m.author === "coach" ? "Du" : c.name} · {fmt(m.sent_at)}</small></div>)}
+            {msgs.map(m => <div key={m.id} className={"bubble " + (m.author === "coach" ? "me" : "them")}>{m.step && <strong className="bezug">Zu „{m.step.title}“</strong>}{m.body}<small>{m.author === "coach" ? "Du" : c.name} · {fmt(m.sent_at)}</small></div>)}
           </div>
           <form action={sendCoachMessage} className="stack">
+            <input type="hidden" name="eingabe_id" value={newId()} />
             <input type="hidden" name="client_id" value={c.id} />
             <textarea name="body" required placeholder={"Nachricht an " + c.name} />
             <button type="submit">Senden</button>

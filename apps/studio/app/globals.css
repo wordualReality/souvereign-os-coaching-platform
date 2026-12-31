@@ -41,7 +41,7 @@ ul.list > li:first-child { border-top: 0; }
 .step { border-left: 4px solid var(--accent); }
 .step.is-done { border-left-color: var(--soft); opacity: .85; }
 .chat { display: grid; gap: .5rem; max-height: 22rem; overflow: auto; margin-bottom: .75rem; }
-.bubble { padding: .55rem .8rem; border-radius: 12px; max-width: 85%; white-space: pre-wrap; }
+.bubble { padding: .55rem .8rem; border-radius: 12px; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 .bubble.me { justify-self: end; background: var(--soft); color: var(--mint); }
 .bubble.them { justify-self: start; background: var(--mint); }
 .bubble small { display: block; opacity: .7; font-size: .75rem; }
@@ -141,3 +141,6 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
   .coach-top .brand { flex-basis: 100%; }
   .coach-top a { padding: .45rem 0; }
 }
+/* Bezug einer Nachricht zu einem Schritt (ARC-C62) */
+.bezug { display: block; font-size: .8rem; opacity: .85; overflow-wrap: anywhere; }
+a.chip { text-decoration: none; }

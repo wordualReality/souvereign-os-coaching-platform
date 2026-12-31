@@ -31,7 +31,11 @@ export type Step = {
 export type Phase = { id: string; title: string; goal: string };
 
 /** Inhalt einer Journey. steps ist flach und nach Phasen sortiert, damit Klientenseite und Dashboard ohne Phasen auskommen. */
-export type JourneyInhalt = { title: string; description: string; phases: Phase[]; steps: Step[] };
+export type JourneyInhalt = {
+  title: string; description: string; phases: Phase[]; steps: Step[];
+  /** Optionales Zeitbudget des Coaches in Minuten pro Woche. Fehlt in Ablagen vor dem 30.12.2026. */
+  budget_min_woche?: number | null;
+};
 
 /** Journey in ihrer neuesten veröffentlichten Version. Entwürfe stehen nie hier, deshalb ist alles in programs zuweisbar. */
 export type Program = JourneyInhalt & { id: string; created_at: string; version: number };
@@ -117,6 +121,34 @@ export type Message = {
   author: "coach" | "client";
   body: string;
   sent_at: string;
+  /** Schrittbezug (ARC-C62). Der Titel steht mit drin, damit er auch nach einer neuen Version stimmt. */
+  step?: { program_id: string; step_id: string; title: string } | null;
+};
+
+/** Seite „Zum Mitbringen“ für das Gespräch. entwurf sieht nur der Klient, ab geteilt auch der Coach. */
+export type SessionPrep = {
+  id: string;
+  client_id: string;
+  status: "entwurf" | "geteilt" | "abgeschlossen";
+  stolz: string; haengt: string; versucht: string; klaeren: string; nicht_sprechen: string;
+  programm: "" | "leicht" | "passend" | "zu_viel" | "weiss_nicht";
+  vereinbart: string; naechster_schritt: string;
+  /** Datum JJJJ-MM-TT oder leer. */
+  naechstes_am: string;
+  created_at: string; updated_at: string; shared_at: string | null;
+};
+
+/** Reflexion des Klienten zu einem Schritt (ARC-C25). privat ist Standard, der Coach sieht nur „coach“ (ARC-C54). */
+export type StepReflection = {
+  id: string;
+  client_id: string;
+  program_id: string;
+  step_id: string;
+  step_title: string;
+  body: string;
+  visibility: "privat" | "coach";
+  created_at: string;
+  updated_at: string;
 };
 
 export type Store = {
@@ -126,6 +158,8 @@ export type Store = {
   journey_drafts: JourneyDraft[];
   assignments: Assignment[];
   step_completions: StepCompletion[];
+  step_reflections: StepReflection[];
+  session_preps: SessionPrep[];
   messages: Message[];
   onboarding_sessions: OnboardingSession[];
   acute_protocols: AcuteProtocol[];
@@ -290,7 +324,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {
@@ -308,7 +342,7 @@ export function normalisiereJourneys(st: Store): Store {
 
 /** Tiefe Kopie nur des Inhalts, damit Entwurf und Version nie dieselben Objekte teilen. */
 export function inhaltKopie(x: JourneyInhalt): JourneyInhalt {
-  return structuredClone({ title: x.title, description: x.description, phases: x.phases, steps: x.steps });
+  return structuredClone({ title: x.title, description: x.description, phases: x.phases, steps: x.steps, budget_min_woche: x.budget_min_woche ?? null });
 }
 
 /** Schritte in Phasenfolge, innerhalb der Phase in bisheriger Reihenfolge. */
