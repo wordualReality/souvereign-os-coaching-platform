@@ -166,7 +166,7 @@ Klienten-Web-Dashboard, tägliche Kurzabfrage und 7-Tage-Mustervorschlag (75A §
 
 ## 12 Stand Anfrage bis Kalender (01.01.2027)
 
-Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 63 Prüfungen). Die Zeilen oben bleiben unverändert, hier steht der Zuwachs.
+Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prüfungen). Die Zeilen oben bleiben unverändert, hier steht der Zuwachs.
 
 | ID | Zuwachs | Ist |
 |---|---|---|
@@ -176,6 +176,8 @@ Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 63 Prü
 | ARC-C57, ARC-C68 | Auswirkungen auf alle neun Bereiche mit vorher, nachher, Grund und Quelle. Der Coach streicht, der Klient wählt | TEIL |
 | neu | Essensplan je Tag und Mahlzeit, Einkaufsliste folgt dem Plan. Beenden holt das frühere Essen zurück | GEBAUT |
 | neu | Liste "Fehlt in der KDB" ohne Person | GEBAUT (Anzeige in der KDB-Werkstatt OFFEN) |
+| CAP-BL-025 | Ressourcen: Je Weg stehen Minuten pro Woche und nötige Dinge beim Coach, passende Wege zuerst. Der Klient sagt freiwillig, was er hat, gefragt wird nur nach Nötigem aus dem Vorschlag | TEIL (Kosten in Euro und eine eigene Liste des Klienten OFFEN) |
+| ARC-C04, CAP-BL-025 | Bestätigte Ziele stehen neben dem Vorschlag. Der Klient kann sie für die Dauer des Wegs auf später stellen, Beenden holt sie zurück, die Entscheidung des Coaches geht vor | GEBAUT (Journey-Schritte pausieren OFFEN) |
 
 ## 13 Stand Zurückgeholtes und Teilen je Schritt (01.01.2027)
 

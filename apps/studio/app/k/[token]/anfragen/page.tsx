@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { beendeWeg, hakeAufgabe, lehneVorschlagAb, stelleAnfrage, uebernimmVorschlag, zieheAnfrageZurueck } from "../../../anfrage-actions";
+import { antworteMittel, beendeWeg, hakeAufgabe, lehneVorschlagAb, stelleAnfrage, uebernimmVorschlag, zieheAnfrageZurueck } from "../../../anfrage-actions";
 import { Wahl } from "../../../Wahl";
 import { Hilfe, Quellen } from "../../../AnfrageTeile";
 import { planEnde, tageText } from "@/lib/anliegen";
-import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient, heute, standVon, type KdbAnfrage } from "@/lib/anfrage";
+import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient, heute, noetig, standVon, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
+import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
 import { AREAS, newId, read } from "@/lib/store";
@@ -21,7 +22,8 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const datum = heute(), meine = fuerKlient(s.kdb_anfragen, c.id);
-  const bestand = bestandFuer(s, c.id, datum, freieWochenzeit(s.assessments.find(x => x.client_id === c.id), KAPAZITAET_PUFFER));
+  const assessment = s.assessments.find(x => x.client_id === c.id), bestand = bestandFuer(s, c.id, datum, freieWochenzeit(assessment, KAPAZITAET_PUFFER));
+  const ziele = bestaetigteZiele(assessment), hat = vorratFuer(s.kdb_anfragen, c.id, null).hat;
   const gerichte = essenVon(s, c.id).gerichte;
   const versteckt = (a: KdbAnfrage) => <><input type="hidden" name="token" value={token} /><input type="hidden" name="anfrage_id" value={a.id} /></>;
   const offen = meine.filter(a => a.status === "freigegeben"), laeuft = meine.filter(a => a.status === "uebernommen"), wartet = meine.filter(a => a.status === "neu");
@@ -51,7 +53,16 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
                   <ol>{p.schritte.map(x => <li key={x}>{x}</li>)}</ol>{p.gegenanzeige && <p className={styles.warnung}>Nicht geeignet: {p.gegenanzeige}</p>}{p.hinweis && <p className="muted">{p.hinweis}</p>}
                 </details>
               ))}
-              <Wahl key={standVon(v, bestand)} modus="klient" weg={v.weg} start={v.plan.start < datum ? { ...v.plan, start: datum } : v.plan} protokolle={v.protokolle} bestand={bestand} gerichte={gerichte} bereiche={BEREICHE} quellen={quellen}
+              {noetig(v).length > 0 && (
+                <div data-testid="mittel"><h3>Das brauchst du dafür</h3>
+                  {noetig(v).map(m => (
+                    <form key={m.id} action={antworteMittel} className={styles.posten}>{versteckt(a)}<input type="hidden" name="mittel_id" value={m.id} /><span>{m.titel}</span>
+                      <span className="chips">{([["1", "Habe ich", true], ["0", "Habe ich nicht", false]] as const).map(([w, l, x]) => <button key={w} type="submit" name="hat" value={w} className={"chip" + (hat[m.id] === x ? " on" : "")} aria-pressed={hat[m.id] === x} data-testid={"mittel-" + m.id + "-" + w}>{l}</button>)}</span>
+                    </form>))}
+                  {noetig(v).filter(m => hat[m.id] === false).map(m => <p key={m.id} className={styles.folge} data-testid="mittel-fehlt">{m.ersatz ? `Statt „${m.titel}“ geht auch: ${m.ersatz}.` : `Ohne „${m.titel}“ passt dieser Weg gerade nicht. Dein Coach sieht deine Antwort und kann etwas anderes vorschlagen.`}</p>)}
+                  <p className="muted">Freiwillig. Dein Coach sieht die Antwort.</p></div>
+              )}
+              <Wahl key={standVon(v, bestand)} modus="klient" ziele={ziele} weg={v.weg} start={v.plan.start < datum ? { ...v.plan, start: datum } : v.plan} protokolle={v.protokolle} bestand={bestand} gerichte={gerichte} bereiche={BEREICHE} quellen={quellen}
                 versteckt={{ token, anfrage_id: a.id, stand: standVon(v, bestand) }} knopf="Ausgewähltes übernehmen" action={uebernimmVorschlag} />
               <p className="muted">Deine Termine außerhalb von Arcava kennt diese Übersicht nicht.</p>
               {v.hinweis && <p className="muted">{v.hinweis}</p>}
@@ -70,6 +81,7 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
               <h2>{v.titel}</h2>
               <p>{vorbei ? "Der Zeitraum ist seit dem " + tag(planEnde(u.plan)) + " vorbei. Wie war es?" : "Vom " + tag(u.plan.start) + " bis " + tag(planEnde(u.plan)) + "."} {b.dran > 0 && b.erledigt + " von " + b.dran + " Terminen abgehakt."}</p>
               <ul className={styles.liste}>{u.serien.map(x => <li key={x.protokoll}><strong>{x.titel}</strong><br /><span className="muted">{tageText(x.tage)}, {x.uhrzeit} Uhr, {x.minuten} Minuten</span></li>)}</ul>
+              {u.pausiert && <p className={styles.folge} data-testid="pausiert">Auf später, solange der Weg läuft: {u.pausiert.map(z => z.ziel).join(", ")}.</p>}
               {u.aufgaben.length > 0 && (
                 <ul className={styles.liste} style={{ marginTop: ".8rem" }} data-testid="aufgaben">
                   {u.aufgaben.map(x => (

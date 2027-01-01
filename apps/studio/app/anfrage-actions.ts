@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { planStart, suche, wegAusProtokoll, type Anliegen, type Weg } from "@/lib/anliegen";
-import { beende, bestandFuer, freieWochenzeit, gibFrei, hakeEinkauf, heute, lesePlan, MELDUNG, setzeEigenes, setzeGericht, setzeHaken, uebernimm, type KdbAnfrage, type VorschlagProtokoll } from "@/lib/anfrage";
+import { beende, bestandFuer, freieWochenzeit, gibFrei, hakeEinkauf, heute, lesePlan, MELDUNG, merkeMittel, setzeEigenes, setzeGericht, setzeHaken, uebernimm, type KdbAnfrage, type VorschlagProtokoll } from "@/lib/anfrage";
 import { eintragId } from "@/lib/eingabe";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen, type Kdb } from "@/lib/kdb/lesen";
@@ -70,16 +70,19 @@ export async function lehneVorschlagAb(form: FormData) {
 }
 export async function uebernimmVorschlag(_vorher: Antwort, form: FormData): Promise<Antwort> {
   const fehler = await klientSchreibt(form, (s, c, a) => {
-    const datum = heute(), zeit = freieWochenzeit(s.assessments.find(x => x.client_id === c.id), KAPAZITAET_PUFFER);
+    const assessment = s.assessments.find(x => x.client_id === c.id), datum = heute(), zeit = freieWochenzeit(assessment, KAPAZITAET_PUFFER);
     return uebernimm(s, a, a?.vorschlag ? lesePlan(String(form.get("plan") ?? ""), a.vorschlag.plan) : null, form.getAll("ids").map(String),
-      String(form.get("stand") ?? ""), bestandFuer(s, c.id, datum, zeit), now(), datum) ?? "";
+      String(form.get("stand") ?? ""), bestandFuer(s, c.id, datum, zeit), now(), datum, assessment?.status === "freigegeben" ? assessment.ziele : [], form.getAll("spaeter").map(String)) ?? "";
   });
   if (fehler !== "") return { fehler: fehler ?? MELDUNG.weg };
   redirect(klientPfad(form, "anfragen") + "?uebernommen=1");
 }
+export async function antworteMittel(form: FormData) {
+  await klientSchreibt(form, (_s, _c, a) => merkeMittel(a, text(form, "mittel_id"), form.get("hat") === "1", now()));
+}
 export async function beendeWeg(form: FormData) {
   const wert = text(form, "bewertung");
-  await klientSchreibt(form, (s, _c, a) => { beende(s, a, form.get("essen") === "behalten", wert === "leicht" || wert === "passend" || wert === "zu_viel" ? wert : null, now()); });
+  await klientSchreibt(form, (s, c, a) => { beende(s, a, form.get("essen") === "behalten", wert === "leicht" || wert === "passend" || wert === "zu_viel" ? wert : null, now(), s.assessments.find(x => x.client_id === c.id)?.ziele); });
   redirect(klientPfad(form, "anfragen") + "?beendet=1");
 }
 export async function hakeTermin(form: FormData) {

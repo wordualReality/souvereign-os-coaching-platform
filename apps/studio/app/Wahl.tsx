@@ -6,18 +6,25 @@ import type { Antwort } from "./anfrage-actions";
 import styles from "./anfrage.module.css";
 
 const ART = { muss: "Braucht der Weg", hilft: "Hilft", stoert: "Kann stören" } as const;
+const SCHONEN: Record<string, string> = { knie: "Knie", handgelenk: "Handgelenk", schulter: "Schulter", huefte: "Hüfte", laufen: "Laufen", ueberkopf: "Kopf nach unten" };
 const datum = (d: string) => d.split("-").reverse().join(".");
 
 /** Übersicht aller neun Bereiche mit Auswahl. Der Coach streicht, der Klient wählt aus. Gerechnet wird hier, geprüft noch einmal auf dem Server. */
-export function Wahl({ modus, weg, start, protokolle, bestand, gerichte, bereiche, versteckt, knopf, quellen, action, children }: {
+export function Wahl({ modus, weg, start, protokolle, bestand: vorher, gerichte, bereiche, versteckt, knopf, quellen, action, ziele = [], children }: {
   modus: "coach" | "klient"; weg: Weg; start: Plan; protokolle: ProtokollInfo[]; bestand: Bestand; gerichte: (Rezept & { tag: number })[];
   bereiche: Record<string, string>; versteckt: Record<string, string>; knopf: string; quellen: Record<string, string>;
+  /** Aktive Ziele. Der Klient kann sie für die Dauer des Wegs auf später stellen, der Coach sieht sie nur. */
+  ziele?: { id: string; ziel: string; zeit_pro_woche_min: number }[];
   action: (vorher: Antwort, form: FormData) => Promise<Antwort>; children?: React.ReactNode;
 }) {
   const coach = modus === "coach";
   const [plan, setPlan] = useState(start);
   const [anders, setAnders] = useState<Record<string, boolean>>({});
   const [antwort, sende, laeuft] = useActionState(action, null);
+  const [spaeter, setSpaeter] = useState<string[]>([]);
+  // Was auf später geht, gibt seine Zeit frei.
+  const frei = vorher.freie_minuten === null ? null : vorher.freie_minuten + ziele.filter(z => spaeter.includes(z.id)).reduce((n, z) => n + z.zeit_pro_woche_min, 0);
+  const bestand = useMemo(() => ({ ...vorher, freie_minuten: frei }), [vorher, frei]);
   const fehler = planFehler(plan);
   const alle = useMemo(() => auswirkungen(weg, plan, protokolle, bestand), [weg, plan, protokolle, bestand]);
   // Der Coach entscheidet je Änderung, nicht je Tag.
@@ -108,6 +115,21 @@ export function Wahl({ modus, weg, start, protokolle, bestand, gerichte, bereich
           </section>
         );
       })}
+      {(weg.schonen ?? []).length > 0 && <p className={styles.folge} data-testid="schonen">{coach ? "Soll in dieser Zeit ruhen: " : "Das darf in dieser Zeit ruhen: "}{weg.schonen!.map(x => SCHONEN[x] ?? x).join(", ")}. {coach ? "Prüfe, ob laufende Ziele oder Journeys das belasten." : "Frag deinen Coach, wenn eine laufende Übung das belastet."}</p>}
+      {ziele.length > 0 && (
+        <section className={styles.bereich} data-testid="laufende-ziele">
+          <h4>{coach ? "Laufende Ziele" : "Deine laufenden Ziele"}</h4>
+          {!coach && <p className="muted">Ist es gerade zu viel? Was du anhakst, ruht, solange der Weg läuft. Danach ist es wieder da.</p>}
+          {ziele.map(z => {
+            const inhalt = <span className={styles.text}><strong>{z.ziel}</strong><span className="muted">{z.zeit_pro_woche_min} Minuten pro Woche</span></span>;
+            return coach ? <div key={z.id} className={styles.fest}>{inhalt}</div> : (
+              <label key={z.id} className={"choice " + styles.wahl} data-testid={"ziel-" + z.id}>
+                <input type="checkbox" name="spaeter" value={z.id} checked={spaeter.includes(z.id)} onChange={e => setSpaeter(l => e.target.checked ? [...l, z.id] : l.filter(x => x !== z.id))} />
+                <span className={styles.text}>{inhalt}<span>{spaeter.includes(z.id) ? "Geht auf später." : "Bleibt, wie es ist."}</span></span>
+              </label>);
+          })}
+        </section>
+      )}
       {!fehler && ohne("nicht_betroffen") && <p className="muted" data-testid="nicht-betroffen">Hier ändert sich nichts: {ohne("nicht_betroffen")}.</p>}
       {!fehler && ohne("ungeprueft") && <p className="muted" data-testid="ungeprueft">{coach ? "Dazu sagt die KDB nichts, bitte selbst prüfen: " : "Dazu gibt es keine Angabe. Frag im Zweifel deinen Coach: "}{ohne("ungeprueft")}.</p>}
       {!coach && fehlt.length > 0 && <p className={styles.warnung} data-testid="fehlt">Der Weg braucht das. Ohne ist er unvollständig: {fehlt.join(", ")}.</p>}

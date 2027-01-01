@@ -1,5 +1,6 @@
 // Von der Anfrage über den Coach bis in den Plan des Klienten (ARC-C15, C30, C55). Regeln ohne Datenzugriff.
 import * as A from "./anliegen.ts";
+import { MAX_AKTIVE_ZIELE_JE_AREA } from "./katalog.ts";
 import type { Mahlzeit, Plan, Quelle, Rezept, Serie, Weg } from "./anliegen.ts";
 
 /** Was der Coach freigibt, liegt als Kopie an der Anfrage. Spätere Änderungen in der KDB ändern keinen laufenden Weg. */
@@ -14,13 +15,19 @@ const hier = (a: { tag: number; mahlzeit: Mahlzeit }, b: { tag: number; mahlzeit
 export type Uebernommen = {
   am: string; plan: Plan; serien: Serie[]; aufgaben: { id: string; titel: string; area: string; minuten: number; erledigt_at: string | null }[];
   mahlzeiten: { tag: number; mahlzeit: Mahlzeit; titel: string; vorher: Gericht | null }[]; nicht_gewaehlt: string[]; haken: { protokoll: string; datum: string }[];
+  /** Ziele, die der Klient für die Dauer dieses Wegs auf später gestellt hat. Beenden holt sie zurück. */
+  pausiert?: { id: string; ziel: string }[];
 };
 export type KdbAnfrage = {
   id: string; client_id: string; von: "client" | "coach"; body: string; created_at: string; updated_at: string;
   status: "neu" | "freigegeben" | "abgelehnt" | "uebernommen" | "beendet" | "zurueckgezogen";
   vorsicht: boolean; vorschlag: Vorschlag | null; absage: { von: "client" | "coach"; text: string } | null;
   uebernommen: Uebernommen | null; bewertung: "leicht" | "passend" | "zu_viel" | null; beendet_at: string | null;
+  /** Was der Klient zu nötigen Dingen gesagt hat. Der Coach sieht es. */
+  mittel?: Record<string, { hat: boolean; am: string }>;
 };
+/** Der Teil eines Ziels aus dem Assessment, den ein Weg braucht. */
+export type LaufendesZiel = { id: string; area: string; ziel: string; entscheidung: "aktiv" | "spaeter" | "verworfen"; zeit_pro_woche_min: number };
 export type Essen = { client_id: string; gerichte: Gericht[]; eigenes: { id: string; text: string }[]; erledigt: string[] };
 /** Was Coaches suchen und die KDB nicht kennt. Ohne Klient, ohne Anfrage. */
 export type KdbLuecke = { id: string; text: string; created_at: string };
@@ -51,6 +58,18 @@ function raeumeHaken(e: Essen) {
 export function freieWochenzeit(a: { e4: { wochenzeit_min: number | null }; ziele: { entscheidung: string; zeit_pro_woche_min: number }[] } | undefined, puffer: number): number | null {
   if (!a || a.e4.wochenzeit_min === null) return null;
   return Math.floor(a.e4.wochenzeit_min * (1 - puffer)) - a.ziele.filter(z => z.entscheidung === "aktiv").reduce((n, z) => n + z.zeit_pro_woche_min, 0);
+}
+
+/** Was der Klient hat, über alle seine Anfragen. Die neuere Antwort gilt. Ohne Antwort heißt es unbekannt. */
+export function vorratFuer(alle: KdbAnfrage[], clientId: string, freie_minuten: number | null): A.Vorrat {
+  const antworten = fuerKlient(alle, clientId).flatMap(a => Object.entries(a.mittel ?? {})).sort((a, b) => a[1].am.localeCompare(b[1].am));
+  return { hat: Object.fromEntries(antworten.map(([id, x]) => [id, x.hat])), freie_minuten };
+}
+/** Gefragt wird nur, was der Vorschlag nötig braucht. */
+export const noetig = (v: Vorschlag) => A.mittelVon(v.weg, v.protokolle).filter(m => m.pflicht);
+export function merkeMittel(a: KdbAnfrage | undefined, id: string, hat: boolean, zeit: string) {
+  if (a?.status !== "freigegeben" || !a.vorschlag || !noetig(a.vorschlag).some(m => m.id === id)) return;
+  a.mittel = { ...a.mittel, [id]: { hat, am: zeit } };
 }
 
 /** wochenzeit ist die freie Zeit laut Assessment nach Puffer und aktiven Zielen, null wenn unbekannt. */
@@ -105,7 +124,7 @@ export function gibFrei(a: KdbAnfrage | undefined, v: Omit<Vorschlag, "weggelass
 }
 
 /** stand kommt aus standVon. So ersetzt niemand ein Gericht, das er nicht gesehen hat. */
-export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: Plan | null, ids: string[], stand: string, bestand: A.Bestand, zeit: string, datum: string): string | null {
+export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: Plan | null, ids: string[], stand: string, bestand: A.Bestand, zeit: string, datum: string, ziele: LaufendesZiel[] = [], spaeter: string[] = []): string | null {
   const v = a?.vorschlag;
   if (!a || !v || a.status !== "freigegeben") return MELDUNG.weg;
   if (!plan) return MELDUNG.plan;
@@ -125,8 +144,11 @@ export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: 
     return { ...platz, titel: m.rezept.titel, vorher };
   });
   raeumeHaken(essen);
+  const pausiert = ziele.filter(z => z.entscheidung === "aktiv" && spaeter.includes(z.id));
+  for (const z of pausiert) z.entscheidung = "spaeter";
   a.uebernommen = {
     am: zeit, plan: meiner, serien: u.serien, aufgaben: u.aufgaben.map(x => ({ ...x, erledigt_at: null })), mahlzeiten, haken: [],
+    ...(pausiert.length ? { pausiert: pausiert.map(z => ({ id: z.id, ziel: z.ziel })) } : {}),
     nicht_gewaehlt: A.auswirkungen(v.weg, meiner, v.protokolle, bestand).flatMap(b => b.zeilen).filter(z => z.waehlbar && !ids.includes(z.id)).map(z => z.titel),
   };
   a.status = "uebernommen";
@@ -137,7 +159,7 @@ export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: 
 export const standVon = (v: Vorschlag, b: A.Bestand) => v.freigegeben_at + JSON.stringify([...b.gerichte].map(g => [g.tag, g.mahlzeit, g.titel].join(":")).sort());
 
 /** Zurück geht nur ein Gericht, das noch aus diesem Weg stammt. Was der Klient selbst geändert hat, bleibt. */
-export function beende(daten: AnfrageDaten, a: KdbAnfrage | undefined, essenBehalten: boolean, bewertung: KdbAnfrage["bewertung"], zeit: string): string | null {
+export function beende(daten: AnfrageDaten, a: KdbAnfrage | undefined, essenBehalten: boolean, bewertung: KdbAnfrage["bewertung"], zeit: string, ziele: LaufendesZiel[] = []): string | null {
   if (!a?.uebernommen || a.status !== "uebernommen") return MELDUNG.weg;
   const essen = essenZumSchreiben(daten, a.client_id);
   for (const m of a.uebernommen.mahlzeiten) {
@@ -152,6 +174,11 @@ export function beende(daten: AnfrageDaten, a: KdbAnfrage | undefined, essenBeha
     }
   }
   raeumeHaken(essen);
+  // Hat der Coach inzwischen anders entschieden oder den Platz in diesem Bereich neu vergeben, bleibt das so.
+  for (const p of a.uebernommen.pausiert ?? []) {
+    const z = ziele.find(x => x.id === p.id);
+    if (z?.entscheidung === "spaeter" && ziele.filter(x => x.area === z.area && x.entscheidung === "aktiv").length < MAX_AKTIVE_ZIELE_JE_AREA) z.entscheidung = "aktiv";
+  }
   a.status = "beendet";
   a.bewertung = bewertung;
   a.beendet_at = a.updated_at = zeit;
