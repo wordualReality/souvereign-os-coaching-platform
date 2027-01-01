@@ -193,7 +193,7 @@
                       "WORK_DIRECTION_ENGAGEMENT"
                     ]
                   },
-                  "description": "Alle Domains, denen die Ressource dient. Die Lebensbereiche folgen daraus"
+                  "description": "Wofür der Weg die Ressource braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus"
                 },
                 "areas": {
                   "type": "array",
@@ -232,16 +232,35 @@
           },
           "schonen": {
             "type": "array",
-            "uniqueItems": true,
             "items": {
-              "enum": [
-                "knie",
-                "handgelenk",
-                "schulter",
-                "huefte",
-                "laufen",
-                "ueberkopf"
-              ]
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "titel",
+                "satz"
+              ],
+              "properties": {
+                "id": {
+                  "enum": [
+                    "knie",
+                    "handgelenk",
+                    "schulter",
+                    "huefte",
+                    "laufen",
+                    "ueberkopf"
+                  ]
+                },
+                "titel": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "satz": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Was in dieser Zeit ruhen soll, für Menschen"
+                }
+              }
             },
             "description": "Was in dieser Zeit ruhen soll. Die Apps prüfen damit laufende Ziele"
           },

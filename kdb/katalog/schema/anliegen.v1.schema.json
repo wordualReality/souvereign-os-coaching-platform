@@ -763,7 +763,7 @@
               "WORK_DIRECTION_ENGAGEMENT"
             ]
           },
-          "description": "Alle Domains, denen die Ressource dient. Die Lebensbereiche folgen daraus"
+          "description": "Wofür der Weg die Ressource braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus"
         },
         "pflicht": {
           "type": "boolean",

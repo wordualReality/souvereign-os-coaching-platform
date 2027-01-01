@@ -226,7 +226,8 @@ class Ablage:
             katalog, daten, protokolle, _ = self._anliegen()
         fund = anl.suche(daten, text, protokolle.values())
         alle = {a["id"]: {"eintrag": a, "stand": kdb.pruefsumme(a), "heikel": anl.ist_heikel(katalog, a, protokolle),
-                          "betroffen": {w["id"]: sorted(anl.betroffene_areas(w, protokolle)) for w in a["wege"]},
+                          "betroffen": {w["id"]: sorted(anl.betroffene_areas(w, protokolle) | set(anl.bedarf(w, protokolle, katalog))) for w in a["wege"]},
+                          "bedarf": {w["id"]: anl.bedarf(w, protokolle, katalog) for w in a["wege"]},
                           "mittel": {w["id"]: anl.mittel_von(w, protokolle) for w in a["wege"]},
                           "schonen": {w["id"]: [gegenanzeigen.SPERREN[k][0] for k in w.get("schonen", [])] for w in a["wege"]},
                           "wartet": [p for p in anl.genannte_protokolle(a) if (protokolle.get(p) or {}).get("status") != "geprueft"]}

@@ -357,7 +357,7 @@ async function bearbeiten(id, themaId) {
   h("section", { class: "karte" }, h("h2", {}, "Grundlagen"), feld("Titel", text("titel")), h("div", { class: "zwei" }, ort.felder), h("div", { class: "zwei" }, feld("Dauer in Minuten", an(h("input", { type: "number", min: 1, inputmode: "numeric", value: p.dauer_min }), (w) => (p.dauer_min = Math.trunc(+w)))), feld("Häufigkeit", text("haeufigkeit", "input", { placeholder: "jeden Morgen" })))),
   h("section", { class: "karte" }, h("h2", {}, "Schritte"), schritte),
   h("section", { class: "karte", id: "leichter" }, h("h2", {}, "Leichtere Stufen"), h("p", { class: "leise" }, "Für Tage mit wenig Kraft. Eine Stufe lässt Schritte weg, Pflichtschritte bleiben immer."), leichter),
-  h("section", { class: "karte", id: "mittel" }, h("h2", {}, "Was man braucht"), h("p", { class: "leise" }, "Dinge, Orte, Menschen, Wissen oder Geld. Die Apps schlagen zuerst vor, wofür jemand alles hat. Hake jede Domain an, der die Sache dient."), mittel),
+  h("section", { class: "karte", id: "mittel" }, h("h2", {}, "Was man braucht"), h("p", { class: "leise" }, "Dinge, Orte, Menschen, Wissen oder Geld. Die Apps schlagen zuerst vor, wofür jemand alles hat. Hake an, wofür sie hier gebraucht wird, nicht alles, wozu sie sonst noch taugt."), mittel),
   h("section", { class: "karte" }, h("h2", {}, "Sicherheit"), feld("Voraussetzung", text("voraussetzung")), feld("Gegenanzeige", text("gegenanzeige"), "Für wen passt das nicht? Pflicht im Bereich Körper."), h("div", { class: "felder" }, feld("Hinweis", hinweis), hinweisHilfe), h("label", { class: "haken" }, heil, "Berührt Heilkunde: Krankheit, Medikamente, Schwangerschaft, Wirkdosis")),
   h("section", { class: "karte" }, h("h2", {}, "Evidenz"), stufen),
   h("section", { class: "karte" }, h("h2", {}, "Quellen"), quellen),
@@ -640,7 +640,7 @@ function wegKarte(d, w) {
     d.schonen[w.id].length > 0 && h("p", { class: "leise" }, `Soll in dieser Zeit ruhen: ${d.schonen[w.id].join(", ")}`),
     h("ul", { class: "liste" }, S.katalog.areas.map(({ key }) => {
       const hier = w.auswirkungen.filter((c) => c.area === key), betroffen = d.betroffen[w.id].includes(key);
-      const folgen = [w.protokolle.some((p) => S.eintraege.find((e) => e.id === p.protokoll)?.area === key) && "Hierher gehört das Protokoll.", key === "RHYTHM" && "Der Weg braucht feste Zeiten im Kalender.", key === "HOME" && w.auswirkungen.some((c) => c.was === "mahlzeit") && "Die Einkaufsliste folgt dem Essensplan."].filter(Boolean);
+      const folgen = [w.protokolle.some((p) => S.eintraege.find((e) => e.id === p.protokoll)?.area === key) && "Hierher gehört das Protokoll.", key === "RHYTHM" && "Der Weg braucht feste Zeiten im Kalender.", key === "HOME" && w.auswirkungen.some((c) => c.was === "mahlzeit") && "Die Einkaufsliste folgt dem Essensplan.", d.bedarf[w.id][key] && `Dafür nötig: ${d.bedarf[w.id][key].join(", ")}.`].filter(Boolean);
       return h("li", {}, h("div", { class: "weit" }, h("strong", {}, sym(AREA_SYMBOL[key]), " ", N.areas[key]), folgen.length > 0 && h("p", { class: "leise" }, folgen.join(" "))),
         marker(betroffen ? "Betroffen" : w.nicht_betroffen.includes(key) ? "Geprüft, nicht betroffen" : "Noch nicht geprüft", betroffen ? "check" : null, betroffen ? "gut" : w.nicht_betroffen.includes(key) ? "" : "warn"),
         hier.length > 0 && h("ul", { class: "liste unter" }, hier.map(zeile)));

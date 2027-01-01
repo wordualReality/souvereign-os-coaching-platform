@@ -14,8 +14,7 @@
      "titel": "Matte",
      "art": "geraet",
      "domains": [
-      "MOVEMENT_PHYSICAL_CAPACITY",
-      "WORLDVIEW_TRANSCENDENCE"
+      "MOVEMENT_PHYSICAL_CAPACITY"
      ],
      "pflicht": true,
      "ersatz": null
@@ -74,7 +73,6 @@
     "nicht_betroffen": [
      "MIND",
      "RELATIONSHIPS",
-     "HOME",
      "FINANCE",
      "ADMIN",
      "SPIRIT"
@@ -151,19 +149,21 @@
       "titel": "Matte",
       "art": "geraet",
       "domains": [
-       "MOVEMENT_PHYSICAL_CAPACITY",
-       "WORLDVIEW_TRANSCENDENCE"
+       "MOVEMENT_PHYSICAL_CAPACITY"
       ],
       "pflicht": true,
       "ersatz": null,
       "areas": [
-       "BODY",
-       "SPIRIT"
+       "BODY"
       ]
      }
     ],
     "schonen": [
-     "ueberkopf"
+     {
+      "id": "ueberkopf",
+      "titel": "Kopf nach unten",
+      "satz": "Übungen mit dem Kopf nach unten, zum Beispiel Kopfstand oder Handstand, ruhen in dieser Zeit."
+     }
     ],
     "gewohnheiten": [
      {
@@ -187,7 +187,7 @@
      {
       "area": "BODY",
       "art": "braucht",
-      "folge": null,
+      "folge": "Dafür brauchst du: Matte.",
       "aenderungen": [
        "protokoll:erfunden-lockern"
       ],
@@ -217,9 +217,9 @@
      {
       "area": "HOME",
       "art": null,
-      "folge": null,
+      "folge": "Dafür brauchst du: Ein freier Platz am Boden.",
       "aenderungen": [],
-      "antwort": "nicht_betroffen"
+      "antwort": "betroffen"
      },
      {
       "area": "WORK",

@@ -96,6 +96,15 @@ def mittel_von(w, protokolle):
     return list(r.values())
 
 
+def bedarf(w, protokolle, katalog):
+    """Je Lebensbereich die Titel dessen, was der Weg dort nötig braucht. So ein Bereich ist betroffen, auch wenn nicht_betroffen ihn noch nennt."""
+    area_von, r = {d["key"]: d["area"] for d in katalog["domains"]}, {}
+    for m in mittel_von(w, protokolle):
+        for area in sorted({area_von[d] for d in m["domains"] if d in area_von}) if m["pflicht"] else []:
+            r.setdefault(area, []).append(m["titel"])
+    return r
+
+
 def schonen_fehler(daten, belege):
     """Ein Weg darf nicht schonen wollen, was sein eigenes Protokoll belastet."""
     sperre = {b["protokoll"]: set(b["sperre"]) for b in belege}
@@ -116,7 +125,7 @@ def _weg_fehler(katalog, a, w, protokolle):
     fehler += [f"unbekannte Area {x}" for x in sorted(nicht - alle)]
     betroffen = betroffene_areas(w, protokolle)
     fehler += [f"{x} steht unter nicht_betroffen, ist aber betroffen" for x in sorted(nicht & betroffen)]
-    if geprueft and (offen := alle - nicht - betroffen):
+    if geprueft and (offen := alle - nicht - betroffen - set(bedarf(w, protokolle, katalog))):
         fehler.append(f"Freigabe braucht eine Antwort für jede Area, es fehlt: {', '.join(sorted(offen))}")
     return fehler
 

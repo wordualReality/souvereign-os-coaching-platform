@@ -59,10 +59,10 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 | Teil | Inhalt |
 |---|---|
 | `minuten_pro_woche`, `minuten_einmalig` | Zeit für die Protokolle je Woche und für nötige Aufgaben, ohne freiwillige Zugaben |
-| `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (16 Arten, Vorschlag, siehe Schema), `domains` (alle der 27 Domains, denen sie dient), `areas` (daraus abgeleitet), `pflicht`, `ersatz` |
+| `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (16 Arten, Vorschlag, siehe Schema), `domains` (aus den 27, wofür der Weg sie braucht, nicht alles, wozu sie sonst noch taugt), `areas` (daraus abgeleitet), `pflicht`, `ersatz` |
 | `gewohnheiten` | Zum Abhaken: `titel`, `rhythmus` (`täglich`, `mehrmals pro Woche`, `wöchentlich`), `mal_pro_woche`, `zaehlt_wenn` (zählt als erledigt, wenn) und die `aenderung`, zu der sie gehört. Jedes Protokoll des Wegs hat mindestens eine |
-| `schonen` | Was in dieser Zeit ruhen soll, zum Beispiel `knie` |
-| `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` und die Kennungen der `aenderungen` |
+| `schonen` | Was in dieser Zeit ruhen soll: `id` (zum Beispiel `knie`), `titel` und ein `satz` für Menschen |
+| `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` (ein Satz, auch wenn der Weg dort nur etwas Nötiges braucht) und die Kennungen der `aenderungen` |
 | `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
 | `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `mahlzeit` (`fruehstueck`, `mittag`, `abend`, `snack`), `zutaten` und der `aenderung`, zu der er gehört |
 

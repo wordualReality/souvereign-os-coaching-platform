@@ -88,6 +88,12 @@ test('Zeit und Mittel: zwei Menschen, zwei Reihenfolgen', () => {
   const a = A.abgleich(lang, info, { hat: { matte: true, tuch: false }, freie_minuten: 39 });
   assert.deepEqual([a.minuten, a.zeit, a.fehlt.length, a.ersetzt.map((m) => m.id), a.stand], [40, 'zu_wenig', 0, ['tuch'], 'passt_nicht']);
 });
+test('Braucht ein Weg irgendwo etwas Nötiges, ist der Bereich betroffen', () => {
+  const nicht = A.AREAS.filter((a) => a !== 'BODY' && a !== 'RHYTHM'), weg: A.Weg = { ...WEG, auswirkungen: [], nicht_betroffen: nicht, mittel: [M('Platz', { domains: ['LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE'] }), M('Kissen', { domains: ['WORLDVIEW_TRANSCENDENCE'], pflicht: false })] };
+  const b = A.auswirkungen(weg, A.planStart(weg, '2027-01-04'), P, { gerichte: [], termine: [], freie_minuten: null }), von = (a: string) => b.find((x) => x.area === a)!;
+  assert.deepEqual([von('HOME').stand, von('HOME').folgen], ['betroffen', ['Dafür brauchst du: Platz.']]);
+  assert.equal(von('SPIRIT').stand, 'nicht_betroffen');
+});
 test('die 27 Domains stimmen mit dem Katalog überein', () => {
   const k = JSON.parse(readFileSync(new URL('../katalog/quelle/katalog.json', import.meta.url), 'utf8')) as { domains: { key: string; area: string }[] };
   assert.deepEqual(Object.entries(A.DOMAINS).map(([key, d]) => [key, d.area]), k.domains.map((d) => [d.key, d.area]));

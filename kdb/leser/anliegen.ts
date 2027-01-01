@@ -11,7 +11,7 @@ export type Auswirkung = {
   klasse: 'FORSCHUNG' | 'TRADITION' | 'SELBSTBERICHT' | 'COACH'; quelle: string | null; herkunft: string | null; fundstelle: string | null;
   rezept: Rezept | null; minuten: number | null; protokoll: string | null; tage_pro_woche: number | null; tageszeit: Tageszeit | null;
 };
-// Was ein Weg oder Protokoll braucht. domains nennt alle Domains, denen die Sache dient, die Lebensbereiche folgen daraus. Ohne pflicht geht es auch ohne sie.
+// Was ein Weg oder Protokoll braucht. domains nennt, wofür der Weg die Sache braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus. Ohne pflicht geht es auch ohne sie.
 export type Mittel = { id: string; titel: string; art: MittelArt; domains: string[]; pflicht: boolean; ersatz: string | null };
 export type Weg = {
   id: string; titel: string; warum: string; wochen: number;
@@ -238,6 +238,12 @@ export function auswirkungen(weg: Weg, plan: Plan, protokolle: ProtokollInfo[], 
     RHYTHM: [`Der Weg braucht ${wochen} Minuten pro Woche.`, ...(bestand.freie_minuten !== null && wochen > bestand.freie_minuten ? [`Frei sind noch ${Math.max(0, Math.round(bestand.freie_minuten))} Minuten. Das passt nicht ganz.`] : [])],
     ...(belegteMahlzeit.size ? { HOME: ['Die Einkaufsliste folgt dem Essensplan.'] } : {}),
   };
+  // Ein Bereich, in dem der Weg etwas Nötiges braucht, ist betroffen, auch wenn sich dort sonst nichts ändert.
+  const noetig = mittelVon(weg, protokolle).filter((m) => m.pflicht);
+  for (const area of AREAS) {
+    const hier = noetig.filter((m) => areasVon(m.domains).includes(area)).map((m) => m.titel);
+    if (hier.length) (folgen[area] ??= []).push(`Dafür brauchst du: ${hier.join(', ')}.`);
+  }
   return AREAS.map((area) => {
     const z = zeilen.filter((x) => x.area === area), f = folgen[area] ?? [];
     return { area, zeilen: z, folgen: f, stand: z.length || f.length ? 'betroffen' : weg.nicht_betroffen.includes(area) ? 'nicht_betroffen' : 'ungeprueft' };

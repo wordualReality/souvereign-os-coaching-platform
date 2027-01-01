@@ -13,6 +13,7 @@ BASIS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASIS))
 import anliegen  # noqa: E402
 import export  # noqa: E402
+import sperren  # noqa: E402
 import tagesplan  # noqa: E402
 
 LESER = BASIS.parent / "leser"
@@ -122,7 +123,10 @@ console.log(JSON.stringify(r));"""
         r = next(x for x in d["wege"] if x["id"] == w["id"] and x["anliegen"] == a["id"])
         self.assertEqual([(m["id"], m["pflicht"]) for m in r["mittel"]], [("matte", True), ("tuch", True)])
         self.assertEqual(r["mittel"][0]["areas"], ["BODY", "SPIRIT"])
-        self.assertEqual(r["schonen"], ["knie"])
+        geist = next(b for b in r["bereiche"] if b["area"] == "SPIRIT")
+        self.assertEqual((geist["antwort"], geist["folge"]), ("betroffen", "Dafür brauchst du: Matte, Tuch."))
+        self.assertEqual([(x["id"], x["titel"]) for x in r["schonen"]], [("knie", "Knie")])
+        self.assertEqual(set(tagesplan.SCHONEN), set(sperren.SPERREN))
         self.assertEqual(r["minuten_pro_woche"], sum(p["tage_pro_woche"] * protokolle[p["protokoll"]]["dauer_min"] for p in w["protokolle"]))
         self.assertEqual(r["gewohnheiten"][-1], {"id": "erfunden", "aenderung": weitere["id"], "titel": "Erfundene Gewohnheit", "rhythmus": "wöchentlich", "mal_pro_woche": 1, "zaehlt_wenn": "Erfunden: fünf Minuten sind geschafft."})
         self.assertEqual([g["aenderung"] for g in r["gewohnheiten"][:-1]], [f"protokoll:{p['protokoll']}" for p in w["protokolle"]])
@@ -139,7 +143,11 @@ console.log(JSON.stringify(r));"""
         self.assertEqual(d, b["wege"])
         w = d["wege"][0]
         self.assertEqual((w["minuten_pro_woche"], w["minuten_einmalig"]), (80, 10))
-        self.assertEqual([m["areas"] for m in w["mittel"]], [["HOME"], ["BODY", "SPIRIT"]])
+        self.assertEqual([m["areas"] for m in w["mittel"]], [["HOME"], ["BODY"]])
+        for x in w["bereiche"]:  # Was der Weg irgendwo nötig braucht, betrifft diesen Bereich, mit einem Satz dazu.
+            noetig = [m["titel"] for m in w["mittel"] if m["pflicht"] and x["area"] in m["areas"]]
+            self.assertTrue(not noetig or x["antwort"] == "betroffen" and all(t in x["folge"] for t in noetig), x)
+        self.assertEqual(w["schonen"][0]["titel"], "Kopf nach unten")
         self.assertEqual([(g["titel"], g["rhythmus"], g["mal_pro_woche"]) for g in w["gewohnheiten"]], [("Rücken lockern auf der Matte", "mehrmals pro Woche", 4), ("Jede Stunde kurz aufstehen", "mehrmals pro Woche", 5)])
 
     def test_freigabe(self):
