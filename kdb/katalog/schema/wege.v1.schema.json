@@ -264,7 +264,8 @@
                 "uhrzeit",
                 "minuten",
                 "zutaten",
-                "protokoll"
+                "protokoll",
+                "mahlzeit"
               ],
               "properties": {
                 "tag": {
@@ -315,6 +316,16 @@
                     "string",
                     "null"
                   ]
+                },
+                "mahlzeit": {
+                  "enum": [
+                    "fruehstueck",
+                    "mittag",
+                    "abend",
+                    "snack",
+                    null
+                  ],
+                  "description": "Nur bei was: mahlzeit."
                 }
               }
             }

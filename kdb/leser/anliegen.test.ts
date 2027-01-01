@@ -15,7 +15,7 @@ const P: A.ProtokollInfo[] = [
   { id: 'zu', titel: 'Zu', area: 'MIND', dauer_min: 5, gesperrt: 'Gesperrt zum Test' }];
 const c = (id: string, was: A.Auswirkung['was'], rest: Partial<A.Auswirkung> = {}): A.Auswirkung => ({ id, area: 'BODY', modul: null, art: 'hilft', was, titel: id, text: 't', klasse: 'COACH', quelle: null, herkunft: 'Test', fundstelle: null, rezept: null, minuten: null, protokoll: null, tage_pro_woche: null, tageszeit: null, ...rest });
 const WEG: A.Weg = { id: 'w', titel: 'W', warum: 'Darum', wochen: 2, protokolle: [{ protokoll: 'abend', tage_pro_woche: 2, tageszeit: 'abends' }], nicht_betroffen: ['ADMIN', 'FINANCE'],
-  auswirkungen: [c('suppe', 'mahlzeit', { rezept: { titel: 'Suppe', zutaten: ['Tofu', 'Reis'] }, tage_pro_woche: 2 }), c('platz', 'aufgabe', { area: 'HOME', art: 'muss', minuten: 10 }),
+  auswirkungen: [c('suppe', 'mahlzeit', { rezept: { titel: 'Suppe', zutaten: ['Tofu', 'Reis'], mahlzeit: 'abend' }, tage_pro_woche: 2 }), c('platz', 'aufgabe', { area: 'HOME', art: 'muss', minuten: 10 }),
     c('atem', 'protokoll', { area: 'MIND', protokoll: 'atem', tage_pro_woche: 2, tageszeit: 'abends' }), c('arbeit', 'pruefen', { area: 'WORK', art: 'stoert' })] };
 const LEER: A.Bestand = { gerichte: [], termine: [], freie_minuten: null };
 const plan = A.planStart(WEG, '2027-01-04'); // ein Montag
@@ -27,8 +27,12 @@ test('jeder der neun Bereiche bekommt eine Antwort', () => {
   assert.deepEqual(Object.fromEntries(b.map((x) => [x.area, x.stand])), { BODY: 'betroffen', MIND: 'betroffen', RHYTHM: 'betroffen', RELATIONSHIPS: 'ungeprueft', HOME: 'betroffen', WORK: 'betroffen', FINANCE: 'nicht_betroffen', ADMIN: 'nicht_betroffen', SPIRIT: 'ungeprueft' });
   assert.deepEqual(zeilen(b).filter((z) => z.vorgewaehlt).map((z) => z.id), ['protokoll:abend', 'auswirkung:platz']);
 });
+test('ein Frühstück ersetzt nie ein Abendessen', () => {
+  const b = { ...LEER, gerichte: [1, 2, 3, 4, 5, 6, 7].map((tag) => ({ tag, mahlzeit: 'fruehstueck' as const, titel: 'Brot' })) };
+  assert.deepEqual(zeilen(A.auswirkungen(WEG, plan, P, b)).filter((z) => z.was === 'mahlzeit').map((z) => z.vorher), [null, null]);
+});
 test('Mahlzeiten nehmen zuerst freie Tage und zeigen, was ersetzt wird', () => {
-  const voll = { ...LEER, gerichte: [2, 3, 4, 5, 6, 7].map((tag) => ({ tag, titel: `Alt ${tag}` })) };
+  const voll = { ...LEER, gerichte: [2, 3, 4, 5, 6, 7].map((tag) => ({ tag, mahlzeit: 'abend' as const, titel: `Alt ${tag}` })) };
   const m = zeilen(A.auswirkungen(WEG, plan, P, voll)).filter((z) => z.was === 'mahlzeit');
   assert.deepEqual(m.map((z) => [z.tag, z.vorher, z.nachher]), [[2, 'Alt 2', 'Suppe'], [1, null, 'Suppe']]);
 });
@@ -44,7 +48,7 @@ test('Zeitkonflikt, knappe Zeit und Sperre werden genannt', () => {
 test('übernommen wird nur Angehaktes und Erlaubtes', () => {
   const u = A.uebernahme(WEG, plan, P, LEER, ['protokoll:abend', 'auswirkung:suppe:4', 'auswirkung:arbeit', 'auswirkung:atem', 'erfunden']);
   assert.deepEqual(u.serien.map((s) => [s.protokoll, s.tage, s.uhrzeit, s.start, s.ende]), [['abend', [2, 5], '20:00', '2027-01-04', '2027-01-17'], ['atem', [2, 5], '20:20', '2027-01-04', '2027-01-17']]);
-  assert.deepEqual(u.mahlzeiten, [{ tag: 4, rezept: { titel: 'Suppe', zutaten: ['Tofu', 'Reis'] }, vorher: null }]);
+  assert.deepEqual(u.mahlzeiten, [{ tag: 4, rezept: { titel: 'Suppe', zutaten: ['Tofu', 'Reis'], mahlzeit: 'abend' }, vorher: null }]);
   assert.deepEqual(u.aufgaben, []);
   assert.deepEqual(A.fehlendeTeile(A.auswirkungen(WEG, plan, P, LEER), ['protokoll:abend']), ['platz']);
 });

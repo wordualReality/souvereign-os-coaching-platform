@@ -60,7 +60,7 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 |---|---|
 | `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` und die Kennungen der `aenderungen` |
 | `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
-| `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `zutaten` und der `aenderung`, zu der er gehört |
+| `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `mahlzeit` (`fruehstueck`, `mittag`, `abend`, `snack`), `zutaten` und der `aenderung`, zu der er gehört |
 
 `modul` ist ein Schlüssel aus `katalog.json` oder leer. Was ein Eintrag ersetzt, weiß nur der Plan des Menschen, deshalb fehlt ein Feld `vorher`. Mengen gibt es noch nicht. Wege mit `heilkunde_bezug` zeigt SOV nicht.
 

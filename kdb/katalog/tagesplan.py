@@ -41,23 +41,24 @@ def _weg(a, w, protokolle):
                             "vorbelegt": art == "muss", "aendert": not c or c["was"] != "pruefen" and art != "stoert"})
 
     def termine(kennung, p, tage, uhrzeit):
-        eintraege.extend(_eintraege(w, tage, aenderung=kennung, was="termin", titel=p["titel"], uhrzeit=uhrzeit, minuten=p["dauer_min"], zutaten=None, protokoll=p["id"]))
+        eintraege.extend(_eintraege(w, tage, aenderung=kennung, was="termin", mahlzeit=None, titel=p["titel"], uhrzeit=uhrzeit, minuten=p["dauer_min"], zutaten=None, protokoll=p["id"]))
 
     for x in w["protokolle"]:
         p, kennung = protokolle[x["protokoll"]], f"protokoll:{x['protokoll']}"
         dazu(kennung, p["area"], p["modul"], "muss", p["titel"], w["warum"])
         termine(kennung, p, VERTEILT[x["tage_pro_woche"]], UHRZEIT[x["tageszeit"]])
-    essen = []
+    essen = set()
     for c in w["auswirkungen"]:
         dazu(c["id"], c["area"], c["modul"], c["art"], c["titel"], c["text"], c)
         if c["was"] == "protokoll":
             termine(c["id"], protokolle[c["protokoll"]], VERTEILT[c["tage_pro_woche"]], _uhrzeit(c["tageszeit"], haupt, dauer))
         elif c["was"] == "mahlzeit":
-            tage = sorted([t for t in (1, 3, 5, 2, 4, 6, 7) if t not in essen][:c["tage_pro_woche"]])
-            essen += tage
-            eintraege.extend(_eintraege(w, tage, aenderung=c["id"], was="mahlzeit", titel=c["rezept"]["titel"], uhrzeit=None, minuten=None, zutaten=c["rezept"]["zutaten"], protokoll=None))
+            r = c["rezept"]
+            tage = sorted([t for t in (1, 3, 5, 2, 4, 6, 7) if (t, r["mahlzeit"]) not in essen][:c["tage_pro_woche"]])
+            essen |= {(t, r["mahlzeit"]) for t in tage}
+            eintraege.extend(_eintraege(w, tage, aenderung=c["id"], was="mahlzeit", mahlzeit=r["mahlzeit"], titel=r["titel"], uhrzeit=None, minuten=None, zutaten=r["zutaten"], protokoll=None))
         elif c["was"] == "aufgabe" and c["art"] != "stoert":
-            eintraege.append({"tag": 1, "aenderung": c["id"], "was": "aufgabe", "titel": c["titel"], "uhrzeit": None, "minuten": c["minuten"], "zutaten": None, "protokoll": None})
+            eintraege.append({"tag": 1, "aenderung": c["id"], "was": "aufgabe", "mahlzeit": None, "titel": c["titel"], "uhrzeit": None, "minuten": c["minuten"], "zutaten": None, "protokoll": None})
     zeit = sum(x["tage_pro_woche"] * protokolle[x["protokoll"]]["dauer_min"] for x in w["protokolle"])
     folgen = {"RHYTHM": f"Der Weg braucht {zeit} Minuten pro Woche.", **({"HOME": "Die Einkaufsliste folgt dem Essensplan."} if essen else {})}
     bereiche = []

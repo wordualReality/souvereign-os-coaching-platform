@@ -613,7 +613,7 @@ function wegKarte(d, w) {
   const a = d.eintrag, titel = (pid) => S.eintraege.find((e) => e.id === pid)?.titel || `${pid} (fehlt noch)`;
   const quelle = (id) => a.quellen.find((q) => q.id === id)?.titel;
   const zeile = (c) => h("li", {}, h("div", { class: "weit" }, h("strong", {}, c.titel), h("p", {}, c.text),
-    h("p", { class: "leise" }, [c.was === "mahlzeit" && `${mehr(c.tage_pro_woche, "Tag", "Tage")} pro Woche. Auf die Einkaufsliste: ${c.rezept.zutaten.join(", ")}.`, c.was === "aufgabe" && `Aufgabe, ${c.minuten} Minuten.`, c.was === "protokoll" && `${c.tage_pro_woche} mal pro Woche, ${TAGESZEIT[c.tageszeit]}.`, c.was === "pruefen" && "Nur ein Hinweis, es ändert sich nichts."].filter(Boolean)),
+    h("p", { class: "leise" }, [c.was === "mahlzeit" && `${mehr(c.tage_pro_woche, "Tag", "Tage")} pro Woche, ${{ fruehstueck: "Frühstück", mittag: "Mittagessen", abend: "Abendessen", snack: "Snack" }[c.rezept.mahlzeit]}. Auf die Einkaufsliste: ${c.rezept.zutaten.join(", ")}.`, c.was === "aufgabe" && `Aufgabe, ${c.minuten} Minuten.`, c.was === "protokoll" && `${c.tage_pro_woche} mal pro Woche, ${TAGESZEIT[c.tageszeit]}.`, c.was === "pruefen" && "Nur ein Hinweis, es ändert sich nichts."].filter(Boolean)),
     h("p", { class: "leise" }, c.quelle ? `${KLASSE[c.klasse]}: ${quelle(c.quelle)}` : `Herkunft: ${c.herkunft || "fehlt"}`)), marker(EINFLUSS[c.art], c.art === "stoert" ? "triangle-alert" : "check", c.art === "stoert" ? "warn" : "gut"));
   return h("section", { class: "block" }, h("h3", {}, w.titel), h("p", {}, w.warum),
     h("p", { class: "leise" }, `${mehr(w.wochen, "Woche", "Wochen")}. ${w.protokolle.map((p) => `${titel(p.protokoll)}: ${p.tage_pro_woche} mal pro Woche, ${TAGESZEIT[p.tageszeit]}`).join(". ")}.`),

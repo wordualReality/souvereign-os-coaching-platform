@@ -3,7 +3,8 @@
 // Die Suchregeln stehen auch in kdb/katalog/anliegen.py. Alle Fassungen laufen gegen dieselben faelle.json.
 
 export type Tageszeit = 'morgens' | 'mittags' | 'abends' | 'egal';
-export type Rezept = { titel: string; zutaten: string[] };
+export type Mahlzeit = 'fruehstueck' | 'mittag' | 'abend' | 'snack';
+export type Rezept = { titel: string; zutaten: string[]; mahlzeit: Mahlzeit };
 export type Auswirkung = {
   id: string; area: string; modul: string | null; art: 'muss' | 'hilft' | 'stoert';
   was: 'mahlzeit' | 'aufgabe' | 'protokoll' | 'pruefen'; titel: string; text: string;
@@ -31,6 +32,7 @@ export type AnliegenDatei = {
 export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null };
 
 export const AREAS = ['BODY', 'MIND', 'RHYTHM', 'RELATIONSHIPS', 'HOME', 'WORK', 'FINANCE', 'ADMIN', 'SPIRIT'];
+export const MAHLZEIT: Record<Mahlzeit, string> = { fruehstueck: 'Frühstück', mittag: 'Mittagessen', abend: 'Abendessen', snack: 'Snack' };
 // Wochentage zählen wie im Kalender des iPhone: 1 ist Sonntag.
 export const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const ICS_TAGE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -80,14 +82,14 @@ export function wegAusProtokoll(p: ProtokollInfo): Weg {
 export type PlanTermin = { protokoll: string; tage: number[]; uhrzeit: string };
 export type Plan = { start: string; wochen: number; termine: PlanTermin[] };
 export type Bestand = {
-  gerichte: { tag: number; titel: string }[]; // Essensplan, ein Gericht je Wochentag
+  gerichte: { tag: number; mahlzeit: Mahlzeit; titel: string }[]; // Essensplan, ein Gericht je Wochentag und Mahlzeit
   termine: { titel: string; tage: number[]; uhrzeit: string; minuten: number }[];
   freie_minuten: number | null; // je Woche, null heißt unbekannt
 };
 export type Zeile = {
   id: string; area: string; art: 'muss' | 'hilft' | 'stoert'; was: Auswirkung['was']; titel: string; text: string;
   vorher: string | null; nachher: string | null; waehlbar: boolean; vorgewaehlt: boolean; warnung: string | null;
-  auswirkung: string | null; tag: number | null; termin: PlanTermin | null;
+  auswirkung: string | null; tag: number | null; mahlzeit: Mahlzeit | null; termin: PlanTermin | null;
 };
 export type Bereich = { area: string; stand: 'betroffen' | 'nicht_betroffen' | 'ungeprueft'; zeilen: Zeile[]; folgen: string[] };
 
@@ -124,23 +126,24 @@ export function auswirkungen(weg: Weg, plan: Plan, protokolle: ProtokollInfo[], 
     const p = info.get(t.protokoll), sperre = !p ? 'Dieses Protokoll fehlt in der App.' : p.gesperrt;
     const dauer = p?.dauer_min ?? 0;
     zeilen.push({ ...rest, area: area ?? p?.area ?? 'RHYTHM', was: 'protokoll', vorher: null, nachher: `${tageText(t.tage)}, ${t.uhrzeit} Uhr, ${dauer} Minuten`,
-      waehlbar: !sperre, vorgewaehlt: !sperre && rest.art === 'muss', warnung: sperre ?? zusammenstoss(t, dauer, belegt), tag: null, termin: t });
+      waehlbar: !sperre, vorgewaehlt: !sperre && rest.art === 'muss', warnung: sperre ?? zusammenstoss(t, dauer, belegt), tag: null, mahlzeit: null, termin: t });
     belegt.push({ titel: p?.titel ?? t.protokoll, tage: t.tage, uhrzeit: t.uhrzeit, minuten: dauer });
   };
   for (const t of plan.termine) protokollZeile(t, { id: `protokoll:${t.protokoll}`, art: 'muss', titel: info.get(t.protokoll)?.titel ?? t.protokoll, text: weg.warum, auswirkung: null });
-  const mahlzeitTage = new Set<number>();
-  const gericht = new Map(bestand.gerichte.map((g) => [g.tag, g.titel]));
+  const belegteMahlzeit = new Set<string>(); // je Tag und Mahlzeit, ein Frühstück ersetzt nie ein Abendessen
+  const gericht = new Map(bestand.gerichte.map((g) => [`${g.tag}:${g.mahlzeit}`, g.titel]));
   for (const c of weg.auswirkungen) {
-    const basis = { area: c.area, art: c.art, was: c.was, text: c.text, auswirkung: c.id, tag: null, termin: null };
+    const basis = { area: c.area, art: c.art, was: c.was, text: c.text, auswirkung: c.id, tag: null, mahlzeit: null, termin: null };
     if (c.was === 'protokoll' && c.protokoll) {
       const haupt = plan.termine[0];
       protokollZeile({ protokoll: c.protokoll, tage: tageFuer(c.tage_pro_woche ?? 1), uhrzeit: nachTermin(c, haupt, info) }, { id: `auswirkung:${c.id}`, art: c.art, titel: c.titel, text: c.text, auswirkung: c.id }, c.area);
     } else if (c.was === 'mahlzeit' && c.rezept) {
       // Erst freie Tage, dann die übrigen. So wird so wenig wie möglich ersetzt.
-      const reihe = [2, 4, 6, 3, 5, 7, 1].filter((t) => !mahlzeitTage.has(t)).sort((a, b) => Number(gericht.has(a)) - Number(gericht.has(b)));
+      const { mahlzeit, titel } = c.rezept, platz = (t: number) => `${t}:${mahlzeit}`;
+      const reihe = [2, 4, 6, 3, 5, 7, 1].filter((t) => !belegteMahlzeit.has(platz(t))).sort((a, b) => Number(gericht.has(platz(a))) - Number(gericht.has(platz(b))));
       for (const tag of reihe.slice(0, c.tage_pro_woche ?? 1).sort((a, b) => ((a + 5) % 7) - ((b + 5) % 7))) {
-        mahlzeitTage.add(tag);
-        zeilen.push({ ...basis, id: `auswirkung:${c.id}:${tag}`, titel: `${TAGE[tag - 1]}: ${c.rezept.titel}`, vorher: gericht.get(tag) ?? null, nachher: c.rezept.titel, waehlbar: true, vorgewaehlt: c.art === 'muss', warnung: null, tag });
+        belegteMahlzeit.add(platz(tag));
+        zeilen.push({ ...basis, id: `auswirkung:${c.id}:${tag}`, titel: `${TAGE[tag - 1]}, ${MAHLZEIT[mahlzeit]}: ${titel}`, vorher: gericht.get(platz(tag)) ?? null, nachher: titel, waehlbar: true, vorgewaehlt: c.art === 'muss', warnung: null, tag, mahlzeit });
       }
     } else {
       const aendert = c.was === 'aufgabe' && c.art !== 'stoert';
@@ -150,7 +153,7 @@ export function auswirkungen(weg: Weg, plan: Plan, protokolle: ProtokollInfo[], 
   const wochen = plan.termine.reduce((s, t) => s + t.tage.length * (info.get(t.protokoll)?.dauer_min ?? 0), 0);
   const folgen: Record<string, string[]> = {
     RHYTHM: [`Der Weg braucht ${wochen} Minuten pro Woche.`, ...(bestand.freie_minuten !== null && wochen > bestand.freie_minuten ? [`Frei sind noch ${Math.max(0, Math.round(bestand.freie_minuten))} Minuten. Das passt nicht ganz.`] : [])],
-    ...(mahlzeitTage.size ? { HOME: ['Die Einkaufsliste folgt dem Essensplan.'] } : {}),
+    ...(belegteMahlzeit.size ? { HOME: ['Die Einkaufsliste folgt dem Essensplan.'] } : {}),
   };
   return AREAS.map((area) => {
     const z = zeilen.filter((x) => x.area === area), f = folgen[area] ?? [];

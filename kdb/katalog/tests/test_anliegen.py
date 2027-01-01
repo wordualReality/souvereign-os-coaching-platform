@@ -52,7 +52,7 @@ class AnliegenTest(unittest.TestCase):
         voll = next(a for a in daten["anliegen"] if a["id"] == "yin-mangel")
         essen = next(c for c in voll["wege"][0]["auswirkungen"] if c["was"] == "mahlzeit")
         begleitend = {**essen, "id": "begleitend", "area": "MIND", "modul": None, "was": "protokoll", "rezept": None, "protokoll": "gedanken-sortieren", "tage_pro_woche": 6, "tageszeit": "abends"}
-        voll["wege"][0]["auswirkungen"] += [{**essen, "id": "mehr-essen", "tage_pro_woche": 2}, begleitend]
+        voll["wege"][0]["auswirkungen"] += [{**essen, "id": "mehr-essen", "tage_pro_woche": 2}, {**essen, "id": "mittags", "rezept": {**essen["rezept"], "mahlzeit": "mittag"}}, begleitend]
         return daten, protokolle, tagesplan.datei({**daten, "ungeprueft": []}, protokolle)
 
     def test_wege_fuer_notion(self):
@@ -80,7 +80,7 @@ for (const w of wege) {
   for (let i = 0; i < w.wochen * 7; i++) {
     const datum = A.tagNach(plan.start, i);
     for (const s of A.serienAm(u.serien, datum)) t.push([i + 1, 'termin', s.titel, s.uhrzeit]);
-    for (const m of u.mahlzeiten) if (m.tag === A.wochentag(datum)) t.push([i + 1, 'mahlzeit', m.rezept.titel, null]);
+    for (const m of u.mahlzeiten) if (m.tag === A.wochentag(datum)) t.push([i + 1, 'mahlzeit', m.rezept.titel, m.rezept.mahlzeit]);
   }
   for (const a of u.aufgaben) t.push([1, 'aufgabe', a.titel, null]);
   r[w.id] = { eintraege: t, bereiche: b.map((x) => [x.area, x.stand]) };
@@ -93,7 +93,7 @@ console.log(JSON.stringify(r));"""
         apps = json.loads(r.stdout)
         for w in d["wege"]:
             with self.subTest(w["id"]):
-                self.assertEqual(sorted(map(str, apps[w["id"]]["eintraege"])), sorted(str([e["tag"], e["was"], e["titel"], e["uhrzeit"]]) for e in w["eintraege"]))
+                self.assertEqual(sorted(map(str, apps[w["id"]]["eintraege"])), sorted(str([e["tag"], e["was"], e["titel"], e["mahlzeit"] or e["uhrzeit"]]) for e in w["eintraege"]))
                 self.assertEqual(apps[w["id"]]["bereiche"], [[b["area"], b["antwort"]] for b in w["bereiche"]])
 
     def test_entwuerfe_sind_ausgearbeitet_und_nicht_freigegeben(self):
@@ -127,12 +127,12 @@ console.log(JSON.stringify(r));"""
                 ("es fehlt: FINANCE", weg(nicht_betroffen=["ADMIN", "BODY", "SPIRIT"])),
                 ("MIND steht unter nicht_betroffen", weg(nicht_betroffen=["ADMIN", "BODY", "SPIRIT", "FINANCE", "MIND"])),
                 ("aufgabe braucht minuten", auswirkung(minuten=None)),
-                ("kennt kein Feld rezept", auswirkung(rezept={"titel": "x", "zutaten": ["y"]})),
+                ("kennt kein Feld rezept", auswirkung(rezept={"titel": "x", "zutaten": ["y"], "mahlzeit": "abend"})),
                 ("stoert ändert nichts", auswirkung(art="stoert")),
                 ("braucht quelle und fundstelle", auswirkung(fundstelle=None)),
                 ("unbekannte Quelle", auswirkung(quelle="nix")),
                 ("herkunft fehlt", auswirkung(klasse="COACH", herkunft=None)),
-                ("Claim-Kennung", auswirkung(was="mahlzeit", minuten=None, tage_pro_woche=1, rezept={"titel": "x", "zutaten": ["y"]})),
+                ("Claim-Kennung", auswirkung(was="mahlzeit", minuten=None, tage_pro_woche=1, rezept={"titel": "x", "zutaten": ["y"], "mahlzeit": "abend"})),
                 ("$.anliegen[0].wege", {"wege": frei()["wege"] * 4})):
             with self.subTest(text):
                 self.assertIn(text, self.fehler(frei(**felder)))

@@ -504,7 +504,8 @@
                           "additionalProperties": false,
                           "required": [
                             "titel",
-                            "zutaten"
+                            "zutaten",
+                            "mahlzeit"
                           ],
                           "properties": {
                             "titel": {
@@ -519,6 +520,14 @@
                                 "type": "string",
                                 "pattern": "\\S"
                               }
+                            },
+                            "mahlzeit": {
+                              "enum": [
+                                "fruehstueck",
+                                "mittag",
+                                "abend",
+                                "snack"
+                              ]
                             }
                           }
                         }

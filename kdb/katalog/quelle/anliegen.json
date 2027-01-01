@@ -692,7 +692,8 @@
                   "Chinakohl",
                   "Sesam",
                   "Reis"
-                ]
+                ],
+                "mahlzeit": "abend"
               },
               "minuten": null,
               "protokoll": null,
@@ -717,7 +718,8 @@
                   "Birnen",
                   "Joghurt",
                   "Honig"
-                ]
+                ],
+                "mahlzeit": "fruehstueck"
               },
               "minuten": null,
               "protokoll": null,
