@@ -13,6 +13,7 @@ from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
 from regeln import nur_belegte_stufen  # noqa: E402
 import anliegen as anl  # noqa: E402
+import tagesplan  # noqa: E402
 from ressourcen import export_datei, lies, pruefe_ressourcen  # noqa: E402
 from sperren import SCHEMA_BELEGE, Sperren  # noqa: E402
 
@@ -61,6 +62,9 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         raise Pruefung("\n".join(fehler))
     videos = export_datei(lies(Path(quelle) / "ressourcen.json"), mit_entwuerfen)
     anliegen = anl.export_datei(anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle(), mit_entwuerfen)
+    wege_notion = tagesplan.datei(anliegen, baeume.protokolle())
+    if fehler := schema_fehler(tagesplan.SCHEMA_WEGE, wege_notion, "wege.json"):
+        raise Pruefung("\n".join(fehler))
     dateien = {
         "katalog.json": als_bytes(bestand.katalog),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
@@ -71,10 +75,12 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         "belege.json": als_bytes(belege),
         "ressourcen.json": als_bytes(videos),
         "anliegen.json": als_bytes(anliegen),
+        "wege.json": als_bytes(wege_notion),
     }
     versionen = {"katalog.json": bestand.katalog["version"], "baeume.json": baum_datei["version"],
                  "belege.json": belege["version"],
-                 "ressourcen.json": videos["version"], "anliegen.json": anliegen["version"]}
+                 "ressourcen.json": videos["version"], "anliegen.json": anliegen["version"],
+                 "wege.json": wege_notion["version"]}
     dateien["manifest.json"] = als_bytes({
         "schema": "manifest.v1",
         "mit_entwuerfen": mit_entwuerfen,

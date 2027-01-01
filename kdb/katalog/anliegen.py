@@ -11,6 +11,7 @@ import regeln  # noqa: E402
 from bestand import BASIS, Bestand, Pruefung, doppelte, lade, ort_fehler, schema_fehler  # noqa: E402
 
 SCHEMA_ANLIEGEN = "anliegen.v1"
+AREAS = ("BODY", "MIND", "RHYTHM", "RELATIONSHIPS", "HOME", "WORK", "FINANCE", "ADMIN", "SPIRIT")
 KURZ = 5  # Kürzere Stichworte zählen nur als ganzes Wort.
 _UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 

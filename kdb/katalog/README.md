@@ -11,6 +11,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
 | `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
 | `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
+| `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -50,6 +51,18 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
 Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `heilkunde_bezug` braucht `geprueft` eine Fachfreigabe durch eine zweite Person, und der Hinweis enthält den Beratungssatz. Ohne Modul gilt ein Eintrag als heikel, sobald seine Area eine heikle Domain hat.
+
+## Wege für Notion
+
+`wege.json` rechnet die Wege aus, weil Notion keine Regeln wie „dreimal pro Woche“ auflöst. Richtung ist nur KDB nach Notion. Die Rechnung steht in `tagesplan.py` und ergibt dieselben Tage wie SOV und Arcava, das prüft ein Test.
+
+| Teil | Inhalt |
+|---|---|
+| `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` und die Kennungen der `aenderungen` |
+| `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
+| `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `zutaten` und der `aenderung`, zu der er gehört |
+
+`modul` ist ein Schlüssel aus `katalog.json` oder leer. Was ein Eintrag ersetzt, weiß nur der Plan des Menschen, deshalb fehlt ein Feld `vorher`. Mengen gibt es noch nicht. Wege mit `heilkunde_bezug` zeigt SOV nicht.
 
 ## Fähigkeitsbäume
 

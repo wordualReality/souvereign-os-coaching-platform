@@ -13,6 +13,7 @@ BASIS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASIS))
 import anliegen  # noqa: E402
 import export  # noqa: E402
+import tagesplan  # noqa: E402
 
 LESER = BASIS.parent / "leser"
 KATALOG = export.lade(BASIS / "quelle/katalog.json")
@@ -43,6 +44,57 @@ class AnliegenTest(unittest.TestCase):
     def test_leser_der_apps(self):
         r = subprocess.run(["node", "--experimental-strip-types", "--test", str(LESER / "anliegen.test.ts")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def _wege(self):
+        """Alle Entwürfe, dazu ein Weg mit mehreren Mahlzeiten und einem begleitenden Protokoll am selben Abend."""
+        protokolle = anliegen.protokolle_von(export.Bestand(BASIS / "quelle"))
+        daten = copy.deepcopy(ECHT)
+        voll = next(a for a in daten["anliegen"] if a["id"] == "yin-mangel")
+        essen = next(c for c in voll["wege"][0]["auswirkungen"] if c["was"] == "mahlzeit")
+        begleitend = {**essen, "id": "begleitend", "area": "MIND", "modul": None, "was": "protokoll", "rezept": None, "protokoll": "gedanken-sortieren", "tage_pro_woche": 6, "tageszeit": "abends"}
+        voll["wege"][0]["auswirkungen"] += [{**essen, "id": "mehr-essen", "tage_pro_woche": 2}, begleitend]
+        return daten, protokolle, tagesplan.datei({**daten, "ungeprueft": []}, protokolle)
+
+    def test_wege_fuer_notion(self):
+        daten, _, d = self._wege()
+        self.assertEqual(export.schema_fehler("wege.v1", d, "wege"), [])
+        self.assertEqual(len(d["wege"]), sum(len(a["wege"]) for a in daten["anliegen"]))
+        for w in d["wege"]:
+            with self.subTest(w["id"]):
+                self.assertEqual(sorted(b["area"] for b in w["bereiche"]), sorted(a["key"] for a in KATALOG["areas"]))
+                self.assertEqual(sorted(i for b in w["bereiche"] for i in b["aenderungen"]), sorted(c["id"] for c in w["aenderungen"]))
+                self.assertLessEqual({e["aenderung"] for e in w["eintraege"]}, {c["id"] for c in w["aenderungen"] if c["aendert"]})
+                self.assertLessEqual({c["modul"] for c in w["aenderungen"]} - {None}, {m["key"] for m in KATALOG["module"]})
+                self.assertTrue(all(1 <= e["tag"] <= w["wochen"] * 7 for e in w["eintraege"]))
+        self.assertEqual(tagesplan.datei(anliegen.export_datei(ECHT, {}), {})["wege"], [])
+
+    @unittest.skipUnless(shutil.which("node") and subprocess.run(["node", "--experimental-strip-types", "-e", ""], capture_output=True).returncode == 0, "braucht node ab 22.6")
+    def test_notion_bekommt_dieselben_tage_wie_die_apps(self):
+        daten, protokolle, d = self._wege()
+        skript = """
+import { readFileSync } from 'node:fs';
+const A = await import(process.argv[1]), { wege, infos } = JSON.parse(readFileSync(0, 'utf8')), r = {};
+for (const w of wege) {
+  const plan = A.planStart(w, '2027-01-04'), leer = { gerichte: [], termine: [], freie_minuten: null }, b = A.auswirkungen(w, plan, infos, leer);
+  const u = A.uebernahme(w, plan, infos, leer, b.flatMap((x) => x.zeilen.map((z) => z.id))), t = [];
+  for (let i = 0; i < w.wochen * 7; i++) {
+    const datum = A.tagNach(plan.start, i);
+    for (const s of A.serienAm(u.serien, datum)) t.push([i + 1, 'termin', s.titel, s.uhrzeit]);
+    for (const m of u.mahlzeiten) if (m.tag === A.wochentag(datum)) t.push([i + 1, 'mahlzeit', m.rezept.titel, null]);
+  }
+  for (const a of u.aufgaben) t.push([1, 'aufgabe', a.titel, null]);
+  r[w.id] = { eintraege: t, bereiche: b.map((x) => [x.area, x.stand]) };
+}
+console.log(JSON.stringify(r));"""
+        infos = [{"id": i, "titel": p["titel"], "area": p["area"], "dauer_min": p["dauer_min"], "gesperrt": None} for i, p in protokolle.items()]
+        r = subprocess.run(["node", "--experimental-strip-types", "--input-type=module", "-e", skript, (LESER / "anliegen.ts").as_uri()],
+                           input=json.dumps({"wege": [w for a in daten["anliegen"] for w in a["wege"]], "infos": infos}), capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        apps = json.loads(r.stdout)
+        for w in d["wege"]:
+            with self.subTest(w["id"]):
+                self.assertEqual(sorted(map(str, apps[w["id"]]["eintraege"])), sorted(str([e["tag"], e["was"], e["titel"], e["uhrzeit"]]) for e in w["eintraege"]))
+                self.assertEqual(apps[w["id"]]["bereiche"], [[b["area"], b["antwort"]] for b in w["bereiche"]])
 
     def test_entwuerfe_sind_ausgearbeitet_und_nicht_freigegeben(self):
         bestand = export.Bestand(BASIS / "quelle")
