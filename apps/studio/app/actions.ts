@@ -517,14 +517,18 @@ const alle = (f: FormData, k: string, erlaubt: readonly string[]) => f.getAll(k)
 export async function saveAssessmentStep(form: FormData) {
   const token = text(form, "token");
   const key = text(form, "schritt_key");
-  const richtung = text(form, "richtung"); // weiter | zurueck | abschicken | vollversion | kurz
+  const richtung = text(form, "richtung"); // weiter | zurueck | ueberspringen | spaeter | abschicken | vollversion | kurz
   let fehler = "";
   const ok = await write(s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c) return false;
+    // Ohne Einwilligung wird nichts gespeichert, auch kein leerer Bogen.
+    if (!(key === "e0" ? form.get("einwilligung") === "on" : false) && !s.assessments.find(x => x.client_id === c.id)?.e0.einwilligung) { fehler = "einwilligung"; return true; }
     const a = assessmentFor(s, c.id);
     if (a.status !== "in_arbeit") return true;
     const zurueck = richtung === "zurueck";
+    // Nur "Weiter" weist auf Fehlendes hin. Überspringen und Später gehen immer durch.
+    const ohneHinweis = zurueck || richtung === "ueberspringen" || richtung === "spaeter";
     if (key === "e0") {
       a.e0 = { rolle: text(form, "rolle"), einwilligung: form.get("einwilligung") === "on",
         gesundheitsdaten: form.get("gesundheitsdaten") === "on", teilen_standard: form.get("teilen_standard") === "on" };
@@ -548,8 +552,8 @@ export async function saveAssessmentStep(form: FormData) {
       pp.free_windows = alle(form, "free_windows", P.FREE_WINDOWS.map(x => x.v));
       pp.work_days = alle(form, "work_days", P.WORK_DAYS.map(x => x.v));
       if (!a.profil_vorschlag_gezeigt) pp.suggested_by = "manual";
-      if (!pp.life_phase.length && !zurueck) { fehler = "profil"; return true; }
-      if (!zurueck) pp.confirmed_at = now();
+      if (!pp.life_phase.length && !ohneHinweis) { fehler = "profil"; return true; }
+      if (!zurueck && pp.life_phase.length) pp.confirmed_at = now();
     } else if (key === "fach") {
       for (const q of P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? [])) {
         const v = q.art === "mehr" ? form.getAll("f_" + q.id).map(String).join(", ") : text(form, "f_" + q.id);
@@ -558,7 +562,7 @@ export async function saveAssessmentStep(form: FormData) {
     } else if (key === "start") {
       const v = text(form, "ausgangslage");
       if (K.AUSGANGSLAGEN.some(x => x.v === v)) a.ausgangslage = v as K.Ausgangslage;
-      else if (!zurueck) { fehler = "ausgangslage"; return true; }
+      else if (!ohneHinweis) { fehler = "ausgangslage"; return true; }
       if (a.ausgangslage === "alarm") a.vollversion = false;
     } else if (key === "lage") {
       a.belastung = num(form, "belastung", 0, 10);
@@ -589,18 +593,18 @@ export async function saveAssessmentStep(form: FormData) {
       const area = text(form, "area");
       a.zweig_ziel = { text: text(form, "ziel_text") || text(form, "ziel_beispiel"), area: K.AREAS.some(x => x.key === area) ? area as K.AreaKey : "",
         einheit: text(form, "einheit"), wochen: num(form, "wochen", 1, 104), start: text(form, "start"), ziel: text(form, "zielwert"), tage: num(form, "tage", 1, 7) };
-      if (!a.zweig_ziel.text && !zurueck) { fehler = "ziel"; return true; }
+      if (!a.zweig_ziel.text && !ohneHinweis) { fehler = "ziel"; return true; }
     } else if (key === "zweig_baseline") {
       a.zweig_baseline = { besser: alle(form, "besser", K.BASELINE_KACHELN.map(x => x.v)), wann: text(form, "wann"),
         getragen: alle(form, "getragen", K.BASELINE_GETRAGEN), notiz: text(form, "notiz") };
     } else if (key === "probleme") {
       a.zweig_alarm.probleme = alle(form, "problem", [...K.PROBLEME, ...P.PROFIL_PROBLEME].map(x => x.id));
       a.zweig_alarm.top = a.zweig_alarm.top.filter(x => a.zweig_alarm.probleme.includes(x));
-      if (!a.zweig_alarm.probleme.length && !zurueck) { fehler = "probleme"; return true; }
+      if (!a.zweig_alarm.probleme.length && !ohneHinweis) { fehler = "probleme"; return true; }
     } else if (key === "top3") {
       const top = [1, 2, 3].map(i => text(form, "rang" + i)).filter(x => a.zweig_alarm.probleme.includes(x));
       a.zweig_alarm.top = [...new Set(top)];
-      if (!a.zweig_alarm.top.length && !zurueck) { fehler = "top"; return true; }
+      if (!a.zweig_alarm.top.length && !ohneHinweis) { fehler = "top"; return true; }
     } else if (key === "erleichterung") {
       for (const id of a.zweig_alarm.top) { const v = text(form, "e_" + id) || text(form, "eigen_" + id); if (v) a.zweig_alarm.erleichterung[id] = v; }
     } else if (key === "zweig_halten") {
@@ -646,6 +650,7 @@ export async function saveAssessmentStep(form: FormData) {
     } else if (key === "e5") {
       a.muster = Object.fromEntries(K.MUSTER.map(m => [m.id, text(form, "m_" + m.id)]).filter(([, v]) => v));
     }
+    if (richtung === "spaeter") { a.schritt_key = key; a.updated_at = now(); return true; }
     const liste = schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0);
     if (richtung === "abschicken" && key === "fertig") {
       a.status = "abgeschlossen"; a.completed_at = now();
@@ -663,8 +668,10 @@ export async function saveAssessmentStep(form: FormData) {
   });
   if (!ok) return;
   revalidatePath("/k/" + token);
-  if (fehler) redirect("/k/" + token + "/assessment?fehler=" + fehler);
-  redirect("/k/" + token + (richtung === "abschicken" ? "" : "/assessment"));
+  // Die Auswahl der ersten Seite geht mit zurück, damit ein abgewähltes Teilen nicht still wieder an ist.
+  const auswahl = fehler === "einwilligung" && key === "e0" ? "&rolle=" + (text(form, "rolle") === "klient_und_selbst" ? "klient_und_selbst" : "klient") + "&teilen=" + (form.get("teilen_standard") === "on" ? 1 : 0) + "&gesund=" + (form.get("gesundheitsdaten") === "on" ? 1 : 0) : "";
+  if (fehler) redirect("/k/" + token + "/assessment?fehler=" + fehler + auswahl);
+  redirect("/k/" + token + (richtung === "abschicken" || richtung === "spaeter" ? "" : "/assessment"));
 }
 
 /** Aus dem Zweig entstehen Ziel-Kandidaten für den Coach (vorbefüllt, Coach entscheidet). */

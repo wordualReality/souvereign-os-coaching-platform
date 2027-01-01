@@ -1,6 +1,6 @@
 # Arcava Studio: Bedienung
 
-Stand 30.12.2026. Teil A ist für den Coach, Teil B für den Klienten. Starten: [BETRIEBSHANDBUCH.md](BETRIEBSHANDBUCH.md).
+Stand 01.01.2027. Teil A ist für den Coach, Teil B für den Klienten. Starten: [BETRIEBSHANDBUCH.md](BETRIEBSHANDBUCH.md).
 
 ## In zehn Minuten einmal durch
 
@@ -13,6 +13,9 @@ Stand 30.12.2026. Teil A ist für den Coach, Teil B für den Klienten. Starten: 
 7. Zurück beim Coach den Reiter "Aktivität" öffnen. Alles aus Punkt 6 steht dort.
 
 ## Teil A: Coach
+
+### Der erste Start
+Arcava zeigt dir die ersten Schritte: Profil, erster Klient, Link schicken. Das Profil kannst du mit "Später ausfüllen" überspringen. Die Liste verschwindet, sobald alles erledigt ist oder du sie wegtippst.
 
 ### Klienten
 Die Liste zeigt Fortschritt, neue Nachrichten und wer dich heute braucht. Filter grenzen sie ein.
@@ -53,6 +56,12 @@ Bitte öffne mit "Als Klient ansehen" nur Test-Klienten. Dort steht alles, was d
 Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, siehst du es beim nächsten Öffnen. Eine Benachrichtigung gibt es nicht.
 
 ## Teil B: Klient
+
+### Der erste Start
+- **Erst umsehen:** Du kannst Arcava ansehen, bevor du zustimmst. Dabei wird nichts gespeichert.
+- **Überspringen:** Nach der Einwilligung ist jede Frage freiwillig. Was offen bleibt, bleibt offen.
+- **Später weitermachen:** Deine Antworten sind gesichert, du landest auf deinem Tag. "Weitermachen" bringt dich an dieselbe Stelle zurück.
+- **Dein erster Tag:** Solange dein Coach noch keine Journey zugewiesen hat, siehst du, was du selbst zuerst angehen willst.
 
 - **Dein Link** führt direkt zu dir. Gib ihn nicht weiter.
 - **Beim ersten Mal** beantwortest du ein paar Fragen. Du entscheidest je Lebensbereich, ob dein Coach die Antworten sieht. Voreingestellt ist Teilen.

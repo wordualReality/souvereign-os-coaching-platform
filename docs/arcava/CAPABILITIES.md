@@ -176,10 +176,21 @@ Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prü
 | ARC-C57, ARC-C68 | Auswirkungen auf alle neun Bereiche mit vorher, nachher, Grund und Quelle. Der Coach streicht, der Klient wählt | TEIL |
 | neu | Essensplan je Tag und Mahlzeit, Einkaufsliste folgt dem Plan. Beenden holt das frühere Essen zurück | GEBAUT |
 | neu | Liste "Fehlt in der KDB" ohne Person | GEBAUT (Anzeige in der KDB-Werkstatt OFFEN) |
+
+## 13 Stand Einstieg (01.01.2027)
+
+Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
+| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
+| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
+
 | CAP-BL-025 | Ressourcen: Je Weg stehen Minuten pro Woche und nötige Dinge beim Coach, passende Wege zuerst. Der Klient sagt freiwillig, was er hat, gefragt wird nur nach Nötigem aus dem Vorschlag | TEIL (Kosten in Euro und eine eigene Liste des Klienten OFFEN) |
 | ARC-C04, CAP-BL-025 | Bestätigte Ziele stehen neben dem Vorschlag. Der Klient kann sie für die Dauer des Wegs auf später stellen, Beenden holt sie zurück, die Entscheidung des Coaches geht vor | GEBAUT (Journey-Schritte pausieren OFFEN) |
 
-## 13 Stand Zurückgeholtes und Teilen je Schritt (01.01.2027)
+## 14 Stand Zurückgeholtes und Teilen je Schritt (01.01.2027)
 
 Kennungen nach der Liste aller Capabilities vom 01.01.2027. Geprüft mit erfundenen Daten.
 
