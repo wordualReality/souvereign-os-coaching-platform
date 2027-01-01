@@ -47,6 +47,15 @@ def _gewohnheiten(w, protokolle):
              "mal_pro_woche": g["mal_pro_woche"], "zaehlt_wenn": g["zaehlt_wenn"]} for g in dazu + eigene]
 
 
+def _anleitungen(w, protokolle):
+    """Jedes Protokoll des Wegs einmal, Hauptprotokolle zuerst. Die Vorsicht steht immer bei den Schritten."""
+    wofuer = {}
+    for kennung, pid in [(f"protokoll:{x['protokoll']}", x["protokoll"]) for x in w["protokolle"]] + [(c["id"], c["protokoll"]) for c in w["auswirkungen"] if c["was"] == "protokoll"]:
+        wofuer.setdefault(pid, []).append(kennung)
+    return [{"id": pid, "aenderungen": kennungen, "schritte": [{"nr": nr, "text": text} for nr, text in enumerate(protokolle[pid]["schritte"], 1)],
+             **{k: protokolle[pid][k] for k in ("titel", "version", "dauer_min", "voraussetzung", "gegenanzeige", "hinweis")}} for pid, kennungen in wofuer.items()]
+
+
 def _weg(a, w, protokolle, katalog):
     area_von = {d["key"]: d["area"] for d in katalog["domains"]}
     aenderungen, eintraege = [], []
@@ -93,6 +102,7 @@ def _weg(a, w, protokolle, katalog):
             "heilkunde_bezug": a["heilkunde_bezug"], "version": a["version"], "quellen": a["quellen"],
             "minuten_pro_woche": zeit, "minuten_einmalig": sum(c["minuten"] for c in w["auswirkungen"] if c["was"] == "aufgabe" and c["art"] == "muss"),
             "mittel": mittel, "schonen": [{"id": k, "titel": SPERREN[k][0], "satz": SCHONEN[k]} for k in w.get("schonen", [])], "gewohnheiten": _gewohnheiten(w, protokolle),
+            "protokolle": _anleitungen(w, protokolle),
             "bereiche": bereiche, "aenderungen": aenderungen, "eintraege": eintraege}
 
 

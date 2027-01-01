@@ -45,6 +45,7 @@ a.area:hover { border-color: var(--haupt); }
 .marker.offen { background: #e9eef7; color: #30476f; }
 .marker.warn { background: var(--warn-grund); color: var(--warn); }
 .marker.null { opacity: .75; background: none; padding-inline: .1rem; }
+.marker.lang { white-space: normal; border-radius: 10px; overflow-wrap: anywhere; }
 
 .liste > li { border-top: 1px solid var(--linie); padding: .75rem 0; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .liste > li:first-child { border-top: 0; padding-top: 0; }

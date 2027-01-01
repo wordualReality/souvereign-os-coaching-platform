@@ -134,6 +134,21 @@ console.log(JSON.stringify(r));"""
         self.assertIn("belastet knie", anliegen.schonen_fehler(daten, [{"protokoll": erstes, "sperre": ["knie"]}])[0])
         self.assertEqual(anliegen.schonen_fehler(daten, [{"protokoll": erstes, "sperre": ["huefte"]}]), [])
 
+    def test_anleitung_zu_jedem_termin(self):
+        """Jeder Termin findet seine Schritte, jedes Protokoll steht einmal da, auch ein begleitendes."""
+        _, protokolle, d = self._wege()
+        self.assertEqual(export.schema_fehler("wege.v1", d, "wege"), [])
+        for w in d["wege"]:
+            with self.subTest(w["id"]):
+                je = {p["id"]: p for p in w["protokolle"]}
+                self.assertEqual(len(je), len(w["protokolle"]))
+                termine = {(e["protokoll"], e["aenderung"]) for e in w["eintraege"] if e["protokoll"]}
+                self.assertEqual({(p["id"], k) for p in w["protokolle"] for k in p["aenderungen"]}, termine)
+                for pid, p in je.items():
+                    self.assertEqual([s["text"] for s in p["schritte"]], protokolle[pid]["schritte"])
+                    self.assertEqual((p["gegenanzeige"], p["hinweis"]), (protokolle[pid]["gegenanzeige"], protokolle[pid]["hinweis"]))
+        self.assertTrue(any(p["aenderungen"] == ["begleitend"] for w in d["wege"] for p in w["protokolle"]))
+
     def test_beispiel_fuer_notion(self):
         """Muster mit erfundenen Daten: Der Export trägt Mittel, Zeit und Gewohnheiten genau so, wie Notion sie liest."""
         b = json.loads((Path(__file__).parent / "wege-beispiel.json").read_text(encoding="utf-8"))
@@ -148,6 +163,10 @@ console.log(JSON.stringify(r));"""
             noetig = [m["titel"] for m in w["mittel"] if m["pflicht"] and x["area"] in m["areas"]]
             self.assertTrue(not noetig or x["antwort"] == "betroffen" and all(t in x["folge"] for t in noetig), x)
         self.assertEqual(w["schonen"][0]["titel"], "Kopf nach unten")
+        anleitung = w["protokolle"][0]
+        self.assertEqual([s["nr"] for s in anleitung["schritte"]], [1, 2, 3, 4])
+        self.assertEqual([s["text"] for s in anleitung["schritte"]], b["protokolle"]["erfunden-lockern"]["schritte"])
+        self.assertTrue(anleitung["gegenanzeige"] and anleitung["hinweis"])
         self.assertEqual([(g["titel"], g["rhythmus"], g["mal_pro_woche"]) for g in w["gewohnheiten"]], [("Rücken lockern auf der Matte", "mehrmals pro Woche", 4), ("Jede Stunde kurz aufstehen", "mehrmals pro Woche", 5)])
 
     def test_freigabe(self):

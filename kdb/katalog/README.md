@@ -61,6 +61,7 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 | `minuten_pro_woche`, `minuten_einmalig` | Zeit für die Protokolle je Woche und für nötige Aufgaben, ohne freiwillige Zugaben |
 | `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (16 Arten, Vorschlag, siehe Schema), `domains` (aus den 27, wofür der Weg sie braucht, nicht alles, wozu sie sonst noch taugt), `areas` (daraus abgeleitet), `pflicht`, `ersatz` |
 | `gewohnheiten` | Zum Abhaken: `titel`, `rhythmus` (`täglich`, `mehrmals pro Woche`, `wöchentlich`), `mal_pro_woche`, `zaehlt_wenn` (zählt als erledigt, wenn) und die `aenderung`, zu der sie gehört. Jedes Protokoll des Wegs hat mindestens eine |
+| `protokolle` | Die Anleitung zu jedem Protokoll des Wegs, jedes einmal: `schritte` in Reihenfolge (`nr`, `text`), `dauer_min`, `voraussetzung` und die `aenderungen`, zu denen es gehört. `gegenanzeige` und `hinweis` gehören sichtbar zu den Schritten. `protokoll` in `eintraege` nennt dieselbe `id` |
 | `schonen` | Was in dieser Zeit ruhen soll: `id` (zum Beispiel `knie`), `titel` und ein `satz` für Menschen |
 | `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` (ein Satz, auch wenn der Weg dort nur etwas Nötiges braucht) und die Kennungen der `aenderungen` |
 | `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
