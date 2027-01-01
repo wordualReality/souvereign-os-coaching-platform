@@ -40,6 +40,7 @@
           "minuten_einmalig",
           "mittel",
           "schonen",
+          "gewohnheiten",
           "bereiche",
           "aenderungen",
           "eintraege"
@@ -121,6 +122,7 @@
                 "id",
                 "titel",
                 "art",
+                "domains",
                 "areas",
                 "pflicht",
                 "ersatz"
@@ -137,12 +139,61 @@
                 },
                 "art": {
                   "enum": [
-                    "ding",
-                    "ort",
+                    "geraet",
+                    "vorrat",
+                    "mobilitaet",
+                    "draussen",
                     "mensch",
+                    "technik",
+                    "geld",
+                    "zeit",
                     "wissen",
-                    "geld"
-                  ]
+                    "unterlagen",
+                    "fachperson",
+                    "abo",
+                    "raum",
+                    "kraft",
+                    "gewohnheit",
+                    "werk"
+                  ],
+                  "description": "Vorschlag vom 01.01.2027, noch nicht bestätigt"
+                },
+                "domains": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "AUTHORITIES_TAX_ENTITLEMENTS",
+                      "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+                      "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+                      "MOVEMENT_PHYSICAL_CAPACITY",
+                      "NUTRITION_METABOLISM",
+                      "PHYSIOLOGICAL_REGULATION_RECOVERY",
+                      "PREVENTIVE_CLINICAL_CARE",
+                      "CASH_FLOW_LIQUIDITY",
+                      "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+                      "SAVING_INVESTING_WEALTH",
+                      "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+                      "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+                      "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+                      "COGNITION_LEARNING",
+                      "CREATIVE_EXPRESSION_PLAY",
+                      "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+                      "NERVOUS_SYSTEM_SELF_REGULATION",
+                      "FAMILY_PARENTING",
+                      "FRIENDSHIP_COMMUNITY",
+                      "ROMANTIC_PARTNERSHIP_INTIMACY",
+                      "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+                      "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+                      "IDENTITY_VALUES_MEANING",
+                      "WORLDVIEW_TRANSCENDENCE",
+                      "PROFESSIONAL_CAPABILITY_PRACTICE",
+                      "PROFESSIONAL_PRESENCE_OFFERINGS",
+                      "WORK_DIRECTION_ENGAGEMENT"
+                    ]
+                  },
+                  "description": "Alle Domains, denen die Ressource dient. Die Lebensbereiche folgen daraus"
                 },
                 "areas": {
                   "type": "array",
@@ -161,7 +212,7 @@
                       "SPIRIT"
                     ]
                   },
-                  "description": "Alle Lebensbereiche, denen diese Ressource dient"
+                  "description": "Aus den Domains abgeleitet"
                 },
                 "pflicht": {
                   "type": "boolean",
@@ -193,6 +244,54 @@
               ]
             },
             "description": "Was in dieser Zeit ruhen soll. Die Apps prüfen damit laufende Ziele"
+          },
+          "gewohnheiten": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "aenderung",
+                "titel",
+                "rhythmus",
+                "mal_pro_woche",
+                "zaehlt_wenn"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "aenderung": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Gehört zu dieser Änderung. Wird sie nicht übernommen, erscheint auch die Gewohnheit nicht"
+                },
+                "titel": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "rhythmus": {
+                  "enum": [
+                    "täglich",
+                    "mehrmals pro Woche",
+                    "wöchentlich"
+                  ]
+                },
+                "mal_pro_woche": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 7
+                },
+                "zaehlt_wenn": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Zählt als erledigt, wenn"
+                }
+              }
+            }
           },
           "bereiche": {
             "type": "array",

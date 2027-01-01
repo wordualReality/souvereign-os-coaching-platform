@@ -59,11 +59,14 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 | Teil | Inhalt |
 |---|---|
 | `minuten_pro_woche`, `minuten_einmalig` | Zeit für die Protokolle je Woche und für nötige Aufgaben, ohne freiwillige Zugaben |
-| `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (`ding`, `ort`, `mensch`, `wissen`, `geld`), `areas` (alle Bereiche, denen sie dient), `pflicht`, `ersatz` |
+| `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (16 Arten, Vorschlag, siehe Schema), `domains` (alle der 27 Domains, denen sie dient), `areas` (daraus abgeleitet), `pflicht`, `ersatz` |
+| `gewohnheiten` | Zum Abhaken: `titel`, `rhythmus` (`täglich`, `mehrmals pro Woche`, `wöchentlich`), `mal_pro_woche`, `zaehlt_wenn` (zählt als erledigt, wenn) und die `aenderung`, zu der sie gehört. Jedes Protokoll des Wegs hat mindestens eine |
 | `schonen` | Was in dieser Zeit ruhen soll, zum Beispiel `knie` |
 | `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` und die Kennungen der `aenderungen` |
 | `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
 | `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `mahlzeit` (`fruehstueck`, `mittag`, `abend`, `snack`), `zutaten` und der `aenderung`, zu der er gehört |
+
+Ein vollständiges Muster mit erfundenen Daten steht in `tests/wege-beispiel.json`.
 
 `modul` ist ein Schlüssel aus `katalog.json` oder leer. Was ein Eintrag ersetzt, weiß nur der Plan des Menschen, deshalb fehlt ein Feld `vorher`. Mengen gibt es noch nicht. Wege mit `heilkunde_bezug` zeigt SOV nicht.
 

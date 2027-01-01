@@ -22,7 +22,7 @@ SATZ = "Ersetzt keine Beratung durch eine Fachperson."
 PROTOKOLLE = {"fokusblock": {"area": "MIND", "modul": "ATTENTION_OS", "status": "geprueft"}, "offen": {"area": "MIND", "modul": "ATTENTION_OS", "status": "entwurf"}}
 
 
-MATTE = {"id": "matte", "titel": "Matte", "art": "ding", "areas": ["BODY", "SPIRIT"], "pflicht": True, "ersatz": None}
+MATTE = {"id": "matte", "titel": "Matte", "art": "geraet", "domains": ["MOVEMENT_PHYSICAL_CAPACITY", "WORLDVIEW_TRANSCENDENCE"], "pflicht": True, "ersatz": None}
 
 
 def frei(**felder):
@@ -56,7 +56,7 @@ class AnliegenTest(unittest.TestCase):
         essen = next(c for c in voll["wege"][0]["auswirkungen"] if c["was"] == "mahlzeit")
         begleitend = {**essen, "id": "begleitend", "area": "MIND", "modul": None, "was": "protokoll", "rezept": None, "protokoll": "gedanken-sortieren", "tage_pro_woche": 6, "tageszeit": "abends"}
         voll["wege"][0]["auswirkungen"] += [{**essen, "id": "mehr-essen", "tage_pro_woche": 2}, {**essen, "id": "mittags", "rezept": {**essen["rezept"], "mahlzeit": "mittag"}}, begleitend]
-        return daten, protokolle, tagesplan.datei({**daten, "ungeprueft": []}, protokolle)
+        return daten, protokolle, tagesplan.datei({**daten, "ungeprueft": []}, protokolle, KATALOG)
 
     def test_wege_fuer_notion(self):
         daten, _, d = self._wege()
@@ -69,7 +69,7 @@ class AnliegenTest(unittest.TestCase):
                 self.assertLessEqual({e["aenderung"] for e in w["eintraege"]}, {c["id"] for c in w["aenderungen"] if c["aendert"]})
                 self.assertLessEqual({c["modul"] for c in w["aenderungen"]} - {None}, {m["key"] for m in KATALOG["module"]})
                 self.assertTrue(all(1 <= e["tag"] <= w["wochen"] * 7 for e in w["eintraege"]))
-        self.assertEqual(tagesplan.datei(anliegen.export_datei(ECHT, {}), {})["wege"], [])
+        self.assertEqual(tagesplan.datei(anliegen.export_datei(ECHT, {}), {}, KATALOG)["wege"], [])
 
     @unittest.skipUnless(shutil.which("node") and subprocess.run(["node", "--experimental-strip-types", "-e", ""], capture_output=True).returncode == 0, "braucht node ab 22.6")
     def test_notion_bekommt_dieselben_tage_wie_die_apps(self):
@@ -114,15 +114,33 @@ console.log(JSON.stringify(r));"""
         a = next(a for a in daten["anliegen"] if a["wege"])
         w, erstes = a["wege"][0], a["wege"][0]["protokolle"][0]["protokoll"]
         w.update(schonen=["knie"], mittel=[{**MATTE, "pflicht": False}])
+        weitere = next(c for c in w["auswirkungen"] if c["was"] != "pruefen")
+        w["gewohnheiten"] = [{"id": "erfunden", "gehoert_zu": weitere["id"], "titel": "Erfundene Gewohnheit", "mal_pro_woche": 1, "zaehlt_wenn": "Erfunden: fünf Minuten sind geschafft."}]
         protokolle[erstes]["mittel"] = [MATTE, {**MATTE, "id": "tuch", "titel": "Tuch", "ersatz": "Ein Schal"}]
-        d = tagesplan.datei({**daten, "ungeprueft": []}, protokolle)
+        d = tagesplan.datei({**daten, "ungeprueft": []}, protokolle, KATALOG)
         self.assertEqual(export.schema_fehler("wege.v1", d, "wege"), [])
         r = next(x for x in d["wege"] if x["id"] == w["id"] and x["anliegen"] == a["id"])
         self.assertEqual([(m["id"], m["pflicht"]) for m in r["mittel"]], [("matte", True), ("tuch", True)])
+        self.assertEqual(r["mittel"][0]["areas"], ["BODY", "SPIRIT"])
         self.assertEqual(r["schonen"], ["knie"])
         self.assertEqual(r["minuten_pro_woche"], sum(p["tage_pro_woche"] * protokolle[p["protokoll"]]["dauer_min"] for p in w["protokolle"]))
+        self.assertEqual(r["gewohnheiten"][-1], {"id": "erfunden", "aenderung": weitere["id"], "titel": "Erfundene Gewohnheit", "rhythmus": "wöchentlich", "mal_pro_woche": 1, "zaehlt_wenn": "Erfunden: fünf Minuten sind geschafft."})
+        self.assertEqual([g["aenderung"] for g in r["gewohnheiten"][:-1]], [f"protokoll:{p['protokoll']}" for p in w["protokolle"]])
+        self.assertLessEqual({g["aenderung"] for g in r["gewohnheiten"]}, {c["id"] for c in r["aenderungen"]})
         self.assertIn("belastet knie", anliegen.schonen_fehler(daten, [{"protokoll": erstes, "sperre": ["knie"]}])[0])
         self.assertEqual(anliegen.schonen_fehler(daten, [{"protokoll": erstes, "sperre": ["huefte"]}]), [])
+
+    def test_beispiel_fuer_notion(self):
+        """Muster mit erfundenen Daten: Der Export trägt Mittel, Zeit und Gewohnheiten genau so, wie Notion sie liest."""
+        b = json.loads((Path(__file__).parent / "wege-beispiel.json").read_text(encoding="utf-8"))
+        self.assertEqual(anliegen.pruefe_anliegen(KATALOG, {**ECHT, "anliegen": [b["anliegen"]]}, b["protokolle"]), [])
+        d = tagesplan.datei({"version": "1.0.0", "anliegen": [b["anliegen"]]}, b["protokolle"], KATALOG)
+        self.assertEqual(export.schema_fehler("wege.v1", d, "wege"), [])
+        self.assertEqual(d, b["wege"])
+        w = d["wege"][0]
+        self.assertEqual((w["minuten_pro_woche"], w["minuten_einmalig"]), (80, 10))
+        self.assertEqual([m["areas"] for m in w["mittel"]], [["HOME"], ["BODY", "SPIRIT"]])
+        self.assertEqual([(g["titel"], g["rhythmus"], g["mal_pro_woche"]) for g in w["gewohnheiten"]], [("Rücken lockern auf der Matte", "mehrmals pro Woche", 4), ("Jede Stunde kurz aufstehen", "mehrmals pro Woche", 5)])
 
     def test_freigabe(self):
         self.assertEqual(self.fehler(frei()), "")
@@ -154,8 +172,10 @@ console.log(JSON.stringify(r));"""
                 ("Claim-Kennung", auswirkung(was="mahlzeit", minuten=None, tage_pro_woche=1, rezept={"titel": "x", "zutaten": ["y"], "mahlzeit": "abend"})),
                 ("Mittel matte ist doppelt", weg(mittel=[MATTE, MATTE])),
                 ("ersatz gibt es nur bei pflicht", weg(mittel=[{**MATTE, "pflicht": False, "ersatz": "Ein Teppich"}])),
-                ("areas", weg(mittel=[{**MATTE, "areas": []}])),
+                ("domains", weg(mittel=[{**MATTE, "domains": []}])),
+                ("domains", weg(mittel=[{**MATTE, "domains": ["BODY"]}])),
                 ("schonen", weg(schonen=["nase"])),
+                ("gehört zu nichts", weg(gewohnheiten=[{"id": "x", "gehoert_zu": "nix", "titel": "x", "mal_pro_woche": 1, "zaehlt_wenn": "x"}])),
                 ("$.anliegen[0].wege", {"wege": frei()["wege"] * 4})):
             with self.subTest(text):
                 self.assertIn(text, self.fehler(frei(**felder)))

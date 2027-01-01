@@ -11,14 +11,14 @@ export type Auswirkung = {
   klasse: 'FORSCHUNG' | 'TRADITION' | 'SELBSTBERICHT' | 'COACH'; quelle: string | null; herkunft: string | null; fundstelle: string | null;
   rezept: Rezept | null; minuten: number | null; protokoll: string | null; tage_pro_woche: number | null; tageszeit: Tageszeit | null;
 };
-// Was ein Weg oder Protokoll braucht. areas nennt alle Lebensbereiche, denen die Sache dient. Ohne pflicht geht es auch ohne sie.
-export type MittelArt = 'ding' | 'ort' | 'mensch' | 'wissen' | 'geld';
-export type Mittel = { id: string; titel: string; art: MittelArt; areas: string[]; pflicht: boolean; ersatz: string | null };
+// Was ein Weg oder Protokoll braucht. domains nennt alle Domains, denen die Sache dient, die Lebensbereiche folgen daraus. Ohne pflicht geht es auch ohne sie.
+export type Mittel = { id: string; titel: string; art: MittelArt; domains: string[]; pflicht: boolean; ersatz: string | null };
 export type Weg = {
   id: string; titel: string; warum: string; wochen: number;
   protokolle: { protokoll: string; tage_pro_woche: number; tageszeit: Tageszeit }[];
   auswirkungen: Auswirkung[]; nicht_betroffen: string[];
   schonen?: string[]; // Was in dieser Zeit ruhen soll, zum Beispiel knie. Die App prüft damit laufende Ziele.
+  gewohnheiten?: { id: string; gehoert_zu: string; titel: string; mal_pro_woche: number; zaehlt_wenn: string }[]; // Zum Abhaken, vor allem für Notion.
   mittel?: Mittel[]; // Was an keinem Protokoll des Wegs steht.
 };
 export type Quelle = { id: string; titel: string; typ: string; kennung: { art: 'doi' | 'pmid' | 'url'; wert: string }; jahr: number | null; lizenz: string; nutzung: string };
@@ -37,6 +37,57 @@ export type AnliegenDatei = {
 export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null; mittel?: Mittel[] };
 
 export const AREAS = ['BODY', 'MIND', 'RHYTHM', 'RELATIONSHIPS', 'HOME', 'WORK', 'FINANCE', 'ADMIN', 'SPIRIT'];
+// Arten von Ressourcen: Vorschlag vom 01.01.2027, noch nicht bestätigt.
+export const MITTEL_ART = {
+  geraet: 'Geräte und Hilfsmittel',
+  vorrat: 'Essen und Vorräte',
+  mobilitaet: 'Mobilität',
+  draussen: 'Umgebung draußen',
+  mensch: 'Menschen und Gemeinschaften',
+  technik: 'Technik',
+  geld: 'Geld und Rücklagen',
+  zeit: 'Zeitfenster',
+  wissen: 'Können und Wissen',
+  unterlagen: 'Unterlagen und Zugänge',
+  fachperson: 'Fachleute und Dienste',
+  abo: 'Abos und Software',
+  raum: 'Räume und Orte',
+  kraft: 'Kraft und Gesundheit',
+  gewohnheit: 'Laufende Gewohnheiten',
+  werk: 'Eigene Werke',
+} as const;
+export type MittelArt = keyof typeof MITTEL_ART;
+// Die 27 Domains der KDB mit Lebensbereich und deutschem Namen. Ein Test vergleicht sie mit katalog.json.
+export const DOMAINS: Record<string, { area: string; name: string }> = {
+  AUTHORITIES_TAX_ENTITLEMENTS: { area: 'ADMIN', name: 'Ämter, Steuern, Ansprüche' },
+  CONTRACTS_INSURANCE_LEGAL_AFFAIRS: { area: 'ADMIN', name: 'Verträge, Versicherungen, Recht' },
+  RECORDS_IDENTITY_SERVICE_ADMINISTRATION: { area: 'ADMIN', name: 'Unterlagen, Ausweise, Konten' },
+  MOVEMENT_PHYSICAL_CAPACITY: { area: 'BODY', name: 'Bewegung und Kraft' },
+  NUTRITION_METABOLISM: { area: 'BODY', name: 'Ernährung' },
+  PHYSIOLOGICAL_REGULATION_RECOVERY: { area: 'BODY', name: 'Erholung des Körpers' },
+  PREVENTIVE_CLINICAL_CARE: { area: 'BODY', name: 'Vorsorge und Behandlung' },
+  CASH_FLOW_LIQUIDITY: { area: 'FINANCE', name: 'Geld im Alltag' },
+  INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE: { area: 'FINANCE', name: 'Einkommen und Verpflichtungen' },
+  SAVING_INVESTING_WEALTH: { area: 'FINANCE', name: 'Sparen und Vermögen' },
+  HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES: { area: 'HOME', name: 'Haushalt und Dinge' },
+  LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE: { area: 'HOME', name: 'Wohnräume' },
+  MOBILITY_ACCESS_MATERIAL_LOGISTICS: { area: 'HOME', name: 'Wege und Transport' },
+  COGNITION_LEARNING: { area: 'MIND', name: 'Denken und Lernen' },
+  CREATIVE_EXPRESSION_PLAY: { area: 'MIND', name: 'Kreativität und Spiel' },
+  EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION: { area: 'MIND', name: 'Gefühle' },
+  NERVOUS_SYSTEM_SELF_REGULATION: { area: 'MIND', name: 'Innere Ruhe' },
+  FAMILY_PARENTING: { area: 'RELATIONSHIPS', name: 'Familie und Kinder' },
+  FRIENDSHIP_COMMUNITY: { area: 'RELATIONSHIPS', name: 'Freunde und Gemeinschaft' },
+  ROMANTIC_PARTNERSHIP_INTIMACY: { area: 'RELATIONSHIPS', name: 'Partnerschaft' },
+  SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION: { area: 'RHYTHM', name: 'Schlaf und Tagesrhythmus' },
+  TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES: { area: 'RHYTHM', name: 'Zeit und feste Gewohnheiten' },
+  IDENTITY_VALUES_MEANING: { area: 'SPIRIT', name: 'Werte und Sinn' },
+  WORLDVIEW_TRANSCENDENCE: { area: 'SPIRIT', name: 'Weltbild und Glaube' },
+  PROFESSIONAL_CAPABILITY_PRACTICE: { area: 'WORK', name: 'Können im Beruf' },
+  PROFESSIONAL_PRESENCE_OFFERINGS: { area: 'WORK', name: 'Auftritt und Angebote' },
+  WORK_DIRECTION_ENGAGEMENT: { area: 'WORK', name: 'Richtung in der Arbeit' },
+};
+export const areasVon = (domains: string[]) => AREAS.filter((a) => domains.some((d) => DOMAINS[d]?.area === a));
 export const MAHLZEIT: Record<Mahlzeit, string> = { fruehstueck: 'Frühstück', mittag: 'Mittagessen', abend: 'Abendessen', snack: 'Snack' };
 // Wochentage zählen wie im Kalender des iPhone: 1 ist Sonntag.
 export const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];

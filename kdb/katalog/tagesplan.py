@@ -30,7 +30,16 @@ def _eintraege(weg, tage, **felder):
     return [{"tag": w * 7 + t, **felder} for w in range(weg["wochen"]) for t in tage]
 
 
-def _weg(a, w, protokolle):
+def _gewohnheiten(w, protokolle):
+    """Was der Weg selbst nennt. Ein Protokoll ohne eigene Gewohnheit zählt, wenn sein Ablauf einmal gemacht ist."""
+    eigene = w.get("gewohnheiten", [])
+    dazu = [{"id": p["protokoll"], "gehoert_zu": f"protokoll:{p['protokoll']}", "titel": protokolle[p["protokoll"]]["titel"], "mal_pro_woche": p["tage_pro_woche"],
+             "zaehlt_wenn": "Der Ablauf ist an diesem Tag einmal gemacht."} for p in w["protokolle"] if f"protokoll:{p['protokoll']}" not in {g["gehoert_zu"] for g in eigene}]
+    return [{"id": g["id"], "aenderung": g["gehoert_zu"], "titel": g["titel"], "rhythmus": {1: "wöchentlich", 7: "täglich"}.get(g["mal_pro_woche"], "mehrmals pro Woche"),
+             "mal_pro_woche": g["mal_pro_woche"], "zaehlt_wenn": g["zaehlt_wenn"]} for g in dazu + eigene]
+
+
+def _weg(a, w, protokolle, area_von):
     aenderungen, eintraege = [], []
     haupt = w["protokolle"][0] if w["protokolle"] else None
     dauer = protokolle[haupt["protokoll"]]["dauer_min"] if haupt else 0
@@ -71,12 +80,14 @@ def _weg(a, w, protokolle):
             "anlass": a["titel"], "kurz": a["kurz"], "abklaeren": a["abklaeren"], "hinweis": a["hinweis"], "tradition": a["tradition"],
             "heilkunde_bezug": a["heilkunde_bezug"], "version": a["version"], "quellen": a["quellen"],
             "minuten_pro_woche": zeit, "minuten_einmalig": sum(c["minuten"] for c in w["auswirkungen"] if c["was"] == "aufgabe" and c["art"] == "muss"),
-            "mittel": anl.mittel_von(w, protokolle), "schonen": w.get("schonen", []),
+            "mittel": [{**m, "areas": [x for x in anl.AREAS if x in {area_von[d] for d in m["domains"]}]} for m in anl.mittel_von(w, protokolle)],
+            "schonen": w.get("schonen", []), "gewohnheiten": _gewohnheiten(w, protokolle),
             "bereiche": bereiche, "aenderungen": aenderungen, "eintraege": eintraege}
 
 
-def datei(export, protokolle):
+def datei(export, protokolle, katalog):
     """Nimmt den fertigen Export der Anliegen. Was dort fehlt, fehlt auch hier. Ohne seine Protokolle hat ein Entwurf keine Tage."""
+    area_von = {d["key"]: d["area"] for d in katalog["domains"]}
     return {"schema": SCHEMA_WEGE, "version": export["version"],
-            "wege": [_weg(a, w, protokolle) for a in export["anliegen"] if a["status"] != "zurueckgezogen" for w in a["wege"]
+            "wege": [_weg(a, w, protokolle, area_von) for a in export["anliegen"] if a["status"] != "zurueckgezogen" for w in a["wege"]
                      if all(x["protokoll"] in protokolle for x in w["protokolle"] + w["auswirkungen"] if x["protokoll"])]}

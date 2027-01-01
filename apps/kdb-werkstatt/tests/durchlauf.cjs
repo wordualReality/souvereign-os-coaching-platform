@@ -148,13 +148,14 @@ async function main() {
     await noetig.getByRole("button", { name: "Etwas Nötiges" }).click();
     await noetig.getByLabel("Name").fill("Kleiner Zettelblock");
     await noetig.getByLabel("Ersatz").fill("Die Rückseite eines Briefs");
-    await noetig.getByLabel("Arbeit", { exact: true }).check();
+    if (!(await noetig.getByLabel("Cognition & Learning").isVisible())) await noetig.locator("summary").click();
+    await noetig.getByLabel("Cognition & Learning").check();
     pruefe("Vorschau nennt, was man braucht", await seite.locator(".app").getByText("Kleiner Zettelblock (Die Rückseite eines Briefs geht auch)").isVisible());
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
-    pruefe("Was man braucht steht im Vergleich, mit allen Bereichen", /Kleiner Zettelblock.*: .+, .+/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")));
+    pruefe("Was man braucht steht im Vergleich, mit allen Domains", /Kleiner Zettelblock.*: .*Cognition & Learning/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")));
     pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
     await bild("08_vergleich");
 

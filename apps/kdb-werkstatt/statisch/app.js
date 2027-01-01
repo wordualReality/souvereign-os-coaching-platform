@@ -14,7 +14,7 @@ const KENNUNG = { doi: "DOI", pmid: "PubMed-Nummer", url: "Webadresse" };
 const STUFE = { 1: "1, systematische Übersicht", 2: "2, randomisierte Studie", 3: "3, Kohorte oder ohne Zufall", 4: "4, Fallserie", 5: "5, Expertenmeinung" };
 const NOTE = { A: "A, stark und einheitlich", B: "B, gut", C: "C, erste Hinweise", D: "D, schwach oder widersprüchlich" };
 const LEICHTER = { leichter: "Leichter", kleinste: "Kleinste Stufe" };
-const MITTEL = { ding: "Ding", ort: "Ort", mensch: "Mensch", wissen: "Wissen", geld: "Geld" };
+const MITTEL = { geraet: "Geräte und Hilfsmittel", vorrat: "Essen und Vorräte", mobilitaet: "Mobilität", draussen: "Umgebung draußen", mensch: "Menschen und Gemeinschaften", technik: "Technik", geld: "Geld und Rücklagen", zeit: "Zeitfenster", wissen: "Können und Wissen", unterlagen: "Unterlagen und Zugänge", fachperson: "Fachleute und Dienste", abo: "Abos und Software", raum: "Räume und Orte", kraft: "Kraft und Gesundheit", gewohnheit: "Laufende Gewohnheiten", werk: "Eigene Werke" };
 const mittelText = (m) => `${m.titel}${m.pflicht ? m.ersatz ? ` (${m.ersatz} geht auch)` : "" : " (hilft, geht auch ohne)"}`;
 const STATUS = { entwurf: "Entwurf", geprueft: "Freigegeben", zurueckgezogen: "Zurückgezogen" };
 const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichtere Stufen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
@@ -333,11 +333,11 @@ async function bearbeiten(id, themaId) {
       const haken = (gesetzt, tu) => { const e = h("input", { type: "checkbox", onchange: () => tu(e.checked) }); e.checked = gesetzt; return e; };
       return h("fieldset", { class: "block" }, h("legend", {}, m.titel || `Nötig ${i + 1}`),
         h("div", { class: "zwei" }, feld("Name", an(h("input", { value: m.titel, placeholder: "Matte" }), (w) => { m.titel = w.trim(); m.id = kennung(w); })), feld("Art", an(auswahl(MITTEL, m.art), (w) => (m.art = w), "change"))),
-        h("div", { class: "reihe" }, S.katalog.areas.map(({ key }) => h("label", { class: "haken" }, haken(m.areas.includes(key), (dabei) => { m.areas = dabei ? [...m.areas, key] : m.areas.filter((x) => x !== key); geaendert = true; }), N.areas[key]))),
+        h("details", { open: !m.domains.length }, h("summary", {}, `Dient ${mehr(m.domains.length, "Domain", "Domains")}`), S.katalog.areas.map(({ key: a }) => h("div", {}, h("strong", {}, N.areas[a]), S.katalog.domains.filter((d) => d.area === a).map(({ key, name }) => h("label", { class: "haken" }, haken(m.domains.includes(key), (dabei) => { m.domains = dabei ? [...m.domains, key] : m.domains.filter((x) => x !== key); geaendert = true; }), name))))),
         h("label", { class: "haken" }, haken(m.pflicht, (w) => { m.pflicht = w; if (!w) m.ersatz = null; neu(); }), "Ohne das geht es nicht"),
         m.pflicht && feld("Ersatz", an(h("input", { value: m.ersatz || "", placeholder: "Ein Teppich" }), (w) => (m.ersatz = w.trim() || null)), "Was tut es auch? Leer heißt: nichts."),
         h("div", {}, knopf("Entfernen", "trash-2", () => { liste.splice(i, 1); neu(); })));
-    }), h("div", {}, knopf("Etwas Nötiges", "plus", () => { p.mittel = [...liste, { id: "", titel: "", art: "ding", areas: [p.area], pflicht: true, ersatz: null }]; geaendert = true; zeigeMittel(); })));
+    }), h("div", {}, knopf("Etwas Nötiges", "plus", () => { p.mittel = [...liste, { id: "", titel: "", art: "geraet", domains: [domainVon(p.modul)].filter(Boolean), pflicht: true, ersatz: null }]; geaendert = true; zeigeMittel(); })));
   }
   const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; zeige(); } });
   heil.checked = p.heilkunde_bezug;
@@ -357,7 +357,7 @@ async function bearbeiten(id, themaId) {
   h("section", { class: "karte" }, h("h2", {}, "Grundlagen"), feld("Titel", text("titel")), h("div", { class: "zwei" }, ort.felder), h("div", { class: "zwei" }, feld("Dauer in Minuten", an(h("input", { type: "number", min: 1, inputmode: "numeric", value: p.dauer_min }), (w) => (p.dauer_min = Math.trunc(+w)))), feld("Häufigkeit", text("haeufigkeit", "input", { placeholder: "jeden Morgen" })))),
   h("section", { class: "karte" }, h("h2", {}, "Schritte"), schritte),
   h("section", { class: "karte", id: "leichter" }, h("h2", {}, "Leichtere Stufen"), h("p", { class: "leise" }, "Für Tage mit wenig Kraft. Eine Stufe lässt Schritte weg, Pflichtschritte bleiben immer."), leichter),
-  h("section", { class: "karte", id: "mittel" }, h("h2", {}, "Was man braucht"), h("p", { class: "leise" }, "Dinge, Orte, Menschen, Wissen oder Geld. Die Apps schlagen zuerst vor, wofür jemand alles hat. Hake jeden Bereich an, dem die Sache dient."), mittel),
+  h("section", { class: "karte", id: "mittel" }, h("h2", {}, "Was man braucht"), h("p", { class: "leise" }, "Dinge, Orte, Menschen, Wissen oder Geld. Die Apps schlagen zuerst vor, wofür jemand alles hat. Hake jede Domain an, der die Sache dient."), mittel),
   h("section", { class: "karte" }, h("h2", {}, "Sicherheit"), feld("Voraussetzung", text("voraussetzung")), feld("Gegenanzeige", text("gegenanzeige"), "Für wen passt das nicht? Pflicht im Bereich Körper."), h("div", { class: "felder" }, feld("Hinweis", hinweis), hinweisHilfe), h("label", { class: "haken" }, heil, "Berührt Heilkunde: Krankheit, Medikamente, Schwangerschaft, Wirkdosis")),
   h("section", { class: "karte" }, h("h2", {}, "Evidenz"), stufen),
   h("section", { class: "karte" }, h("h2", {}, "Quellen"), quellen),
@@ -373,7 +373,7 @@ function alsText(feldname, w) {
   if (feldname === "status") return STATUS[w];
   if (feldname === "schritte") return w.map((s, i) => `${i + 1}. ${s}`).join("\n");
   if (feldname === "leichtere_stufen") return w.map((s) => `${LEICHTER[s.stufe]}, ${mehr(s.dauer_min, "Minute", "Minuten")}: Schritte ${s.schritte.join(", ")}, Pflicht ${s.pflicht.join(", ")}\n${stufeBelegt(s) ? `Fundstelle: ${s.fundstelle}\nQuelle: ${s.quelle_id}` : "Ohne Beleg"}`).join("\n\n");
-  if (feldname === "mittel") return w.map((m) => `${mittelText(m)}: ${m.areas.map((a) => N.areas[a]).join(", ")}`).join("\n");
+  if (feldname === "mittel") return w.map((m) => `${mittelText(m)}: ${m.domains.map((d) => S.katalog.domains.find((x) => x.key === d).name).join(", ")}`).join("\n");
   if (feldname === "evidenz") return [HERKUNFT[w.herkunft], w.stufe_cebm && `Stufe ${w.stufe_cebm}`, w.note && `Note ${w.note}`].filter(Boolean).join(", ");
   if (feldname === "quellen") return w.map((q) => `${q.titel}\n${q.kennung.wert}, ${LIZENZ[q.lizenz]}, ${NUTZUNG[q.nutzung]}`).join("\n\n") || "leer";
   if (feldname === "aussagen") return w.map((a) => `${a.text}\nFundstelle: ${a.fundstelle}\nQuelle: ${a.quelle_id}${a.claim_kennung ? `\nClaim: ${a.claim_kennung}` : ""}`).join("\n\n") || "leer";

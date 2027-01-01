@@ -76,7 +76,7 @@ test('Kalenderdatei', () => {
   assert.ok(lang.replaceAll('\r\n ', '').includes('Ü'.repeat(90)));
 });
 
-const M = (id: string, rest: Partial<A.Mittel> = {}): A.Mittel => ({ id, titel: id, art: 'ding', areas: ['BODY'], pflicht: true, ersatz: null, ...rest });
+const M = (id: string, rest: Partial<A.Mittel> = {}): A.Mittel => ({ id, titel: id, art: 'geraet', domains: ['MOVEMENT_PHYSICAL_CAPACITY'], pflicht: true, ersatz: null, ...rest });
 test('Zeit und Mittel: zwei Menschen, zwei Reihenfolgen', () => {
   const info: A.ProtokollInfo[] = [{ ...P[0], mittel: [M('matte', { pflicht: false }), M('tuch', { ersatz: 'Ein Schal' })] }, P[1]];
   const lang: A.Weg = { ...WEG, id: 'lang', mittel: [M('matte')] }, kurz: A.Weg = { ...WEG, id: 'kurz', protokolle: [{ protokoll: 'atem', tage_pro_woche: 5, tageszeit: 'morgens' }] };
@@ -87,4 +87,9 @@ test('Zeit und Mittel: zwei Menschen, zwei Reihenfolgen', () => {
   assert.deepEqual(fuer({ hat: {}, freie_minuten: null }), [['lang', 'offen'], ['kurz', 'offen']]);
   const a = A.abgleich(lang, info, { hat: { matte: true, tuch: false }, freie_minuten: 39 });
   assert.deepEqual([a.minuten, a.zeit, a.fehlt.length, a.ersetzt.map((m) => m.id), a.stand], [40, 'zu_wenig', 0, ['tuch'], 'passt_nicht']);
+});
+test('die 27 Domains stimmen mit dem Katalog überein', () => {
+  const k = JSON.parse(readFileSync(new URL('../katalog/quelle/katalog.json', import.meta.url), 'utf8')) as { domains: { key: string; area: string }[] };
+  assert.deepEqual(Object.entries(A.DOMAINS).map(([key, d]) => [key, d.area]), k.domains.map((d) => [d.key, d.area]));
+  assert.deepEqual(A.areasVon(['FRIENDSHIP_COMMUNITY', 'MOVEMENT_PHYSICAL_CAPACITY', 'NUTRITION_METABOLISM']), ['BODY', 'RELATIONSHIPS']);
 });

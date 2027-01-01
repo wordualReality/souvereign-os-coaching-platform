@@ -64,7 +64,7 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     anliegen = anl.export_datei(anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle(), mit_entwuerfen)
     if fehler := anl.schonen_fehler(anliegen, belege["belege"]):
         raise Pruefung("\n".join(fehler))
-    wege_notion = tagesplan.datei(anliegen, baeume.protokolle())
+    wege_notion = tagesplan.datei(anliegen, baeume.protokolle(), bestand.katalog)
     if fehler := schema_fehler(tagesplan.SCHEMA_WEGE, wege_notion, "wege.json"):
         raise Pruefung("\n".join(fehler))
     dateien = {

@@ -109,6 +109,9 @@ def _weg_fehler(katalog, a, w, protokolle):
     fehler += [f"Protokoll {i} ist doppelt" for i in doppelte([p["protokoll"] for p in w["protokolle"]] + [c["protokoll"] for c in w["auswirkungen"] if c["protokoll"]])]
     fehler += [f"{c['id']}: {text}" for c in w["auswirkungen"] for text in _auswirkung_fehler(katalog, c, quellen, geprueft)]
     fehler += regeln.mittel_fehler(w.get("mittel", []))
+    ziele = {f"protokoll:{p['protokoll']}" for p in w["protokolle"]} | {c["id"] for c in w["auswirkungen"] if c["was"] != "pruefen"}
+    fehler += [f"Gewohnheit {i} ist doppelt" for i in doppelte(g["id"] for g in w.get("gewohnheiten", []))]
+    fehler += [f"Gewohnheit {g['id']} gehört zu nichts in diesem Weg: {g['gehoert_zu']}" for g in w.get("gewohnheiten", []) if g["gehoert_zu"] not in ziele]
     alle, nicht = {x["key"] for x in katalog["areas"]}, set(w["nicht_betroffen"])
     fehler += [f"unbekannte Area {x}" for x in sorted(nicht - alle)]
     betroffen = betroffene_areas(w, protokolle)

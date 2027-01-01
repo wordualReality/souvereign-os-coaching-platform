@@ -599,6 +599,48 @@
                   "$ref": "#/$defs/mittel"
                 },
                 "description": "Was der Weg braucht und an keinem seiner Protokolle steht"
+              },
+              "gewohnheiten": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "description": "Was sich zum Abhaken eignet. Fehlt sie für ein Protokoll, ergänzt wege.json eine aus dem Protokoll",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "gehoert_zu",
+                    "titel",
+                    "mal_pro_woche",
+                    "zaehlt_wenn"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "gehoert_zu": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "description": "protokoll:kennung oder die id einer Auswirkung"
+                    },
+                    "titel": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "mal_pro_woche": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "zaehlt_wenn": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "description": "Zählt als erledigt, wenn"
+                    }
+                  }
+                }
               }
             }
           }
@@ -651,7 +693,7 @@
         "id",
         "titel",
         "art",
-        "areas",
+        "domains",
         "pflicht",
         "ersatz"
       ],
@@ -667,31 +709,61 @@
         },
         "art": {
           "enum": [
-            "ding",
-            "ort",
+            "geraet",
+            "vorrat",
+            "mobilitaet",
+            "draussen",
             "mensch",
+            "technik",
+            "geld",
+            "zeit",
             "wissen",
-            "geld"
-          ]
+            "unterlagen",
+            "fachperson",
+            "abo",
+            "raum",
+            "kraft",
+            "gewohnheit",
+            "werk"
+          ],
+          "description": "Vorschlag vom 01.01.2027, noch nicht bestätigt"
         },
-        "areas": {
+        "domains": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
           "items": {
             "enum": [
-              "BODY",
-              "MIND",
-              "RHYTHM",
-              "RELATIONSHIPS",
-              "HOME",
-              "WORK",
-              "FINANCE",
-              "ADMIN",
-              "SPIRIT"
+              "AUTHORITIES_TAX_ENTITLEMENTS",
+              "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+              "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+              "MOVEMENT_PHYSICAL_CAPACITY",
+              "NUTRITION_METABOLISM",
+              "PHYSIOLOGICAL_REGULATION_RECOVERY",
+              "PREVENTIVE_CLINICAL_CARE",
+              "CASH_FLOW_LIQUIDITY",
+              "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+              "SAVING_INVESTING_WEALTH",
+              "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+              "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+              "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+              "COGNITION_LEARNING",
+              "CREATIVE_EXPRESSION_PLAY",
+              "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+              "NERVOUS_SYSTEM_SELF_REGULATION",
+              "FAMILY_PARENTING",
+              "FRIENDSHIP_COMMUNITY",
+              "ROMANTIC_PARTNERSHIP_INTIMACY",
+              "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+              "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+              "IDENTITY_VALUES_MEANING",
+              "WORLDVIEW_TRANSCENDENCE",
+              "PROFESSIONAL_CAPABILITY_PRACTICE",
+              "PROFESSIONAL_PRESENCE_OFFERINGS",
+              "WORK_DIRECTION_ENGAGEMENT"
             ]
           },
-          "description": "Alle Lebensbereiche, denen diese Ressource dient"
+          "description": "Alle Domains, denen die Ressource dient. Die Lebensbereiche folgen daraus"
         },
         "pflicht": {
           "type": "boolean",
