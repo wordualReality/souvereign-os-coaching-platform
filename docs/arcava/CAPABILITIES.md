@@ -163,3 +163,16 @@ Gebaut und im E2E geprüft (apps/studio/e2e/flow.mjs, 56 von 56 grün):
 - Ausführliche Fassung (Doc 75 v2.0 Etappen 2 bis 5) nur auf Wunsch und nie im Alarm.
 OFFEN: LLM-Vorschlag für das Personenprofil (braucht API-Schlüssel), Inhalte der KDB-Familien, Admin-Dashboard, Notion-Anbindung,
 Klienten-Web-Dashboard, tägliche Kurzabfrage und 7-Tage-Mustervorschlag (75A §3), Bestätigung des Guna-Vorschlags durch den Klienten.
+
+## 12 Stand Anfrage bis Kalender (01.01.2027)
+
+Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 63 Prüfungen). Die Zeilen oben bleiben unverändert, hier steht der Zuwachs.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C15 | Aus einer Anfrage in eigenen Worten wird ein Vorschlag aus der KDB, der Coach gibt frei. Regelsuche ohne KI | TEIL |
+| ARC-C30 | Übernommene Protokolle mit Zeitrahmen, Wochentagen, Uhrzeit, Abhaken und Kalenderdatei | TEIL (Abgleich mit dem eigenen Kalender OFFEN) |
+| ARC-C55 | Gegenanzeigen und ihr Prüfstand stehen vor der Freigabe beim Coach, gesperrte Einträge sind nicht wählbar | TEIL (Abgleich mit den Angaben im Assessment bleibt beim Coach) |
+| ARC-C57, ARC-C68 | Auswirkungen auf alle neun Bereiche mit vorher, nachher, Grund und Quelle. Der Coach streicht, der Klient wählt | TEIL |
+| neu | Essensplan je Tag und Mahlzeit, Einkaufsliste folgt dem Plan. Beenden holt das frühere Essen zurück | GEBAUT |
+| neu | Liste "Fehlt in der KDB" ohne Person | GEBAUT (Anzeige in der KDB-Werkstatt OFFEN) |

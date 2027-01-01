@@ -34,6 +34,15 @@ Jeder Klient hat einen persönlichen Link. Schick ihn nur dieser Person, er erse
 - Eine neue Version ändert bei laufenden Klienten nichts, bis du sie im Reiter "Journey" umstellst.
 - **Zeitbudget:** Trag ein, wie viele Minuten pro Woche ein Klient hat. Die App rechnet jede Phase einzeln: täglich zählt siebenmal, mehrmals pro Woche dreimal, sonst einmal. Liegt eine Phase darüber, warnt sie. Veröffentlichen geht trotzdem.
 
+### Anfragen und Vorschläge aus der KDB
+
+1. Fragt ein Klient etwas an, steht er unter "Braucht dich heute". Öffne ihn und geh auf **Anfragen**.
+2. Passt mehreres, fragt die App, was gemeint ist. Tippe beim passenden Weg auf **Auswirkungen ansehen**.
+3. Lies Gegenanzeigen und Auswirkungen. Nimm den Haken weg, wo etwas nicht passt. Lege Start, Wochen, Tage und Uhrzeit fest.
+4. **Freigeben.** Erst jetzt sieht der Klient den Vorschlag.
+
+Unter **Selbst etwas suchen** fragst du für einen Klienten. Kennt die KDB ein Thema nicht, setze es ohne Namen auf die Liste "Fehlt in der KDB".
+
 ### Was du nicht siehst
 Private Reflexionen und nicht übergebene Gesprächsseiten zeigt dir dein Bereich nicht. Er sagt dir auch nicht, dass es sie gibt.
 Bitte öffne mit "Als Klient ansehen" nur Test-Klienten. Dort steht alles, was der Klient sieht, auch Privates.
@@ -53,3 +62,10 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 - **Zum Mitbringen** ist deine Seite für das nächste Gespräch. Speichern behält sie bei dir, Übergeben zeigt sie dem Coach, Zurücknehmen verbirgt sie wieder. Auch das Stichwort unter "Darüber möchte ich noch nicht sprechen" liest dein Coach nach dem Übergeben. Nach dem Gespräch schließt du sie ab, dann beginnt eine neue. Eine abgeschlossene Seite kann dein Coach weiter lesen, du kannst sie nicht mehr ändern oder zurücknehmen.
   - Ist die Seite in zwei Fenstern offen und wurde inzwischen geändert, speichert Arcava nicht und sagt es dir. Dein Text steht dann oben auf der Seite, dein Coach bekommt ihn nicht.
 - **Akut** oben rechts öffnet eine kurze Anleitung für schwere Momente. Dein Coach bekommt keinen Alarm. In Gefahr: Notruf 112. Zum Reden, rund um die Uhr und kostenlos: 0800 111 0 111.
+
+### Etwas anfragen
+
+1. Auf der Startseite **Etwas anfragen**, in eigenen Worten schreiben, senden.
+2. Kommt ein Vorschlag zurück, zeigt er je Lebensbereich, was sich ändert. Hake an, was du willst, und tippe auf **Ausgewähltes übernehmen**.
+3. Termine stehen dann auf der Startseite zum Abhaken, Gerichte und Einkauf unter **Essen und Einkauf**. **In meinen Kalender** lädt eine Datei für deinen Kalender.
+4. **Weg beenden** nimmt die Termine weg und holt dein früheres Essen zurück.

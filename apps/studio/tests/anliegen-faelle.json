@@ -1,0 +1,280 @@
+{
+ "daten": {
+  "notfall": [
+   {
+    "id": "seele",
+    "stichworte": [
+     "nicht mehr leben",
+     "suizid"
+    ],
+    "text": "112"
+   },
+   {
+    "id": "koerper",
+    "stichworte": [
+     "atemnot",
+     "brust tut weh"
+    ],
+    "text": "112"
+   }
+  ],
+  "vorsicht": {
+   "stichworte": [
+    "tablette",
+    "schwanger"
+   ],
+   "text": "Ärztin fragen"
+  },
+  "anliegen": [
+   {
+    "id": "fokus",
+    "titel": "fokus",
+    "stichworte": [
+     "konzentr",
+     "abgelenkt"
+    ],
+    "status": "geprueft"
+   },
+   {
+    "id": "abend",
+    "titel": "abend",
+    "stichworte": [
+     "abschalten",
+     "nicht einschlafen"
+    ],
+    "status": "geprueft"
+   },
+   {
+    "id": "yang",
+    "titel": "yang",
+    "stichworte": [
+     "yang mangel",
+     "young deficiency"
+    ],
+    "status": "geprueft"
+   },
+   {
+    "id": "yin",
+    "titel": "yin",
+    "stichworte": [
+     "Yin-Mangel",
+     "young deficiency",
+     "yin"
+    ],
+    "status": "geprueft"
+   },
+   {
+    "id": "alt",
+    "titel": "alt",
+    "stichworte": [
+     "konzentr"
+    ],
+    "status": "zurueckgezogen"
+   },
+   {
+    "id": "fuesse",
+    "titel": "fuesse",
+    "stichworte": [
+     "kalte füße"
+    ],
+    "status": "geprueft"
+   }
+  ],
+  "ungeprueft": [
+   {
+    "id": "gesperrt",
+    "titel": "Gesperrt",
+    "stichworte": [
+     "qi stagnation"
+    ],
+    "tradition": "TCM",
+    "grund": "noch nicht freigegeben"
+   }
+  ]
+ },
+ "protokolle": [
+  {
+   "id": "fokusblock",
+   "titel": "Fokusblock"
+  },
+  {
+   "id": "abendroutine",
+   "titel": "Abendroutine"
+  },
+  {
+   "id": "atem",
+   "titel": "Ruhiger Atem"
+  }
+ ],
+ "faelle": [
+  {
+   "name": "einfach",
+   "anfrage": "Ich kann mich nicht konzentrieren",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "fokus"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "Gegensätze werden gefragt, nicht geraten",
+   "anfrage": "Young Deficiency",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "yang",
+    "yin"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "genauer Begriff entscheidet",
+   "anfrage": "YIN–Mangel!",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "yin"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "kurzes Stichwort nur als ganzes Wort",
+   "anfrage": "Yingyang",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [],
+   "gesperrt": []
+  },
+  {
+   "name": "kurzes Stichwort allein",
+   "anfrage": "mein yin",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "yin"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "Notfall geht vor",
+   "anfrage": "abgelenkt und ich will nicht mehr leben",
+   "notfall": [
+    "seele"
+   ],
+   "vorsicht": false,
+   "treffer": [],
+   "gesperrt": []
+  },
+  {
+   "name": "zwei Notfälle",
+   "anfrage": "Atemnot, die Brust tut weh, Suizid",
+   "notfall": [
+    "seele",
+    "koerper"
+   ],
+   "vorsicht": false,
+   "treffer": [],
+   "gesperrt": []
+  },
+  {
+   "name": "Vorsicht neben Treffern",
+   "anfrage": "Bin schwanger und abgelenkt",
+   "notfall": [],
+   "vorsicht": true,
+   "treffer": [
+    "fokus"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "mehr Stichworte zuerst",
+   "anfrage": "abends abschalten, nicht einschlafen, abgelenkt",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "abend",
+    "fokus"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "Umlaut als zwei Zeichen",
+   "anfrage": "kalte Füße",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "fuesse"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "Umlaut ausgeschrieben",
+   "anfrage": "KALTE FUESSE",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "fuesse"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "unsichtbares Zeichen",
+   "anfrage": "Yin­-Mangel, kon​zentration",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "yin",
+    "fokus"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "nicht freigegeben wird gesagt",
+   "anfrage": "Qi-Stagnation",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [],
+   "gesperrt": [
+    "gesperrt"
+   ]
+  },
+  {
+   "name": "Titel eines Protokolls",
+   "anfrage": "Fokus",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "protokoll:fokusblock"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "Titel in beide Richtungen",
+   "anfrage": "ruhigeres Atmen am Abend",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [
+    "protokoll:abendroutine",
+    "protokoll:atem"
+   ],
+   "gesperrt": []
+  },
+  {
+   "name": "kein Treffer",
+   "anfrage": "Steuererklärung",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [],
+   "gesperrt": []
+  },
+  {
+   "name": "leer",
+   "anfrage": "  ?! ",
+   "notfall": [],
+   "vorsicht": false,
+   "treffer": [],
+   "gesperrt": []
+  }
+ ]
+}

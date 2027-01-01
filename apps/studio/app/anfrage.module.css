@@ -1,0 +1,35 @@
+.formular { margin-top: 1rem; }
+.formular button, .formular input:not([type=checkbox]) { min-height: 44px; }
+.formular h3 { margin: .8rem 0 0; }
+.formular p { margin: 0; }
+.termin { display: grid; gap: .6rem; }
+.termin > label { max-width: 24rem; }
+.termin button { min-width: 44px; justify-content: center; }
+.bereich { display: grid; gap: .5rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+.bereich h4 { margin: 0; font-family: var(--display); font-size: 1.05rem; }
+.wahl input { width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--soft); margin: .15rem 0 0; }
+.fest { border: 1px dashed var(--line); border-radius: 10px; padding: .7rem .9rem; }
+.text { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+.marken { display: flex; flex-wrap: wrap; gap: .3rem; }
+.warnung { color: var(--warn); font-weight: 600; }
+.folge { background: var(--mint); border-radius: 9px; padding: .5rem .8rem; }
+.hilfe { border: 2px solid var(--warn); }
+.hilfe p { font-size: 1.1rem; }
+.hilfe a { color: var(--warn); font-weight: 700; }
+.absatz { white-space: pre-wrap; overflow-wrap: anywhere; }
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.posten { display: flex; gap: .7rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: .5rem; }
+.posten:first-child { border-top: 0; padding-top: 0; }
+.posten > span { min-width: 0; overflow-wrap: anywhere; }
+.posten button { min-height: 44px; flex: none; }
+.fertig { text-decoration: line-through; color: var(--soft); }
+.knoepfe { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+.knoepfe > *, .hoch { min-height: 44px; }
+.knoepfe > a { display: inline-flex; align-items: center; }
+.neben { margin-top: 1rem; }
+.neben summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--soft); font-weight: 600; }
+.seite > * + * { margin-top: 1.25rem; }
+.treffer { display: grid; gap: .6rem; }
+.treffer p { margin: 0; }
+.an { border-color: var(--soft); box-shadow: inset 0 0 0 1px var(--soft); }
+.zeile { display: block; font-weight: 400; color: var(--ink); }

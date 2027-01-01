@@ -54,6 +54,14 @@ Solange `start:wlan` läuft, kann jeder in diesem WLAN den Coach-Bereich öffnen
 
 **Nur ein Server je Datei.** Schreibzugriffe werden innerhalb eines Servers nacheinander ausgeführt. Zwei Server auf derselben Datei überschreiben sich gegenseitig.
 
+### Die Wissensdatenbank (KDB)
+
+Arcava liest den Export aus `kdb/katalog/ausgabe` im selben Repository. Liegt er woanders, zeigt `ARCAVA_KDB` auf den Ordner mit `manifest.json`. Ohne KDB läuft die App weiter, der Coach sieht dann einen Hinweis und keine Vorschläge. Notfallworte gelten immer.
+Zum Ausprobieren mit erfundenen Inhalten:
+
+    node e2e/kdb-testdaten.mjs /tmp/kdb-test
+    ARCAVA_KDB=/tmp/kdb-test npm start
+
 ## 5. Sichern und zurückspielen
 
 Sichern, auch bei laufender App möglich:

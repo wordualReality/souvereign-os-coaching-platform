@@ -5,6 +5,7 @@ import { hatGliederung, hatSchritte, naechsteAktion, phasenFuer, type PhasenStan
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { Video } from "../../video";
 import { ErledigtKnopf } from "./ErledigtKnopf";
+import { Heute } from "./Heute";
 import { FuerDich } from "./FuerDich";
 import { SchrittNotizen } from "./SchrittNotizen";
 import styles from "./klient.module.css";
@@ -66,6 +67,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             )}
           </section>
         )}
+        <Heute s={s} clientId={c.id} token={token} />
         <div className="grid">
           <section>
             {ap.length === 0 && (

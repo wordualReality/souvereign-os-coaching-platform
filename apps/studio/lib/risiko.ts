@@ -21,7 +21,7 @@ const MS_PRO_TAG = 24 * 60 * 60 * 1000;
 
 export type FilterWert = "alle" | "braucht" | "assessment" | "phase-s";
 
-export type GrundArt = "akut" | "assessment" | "nachricht" | "risiko";
+export type GrundArt = "akut" | "assessment" | "anfrage" | "nachricht" | "risiko";
 
 export type Grund = {
   art: GrundArt;
@@ -63,6 +63,7 @@ export type RisikoDaten = {
   messages: RisikoNachricht[];
   acute_uses: RisikoAkut[];
   assessments: RisikoAssessment[];
+  kdb_anfragen?: { client_id: string; von: string; status: string }[];
 };
 
 const FILTER_ERLAUBT = new Set<FilterWert>(["alle", "braucht", "assessment", "phase-s"]);
@@ -149,7 +150,7 @@ export function risikoSaetze(daten: RisikoDaten, clientId: string, jetzt: Date):
   return saetze;
 }
 
-/** Gründe in der Reihenfolge: ungesehene Akut-Nutzung, abgeschicktes Assessment, letzte Nachricht vom Klienten, Risikohinweis. */
+/** Gründe in der Reihenfolge: ungesehene Akut-Nutzung, abgeschicktes Assessment, neue Anfrage, letzte Nachricht vom Klienten, Risikohinweis. */
 export function gruendeHeute(daten: RisikoDaten, clientId: string, jetzt: Date): Grund[] {
   const gruende: Grund[] = [];
   if (daten.acute_uses.some(u => u.client_id === clientId && !u.seen_by_coach)) {
@@ -158,6 +159,9 @@ export function gruendeHeute(daten: RisikoDaten, clientId: string, jetzt: Date):
   const assessment = daten.assessments.find(a => a.client_id === clientId);
   if (assessment?.status === "abgeschlossen") {
     gruende.push({ art: "assessment", text: "Assessment abgeschickt" });
+  }
+  if (daten.kdb_anfragen?.some(a => a.client_id === clientId && a.von === "client" && a.status === "neu")) {
+    gruende.push({ art: "anfrage", text: "Neue Anfrage, wartet auf deinen Vorschlag" });
   }
   const letzteNachricht = daten.messages.filter(m => m.client_id === clientId).at(-1);
   if (letzteNachricht?.author === "client") {

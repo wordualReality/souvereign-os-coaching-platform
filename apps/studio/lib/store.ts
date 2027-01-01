@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
+import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
@@ -167,6 +168,9 @@ export type Store = {
   assessments: Assessment[];
   coach_notes: CoachNote[];
   coach_profile: CoachProfil | null;
+  kdb_anfragen: KdbAnfrage[];
+  essen: Essen[];
+  kdb_luecken: KdbLuecke[];
 };
 
 /** P1 Coach-Profil (Doc 75A v1.2): Fachrichtung grenzt KDB-Familien, Module und Vertiefungsfragen ein. */
@@ -324,7 +328,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, kdb_anfragen: [], essen: [], kdb_luecken: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {
@@ -355,7 +359,7 @@ let queue: Promise<unknown> = Promise.resolve();
 export async function read(): Promise<Store> {
   try {
     const raw = await fs.readFile(file, "utf8");
-    const st = { ...empty, ...(JSON.parse(raw) as Partial<Store>) };
+    const st = { ...structuredClone(empty), ...(JSON.parse(raw) as Partial<Store>) };
     st.assessments.forEach(normalisiere);
     normalisiereJourneys(st);
     // Vorversion hieß coach_profile, wird übernommen statt verworfen

@@ -1,0 +1,62 @@
+{
+ "notfall": [
+  {
+   "id": "seele",
+   "stichworte": [
+    "suizid",
+    "selbstmord",
+    "umbringen",
+    "bringe mich um",
+    "nicht mehr leben",
+    "leben beenden",
+    "will sterben",
+    "sterben will",
+    "sterben wollen",
+    "mir etwas antun",
+    "mir was antun",
+    "selbst verletz",
+    "selbstverletz",
+    "ritze mich",
+    "tot sein"
+   ],
+   "text": "Du bist damit nicht allein. Bist du in Gefahr, ruf jetzt 112 an. Die TelefonSeelsorge ist Tag und Nacht kostenlos da: 0800 111 0 111 oder 0800 111 0 222."
+  },
+  {
+   "id": "koerper",
+   "stichworte": [
+    "brustschmerz",
+    "schmerzen in der brust",
+    "druck auf der brust",
+    "brust tut weh",
+    "atemnot",
+    "luftnot",
+    "bekomme keine luft",
+    "kriege keine luft",
+    "bewusstlos",
+    "ohnmaechtig",
+    "schlaganfall",
+    "herzinfarkt",
+    "gelaehmt",
+    "laehmung",
+    "vergiftet",
+    "starke blutung"
+   ],
+   "text": "Das kann ein Notfall sein. Ruf jetzt 112 an. Warte nicht auf eine Antwort in dieser App."
+  }
+ ],
+ "vorsicht": {
+  "stichworte": [
+   "medikament",
+   "tablette",
+   "blutdrucksenker",
+   "blutverduenner",
+   "antidepress",
+   "insulin",
+   "schwanger",
+   "stille mein",
+   "stillzeit",
+   "nach einer operation"
+  ],
+  "text": "Du nennst Medikamente, eine Schwangerschaft oder eine Behandlung. Besprich Änderungen zuerst mit deiner Ärztin oder deinem Arzt. Setze nichts selbst ab."
+ }
+}
