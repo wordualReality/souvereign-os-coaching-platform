@@ -10,11 +10,14 @@ import { uebergebeneSeiten } from "@/lib/gespraech";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { AREAS as ALT_AREAS, assignedPrograms, newId, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
+import { AREAS as ALT_AREAS, assignedPrograms, kadenzText, newId, progressFor, read, zeitFuer, type Assessment, type Ziel } from "@/lib/store";
+import { abschluesseFuer } from "@/lib/fortschritt";
+import { istWiederkehrend, rhythmusFuer } from "@/lib/rhythmus";
 
 export const dynamic = "force-dynamic";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
+const tageText = (n: number) => n + (n === 1 ? " Tag" : " Tagen");
 const TABS = [["ueberblick", "Überblick"], ["assessment", "Assessment"], ["ziele", "Ziele"], ["journey", "Journey"], ["anfragen", "Anfragen"], ["aktivitaet", "Aktivität"], ["nachrichten", "Nachrichten"], ["notizen", "Notizen"]] as const;
 type Tab = (typeof TABS)[number][0];
 const PHASE_TEXT: Record<string, string> = { S: "Alarm, stabilisieren", O: "Stabil, ordnen", W: "Wachstum, wachsen" };
@@ -354,8 +357,10 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
                 <ul className="list">
                   {program.steps.map(st => {
-                    const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
-                    return <li key={st.id}><span>{st.title}{st.minutes ? <span className="muted"> · {st.minutes} Min/Tag</span> : null}</span><span className="pill">{comp ? "erledigt " + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
+                    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeitFuer(s, c.id));
+                    const comp = r.letzter;
+                    const oft = istWiederkehrend(st.cadence);
+                    return <li key={st.id} data-testid="klient-schritt"><span>{st.title}<span className="muted">{oft || st.minutes ? " · " : ""}{[oft && kadenzText(st.cadence), st.minutes && st.minutes + " Min"].filter(Boolean).join(", ")}{oft && comp ? " · diese Woche an " + tageText(r.woche.filter(t => t.gemacht).length) + ", insgesamt an " + tageText(r.tage) : ""}</span></span><span className="pill">{comp ? (oft ? "zuletzt " : "erledigt ") + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
                   })}
                 </ul>
                 <SchrittBegleitung s={s} clientId={c.id} vorname={vor} program={program} />

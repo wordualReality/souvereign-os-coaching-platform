@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { assignedPrograms, read } from "@/lib/store";
+import { assignedPrograms, read, zeitFuer } from "@/lib/store";
 import { fortschrittFuerKlient } from "@/lib/fortschritt";
 import styles from "../klient.module.css";
 
@@ -16,7 +16,7 @@ export default async function FortschrittSeite({ params }: { params: Promise<{ t
   const assessment = s.assessments.find(x => x.client_id === c.id);
   if (!assessment || assessment.status === "in_arbeit") redirect("/k/" + token + "/assessment");
   const ap = assignedPrograms(s, c.id);
-  const programme = fortschrittFuerKlient(ap, s.step_completions, c.id);
+  const programme = fortschrittFuerKlient(ap, s.step_completions, c.id, zeitFuer(s, c.id));
   return (
     <>
       <nav className={"top " + styles.top}>
@@ -44,7 +44,7 @@ export default async function FortschrittSeite({ params }: { params: Promise<{ t
                 <div className="bar" aria-hidden="true"><span style={{ width: p.percent + "%" }} /></div>
                 <p className="muted">{p.count} von {p.total} Schritten erledigt</p>
                 {p.count === 0 && <p className="empty" data-testid="fortschritt-nichts">Noch nichts erledigt. Fang mit dem nächsten Schritt an.</p>}
-                {p.percent === 100 && <p data-testid="fortschritt-alles">Alle Schritte sind erledigt.</p>}
+                {p.percent === 100 && <p data-testid="fortschritt-alles">{p.wiederkehrend ? "Du hast jeden Schritt mindestens einmal gemacht. Was sich wiederholt, geht weiter." : "Alle Schritte sind erledigt."}</p>}
                 <ul className={styles.meilen} data-testid="meilensteine">
                   {p.meilensteine.map(m => (
                     <li
@@ -74,7 +74,7 @@ export default async function FortschrittSeite({ params }: { params: Promise<{ t
                     {p.erledigt.map(st => (
                       <li key={st.stepId}>
                         <strong>{st.title}</strong>
-                        <span className="muted">{fmt(st.completed_at)}</span>
+                        <span className="muted">{st.tage > 1 ? "An " + st.tage + " Tagen, zuletzt " : ""}{fmt(st.completed_at)}</span>
                         <span className="pill">{st.rating ? BEWERTUNG[st.rating] : "noch ohne Bewertung"}</span>
                       </li>
                     ))}

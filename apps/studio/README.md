@@ -21,11 +21,11 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 
 - `/coach` Klienten, Fortschritt, neue Nachrichten, Klient anlegen
 - `/coach/programs` Journeys: Bibliothek mit Version und Entwurf, neue Journey anlegen
-- `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen, Zeitbudget pro Woche mit Warnung
+- `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen, Zeitbudget pro Woche mit Warnung. Änderungen speichern sich selbst. Was noch nicht auf dem Server ist, bleibt im Browser liegen und steht nach Neuladen, Absturz oder ohne Netz wieder da
 - `/coach/clients/[id]` Programm zuweisen, Fortschritt je Schritt mit geteilten Reflexionen und Fragen, Reiter Aktivität mit Filter, übergebene Gesprächsseite, Chat, Klientenlink
 - `/coach/akut` Akut-Protokolle pflegen (Schritte, Video, KDB-Kennung)
 - `/k/[token]/akut` Akut-Knopf: Protokoll wählen, Stärke vorher/nachher, Notiz an Coach, Krisennummern
-- `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion, Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Reflexion und Frage je Schritt, bestätigte Ziele, Chat
+- `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion (tägliche und wöchentliche Schritte kommen von selbst wieder), Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Reflexion und Frage je Schritt, bestätigte Ziele, Chat
 - `/coach/clients/[id]?tab=anfragen` Anfrage prüfen, Vorschlag aus der KDB mit Auswirkungen auf neun Bereiche, streichen, freigeben
 - `/k/[token]/anfragen` anfragen, auswählen, laufende Wege, Kalenderdatei, beenden
 - `/k/[token]/essen` Essensplan je Tag und Mahlzeit, Einkaufsliste
@@ -41,6 +41,15 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3115
     node e2e/kdb-testdaten.mjs /tmp/kdb-test   # erfundene KDB, den Server dann mit ARCAVA_KDB=/tmp/kdb-test starten
     ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116
+    ARCAVA_STUDIO_DATA=/tmp/alltag.json node e2e/alltag.mjs ./screens     # ebenso, Port 3114
+    node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
+
+## Wiederkehrende Schritte
+
+Regeln in `lib/rhythmus.ts`. Jeder Abschluss bleibt in `step_completions` stehen, höchstens einer je Zeitraum.
+Täglich und mehrmals pro Woche: Zeitraum ist der Kalendertag. Einmal pro Woche: Montag bis Sonntag. Es gilt die
+Zeitzone aus dem Assessment, sonst Berlin. „Mehrmals pro Woche“ erinnert, bis zwei verschiedene Tage geschafft sind.
+Der Fortschritt in der Journey zählt einen Schritt, sobald er einmal gemacht ist, damit die nächste Phase aufgeht.
 
 ## Bewusst noch nicht drin
 
