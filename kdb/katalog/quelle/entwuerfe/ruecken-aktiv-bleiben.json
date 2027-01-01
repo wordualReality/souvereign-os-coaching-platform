@@ -1,0 +1,154 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "\"Meist verschwinden sie innerhalb einiger Tage oder Wochen von selbst wieder.\"",
+          "quelle_id": "iqwig-ruecken-2025",
+          "text": "Rückenschmerzen gehen meist in Tagen oder Wochen von selbst zurück."
+        },
+        {
+          "fundstelle": "\"Mögliche Anzeichen sind Probleme beim Wasserlassen oder mit dem Stuhlgang, Taubheit im Genitalbereich\"; \"Bei solchen Beschwerden sollte man schnell zur Ärztin oder zum Arzt gehen oder ein Krankenhaus aufsuchen.\"",
+          "quelle_id": "iqwig-ruecken-2025",
+          "text": "Probleme mit Blase oder Stuhlgang, Taubheit im Genitalbereich, Lähmungen in den Beinen, Fieber oder unerklärlicher Gewichtsverlust sind Warnzeichen. Damit soll man schnell in eine Praxis oder ein Krankenhaus."
+        },
+        {
+          "fundstelle": "Tabelle 6, Seiten 20 und 21. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+          "quelle_id": "nvl-kreuzschmerz-2017",
+          "text": "Die Leitlinie nennt als Warnhinweise auch einen schweren Unfall, Osteoporose, eine frühere Krebserkrankung, einen Infekt und Schmerzen, die nachts stärker werden. Ein einzelner Hinweis sagt wenig, es zählt das ganze Bild."
+        },
+        {
+          "fundstelle": "Zusammenfassung auf cochrane.org, Menschen mit frischen Kreuzschmerzen: \"may experience small improvements in pain relief.\"",
+          "quelle_id": "dahm-2010",
+          "text": "Bei frischen Kreuzschmerzen brachte der Rat, aktiv zu bleiben, etwas weniger Schmerzen als der Rat zur Bettruhe. Der Unterschied ist klein."
+        },
+        {
+          "fundstelle": "Zusammenfassung auf cochrane.org: \"patients with sciatica experience little or no difference between the two approaches.\"",
+          "quelle_id": "dahm-2010",
+          "text": "Gegenbeleg: Bei Schmerzen, die ins Bein ziehen, machte es kaum einen Unterschied."
+        },
+        {
+          "fundstelle": "Schlussfolgerung: \"Exercise therapy compared to sham/placebo treatment may have no clinically relevant effect on pain or functional status\"",
+          "quelle_id": "ijzelenberg-2023",
+          "text": "Gegenbeleg: Gezielte Übungen halfen bei frischen Kreuzschmerzen kurzfristig vielleicht nicht spürbar mehr als eine Scheinbehandlung. Die Belege sind sehr unsicher."
+        },
+        {
+          "fundstelle": "Zusammenfassung auf cochrane.org: \"The relief has only been shown to occur for a short time and the effect is relatively small.\"",
+          "quelle_id": "french-2006",
+          "text": "Wärmeauflagen linderten Schmerzen, die weniger als drei Monate bestanden. Die Wirkung war klein und hielt nur kurz."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "C",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Taubheit im Genitalbereich oder am Gesäß, Problemen mit Blase oder Stuhlgang, Schwäche in den Beinen, Fieber, nach einem Unfall oder Sturz. Zieht der Schmerz ins Bein, bei Osteoporose, früherer Krebserkrankung, längerer Einnahme von Kortison oder in der Schwangerschaft vorher ärztlich klären. Wärme nicht auf verletzter, entzündeter oder gefühlloser Haut. Diese Angabe ist teils eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "täglich, solange der Schmerz frisch ist",
+      "heilkunde_bezug": true,
+      "hinweis": "Zehn Minuten sind ein Startwert, eine beste Dauer ist nicht belegt. Die Wirkung ist klein, oft vergeht der Schmerz von selbst. Wird es nach einigen Tagen nicht besser oder stärker, ärztlich klären. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "ruecken-aktiv-bleiben",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "MOVEMENT_PHYSICAL_CAPACITY"
+          ],
+          "ersatz": null,
+          "id": "waermflasche",
+          "pflicht": false,
+          "titel": "Wärmflasche oder Wärmekissen"
+        }
+      ],
+      "modul": "MOVEMENT_OS",
+      "quelle": "Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de (2025, url https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html); Nationale VersorgungsLeitlinie Nicht-spezifischer Kreuzschmerz, 2. Auflage (Gültigkeit abgelaufen, wird überarbeitet) (2017, url https://register.awmf.org/assets/guidelines/nvl-007l_S3_Kreuzschmerz_2017-03-abgelaufen.pdf); Dahm u. a.: Advice to rest in bed versus advice to stay active for acute low-back pain and sciatica. Cochrane Database of Systematic Reviews (2010, doi 10.1002/14651858.CD007612.pub2); IJzelenberg u. a.: Exercise therapy for treatment of acute non-specific low back pain. Cochrane Database of Systematic Reviews (2023, doi 10.1002/14651858.CD009365.pub2); French u. a.: Superficial heat or cold for low back pain. Cochrane Database of Systematic Reviews (2006, doi 10.1002/14651858.CD004750.pub2)",
+      "quellen": [
+        {
+          "id": "iqwig-ruecken-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de",
+          "typ": "webseite"
+        },
+        {
+          "id": "nvl-kreuzschmerz-2017",
+          "jahr": 2017,
+          "kennung": {
+            "art": "url",
+            "wert": "https://register.awmf.org/assets/guidelines/nvl-007l_S3_Kreuzschmerz_2017-03-abgelaufen.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Nationale VersorgungsLeitlinie Nicht-spezifischer Kreuzschmerz, 2. Auflage (Gültigkeit abgelaufen, wird überarbeitet)",
+          "typ": "leitlinie"
+        },
+        {
+          "id": "dahm-2010",
+          "jahr": 2010,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD007612.pub2"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Dahm u. a.: Advice to rest in bed versus advice to stay active for acute low-back pain and sciatica. Cochrane Database of Systematic Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "ijzelenberg-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD009365.pub2"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "IJzelenberg u. a.: Exercise therapy for treatment of acute non-specific low back pain. Cochrane Database of Systematic Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "french-2006",
+          "jahr": 2006,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD004750.pub2"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "French u. a.: Superficial heat or cold for low back pain. Cochrane Database of Systematic Reviews",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Prüfe zuerst die Warnzeichen. Trifft eines zu, hol dir sofort ärztliche Hilfe.",
+        "Steh auf und geh ein paar Minuten, so wie es der Rücken zulässt.",
+        "Mach danach eine normale, leichte Tätigkeit aus deinem Alltag.",
+        "Heb heute nichts Schweres.",
+        "Wenn dir Wärme guttut, leg eine Wärmflasche mit einem Tuch dazwischen an den unteren Rücken."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Bei frischen Rückenschmerzen in Bewegung bleiben",
+      "version": "0.1.0",
+      "voraussetzung": "Gehen ist möglich, auch wenn es zieht",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

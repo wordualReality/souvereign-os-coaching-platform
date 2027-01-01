@@ -878,6 +878,515 @@
       "geprueft_am": null,
       "fachfreigabe_von": null,
       "fachfreigabe_am": null
+    },
+    {
+      "id": "schmerzen-unterer-ruecken",
+      "titel": "Ich habe Schmerzen im unteren Rücken",
+      "tradition": null,
+      "area": "BODY",
+      "modul": "PHYSICAL_CAPACITY_OS",
+      "stichworte": [
+        "rueckenschmerz",
+        "ruecken schmerz",
+        "ruecken tut weh",
+        "ruecken tut mir weh",
+        "ruecken weh",
+        "schmerzen im ruecken",
+        "schmerzen am ruecken",
+        "unterer ruecken",
+        "unteren ruecken",
+        "kreuzschmerz",
+        "schmerzen im kreuz",
+        "kreuz tut weh",
+        "hexenschuss",
+        "lendenwirbel",
+        "lumbago"
+      ],
+      "kurz": "Schmerzen im unteren Rücken haben meist keine einzelne Ursache, die man sicher findet. Oft gehen sie in Tagen oder Wochen zurück. Sich zu bewegen ist in der Regel besser, als zu liegen.",
+      "abklaeren": "Geh sofort in ein Krankenhaus oder ruf 112, wenn du im Genitalbereich oder am Gesäß taub bist, Blase oder Darm nicht mehr steuern kannst oder ein Bein schwach wird. Geh schnell in eine Praxis bei Fieber, nach einem Unfall oder Sturz, bei ungewolltem Gewichtsverlust, früherer Krebserkrankung, Osteoporose oder Schmerzen, die nachts stärker werden. Lass es auch klären, wenn der Schmerz ins Bein zieht, stärker wird oder nach einigen Wochen nicht besser ist.",
+      "heilkunde_bezug": true,
+      "hinweis": "Die Zeitrahmen sind Startwerte. Welche Übung am besten hilft, ist nicht belegt. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "quellen": [
+        {
+          "id": "iqwig-ruecken-2025",
+          "titel": "Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "nvl-kreuzschmerz-2017",
+          "titel": "Nationale VersorgungsLeitlinie Nicht-spezifischer Kreuzschmerz, 2. Auflage (Gültigkeit abgelaufen, wird überarbeitet)",
+          "typ": "leitlinie",
+          "kennung": {
+            "art": "url",
+            "wert": "https://register.awmf.org/assets/guidelines/nvl-007l_S3_Kreuzschmerz_2017-03-abgelaufen.pdf"
+          },
+          "jahr": 2017,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "dahm-2010",
+          "titel": "Dahm u. a.: Advice to rest in bed versus advice to stay active for acute low-back pain and sciatica. Cochrane Database of Systematic Reviews",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD007612.pub2"
+          },
+          "jahr": 2010,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "ijzelenberg-2023",
+          "titel": "IJzelenberg u. a.: Exercise therapy for treatment of acute non-specific low back pain. Cochrane Database of Systematic Reviews",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD009365.pub2"
+          },
+          "jahr": 2023,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "pocovi-2022",
+          "titel": "Pocovi u. a.: Walking, Cycling, and Swimming for Nonspecific Low Back Pain: A Systematic Review With Meta-analysis. Journal of Orthopaedic and Sports Physical Therapy",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.2519/jospt.2022.10612"
+          },
+          "jahr": 2022,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "pocovi-2024",
+          "titel": "Pocovi u. a.: Effectiveness and cost-effectiveness of an individualised, progressive walking and education intervention for the prevention of low back pain recurrence in Australia (WalkBack). The Lancet",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S0140-6736(24)00755-4"
+          },
+          "jahr": 2024,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "hayden-2021",
+          "titel": "Hayden u. a.: Exercise therapy for chronic low back pain. Cochrane Database of Systematic Reviews",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD009790.pub2"
+          },
+          "jahr": 2021,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "heimtraining-2025",
+          "titel": "Lapuente-Hernández u. a.: Home Physical Exercise Interventions in Chronic Non-Specific Low Back Pain: Systematic Review and Multivariate Meta-Analysis. Healthcare",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/healthcare13172094"
+          },
+          "jahr": 2025,
+          "lizenz": "cc-by",
+          "nutzung": "volltext"
+        },
+        {
+          "id": "parry-2019",
+          "titel": "Parry, Coenen u. a.: Workplace interventions for increasing standing or walking for decreasing musculoskeletal symptoms in sedentary workers. Cochrane Database of Systematic Reviews",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD012487.pub2"
+          },
+          "jahr": 2019,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "Rückenschmerzen gehen meist in Tagen oder Wochen von selbst zurück.",
+          "quelle_id": "iqwig-ruecken-2025",
+          "fundstelle": "\"Meist verschwinden sie innerhalb einiger Tage oder Wochen von selbst wieder.\""
+        },
+        {
+          "text": "Probleme mit Blase oder Stuhlgang, Taubheit im Genitalbereich, Lähmungen in den Beinen, Fieber oder unerklärlicher Gewichtsverlust sind Warnzeichen. Damit soll man schnell in eine Praxis oder ein Krankenhaus.",
+          "quelle_id": "iqwig-ruecken-2025",
+          "fundstelle": "\"Mögliche Anzeichen sind Probleme beim Wasserlassen oder mit dem Stuhlgang, Taubheit im Genitalbereich\"; \"Bei solchen Beschwerden sollte man schnell zur Ärztin oder zum Arzt gehen oder ein Krankenhaus aufsuchen.\""
+        },
+        {
+          "text": "Die Leitlinie nennt als Warnhinweise auch einen schweren Unfall, Osteoporose, eine frühere Krebserkrankung, einen Infekt und Schmerzen, die nachts stärker werden. Ein einzelner Hinweis sagt wenig, es zählt das ganze Bild.",
+          "quelle_id": "nvl-kreuzschmerz-2017",
+          "fundstelle": "Tabelle 6, Seiten 20 und 21. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet."
+        },
+        {
+          "text": "Bei frischen Kreuzschmerzen brachte der Rat, aktiv zu bleiben, etwas weniger Schmerzen als der Rat zur Bettruhe. Der Unterschied ist klein.",
+          "quelle_id": "dahm-2010",
+          "fundstelle": "Zusammenfassung auf cochrane.org, Menschen mit frischen Kreuzschmerzen: \"may experience small improvements in pain relief.\""
+        },
+        {
+          "text": "Gegenbeleg: Bei Schmerzen, die ins Bein ziehen, machte es kaum einen Unterschied.",
+          "quelle_id": "dahm-2010",
+          "fundstelle": "Zusammenfassung auf cochrane.org: \"patients with sciatica experience little or no difference between the two approaches.\""
+        },
+        {
+          "text": "Gegenbeleg: Gezielte Übungen halfen bei frischen Kreuzschmerzen kurzfristig vielleicht nicht spürbar mehr als eine Scheinbehandlung. Die Belege sind sehr unsicher.",
+          "quelle_id": "ijzelenberg-2023",
+          "fundstelle": "Schlussfolgerung: \"Exercise therapy compared to sham/placebo treatment may have no clinically relevant effect on pain or functional status\""
+        },
+        {
+          "text": "Bei bestehenden, langen oder wiederkehrenden Kreuzschmerzen war Gehen oder Laufen nur wenig besser als nichts zu tun.",
+          "quelle_id": "pocovi-2022",
+          "fundstelle": "Schlussfolgerung im Abstract: \"was slightly more effective than minimal/no intervention for treating chronic/recurrent LBP.\""
+        },
+        {
+          "text": "In der Gruppe mit Gehprogramm gab es mehr Beschwerden an Beinen und Füßen, 100 statt 54.",
+          "quelle_id": "pocovi-2024",
+          "fundstelle": "Abstract: \"there was a greater number of adverse events related to the lower extremities in the intervention group\""
+        },
+        {
+          "text": "Bei Kreuzschmerzen, die lange anhalten, lindert Bewegungstherapie den Schmerz wahrscheinlich besser als keine oder die übliche Behandlung.",
+          "quelle_id": "hayden-2021",
+          "fundstelle": "Zusammenfassung auf cochrane.org: \"Exercise probably reduces pain compared to no treatment, usual care or placebo\""
+        },
+        {
+          "text": "Üben zu Hause ohne Anleitung half wahrscheinlich weniger als Üben mit einer Fachperson vor Ort. Die Studien waren klein und oft verzerrt.",
+          "quelle_id": "heimtraining-2025",
+          "fundstelle": "Abstract: \"Unsupervised home exercise appears to be less effective than supervised in-person exercise.\""
+        },
+        {
+          "text": "Gegenbeleg: Mehr Stehen oder Gehen am Arbeitsplatz minderte Beschwerden im unteren Rücken in den bisherigen Studien nicht nachweisbar.",
+          "quelle_id": "parry-2019",
+          "fundstelle": "Zusammenfassung auf cochrane.org, Stehtische: \"There was no significant difference in the intensity of low back symptoms\""
+        }
+      ],
+      "wege": [
+        {
+          "id": "frisch-aktiv-bleiben",
+          "titel": "Der Schmerz ist frisch: zehn Minuten am Tag in Bewegung bleiben",
+          "warum": "Aktiv bleiben half in Studien etwas besser als Bettruhe. Oft vergeht der Schmerz in Tagen oder Wochen von selbst.",
+          "wochen": 2,
+          "protokolle": [
+            {
+              "protokoll": "ruecken-aktiv-bleiben",
+              "tage_pro_woche": 7,
+              "tageszeit": "egal"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "heben-arbeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Schweres Heben bei der Arbeit",
+              "text": "Prüfe, was du in diesen zwei Wochen abgeben oder verschieben kannst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Rat auf gesundheitsinformation.de: vorübergehend nicht schwer heben, aber aktiv bleiben",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "heben-zuhause",
+              "area": "HOME",
+              "modul": "HOUSEHOLD_CARE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Schweres Tragen zu Hause",
+              "text": "Prüfe, was warten kann, zum Beispiel Getränkekisten oder Möbel.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Rat auf gesundheitsinformation.de: vorübergehend nicht schwer heben, aber aktiv bleiben",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "hilfe-tragen",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Jemanden bitten, Schweres zu tragen",
+              "text": "Dann musst du es in dieser Zeit nicht selbst heben.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "training-pause",
+              "area": "BODY",
+              "modul": "MOVEMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Training mit schweren Gewichten",
+              "text": "Es ist auch schweres Heben. Prüfe, ob es in dieser Zeit ruhen kann.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Rat auf gesundheitsinformation.de: vorübergehend nicht schwer heben, aber aktiv bleiben",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "FINANCE",
+            "MIND",
+            "SPIRIT"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "taeglich-bewegt",
+              "gehoert_zu": "protokoll:ruecken-aktiv-bleiben",
+              "titel": "Zehn Minuten in Bewegung geblieben",
+              "mal_pro_woche": 7,
+              "zaehlt_wenn": "Du bist an diesem Tag aufgestanden und einige Minuten gegangen."
+            }
+          ]
+        },
+        {
+          "id": "gehen-wenig-zeit",
+          "titel": "Wenig Zeit, keine Geräte: dreimal pro Woche gehen",
+          "warum": "Gehen braucht nur zehn Minuten zum Start. Es kann helfen, den nächsten Rückfall hinauszuschieben. Steigerst du, brauchst du später mehr Zeit.",
+          "wochen": 6,
+          "protokolle": [
+            {
+              "protokoll": "gehen-ruecken",
+              "tage_pro_woche": 3,
+              "tageszeit": "mittags"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "pause-nutzen",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Gehzeit in der Mittagspause freihalten",
+              "text": "Dann brauchst du keinen eigenen Termin am Abend.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "mitgehen",
+              "area": "RELATIONSHIPS",
+              "modul": "FRIENDSHIP_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Jemanden fragen, ob er oder sie mitgeht",
+              "text": "Eine Verabredung lässt sich schwerer verschieben.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "beine-beachten",
+              "area": "BODY",
+              "modul": "MOVEMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Beschwerden an Beinen oder Füßen",
+              "text": "In einer Studie hatte die Gehgruppe mehr Beschwerden an Beinen und Füßen, 100 statt 54. Achte darauf und steigere langsam.",
+              "klasse": "FORSCHUNG",
+              "quelle": "pocovi-2024",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"there was a greater number of adverse events related to the lower extremities in the intervention group\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "FINANCE",
+            "HOME",
+            "MIND",
+            "SPIRIT"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "gegangen",
+              "gehoert_zu": "protokoll:gehen-ruecken",
+              "titel": "Für den Rücken gegangen",
+              "mal_pro_woche": 3,
+              "zaehlt_wenn": "Du bist mindestens zehn Minuten am Stück gegangen."
+            }
+          ]
+        },
+        {
+          "id": "kraeftigen-matte",
+          "titel": "Mehr Zeit und eine Matte: dreimal pro Woche kräftigen",
+          "warum": "Bei Schmerzen, die lange anhalten, lindert Bewegungstherapie wahrscheinlich besser als keine Behandlung.",
+          "wochen": 8,
+          "protokolle": [
+            {
+              "protokoll": "ruecken-kraeftigen",
+              "tage_pro_woche": 3,
+              "tageszeit": "abends"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "platz-schaffen",
+              "area": "HOME",
+              "modul": "LIVING_SPACE_CONFIGURATION_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Platz am Boden freiräumen",
+              "text": "Du brauchst etwa zwei mal einen Meter.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "dazu-gehen",
+              "area": "BODY",
+              "modul": "MOVEMENT_OS",
+              "art": "hilft",
+              "was": "protokoll",
+              "titel": "An zwei Tagen dazu gehen",
+              "text": "Bei langen oder wiederkehrenden Kreuzschmerzen war Gehen in Studien etwas besser, als nichts zu tun.",
+              "klasse": "FORSCHUNG",
+              "quelle": "pocovi-2022",
+              "herkunft": null,
+              "fundstelle": "Schlussfolgerung im Abstract: \"was slightly more effective than minimal/no intervention for treating chronic/recurrent LBP.\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": "gehen-ruecken",
+              "tage_pro_woche": 2,
+              "tageszeit": "mittags"
+            },
+            {
+              "id": "uebezeit-sagen",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Zu Hause sagen, wann du übst",
+              "text": "Dann ist der Platz frei und du wirst seltener unterbrochen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "kurs-suchen",
+              "area": "ADMIN",
+              "modul": "INSURANCE_ADMINISTRATION_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Krankenkasse nach einem Rückenkurs mit Anleitung fragen",
+              "text": "Üben mit einer Fachperson half in kleinen Studien mehr als Üben allein zu Hause.",
+              "klasse": "FORSCHUNG",
+              "quelle": "heimtraining-2025",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"Unsupervised home exercise appears to be less effective than supervised in-person exercise.\"",
+              "rezept": null,
+              "minuten": 15,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "kurs-kosten",
+              "area": "FINANCE",
+              "modul": "CASHFLOW_MANAGEMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Ein Kurs kann Geld kosten",
+              "text": "Frag vorher, was die Kasse zahlt und was du selbst trägst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "MIND",
+            "SPIRIT",
+            "WORK"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "gekraeftigt",
+              "gehoert_zu": "protokoll:ruecken-kraeftigen",
+              "titel": "Rücken und Rumpf gekräftigt",
+              "mal_pro_woche": 3,
+              "zaehlt_wenn": "Du hast mindestens einen Durchgang mit beiden Übungen gemacht."
+            }
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
     }
   ]
 }

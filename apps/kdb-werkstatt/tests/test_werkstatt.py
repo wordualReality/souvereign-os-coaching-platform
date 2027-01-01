@@ -407,7 +407,7 @@ class AnfrageTest(Basis):
 
     def test_suche_mit_entwuerfen(self):
         self.assertEqual([d["eintrag"]["id"] for d in self.a.anfrage("Young Deficiency")["anliegen"]], ["yang-mangel", "yin-mangel"])
-        self.assertEqual(len(self.a.anfrage("")["anliegen"]), 5)
+        self.assertEqual(len(self.a.anfrage("")["anliegen"]), len(kdb.lade(self.quelle / "anliegen.json")["anliegen"]))
         self.assertEqual(self.a.anfrage("Tagesfokus")["protokolle"], ["beispiel-tagesfokus"])
         r = self.a.anfrage("konzentriert, aber Atemnot")
         self.assertIn("112", r["notfall"][0])
