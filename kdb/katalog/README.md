@@ -10,6 +10,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
 | `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
 | `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
+| `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -45,6 +46,7 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `baeume/revisionen/`, `baeume/fachfreigaben/` | Feste Stände und Fachfreigaben, schreibt nur die Werkstatt |
 | `sperren/ID/0001.json` | Prüfungen der Gegenanzeigen, werden nie geändert, schreibt nur die Werkstatt |
 | `ressourcen.json` | Videos zum Mitmachen |
+| `anliegen.json` | Anliegen mit Wegen, dazu Notfallworte |
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
 Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `heilkunde_bezug` braucht `geprueft` eine Fachfreigabe durch eine zweite Person, und der Hinweis enthält den Beratungssatz. Ohne Modul gilt ein Eintrag als heikel, sobald seine Area eine heikle Domain hat.
@@ -66,6 +68,23 @@ Ein Protokoll kann bis zu zwei leichtere Stufen haben, `leichter` und `kleinste`
 - `schritte` nennt Nummern aus dem vollen Ablauf, die erste ist 1. Eine Stufe lässt nur weg, sie ergänzt nichts und wird mit jeder Stufe kürzer.
 - `pflicht` nennt Schritte, die nie wegfallen. Ein Pflichtschritt gilt in allen Stufen.
 - **Ohne Quelle und Fundstelle bleibt die Stufe offen.** Sie steht in der Werkstatt, aber nie im Export, auch nicht im Testexport.
+
+## Anliegen: von der Anfrage zum Weg
+
+Ein Anliegen verbindet eine Frage in eigenen Worten mit Erklärung, Belegen und höchstens drei Wegen. Jeder Weg nennt Protokolle, einen Zeitrahmen als Startwert und seine Auswirkungen in den anderen Areas.
+
+```bash
+python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuerfen
+```
+
+- **Die Suche rät nicht.** Passt mehreres, ist die Liste eine Rückfrage. Yin-Mangel und Yang-Mangel klingen diktiert fast gleich und meinen das Gegenteil.
+- **Notfallworte gehen vor.** Dann gibt es nur Hilfe und keine Vorschläge. Sie stehen auch im Export, wenn sonst nichts freigegeben ist.
+- **Jede der neun Areas braucht eine Antwort**, sonst lässt sich ein Weg nicht freigeben. Ein Weg trifft immer `RHYTHM`, eine Mahlzeit über die Einkaufsliste immer `HOME`.
+- `muss`, `hilft` und `stoert` bedeuten dasselbe wie in den Fähigkeitsbäumen. `stoert` ändert nichts, es warnt.
+- Eine Wirkung von Lebensmitteln steht nie an der Mahlzeit. Sie gehört mit Claim-Kennung in `aussagen`.
+- Nicht Freigegebenes geht nur mit Titel und Stichworten in `ungeprueft` hinaus. So kann die App ehrlich sagen, dass es den Begriff gibt.
+
+SOV und Arcava nutzen dieselbe Logik aus [`kdb/leser`](../leser/README.md).
 
 ## Videos nach verfügbarer Zeit
 

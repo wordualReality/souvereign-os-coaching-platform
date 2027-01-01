@@ -304,6 +304,20 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "zwischen 1 und 600" }).waitFor();
     pruefe("Ungültige Zeit wird erklärt", true);
 
+    // Anfragen in eigenen Worten
+    await geh("anfragen", "Anfragen");
+    await seite.getByLabel("Was ist los?").fill("Young Deficiency");
+    await seite.getByRole("heading", { name: "Was davon meinst du?" }).waitFor();
+    pruefe("Gegensätze werden gefragt, nicht geraten", (await seite.locator("#treffer > details").count()) === 2);
+    await seite.getByLabel("Was ist los?").fill("Yin auffüllen");
+    await seite.getByRole("heading", { name: /^Yin auffüllen/ }).waitFor();
+    pruefe("Jeder der neun Bereiche hat eine Antwort", (await seite.locator("#treffer .block > .liste > li").count()) === 9 && !(await seite.getByText("Noch nicht geprüft", { exact: true }).count()));
+    pruefe("Die Einkaufsliste folgt dem Essensplan", await seite.getByText("Die Einkaufsliste folgt dem Essensplan.").isVisible());
+    await bild("15b_anfragen");
+    await seite.getByLabel("Was ist los?").fill("Ich will nicht mehr leben");
+    await seite.getByRole("alert").filter({ hasText: "112" }).waitFor();
+    pruefe("Im Notfall nur Hilfe", (await seite.locator("#treffer > details").count()) === 0);
+
     // Suche
     await geh("suche", "Suche");
     await seite.getByLabel("Suchwort").fill("KALENDER fünf");

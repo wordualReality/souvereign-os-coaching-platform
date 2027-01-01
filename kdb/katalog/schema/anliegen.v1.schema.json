@@ -1,0 +1,616 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "anliegen.v1.schema.json",
+  "title": "KDB Anliegen mit Wegen und Auswirkungen v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "notfall",
+    "vorsicht",
+    "anliegen"
+  ],
+  "properties": {
+    "schema": {
+      "const": "anliegen.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "notfall": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "stichworte",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "stichworte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "vorsicht": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stichworte",
+        "text"
+      ],
+      "properties": {
+        "stichworte": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "anliegen": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/anliegen"
+      }
+    },
+    "ungeprueft": {
+      "type": "array",
+      "description": "Nur im Export: Einträge, die es gibt, die aber noch nicht freigegeben sind",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titel",
+          "stichworte",
+          "tradition",
+          "grund"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stichworte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "tradition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "\\S"
+          },
+          "grund": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "quelle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "typ",
+        "kennung",
+        "jahr",
+        "lizenz",
+        "nutzung"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "typ": {
+          "enum": [
+            "review",
+            "rct",
+            "studie",
+            "leitlinie",
+            "monographie",
+            "register",
+            "buch",
+            "webseite"
+          ]
+        },
+        "kennung": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "art",
+            "wert"
+          ],
+          "properties": {
+            "art": {
+              "enum": [
+                "doi",
+                "pmid",
+                "url"
+              ]
+            },
+            "wert": {
+              "type": "string"
+            }
+          }
+        },
+        "jahr": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "maximum": 2100
+        },
+        "lizenz": {
+          "enum": [
+            "cc0",
+            "gemeinfrei",
+            "cc-by",
+            "cc-by-sa",
+            "cc-by-nc",
+            "cc-by-nc-sa",
+            "cc-by-nd",
+            "cc-by-nc-nd",
+            "alle-rechte-vorbehalten",
+            "unbekannt"
+          ]
+        },
+        "nutzung": {
+          "enum": [
+            "zusammenfassen",
+            "volltext"
+          ]
+        }
+      }
+    },
+    "aussage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "quelle_id",
+        "fundstelle"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "quelle_id": {
+          "type": "string"
+        },
+        "fundstelle": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Zitat oder Abschnitt, höchstens zwei Sätze"
+        },
+        "ernaehrung": {
+          "type": "boolean",
+          "description": "Aussage über Lebensmittel, Nährstoffe oder deren Wirkung"
+        },
+        "claim_kennung": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Eintrag im EU-Register Health Claims, zum Beispiel 215 oder EFSA-Q-2008-323"
+        }
+      }
+    },
+    "anliegen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "tradition",
+        "area",
+        "modul",
+        "stichworte",
+        "kurz",
+        "abklaeren",
+        "heilkunde_bezug",
+        "hinweis",
+        "quellen",
+        "aussagen",
+        "wege",
+        "version",
+        "status",
+        "geprueft_von",
+        "geprueft_am",
+        "fachfreigabe_von",
+        "fachfreigabe_am"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "tradition": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "description": "zum Beispiel TCM. null heißt: keine Tradition"
+        },
+        "area": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "modul": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "stichworte": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "kurz": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "abklaeren": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "heilkunde_bezug": {
+          "type": "boolean"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "quellen": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/quelle"
+          }
+        },
+        "aussagen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/aussage"
+          }
+        },
+        "wege": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "titel",
+              "warum",
+              "wochen",
+              "protokolle",
+              "auswirkungen",
+              "nicht_betroffen"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "titel": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "warum": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "wochen": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12,
+                "description": "Startwert. Wer übernimmt, darf ihn ändern"
+              },
+              "protokolle": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "protokoll",
+                    "tage_pro_woche",
+                    "tageszeit"
+                  ],
+                  "properties": {
+                    "protokoll": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "tage_pro_woche": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "tageszeit": {
+                      "enum": [
+                        "morgens",
+                        "mittags",
+                        "abends",
+                        "egal"
+                      ]
+                    }
+                  }
+                }
+              },
+              "auswirkungen": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "area",
+                    "modul",
+                    "art",
+                    "was",
+                    "titel",
+                    "text",
+                    "klasse",
+                    "quelle",
+                    "herkunft",
+                    "fundstelle",
+                    "rezept",
+                    "minuten",
+                    "protokoll",
+                    "tage_pro_woche",
+                    "tageszeit"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    },
+                    "area": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "modul": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "\\S"
+                    },
+                    "art": {
+                      "enum": [
+                        "muss",
+                        "hilft",
+                        "stoert"
+                      ],
+                      "description": "Dieselben drei Arten wie in den Fähigkeitsbäumen"
+                    },
+                    "was": {
+                      "enum": [
+                        "mahlzeit",
+                        "aufgabe",
+                        "protokoll",
+                        "pruefen"
+                      ],
+                      "description": "pruefen und stoert ändern nichts, sie warnen nur"
+                    },
+                    "titel": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "klasse": {
+                      "enum": [
+                        "FORSCHUNG",
+                        "TRADITION",
+                        "SELBSTBERICHT",
+                        "COACH"
+                      ]
+                    },
+                    "quelle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "\\S",
+                      "description": "id aus quellen. Pflicht bei FORSCHUNG und TRADITION zur Freigabe"
+                    },
+                    "herkunft": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "\\S"
+                    },
+                    "fundstelle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 800
+                    },
+                    "rezept": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titel",
+                            "zutaten"
+                          ],
+                          "properties": {
+                            "titel": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "zutaten": {
+                              "type": "array",
+                              "minItems": 1,
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "minuten": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "maximum": 600
+                    },
+                    "protokoll": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "\\S"
+                    },
+                    "tage_pro_woche": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1,
+                      "maximum": 7
+                    },
+                    "tageszeit": {
+                      "enum": [
+                        "morgens",
+                        "mittags",
+                        "abends",
+                        "egal",
+                        null
+                      ]
+                    }
+                  }
+                }
+              },
+              "nicht_betroffen": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "description": "Areas, die geprüft wurden und bei denen sich nichts ändert"
+              }
+            }
+          }
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "fachfreigabe_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "fachfreigabe_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+// Von der Anfrage in eigenen Worten bis zum Kalender. Reine Funktionen: kein Netz, kein Speicher, kein Import.
+// Diese Datei ist das Original (coaching-platform, kdb/leser). SOV Web und Arcava haben eine bytegleiche Kopie.
+// Die Suchregeln stehen auch in kdb/katalog/anliegen.py. Alle Fassungen laufen gegen dieselben faelle.json.
+
+export type Tageszeit = 'morgens' | 'mittags' | 'abends' | 'egal';
+export type Rezept = { titel: string; zutaten: string[] };
+export type Auswirkung = {
+  id: string; area: string; modul: string | null; art: 'muss' | 'hilft' | 'stoert';
+  was: 'mahlzeit' | 'aufgabe' | 'protokoll' | 'pruefen'; titel: string; text: string;
+  klasse: 'FORSCHUNG' | 'TRADITION' | 'SELBSTBERICHT' | 'COACH'; quelle: string | null; herkunft: string | null; fundstelle: string | null;
+  rezept: Rezept | null; minuten: number | null; protokoll: string | null; tage_pro_woche: number | null; tageszeit: Tageszeit | null;
+};
+export type Weg = {
+  id: string; titel: string; warum: string; wochen: number;
+  protokolle: { protokoll: string; tage_pro_woche: number; tageszeit: Tageszeit }[];
+  auswirkungen: Auswirkung[]; nicht_betroffen: string[];
+};
+export type Quelle = { id: string; titel: string; typ: string; kennung: { art: 'doi' | 'pmid' | 'url'; wert: string }; jahr: number | null; lizenz: string; nutzung: string };
+export type Anliegen = {
+  id: string; titel: string; tradition: string | null; area: string; modul: string; stichworte: string[];
+  kurz: string; abklaeren: string; heilkunde_bezug: boolean; hinweis: string | null;
+  quellen: Quelle[]; aussagen: { text: string; quelle_id: string; fundstelle: string }[]; wege: Weg[];
+  version: string; status: 'entwurf' | 'geprueft' | 'zurueckgezogen';
+};
+export type Ungeprueft = { id: string; titel: string; stichworte: string[]; tradition: string | null; grund: string };
+export type AnliegenDatei = {
+  schema: 'anliegen.v1'; version: string; notfall: { id: string; stichworte: string[]; text: string }[];
+  vorsicht: { stichworte: string[]; text: string }; anliegen: Anliegen[]; ungeprueft?: Ungeprueft[];
+};
+// Was die App von einem Protokoll wissen muss. gesperrt nennt den Grund, null heißt frei.
+export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null };
+
+export const AREAS = ['BODY', 'MIND', 'RHYTHM', 'RELATIONSHIPS', 'HOME', 'WORK', 'FINANCE', 'ADMIN', 'SPIRIT'];
+// Wochentage zählen wie im Kalender des iPhone: 1 ist Sonntag.
+export const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const ICS_TAGE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const VERTEILT: Record<number, number[]> = { 1: [3], 2: [2, 5], 3: [2, 4, 6], 4: [2, 3, 5, 6], 5: [2, 3, 4, 5, 6], 6: [2, 3, 4, 5, 6, 7], 7: [1, 2, 3, 4, 5, 6, 7] };
+export const UHRZEIT: Record<Tageszeit, string> = { morgens: '08:00', mittags: '12:30', abends: '20:00', egal: '10:00' };
+export const tageFuer = (proWoche: number) => [...VERTEILT[Math.min(7, Math.max(1, Math.round(proWoche)))]];
+
+// Suche
+
+const KURZ = 5; // Kürzere Stichworte zählen nur als ganzes Wort.
+const UMLAUT: Record<string, string> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+export function normal(text: string): string {
+  return text.normalize('NFKC').replace(/\p{Cf}/gu, '').toLowerCase().replace(/[äöüß]/g, (z) => UMLAUT[z])
+    .normalize('NFD').replace(/\p{Mn}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function passende(text: string, stichworte: string[]): string[] {
+  return stichworte.map(normal).filter((w) => w && ` ${text} `.includes(` ${w}${w.length < KURZ ? ' ' : ''}`));
+}
+function rang(text: string, liste: { id: string; stichworte: string[] }[]): string[] {
+  const laengstes = (w: string[]) => Math.max(...w.map((x) => x.length));
+  return liste.map((e) => ({ id: e.id, w: passende(text, e.stichworte) })).filter((e) => e.w.length)
+    .sort((a, b) => b.w.length - a.w.length || laengstes(b.w) - laengstes(a.w) || (a.id < b.id ? -1 : 1)).map((e) => e.id);
+}
+export type Fund = { notfall: string[]; vorsicht: boolean; treffer: string[]; gesperrt: string[] };
+
+/** Notfall geht vor. Passt mehreres, ist die Liste eine Rückfrage an den Menschen, keine Diagnose. */
+export function suche(daten: AnliegenDatei, anfrage: string, protokolle: { id: string; titel: string }[] = []): Fund {
+  const text = normal(anfrage);
+  const notfall = daten.notfall.filter((n) => passende(text, n.stichworte).length).map((n) => n.id);
+  if (notfall.length) return { notfall, vorsicht: false, treffer: [], gesperrt: [] };
+  let treffer = rang(text, daten.anliegen.filter((a) => a.status !== 'zurueckgezogen'));
+  if (!treffer.length) {
+    const lang = text.split(' ').filter((w) => w.length >= KURZ);
+    treffer = protokolle.filter((p) => normal(p.titel).split(' ').some((t) => t.length >= KURZ && lang.some((w) => t.startsWith(w) || w.startsWith(t))))
+      .map((p) => `protokoll:${p.id}`).sort();
+  }
+  return { notfall: [], vorsicht: passende(text, daten.vorsicht.stichworte).length > 0, treffer, gesperrt: rang(text, daten.ungeprueft ?? []) };
+}
+
+/** Findet die Suche nur ein Protokoll, wird daraus ein Weg ohne geprüfte Auswirkungen. Der Zeitrahmen ist ein Startwert. */
+export function wegAusProtokoll(p: ProtokollInfo): Weg {
+  return { id: `protokoll-${p.id}`, titel: p.titel, warum: 'Die KDB kennt dieses Protokoll, aber noch keinen ausgearbeiteten Weg.', wochen: 2, protokolle: [{ protokoll: p.id, tage_pro_woche: 3, tageszeit: 'egal' }], auswirkungen: [], nicht_betroffen: [] };
+}
+
+// Plan und Auswirkungen
+
+export type PlanTermin = { protokoll: string; tage: number[]; uhrzeit: string };
+export type Plan = { start: string; wochen: number; termine: PlanTermin[] };
+export type Bestand = {
+  gerichte: { tag: number; titel: string }[]; // Essensplan, ein Gericht je Wochentag
+  termine: { titel: string; tage: number[]; uhrzeit: string; minuten: number }[];
+  freie_minuten: number | null; // je Woche, null heißt unbekannt
+};
+export type Zeile = {
+  id: string; area: string; art: 'muss' | 'hilft' | 'stoert'; was: Auswirkung['was']; titel: string; text: string;
+  vorher: string | null; nachher: string | null; waehlbar: boolean; vorgewaehlt: boolean; warnung: string | null;
+  auswirkung: string | null; tag: number | null; termin: PlanTermin | null;
+};
+export type Bereich = { area: string; stand: 'betroffen' | 'nicht_betroffen' | 'ungeprueft'; zeilen: Zeile[]; folgen: string[] };
+
+export function planStart(weg: Weg, start: string): Plan {
+  return { start, wochen: weg.wochen, termine: weg.protokolle.map((p) => ({ protokoll: p.protokoll, tage: tageFuer(p.tage_pro_woche), uhrzeit: UHRZEIT[p.tageszeit] })) };
+}
+const DATUM = /^\d{4}-\d{2}-\d{2}$/, ZEIT = /^([01]\d|2[0-3]):[0-5]\d$/;
+export function datumGueltig(d: string) { const t = new Date(`${d}T12:00:00Z`); return DATUM.test(d) && !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d; }
+export function planFehler(plan: Plan): string | null {
+  if (!datumGueltig(plan.start)) return 'Bitte ein gültiges Startdatum wählen.';
+  if (!Number.isInteger(plan.wochen) || plan.wochen < 1 || plan.wochen > 12) return 'Bitte 1 bis 12 Wochen wählen.';
+  if (plan.termine.some((t) => !t.tage.length || t.tage.some((x) => !Number.isInteger(x) || x < 1 || x > 7))) return 'Bitte mindestens einen Wochentag wählen.';
+  if (plan.termine.some((t) => !ZEIT.test(t.uhrzeit))) return 'Bitte eine Uhrzeit wählen.';
+  return null;
+}
+export function tagNach(datum: string, tage: number) { const d = new Date(`${datum}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + tage); return d.toISOString().slice(0, 10); }
+export const wochentag = (datum: string) => new Date(`${datum}T12:00:00Z`).getUTCDay() + 1;
+/** Letzter Tag des Zeitrahmens, einschließlich. */
+export const planEnde = (plan: { start: string; wochen: number }) => tagNach(plan.start, plan.wochen * 7 - 1);
+const minuten = (zeit: string) => Number(zeit.slice(0, 2)) * 60 + Number(zeit.slice(3, 5));
+export const tageText = (tage: number[]) => [2, 3, 4, 5, 6, 7, 1].filter((t) => tage.includes(t)).map((t) => TAGE[t - 1]).join(', ');
+
+function zusammenstoss(t: PlanTermin, dauer: number, termine: Bestand['termine']): string | null {
+  const a = minuten(t.uhrzeit);
+  const x = termine.find((b) => b.tage.some((tag) => t.tage.includes(tag)) && minuten(b.uhrzeit) < a + dauer && a < minuten(b.uhrzeit) + b.minuten);
+  return x ? `Zur selben Zeit liegt schon: ${x.titel}.` : null;
+}
+
+/** Prüft alle neun Bereiche. Geändert wird hier nichts. */
+export function auswirkungen(weg: Weg, plan: Plan, protokolle: ProtokollInfo[], bestand: Bestand): Bereich[] {
+  const info = new Map(protokolle.map((p) => [p.id, p]));
+  const zeilen: Zeile[] = [], belegt = [...bestand.termine];
+  const protokollZeile = (t: PlanTermin, rest: Pick<Zeile, 'id' | 'art' | 'titel' | 'text' | 'auswirkung'>, area?: string) => {
+    const p = info.get(t.protokoll), sperre = !p ? 'Dieses Protokoll fehlt in der App.' : p.gesperrt;
+    const dauer = p?.dauer_min ?? 0;
+    zeilen.push({ ...rest, area: area ?? p?.area ?? 'RHYTHM', was: 'protokoll', vorher: null, nachher: `${tageText(t.tage)}, ${t.uhrzeit} Uhr, ${dauer} Minuten`,
+      waehlbar: !sperre, vorgewaehlt: !sperre && rest.art === 'muss', warnung: sperre ?? zusammenstoss(t, dauer, belegt), tag: null, termin: t });
+    belegt.push({ titel: p?.titel ?? t.protokoll, tage: t.tage, uhrzeit: t.uhrzeit, minuten: dauer });
+  };
+  for (const t of plan.termine) protokollZeile(t, { id: `protokoll:${t.protokoll}`, art: 'muss', titel: info.get(t.protokoll)?.titel ?? t.protokoll, text: weg.warum, auswirkung: null });
+  const mahlzeitTage = new Set<number>();
+  const gericht = new Map(bestand.gerichte.map((g) => [g.tag, g.titel]));
+  for (const c of weg.auswirkungen) {
+    const basis = { area: c.area, art: c.art, was: c.was, text: c.text, auswirkung: c.id, tag: null, termin: null };
+    if (c.was === 'protokoll' && c.protokoll) {
+      const haupt = plan.termine[0];
+      protokollZeile({ protokoll: c.protokoll, tage: tageFuer(c.tage_pro_woche ?? 1), uhrzeit: nachTermin(c, haupt, info) }, { id: `auswirkung:${c.id}`, art: c.art, titel: c.titel, text: c.text, auswirkung: c.id }, c.area);
+    } else if (c.was === 'mahlzeit' && c.rezept) {
+      // Erst freie Tage, dann die übrigen. So wird so wenig wie möglich ersetzt.
+      const reihe = [2, 4, 6, 3, 5, 7, 1].filter((t) => !mahlzeitTage.has(t)).sort((a, b) => Number(gericht.has(a)) - Number(gericht.has(b)));
+      for (const tag of reihe.slice(0, c.tage_pro_woche ?? 1).sort((a, b) => ((a + 5) % 7) - ((b + 5) % 7))) {
+        mahlzeitTage.add(tag);
+        zeilen.push({ ...basis, id: `auswirkung:${c.id}:${tag}`, titel: `${TAGE[tag - 1]}: ${c.rezept.titel}`, vorher: gericht.get(tag) ?? null, nachher: c.rezept.titel, waehlbar: true, vorgewaehlt: c.art === 'muss', warnung: null, tag });
+      }
+    } else {
+      const aendert = c.was === 'aufgabe' && c.art !== 'stoert';
+      zeilen.push({ ...basis, id: `auswirkung:${c.id}`, titel: c.titel, vorher: null, nachher: aendert ? `Aufgabe, ${c.minuten} Minuten` : null, waehlbar: aendert, vorgewaehlt: aendert && c.art === 'muss', warnung: null });
+    }
+  }
+  const wochen = plan.termine.reduce((s, t) => s + t.tage.length * (info.get(t.protokoll)?.dauer_min ?? 0), 0);
+  const folgen: Record<string, string[]> = {
+    RHYTHM: [`Der Weg braucht ${wochen} Minuten pro Woche.`, ...(bestand.freie_minuten !== null && wochen > bestand.freie_minuten ? [`Frei sind noch ${Math.max(0, Math.round(bestand.freie_minuten))} Minuten. Das passt nicht ganz.`] : [])],
+    ...(mahlzeitTage.size ? { HOME: ['Die Einkaufsliste folgt dem Essensplan.'] } : {}),
+  };
+  return AREAS.map((area) => {
+    const z = zeilen.filter((x) => x.area === area), f = folgen[area] ?? [];
+    return { area, zeilen: z, folgen: f, stand: z.length || f.length ? 'betroffen' : weg.nicht_betroffen.includes(area) ? 'nicht_betroffen' : 'ungeprueft' };
+  });
+}
+/** Ein begleitendes Protokoll zur selben Tageszeit beginnt direkt nach dem Hauptprotokoll. */
+function nachTermin(c: Auswirkung, haupt: PlanTermin | undefined, info: Map<string, ProtokollInfo>): string {
+  const zeit = UHRZEIT[c.tageszeit ?? 'egal'];
+  if (!haupt) return zeit;
+  const ende = minuten(haupt.uhrzeit) + (info.get(haupt.protokoll)?.dauer_min ?? 0), a = minuten(zeit);
+  if (ende > 23 * 60 + 30 || a >= ende || a + 60 <= minuten(haupt.uhrzeit)) return zeit;
+  return `${String(Math.floor(ende / 60)).padStart(2, '0')}:${String(ende % 60).padStart(2, '0')}`;
+}
+
+/** Was fehlt dem Weg, wenn diese Zeilen nicht angehakt sind? */
+export const fehlendeTeile = (bereiche: Bereich[], ids: string[]) => bereiche.flatMap((b) => b.zeilen).filter((z) => z.art === 'muss' && !ids.includes(z.id)).map((z) => z.titel);
+
+export type Serie = { protokoll: string; titel: string; area: string; tage: number[]; uhrzeit: string; minuten: number; start: string; ende: string };
+export type Uebernahme = {
+  serien: Serie[]; aufgaben: { id: string; titel: string; area: string; minuten: number }[];
+  mahlzeiten: { tag: number; rezept: Rezept; vorher: string | null }[];
+};
+/** Nur Angehaktes wird übernommen. Unbekannte oder gesperrte Kennungen zählen nicht. */
+export function uebernahme(weg: Weg, plan: Plan, protokolle: ProtokollInfo[], bestand: Bestand, ids: string[]): Uebernahme {
+  const r: Uebernahme = { serien: [], aufgaben: [], mahlzeiten: [] };
+  for (const z of auswirkungen(weg, plan, protokolle, bestand).flatMap((b) => b.zeilen)) {
+    if (!z.waehlbar || !ids.includes(z.id)) continue;
+    const c = weg.auswirkungen.find((x) => x.id === z.auswirkung);
+    if (z.was === 'protokoll') {
+      const t = z.termin!, p = protokolle.find((x) => x.id === t.protokoll)!;
+      r.serien.push({ protokoll: p.id, titel: p.titel, area: p.area, tage: t.tage, uhrzeit: t.uhrzeit, minuten: p.dauer_min, start: plan.start, ende: planEnde(plan) });
+    } else if (z.was === 'aufgabe') r.aufgaben.push({ id: c!.id, titel: c!.titel, area: c!.area, minuten: c!.minuten! });
+    else if (z.was === 'mahlzeit') r.mahlzeiten.push({ tag: z.tag!, rezept: c!.rezept!, vorher: z.vorher });
+  }
+  r.serien.sort((a, b) => a.uhrzeit.localeCompare(b.uhrzeit));
+  return r;
+}
+
+/** Der Einkauf folgt dem Essensplan: jede Zutat einmal, in der Reihenfolge der Gerichte. */
+export function einkauf(gerichte: Rezept[]): string[] {
+  const gesehen = new Map<string, string>();
+  for (const z of gerichte.flatMap((g) => g.zutaten)) if (z.trim() && !gesehen.has(normal(z))) gesehen.set(normal(z), z.trim());
+  return [...gesehen.values()];
+}
+export function einkaufAenderung(vorher: Rezept[], nachher: Rezept[]) {
+  const a = einkauf(vorher), b = einkauf(nachher), hat = (l: string[], z: string) => l.some((x) => normal(x) === normal(z));
+  return { neu: b.filter((z) => !hat(a, z)), weg: a.filter((z) => !hat(b, z)) };
+}
+
+export const serienAm = (serien: Serie[], datum: string) => serien.filter((s) => datum >= s.start && datum <= s.ende && s.tage.includes(wochentag(datum))).sort((a, b) => a.uhrzeit.localeCompare(b.uhrzeit));
+
+// Kalenderdatei nach RFC 5545, Ortszeit ohne Zeitzone: 8 Uhr bleibt 8 Uhr, egal wo.
+
+const icsText = (t: string) => t.replace(/[\\;,]/g, (z) => `\\${z}`).replace(/\r?\n/g, '\\n');
+function falte(zeile: string): string {
+  const teile: string[] = [];
+  let teil = '', laenge = 0;
+  for (const z of zeile) {
+    const b = new TextEncoder().encode(z).length;
+    if (laenge + b > (teile.length ? 74 : 75)) { teile.push(teil); teil = ''; laenge = 0; }
+    teil += z; laenge += b;
+  }
+  return [...teile, teil].join('\r\n ');
+}
+/** stempel ist die Zeit der Erstellung in UTC, zum Beispiel aus new Date(). kennung hält die Termine beim erneuten Import zusammen. */
+export function kalenderdatei(serien: Serie[], kennung: string, stempel: Date): string {
+  const kompakt = (datum: string, zeit: string) => `${datum.replaceAll('-', '')}T${zeit.replace(':', '')}00`;
+  const dtstamp = `${stempel.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
+  const termine = serien.flatMap((s) => {
+    let erster = s.start;
+    while (!s.tage.includes(wochentag(erster))) erster = tagNach(erster, 1);
+    if (erster > s.ende) return [];
+    return ['BEGIN:VEVENT', `UID:${kennung}-${s.protokoll}@kdb`, `DTSTAMP:${dtstamp}`, `DTSTART:${kompakt(erster, s.uhrzeit)}`, `DURATION:PT${s.minuten}M`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${[...s.tage].sort((a, b) => a - b).map((t) => ICS_TAGE[t - 1]).join(',')};UNTIL=${kompakt(s.ende, '23:59')}`, `SUMMARY:${icsText(s.titel)}`, 'END:VEVENT'];
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KDB//Anliegen//DE', 'CALSCALE:GREGORIAN', ...termine, 'END:VCALENDAR', ''].map(falte).join('\r\n');
+}

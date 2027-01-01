@@ -1,5 +1,9 @@
 {
   "dateien": {
+    "anliegen.json": {
+      "sha256": "b541bb6c666e5ef6fde0218e1e21ad8953732197ab6b8ba992fd941692533051",
+      "version": "1.0.0"
+    },
     "baeume.json": {
       "sha256": "d691831d78dec4b9de3e56f48f66a692536ceb3b5a8f3f444da106a4a81d8c47",
       "version": "1.0.1"

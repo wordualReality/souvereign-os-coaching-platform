@@ -606,6 +606,56 @@ async function videos() {
     ergebnis,
   ];
 }
+// Von der Anfrage zu Wegen: zeigt, was SOV und Arcava zeigen würden, samt Antwort für jeden der neun Bereiche.
+const EINFLUSS = { muss: "Braucht es", hilft: "Hilft", stoert: "Stört" };
+const TAGESZEIT = { morgens: "morgens", mittags: "mittags", abends: "abends", egal: "Uhrzeit egal" };
+function wegKarte(d, w) {
+  const a = d.eintrag, titel = (pid) => S.eintraege.find((e) => e.id === pid)?.titel || `${pid} (fehlt noch)`;
+  const quelle = (id) => a.quellen.find((q) => q.id === id)?.titel;
+  const zeile = (c) => h("li", {}, h("div", { class: "weit" }, h("strong", {}, c.titel), h("p", {}, c.text),
+    h("p", { class: "leise" }, [c.was === "mahlzeit" && `${mehr(c.tage_pro_woche, "Tag", "Tage")} pro Woche. Auf die Einkaufsliste: ${c.rezept.zutaten.join(", ")}.`, c.was === "aufgabe" && `Aufgabe, ${c.minuten} Minuten.`, c.was === "protokoll" && `${c.tage_pro_woche} mal pro Woche, ${TAGESZEIT[c.tageszeit]}.`, c.was === "pruefen" && "Nur ein Hinweis, es ändert sich nichts."].filter(Boolean)),
+    h("p", { class: "leise" }, c.quelle ? `${KLASSE[c.klasse]}: ${quelle(c.quelle)}` : `Herkunft: ${c.herkunft || "fehlt"}`)), marker(EINFLUSS[c.art], c.art === "stoert" ? "triangle-alert" : "check", c.art === "stoert" ? "warn" : "gut"));
+  return h("section", { class: "block" }, h("h3", {}, w.titel), h("p", {}, w.warum),
+    h("p", { class: "leise" }, `${mehr(w.wochen, "Woche", "Wochen")}. ${w.protokolle.map((p) => `${titel(p.protokoll)}: ${p.tage_pro_woche} mal pro Woche, ${TAGESZEIT[p.tageszeit]}`).join(". ")}.`),
+    h("ul", { class: "liste" }, S.katalog.areas.map(({ key }) => {
+      const hier = w.auswirkungen.filter((c) => c.area === key), betroffen = d.betroffen[w.id].includes(key);
+      const folgen = [w.protokolle.some((p) => S.eintraege.find((e) => e.id === p.protokoll)?.area === key) && "Hierher gehört das Protokoll.", key === "RHYTHM" && "Der Weg braucht feste Zeiten im Kalender.", key === "HOME" && w.auswirkungen.some((c) => c.was === "mahlzeit") && "Die Einkaufsliste folgt dem Essensplan."].filter(Boolean);
+      return h("li", {}, h("div", { class: "weit" }, h("strong", {}, sym(AREA_SYMBOL[key]), " ", N.areas[key]), folgen.length > 0 && h("p", { class: "leise" }, folgen.join(" "))),
+        marker(betroffen ? "Betroffen" : w.nicht_betroffen.includes(key) ? "Geprüft, nicht betroffen" : "Noch nicht geprüft", betroffen ? "check" : null, betroffen ? "gut" : w.nicht_betroffen.includes(key) ? "" : "warn"),
+        hier.length > 0 && h("ul", { class: "liste unter" }, hier.map(zeile)));
+    })));
+}
+function anliegenKarte(d, offen) {
+  const a = d.eintrag, u = unterschrift(), fach = unterschrift();
+  return h("details", { class: "karte", open: offen }, h("summary", {}, a.titel, " ", a.tradition && marker(a.tradition), " ", marker(STATUS[a.status], a.status === "geprueft" ? "check" : "file-text", a.status === "geprueft" ? "gut" : "offen")),
+    h("p", {}, a.kurz), h("div", { class: "hinweis" }, h("strong", {}, "Wann ärztlich klären"), h("p", {}, a.abklaeren)), a.hinweis && h("p", { class: "leise" }, a.hinweis),
+    h("details", {}, h("summary", {}, `${mehr(a.aussagen.length, "Aussage", "Aussagen")} mit Quelle`), h("ul", { class: "liste" }, a.aussagen.map((x) => h("li", {}, h("div", { class: "weit" }, h("p", {}, x.text), h("blockquote", { class: "leise" }, x.fundstelle), h("p", { class: "leise" }, a.quellen.find((q) => q.id === x.quelle_id).titel)))))),
+    a.wege.map((w) => wegKarte(d, w)), !a.wege.length && h("p", { class: "leise" }, "Noch kein Weg ausgearbeitet. Die Apps zeigen nur die Erklärung."),
+    d.wartet.length > 0 && h("p", {}, marker(`Wartet auf die Freigabe von: ${d.wartet.join(", ")}`, "clock", "warn")),
+    a.status === "entwurf" && h("details", {}, h("summary", {}, "Freigeben"), aktion("Freigeben", d.heikel ? "Heikler Bereich: Die Fachperson liest zuerst und trägt sich ein, danach gibst du frei. Zwei verschiedene Menschen." : "Danach geht das Anliegen in den nächsten Export. Nur ein Mensch gibt frei.",
+      [d.heikel && h("fieldset", { class: "felder" }, h("legend", {}, "Fachperson"), fach.felder), h("fieldset", { class: "felder" }, h("legend", {}, "Freigabe"), u.felder)], "Freigeben", "check", "Die Freigabe wurde abgelehnt",
+      async () => { const f = fach.werte(), r = await api("anliegen_freigabe", { aid: a.id, stand: d.stand, ...u.werte(), ...(d.heikel ? { fach_name: f.name, fach_datum: f.datum } : {}) }); await nachher(r, `Freigegeben als Version ${r.version}`); })),
+    a.status === "geprueft" && h("details", {}, h("summary", {}, "Zurückziehen"), aktion("Zurückziehen", "Die Apps zeigen das Anliegen danach nicht mehr. Laufende Pläne bleiben.", null, "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("anliegen_rueckzug", { aid: a.id, stand: d.stand }), "Zurückgezogen"))));
+}
+async function anfragen() {
+  const text = h("input", { type: "search", maxlength: 500, placeholder: "zum Beispiel: Ich kann abends nicht abschalten" }), ergebnis = h("div", { id: "treffer", class: "felder", "aria-live": "polite" });
+  let nr = 0;
+  async function suche() {
+    const lauf = ++nr, r = await versuche(ergebnis, "Die Suche ging nicht", () => api("anfrage", { text: text.value }));
+    if (!r || lauf !== nr) return;
+    const leer = !text.value.trim();
+    ergebnis.replaceChildren(...[
+      r.notfall.map((t) => h("div", { class: "fehler", role: "alert" }, h("strong", {}, "Die Apps zeigen nur Hilfe"), h("p", {}, t))),
+      r.vorsicht && h("div", { class: "hinweis" }, r.vorsicht),
+      leer ? h("h2", {}, `Alle Anliegen (${r.anliegen.length})`) : r.anliegen.length > 1 && h("h2", {}, "Was davon meinst du?"),
+      r.anliegen.map((d) => anliegenKarte(d, !leer && r.anliegen.length === 1)),
+      r.protokolle.length > 0 && h("section", { class: "karte" }, h("h2", {}, "Kein Anliegen, aber Protokolle mit passendem Titel"), h("ul", { class: "liste" }, r.protokolle.map((i) => eintragZeile(S.eintraege.find((e) => e.id === i))))),
+      !leer && !r.notfall.length && !r.anliegen.length && !r.protokolle.length && h("section", { class: "karte" }, h("h2", {}, "Dazu gibt es noch nichts"), h("p", { class: "leise" }, "In den Apps landet so eine Anfrage auf der Liste „Fehlt in der KDB“, ohne Namen."))].flat().filter(Boolean));
+  }
+  text.addEventListener("input", suche);
+  await suche();
+  return [kopf("Anfragen", "So antworten SOV und Arcava auf eine Frage in eigenen Worten. Entwürfe siehst nur du."), h("section", { class: "karte" }, feld("Was ist los?", text)), ergebnis];
+}
 // Sucht in Protokollen, Entwürfen, Themen und Quellen. Jedes Wort muss vorkommen.
 function suche() {
   const wort = h("input", { type: "search", placeholder: "zum Beispiel Kalender" }), area = auswahl(N.areas, "", "Alle Bereiche"), status = auswahl(STATUS, "", "Jeder Status");
@@ -631,8 +681,8 @@ function suche() {
 }
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, suche, neu: (thema) => bearbeiten(null, thema) };
-const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, anfragen, suche, neu: (thema) => bearbeiten(null, thema) };
+const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["anfragen", "Fragen", "quote"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
 const ELTERN = { bereich: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;
 

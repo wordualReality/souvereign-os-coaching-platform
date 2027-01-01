@@ -1,0 +1,73 @@
+// Start: node --experimental-strip-types --test kdb/leser/anliegen.test.ts
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import * as A from './anliegen.ts';
+
+const { daten, protokolle, faelle } = JSON.parse(readFileSync(new URL('./faelle.json', import.meta.url), 'utf8'));
+for (const f of faelle) test(`Suche: ${f.name}`, () => {
+  assert.deepEqual(A.suche(daten, f.anfrage, protokolle), { notfall: f.notfall, vorsicht: f.vorsicht, treffer: f.treffer, gesperrt: f.gesperrt });
+});
+
+const P: A.ProtokollInfo[] = [
+  { id: 'abend', titel: 'Abend, ruhig', area: 'RHYTHM', dauer_min: 20, gesperrt: null },
+  { id: 'atem', titel: 'Atem', area: 'MIND', dauer_min: 5, gesperrt: null },
+  { id: 'zu', titel: 'Zu', area: 'MIND', dauer_min: 5, gesperrt: 'Gesperrt zum Test' }];
+const c = (id: string, was: A.Auswirkung['was'], rest: Partial<A.Auswirkung> = {}): A.Auswirkung => ({ id, area: 'BODY', modul: null, art: 'hilft', was, titel: id, text: 't', klasse: 'COACH', quelle: null, herkunft: 'Test', fundstelle: null, rezept: null, minuten: null, protokoll: null, tage_pro_woche: null, tageszeit: null, ...rest });
+const WEG: A.Weg = { id: 'w', titel: 'W', warum: 'Darum', wochen: 2, protokolle: [{ protokoll: 'abend', tage_pro_woche: 2, tageszeit: 'abends' }], nicht_betroffen: ['ADMIN', 'FINANCE'],
+  auswirkungen: [c('suppe', 'mahlzeit', { rezept: { titel: 'Suppe', zutaten: ['Tofu', 'Reis'] }, tage_pro_woche: 2 }), c('platz', 'aufgabe', { area: 'HOME', art: 'muss', minuten: 10 }),
+    c('atem', 'protokoll', { area: 'MIND', protokoll: 'atem', tage_pro_woche: 2, tageszeit: 'abends' }), c('arbeit', 'pruefen', { area: 'WORK', art: 'stoert' })] };
+const LEER: A.Bestand = { gerichte: [], termine: [], freie_minuten: null };
+const plan = A.planStart(WEG, '2027-01-04'); // ein Montag
+const zeilen = (b: A.Bereich[]) => b.flatMap((x) => x.zeilen);
+
+test('jeder der neun Bereiche bekommt eine Antwort', () => {
+  const b = A.auswirkungen(WEG, plan, P, LEER);
+  assert.equal(b.length, 9);
+  assert.deepEqual(Object.fromEntries(b.map((x) => [x.area, x.stand])), { BODY: 'betroffen', MIND: 'betroffen', RHYTHM: 'betroffen', RELATIONSHIPS: 'ungeprueft', HOME: 'betroffen', WORK: 'betroffen', FINANCE: 'nicht_betroffen', ADMIN: 'nicht_betroffen', SPIRIT: 'ungeprueft' });
+  assert.deepEqual(zeilen(b).filter((z) => z.vorgewaehlt).map((z) => z.id), ['protokoll:abend', 'auswirkung:platz']);
+});
+test('Mahlzeiten nehmen zuerst freie Tage und zeigen, was ersetzt wird', () => {
+  const voll = { ...LEER, gerichte: [2, 3, 4, 5, 6, 7].map((tag) => ({ tag, titel: `Alt ${tag}` })) };
+  const m = zeilen(A.auswirkungen(WEG, plan, P, voll)).filter((z) => z.was === 'mahlzeit');
+  assert.deepEqual(m.map((z) => [z.tag, z.vorher, z.nachher]), [[2, 'Alt 2', 'Suppe'], [1, null, 'Suppe']]);
+});
+test('Zeitkonflikt, knappe Zeit und Sperre werden genannt', () => {
+  const b = A.auswirkungen(WEG, plan, P, { ...LEER, freie_minuten: 30, termine: [{ titel: 'Chor', tage: [5], uhrzeit: '19:30', minuten: 60 }] });
+  assert.equal(zeilen(b)[0].id, 'auswirkung:suppe:2');
+  assert.match(zeilen(b).find((z) => z.id === 'protokoll:abend')!.warnung!, /Chor/);
+  assert.match(b.find((x) => x.area === 'RHYTHM')!.folgen.join(' '), /40 Minuten.*passt nicht ganz/);
+  const gesperrt = { ...WEG, protokolle: [{ protokoll: 'zu', tage_pro_woche: 1, tageszeit: 'egal' as const }, { protokoll: 'weg', tage_pro_woche: 1, tageszeit: 'egal' as const }] };
+  const z = zeilen(A.auswirkungen(gesperrt, A.planStart(gesperrt, '2027-01-04'), P, LEER)).filter((x) => x.id.startsWith('protokoll:'));
+  assert.deepEqual(z.map((x) => [x.waehlbar, x.vorgewaehlt]), [[false, false], [false, false]]);
+});
+test('übernommen wird nur Angehaktes und Erlaubtes', () => {
+  const u = A.uebernahme(WEG, plan, P, LEER, ['protokoll:abend', 'auswirkung:suppe:4', 'auswirkung:arbeit', 'auswirkung:atem', 'erfunden']);
+  assert.deepEqual(u.serien.map((s) => [s.protokoll, s.tage, s.uhrzeit, s.start, s.ende]), [['abend', [2, 5], '20:00', '2027-01-04', '2027-01-17'], ['atem', [2, 5], '20:20', '2027-01-04', '2027-01-17']]);
+  assert.deepEqual(u.mahlzeiten, [{ tag: 4, rezept: { titel: 'Suppe', zutaten: ['Tofu', 'Reis'] }, vorher: null }]);
+  assert.deepEqual(u.aufgaben, []);
+  assert.deepEqual(A.fehlendeTeile(A.auswirkungen(WEG, plan, P, LEER), ['protokoll:abend']), ['platz']);
+});
+test('Einkauf folgt dem Essensplan, jede Zutat einmal', () => {
+  const alt = [{ titel: 'a', zutaten: ['Reis', 'Eier'] }], neu = [{ titel: 'b', zutaten: ['reis ', 'Tofu', 'Tofu'] }];
+  assert.deepEqual(A.einkauf([...alt, ...neu]), ['Reis', 'Eier', 'Tofu']);
+  assert.deepEqual(A.einkaufAenderung(alt, neu), { neu: ['Tofu'], weg: ['Eier'] });
+});
+test('Plan wird geprüft', () => {
+  assert.equal(A.planFehler(plan), null);
+  for (const x of [{ start: '2027-02-30' }, { start: '' }, { wochen: 13 }, { wochen: NaN }, { termine: [{ protokoll: 'abend', tage: [], uhrzeit: '20:00' }] }, { termine: [{ protokoll: 'abend', tage: [8], uhrzeit: '20:00' }] }, { termine: [{ protokoll: 'abend', tage: [2], uhrzeit: '24:00' }] }])
+    assert.ok(A.planFehler({ ...plan, ...x }), JSON.stringify(x));
+});
+test('Serien eines Tages, auch am letzten Tag', () => {
+  const { serien } = A.uebernahme(WEG, plan, P, LEER, ['protokoll:abend', 'auswirkung:atem']);
+  assert.deepEqual(A.serienAm(serien, '2027-01-14').map((s) => s.protokoll), ['abend', 'atem']);
+  for (const tag of ['2027-01-05', '2026-12-31', '2027-01-18']) assert.deepEqual(A.serienAm(serien, tag), []);
+});
+test('Kalenderdatei', () => {
+  const { serien } = A.uebernahme(WEG, { ...plan, start: '2027-01-05' }, P, LEER, ['protokoll:abend']);
+  const ics = A.kalenderdatei(serien, 'w1', new Date('2027-01-01T10:00:00Z'));
+  for (const teil of ['DTSTART:20270107T200000', 'DURATION:PT20M', 'RRULE:FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=20270118T235900', 'SUMMARY:Abend\\, ruhig', 'DTSTAMP:20270101T100000Z']) assert.ok(ics.includes(`${teil}\r\n`), teil);
+  const lang = A.kalenderdatei([{ ...serien[0], titel: 'Ü'.repeat(90) }], 'w1', new Date());
+  assert.ok(lang.split('\r\n').every((z) => new TextEncoder().encode(z).length <= 75));
+  assert.ok(lang.replaceAll('\r\n ', '').includes('Ü'.repeat(90)));
+});

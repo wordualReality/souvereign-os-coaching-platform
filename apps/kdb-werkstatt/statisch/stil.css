@@ -31,6 +31,8 @@ main > * { min-width: 0; }
 .reihe > .weit { flex: 1 1 14rem; min-width: 0; }
 .leise { color: var(--leise); font-size: .92rem; }
 .karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--rund); padding: 1.15rem; display: grid; gap: .8rem; min-width: 0; align-content: start; }
+details.karte > :not(summary) { margin-top: .8rem; }
+fieldset { border: 0; min-width: 0; } legend { font-weight: 600; margin-bottom: .4rem; }
 .areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; }
 .area { color: inherit; text-decoration: none; }
 a.area:hover { border-color: var(--haupt); }

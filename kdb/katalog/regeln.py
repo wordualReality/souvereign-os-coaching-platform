@@ -107,7 +107,7 @@ def claim_fehler(a, pflicht=False):
     return []
 
 
-def _aussagen_fehler(p, ernaehrung_pflicht):
+def aussagen_fehler(p, ernaehrung_pflicht):
     fehler, bekannt = [], [q["id"] for q in p["quellen"]]
     for qid in sorted({q for q in bekannt if bekannt.count(q) > 1}):
         fehler.append(f"Quelle {qid} ist doppelt")
@@ -226,7 +226,7 @@ def protokoll_fehler(katalog, p, v1_1):
     fehler += _evidenz_fehler(p)
     for q in p["quellen"]:
         fehler += quellen_fehler(q)
-    fehler += _aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
+    fehler += aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
     fehler += stufen_fehler(p)
     if geprueft:
         fehler += _freigabe_fehler(p, heikel)
