@@ -102,7 +102,7 @@ def _weg(a, w, protokolle, katalog):
             "heilkunde_bezug": a["heilkunde_bezug"], "version": a["version"], "quellen": a["quellen"],
             "minuten_pro_woche": zeit, "minuten_einmalig": sum(c["minuten"] for c in w["auswirkungen"] if c["was"] == "aufgabe" and c["art"] == "muss"),
             "mittel": mittel, "schonen": [{"id": k, "titel": SPERREN[k][0], "satz": SCHONEN[k]} for k in w.get("schonen", [])], "gewohnheiten": _gewohnheiten(w, protokolle),
-            "protokolle": _anleitungen(w, protokolle),
+            "sprache": w.get("sprache", []), "protokolle": _anleitungen(w, protokolle),
             "bereiche": bereiche, "aenderungen": aenderungen, "eintraege": eintraege}
 
 

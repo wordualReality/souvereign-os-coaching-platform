@@ -41,6 +41,7 @@
           "mittel",
           "schonen",
           "gewohnheiten",
+          "sprache",
           "protokolle",
           "bereiche",
           "aenderungen",
@@ -312,6 +313,114 @@
                 }
               }
             }
+          },
+          "sprache": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "rolle",
+                "satz",
+                "benutzen",
+                "weglassen",
+                "mantra",
+                "klang"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "rolle": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 80,
+                  "description": "Allgemeine Rolle, nie eine echte Person"
+                },
+                "satz": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 160,
+                  "description": "Ein Satz in der Ichform"
+                },
+                "benutzen": {
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 40
+                  },
+                  "description": "Wörter, die zu diesem Weg passen"
+                },
+                "weglassen": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 40
+                  },
+                  "description": "Wörter, die man auf diesem Weg weglässt"
+                },
+                "mantra": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "titel",
+                    "herkunft"
+                  ],
+                  "properties": {
+                    "titel": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "maxLength": 120
+                    },
+                    "herkunft": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "description": "Woher es kommt, zum Beispiel eine Tradition. Kein Beleg für eine Wirkung"
+                    }
+                  },
+                  "description": "Auf Wunsch. null heißt: keins genannt"
+                },
+                "klang": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "titel",
+                    "herkunft"
+                  ],
+                  "properties": {
+                    "titel": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "maxLength": 120
+                    },
+                    "herkunft": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "description": "Woher es kommt, zum Beispiel eine Tradition. Kein Beleg für eine Wirkung"
+                    }
+                  },
+                  "description": "Auf Wunsch, nur ein Name, keine Datei. null heißt: keiner genannt"
+                }
+              }
+            },
+            "description": "Sprachkarte: wer man für den Weg ist und welche Wörter dazu passen. Mehrere Karten sind Rollen zur Auswahl, die erste ist der Vorschlag. Vorschlag vom 01.01.2027, noch nicht bestätigt. Leer heißt: keine Karte"
           },
           "protokolle": {
             "type": "array",

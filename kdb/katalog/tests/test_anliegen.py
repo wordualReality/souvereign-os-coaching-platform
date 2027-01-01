@@ -163,11 +163,27 @@ console.log(JSON.stringify(r));"""
             noetig = [m["titel"] for m in w["mittel"] if m["pflicht"] and x["area"] in m["areas"]]
             self.assertTrue(not noetig or x["antwort"] == "betroffen" and all(t in x["folge"] for t in noetig), x)
         self.assertEqual(w["schonen"][0]["titel"], "Kopf nach unten")
+        self.assertEqual([k["id"] for k in w["sprache"]], ["gaertner", "handwerkerin"])
+        self.assertEqual((len(w["sprache"][0]["benutzen"]), len(w["sprache"][0]["weglassen"])), (5, 3))
         anleitung = w["protokolle"][0]
         self.assertEqual([s["nr"] for s in anleitung["schritte"]], [1, 2, 3, 4])
         self.assertEqual([s["text"] for s in anleitung["schritte"]], b["protokolle"]["erfunden-lockern"]["schritte"])
         self.assertTrue(anleitung["gegenanzeige"] and anleitung["hinweis"])
         self.assertEqual([(g["titel"], g["rhythmus"], g["mal_pro_woche"]) for g in w["gewohnheiten"]], [("Rücken lockern auf der Matte", "mehrmals pro Woche", 4), ("Jede Stunde kurz aufstehen", "mehrmals pro Woche", 5)])
+
+    def test_sprachkarte(self):
+        b = json.loads((Path(__file__).parent / "wege-beispiel.json").read_text(encoding="utf-8"))
+
+        def fehler(**felder):
+            a = copy.deepcopy(b["anliegen"])
+            a["wege"][0]["sprache"][0].update(felder)
+            return "\n".join(anliegen.pruefe_anliegen(KATALOG, {**ECHT, "anliegen": [a]}, b["protokolle"]))
+        self.assertEqual(fehler(), "")
+        for text, felder in (("Wirkung auf den Körper", {"satz": "Aufrecht stehen senkt mein Cortisol."}), ("Wirkung auf den Körper", {"mantra": {"titel": "Om", "herkunft": "Heilt den Rücken"}}),
+                             ("ruhig steht bei benutzen und bei weglassen", {"weglassen": ["Ruhig", "nie", "sofort"]}), ("steht doppelt", {"benutzen": ["pflegen", "Pflegen", "a", "b", "c"]}),
+                             ("doppelt", {"id": "handwerkerin"}), ("benutzen", {"benutzen": ["pflegen"]}), ("weglassen", {"weglassen": []}), ("rolle", {"rolle": " "})):
+            with self.subTest(text, **felder):
+                self.assertIn(text, fehler(**felder))
 
     def test_freigabe(self):
         self.assertEqual(self.fehler(frei()), "")
