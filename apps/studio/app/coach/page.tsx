@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../actions";
 import { assignedPrograms, progressFor, read } from "@/lib/store";
+import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import {
   assessmentOffen,
   gruendeHeute,
@@ -38,7 +39,7 @@ export default async function CoachHome({
 }: {
   searchParams: Promise<{ filter?: string | string[] }>;
 }) {
-  const s = await read();
+  const s = coachSicht(await read());
   if (!s.coach_profile) redirect("/coach/profil");
   const sp = await searchParams;
   const filter = leseFilter(sp.filter);
@@ -112,7 +113,7 @@ export default async function CoachHome({
                 {sichtbar.map(c => {
                   const ap = assignedPrograms(s, c.id);
                   const first = ap[0];
-                  const p = first ? progressFor(s, c.id, first.program) : null;
+                  const p = first ? progressFor(s, c.id, nurGeteilte(s.steps_nicht_geteilt, c.id, first.program)) : null;
                   const as = s.assessments.find(o => o.client_id === c.id);
                   const unread = s.messages.filter(m => m.client_id === c.id).at(-1)?.author === "client";
                   return (
@@ -129,7 +130,7 @@ export default async function CoachHome({
                         {phaseS(s, c.id) && <span className="pill S">Phase S</span>}
                       </div>
                       {p && (
-                        <div title={p.count + " von " + p.total + " Schritten"}>
+                        <div title={p.count + " von " + p.total + (p.total < first.program.steps.length ? " geteilten" : "") + " Schritten"}>
                           <div className="bar"><span style={{ width: p.percent + "%" }} /></div>
                           <div className="muted">{p.count}/{p.total} erledigt</div>
                         </div>

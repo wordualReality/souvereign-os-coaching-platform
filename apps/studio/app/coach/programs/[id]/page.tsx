@@ -5,6 +5,7 @@ import {
   saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
 } from "../../../actions";
 import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { Video } from "../../../video";
 import { Zeitbudget } from "./Zeitbudget";
@@ -200,10 +201,10 @@ function Klienten({ s, kopf }: { s: Store; kopf: Program }) {
             const c = s.clients.find(x => x.id === a.client_id);
             const p = programInVersion(s, kopf.id, a.version);
             if (!c || !p) return null;
-            const pr = progressFor(s, c.id, p);
+            const pr = progressFor(s, c.id, nurGeteilte(s.steps_nicht_geteilt, c.id, p));
             return (
               <li key={a.id} className={styles.zeile}>
-                <span><Link href={"/coach/clients/" + c.id + "?tab=journey"}>{c.name}</Link> <span className="muted">Version {a.version}, {pr.count} von {pr.total} erledigt</span></span>
+                <span><Link href={"/coach/clients/" + c.id + "?tab=journey"}>{c.name}</Link> <span className="muted">Version {a.version}, {pr.count} von {pr.total} {pr.total < p.steps.length ? "geteilten Schritten " : ""}erledigt</span></span>
                 {a.version < kopf.version && (
                   <form action={upgradeAssignment}>
                     <Id id={kopf.id} /><input type="hidden" name="client_id" value={c.id} />
@@ -225,7 +226,7 @@ export default async function JourneyPage({ params, searchParams }: {
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const s = await read();
+  const s = coachSicht(await read());
   const kopf = s.programs.find(x => x.id === id);
   const d = s.journey_drafts.find(x => x.journey_id === id);
   const versionen = s.journey_versions.filter(v => v.journey_id === id).sort((a, b) => b.version - a.version);

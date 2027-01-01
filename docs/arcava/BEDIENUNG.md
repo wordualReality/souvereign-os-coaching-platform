@@ -31,6 +31,7 @@ Jeder Klient hat einen persönlichen Link. Schick ihn nur dieser Person, er erse
 ### Journeys bauen
 - Eine Journey besteht aus Phasen, eine Phase aus Schritten. Jeder Schritt hat eine Häufigkeit und auf Wunsch Minuten und Video.
 - Du arbeitest immer im Entwurf. Klienten sehen erst die veröffentlichte Version.
+- Änderungen speichern sich selbst. Fällt das Netz aus, bleibt deine Eingabe im Browser und steht nach dem Neuladen wieder da. Ist derselbe Entwurf in zwei Fenstern offen, überschreibt keines das andere. Bei einem Widerspruch fragt die App dich.
 - Eine neue Version ändert bei laufenden Klienten nichts, bis du sie im Reiter "Journey" umstellst.
 - **Zeitbudget:** Trag ein, wie viele Minuten pro Woche ein Klient hat. Die App rechnet jede Phase einzeln: täglich zählt siebenmal, mehrmals pro Woche dreimal, sonst einmal. Liegt eine Phase darüber, warnt sie. Veröffentlichen geht trotzdem.
 
@@ -44,6 +45,7 @@ Jeder Klient hat einen persönlichen Link. Schick ihn nur dieser Person, er erse
 Unter **Selbst etwas suchen** fragst du für einen Klienten. Kennt die KDB ein Thema nicht, setze es ohne Namen auf die Liste "Fehlt in der KDB".
 
 ### Was du nicht siehst
+Steht an einem Schritt "nicht geteilt", hat der Klient dir diesen Fortschritt entzogen. Zeitpunkt, Bewertung und Verlauf sind dann überall weg, auch rückwirkend. Gezählt werden nur geteilte Schritte.
 Private Reflexionen und nicht übergebene Gesprächsseiten zeigt dir dein Bereich nicht. Er sagt dir auch nicht, dass es sie gibt.
 Bitte öffne mit "Als Klient ansehen" nur Test-Klienten. Dort steht alles, was der Klient sieht, auch Privates.
 
@@ -54,11 +56,12 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 
 - **Dein Link** führt direkt zu dir. Gib ihn nicht weiter.
 - **Beim ersten Mal** beantwortest du ein paar Fragen. Du entscheidest je Lebensbereich, ob dein Coach die Antworten sieht. Voreingestellt ist Teilen.
-- **Als Nächstes** zeigt den einen Schritt, der jetzt dran ist. Abhaken, dann sagen: leicht, passend oder zu viel.
+- **Als Nächstes** zeigt den einen Schritt, der jetzt dran ist. Abhaken, dann sagen: leicht, passend oder zu viel. Tägliche und wöchentliche Schritte kommen von selbst wieder.
 - **Deine Ziele** zeigt deine bestätigten Ziele, sobald dein Coach sie freigegeben hat.
 - **Reflexion und Frage** steht unter jedem Schritt.
   - Eine Reflexion ist privat, bis du sie teilst. Unter "Deine Reflexionen" kannst du sie wieder privat machen oder löschen. Was dein Coach schon gelesen hat, kennt er.
   - Eine Frage geht sofort an deinen Coach.
+- **Dein Coach sieht deinen Fortschritt hier** steht unter jedem Schritt. Tippe darauf und auf "Nicht mehr teilen", dann verschwindet der Schritt samt Bewertung bei deinem Coach, auch das Bisherige. Geteilte Reflexionen dazu werden privat. "Alle Schritte ansehen" zeigt dir alles auf einer Seite, auch frühere Schritte.
 - **Zum Mitbringen** ist deine Seite für das nächste Gespräch. Speichern behält sie bei dir, Übergeben zeigt sie dem Coach, Zurücknehmen verbirgt sie wieder. Auch das Stichwort unter "Darüber möchte ich noch nicht sprechen" liest dein Coach nach dem Übergeben. Nach dem Gespräch schließt du sie ab, dann beginnt eine neue. Eine abgeschlossene Seite kann dein Coach weiter lesen, du kannst sie nicht mehr ändern oder zurücknehmen.
   - Ist die Seite in zwei Fenstern offen und wurde inzwischen geändert, speichert Arcava nicht und sagt es dir. Dein Text steht dann oben auf der Seite, dein Coach bekommt ihn nicht.
 - **Akut** oben rechts öffnet eine kurze Anleitung für schwere Momente. Dein Coach bekommt keinen Alarm. In Gefahr: Notruf 112. Zum Reden, rund um die Uhr und kostenlos: 0800 111 0 111.

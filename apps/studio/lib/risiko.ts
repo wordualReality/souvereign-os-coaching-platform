@@ -65,6 +65,8 @@ export type RisikoDaten = {
   programs: RisikoProgramm[];
   journey_versions?: RisikoVersion[];
   step_completions: RisikoAbschluss[];
+  /** Nicht geteilte Schritte sind für den Coach weder offen noch erledigt. */
+  steps_nicht_geteilt?: { client_id: string; program_id: string; step_id: string }[];
   messages: RisikoNachricht[];
   acute_uses: RisikoAkut[];
   assessments: RisikoAssessment[];
@@ -122,6 +124,7 @@ export function hatOffeneSchritte(daten: RisikoDaten, clientId: string, jetzt: D
       if (!bisher || zeit(c.completed_at) > zeit(bisher)) zuletzt.set(c.step_id, c.completed_at);
     }
     if (programm.steps.some(s => {
+      if (daten.steps_nicht_geteilt?.some(x => x.client_id === clientId && x.program_id === z.program_id && x.step_id === s.id)) return false;
       const letzter = zuletzt.get(s.id);
       if (!letzter) return true;
       const tage = ganzeTageSeit(jetzt, letzter);

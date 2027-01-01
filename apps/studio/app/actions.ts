@@ -9,6 +9,7 @@ import { eintragId } from "@/lib/eingabe";
 import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
 import { leseBudget } from "@/lib/zeitbudget";
 import { leseSichtbarkeit } from "@/lib/reflexion";
+import { setzeTeilen } from "@/lib/teilen";
 import { gleich, type SpeicherErgebnis, type Werte } from "@/lib/merkzettel";
 import { rhythmusFuer } from "@/lib/rhythmus";
 import { abschluesseFuer } from "@/lib/fortschritt";
@@ -112,7 +113,8 @@ export async function saveJourneyDraft(form: FormData) {
 
 /** Optionales Zeitbudget in Minuten pro Woche. Leer löscht es, eine Überschreitung sperrt nichts. */
 export async function saveZeitbudget(form: FormData) {
-  await aendereEntwurf(form, d => { d.budget_min_woche = leseBudget(text(form, "budget_min_woche")); });
+  return speichereStelle(form, d => d, d => ({ budget_min_woche: d.budget_min_woche == null ? "" : String(d.budget_min_woche) }),
+    d => { d.budget_min_woche = leseBudget(text(form, "budget_min_woche")); });
 }
 
 export async function addPhase(form: FormData) {
@@ -314,6 +316,23 @@ export async function setStepDone(form: FormData) {
       completed_at: now(), note: text(form, "note") });
   });
   revalidatePath("/k/" + token);
+}
+
+/** Fortschritt eines Schritts mit dem Coach teilen (1) oder nicht (0), ARC-NEU-02. Nur über den Klientenlink, der Coach kann es nicht ändern. */
+export async function setStepSharing(form: FormData) {
+  const token = text(form, "token");
+  const programId = text(form, "program_id");
+  const stepId = text(form, "step_id");
+  const teilen = text(form, "teilen");
+  if (teilen !== "1" && teilen !== "0") return;
+  await write(s => {
+    const c = s.clients.find(x => x.access_token === token);
+    if (!c) return;
+    const a = s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
+    const bekannt = (a && programInVersion(s, programId, a.version)?.steps.some(x => x.id === stepId)) || abschluesseFuer(s.step_completions, c.id, programId, stepId).length > 0;
+    if (bekannt) setzeTeilen(s, c.id, programId, stepId, teilen === "1", now());
+  });
+  revalidatePath("/k/" + token, "layout");
 }
 
 export async function sendClientMessage(form: FormData) {

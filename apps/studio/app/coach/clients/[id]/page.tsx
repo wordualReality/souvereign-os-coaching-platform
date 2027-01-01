@@ -13,6 +13,7 @@ import * as P from "@/lib/profile";
 import { AREAS as ALT_AREAS, assignedPrograms, kadenzText, newId, progressFor, read, zeitFuer, type Assessment, type Ziel } from "@/lib/store";
 import { abschluesseFuer } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer } from "@/lib/rhythmus";
+import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +79,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
-  const s = await read();
+  const s = coachSicht(await read());
   const c = s.clients.find(x => x.id === id);
   if (!c) notFound();
   const vor = c.name.split(" ")[0];
@@ -350,13 +351,16 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           {ap.length === 0 && <p className="empty">Noch keine Journey. Sie entsteht mit der Freigabe im Reiter Ziele, oder du weist ein Programm zu.</p>}
           {ap.map(({ program }) => {
             const neueste = s.programs.find(p => p.id === program.id)?.version ?? program.version;
-            const pr = progressFor(s, c.id, program);
+            const geteilt = nurGeteilte(s.steps_nicht_geteilt, c.id, program);
+            const pr = progressFor(s, c.id, geteilt);
             return (
               <div key={program.id} style={{ marginBottom: "1rem" }}>
                 <h3>{program.title} <span className="pill">{pr.count}/{pr.total}</span> {a?.journey_program_id === program.id && <span className="pill">aus Assessment</span>} <span className="pill" data-testid="klient-version">Version {program.version}{neueste > program.version ? ", neu: Version " + neueste : ""}</span></h3>
                 <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
+                {geteilt.steps.length < program.steps.length && <p className="muted" data-testid="teilweise-geteilt">{vor} teilt {geteilt.steps.length} von {program.steps.length} Schritten mit dir. Gezählt werden nur die geteilten.</p>}
                 <ul className="list">
                   {program.steps.map(st => {
+                    if (!istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)) return <li key={st.id} data-testid="klient-schritt" data-geteilt="nein"><span>{st.title}</span><span className="pill">nicht geteilt</span></li>;
                     const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeitFuer(s, c.id));
                     const comp = r.letzter;
                     const oft = istWiederkehrend(st.cadence);

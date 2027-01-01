@@ -4,6 +4,8 @@ import { bestaetigteZiele } from "@/lib/gespraech";
 import { Heute } from "./Heute";
 import { FuerDich } from "./FuerDich";
 import { SchrittNotizen } from "./SchrittNotizen";
+import { SchrittTeilen } from "./Teilen";
+import { istGeteilt } from "@/lib/teilen";
 import { assignedPrograms, kadenzText, newId, progressFor, read, zeitFuer, type Step } from "@/lib/store";
 import { abschluesseFuer, faelligerSchritt, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer, tagVon } from "@/lib/rhythmus";
@@ -120,6 +122,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                         </div>
                     )}
                     <SchrittNotizen s={s} clientId={c.id} token={token} programId={program.id} st={st} />
+                    <SchrittTeilen token={token} programId={program.id} stepId={st.id} geteilt={istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)} />
                   </article>
                 );
               };

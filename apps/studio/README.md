@@ -31,6 +31,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 - `/k/[token]/essen` Essensplan je Tag und Mahlzeit, Einkaufsliste
 - `/k/[token]/fortschritt` Meilensteine, Stand je Phase, erledigte Schritte
 - `/k/[token]/reflexionen` alle eigenen Reflexionen, teilen, wieder privat machen, löschen
+- `/k/[token]/teilen` was der Coach vom Fortschritt sieht, je Schritt widerrufen oder wieder teilen
 - `/k/[token]/gespraech` Seite „Zum Mitbringen“ für das nächste Gespräch, privat bis zur Übergabe
 
 ## Durchklick-Test
@@ -42,6 +43,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     node e2e/kdb-testdaten.mjs /tmp/kdb-test   # erfundene KDB, den Server dann mit ARCAVA_KDB=/tmp/kdb-test starten
     ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116
     ARCAVA_STUDIO_DATA=/tmp/alltag.json node e2e/alltag.mjs ./screens     # ebenso, Port 3114
+    ARCAVA_STUDIO_DATA=/tmp/teilen.json node e2e/teilen.mjs ./screens     # ebenso, Port 3118
     node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
 
 ## Wiederkehrende Schritte
