@@ -88,11 +88,27 @@ def _auswirkung_fehler(katalog, c, quellen, geprueft):
     return fehler
 
 
+def mittel_von(w, protokolle):
+    """Was der Weg braucht: seine eigenen Mittel und die seiner Protokolle, jede Sache einmal. Pflicht gewinnt."""
+    r = {}
+    for m in w.get("mittel", []) + [m for p in w["protokolle"] for m in (protokolle.get(p["protokoll"]) or {}).get("mittel", [])]:
+        r[m["id"]] = m if m["id"] not in r or m["pflicht"] and not r[m["id"]]["pflicht"] else r[m["id"]]
+    return list(r.values())
+
+
+def schonen_fehler(daten, belege):
+    """Ein Weg darf nicht schonen wollen, was sein eigenes Protokoll belastet."""
+    sperre = {b["protokoll"]: set(b["sperre"]) for b in belege}
+    return [f"{a['id']}: Weg {w['id']}: {p['protokoll']} belastet {', '.join(sorted(x))}, der Weg will das schonen"
+            for a in daten["anliegen"] for w in a["wege"] for p in w["protokolle"] if (x := sperre.get(p["protokoll"], set()) & set(w.get("schonen", [])))]
+
+
 def _weg_fehler(katalog, a, w, protokolle):
     geprueft, quellen = a["status"] == "geprueft", {q["id"] for q in a["quellen"]}
     fehler = [f"Auswirkung {i} ist doppelt" for i in doppelte(c["id"] for c in w["auswirkungen"])]
     fehler += [f"Protokoll {i} ist doppelt" for i in doppelte([p["protokoll"] for p in w["protokolle"]] + [c["protokoll"] for c in w["auswirkungen"] if c["protokoll"]])]
     fehler += [f"{c['id']}: {text}" for c in w["auswirkungen"] for text in _auswirkung_fehler(katalog, c, quellen, geprueft)]
+    fehler += regeln.mittel_fehler(w.get("mittel", []))
     alle, nicht = {x["key"] for x in katalog["areas"]}, set(w["nicht_betroffen"])
     fehler += [f"unbekannte Area {x}" for x in sorted(nicht - alle)]
     betroffen = betroffene_areas(w, protokolle)

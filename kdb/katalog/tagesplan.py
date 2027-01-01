@@ -70,6 +70,8 @@ def _weg(a, w, protokolle):
     return {"id": w["id"], "anliegen": a["id"], "titel": w["titel"], "warum": w["warum"], "wochen": w["wochen"],
             "anlass": a["titel"], "kurz": a["kurz"], "abklaeren": a["abklaeren"], "hinweis": a["hinweis"], "tradition": a["tradition"],
             "heilkunde_bezug": a["heilkunde_bezug"], "version": a["version"], "quellen": a["quellen"],
+            "minuten_pro_woche": zeit, "minuten_einmalig": sum(c["minuten"] for c in w["auswirkungen"] if c["was"] == "aufgabe" and c["art"] == "muss"),
+            "mittel": anl.mittel_von(w, protokolle), "schonen": w.get("schonen", []),
             "bereiche": bereiche, "aenderungen": aenderungen, "eintraege": eintraege}
 
 

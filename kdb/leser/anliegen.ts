@@ -11,10 +11,15 @@ export type Auswirkung = {
   klasse: 'FORSCHUNG' | 'TRADITION' | 'SELBSTBERICHT' | 'COACH'; quelle: string | null; herkunft: string | null; fundstelle: string | null;
   rezept: Rezept | null; minuten: number | null; protokoll: string | null; tage_pro_woche: number | null; tageszeit: Tageszeit | null;
 };
+// Was ein Weg oder Protokoll braucht. areas nennt alle Lebensbereiche, denen die Sache dient. Ohne pflicht geht es auch ohne sie.
+export type MittelArt = 'ding' | 'ort' | 'mensch' | 'wissen' | 'geld';
+export type Mittel = { id: string; titel: string; art: MittelArt; areas: string[]; pflicht: boolean; ersatz: string | null };
 export type Weg = {
   id: string; titel: string; warum: string; wochen: number;
   protokolle: { protokoll: string; tage_pro_woche: number; tageszeit: Tageszeit }[];
   auswirkungen: Auswirkung[]; nicht_betroffen: string[];
+  schonen?: string[]; // Was in dieser Zeit ruhen soll, zum Beispiel knie. Die App prüft damit laufende Ziele.
+  mittel?: Mittel[]; // Was an keinem Protokoll des Wegs steht.
 };
 export type Quelle = { id: string; titel: string; typ: string; kennung: { art: 'doi' | 'pmid' | 'url'; wert: string }; jahr: number | null; lizenz: string; nutzung: string };
 export type Anliegen = {
@@ -29,7 +34,7 @@ export type AnliegenDatei = {
   vorsicht: { stichworte: string[]; text: string }; anliegen: Anliegen[]; ungeprueft?: Ungeprueft[];
 };
 // Was die App von einem Protokoll wissen muss. gesperrt nennt den Grund, null heißt frei.
-export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null };
+export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null; mittel?: Mittel[] };
 
 export const AREAS = ['BODY', 'MIND', 'RHYTHM', 'RELATIONSHIPS', 'HOME', 'WORK', 'FINANCE', 'ADMIN', 'SPIRIT'];
 export const MAHLZEIT: Record<Mahlzeit, string> = { fruehstueck: 'Frühstück', mittag: 'Mittagessen', abend: 'Abendessen', snack: 'Snack' };
@@ -75,6 +80,33 @@ export function suche(daten: AnliegenDatei, anfrage: string, protokolle: { id: s
 /** Findet die Suche nur ein Protokoll, wird daraus ein Weg ohne geprüfte Auswirkungen. Der Zeitrahmen ist ein Startwert. */
 export function wegAusProtokoll(p: ProtokollInfo): Weg {
   return { id: `protokoll-${p.id}`, titel: p.titel, warum: 'Die KDB kennt dieses Protokoll, aber noch keinen ausgearbeiteten Weg.', wochen: 2, protokolle: [{ protokoll: p.id, tage_pro_woche: 3, tageszeit: 'egal' }], auswirkungen: [], nicht_betroffen: [] };
+}
+
+// Zeit und Mittel: Passt ein Weg zu dem, was jemand hat?
+
+/** Eigene Mittel des Wegs und die seiner Protokolle, jede Sache einmal. Pflicht gewinnt. */
+export function mittelVon(weg: Pick<Weg, 'protokolle' | 'mittel'>, protokolle: ProtokollInfo[]): Mittel[] {
+  const r = new Map<string, Mittel>();
+  for (const m of [...(weg.mittel ?? []), ...weg.protokolle.flatMap((p) => protokolle.find((x) => x.id === p.protokoll)?.mittel ?? [])]) {
+    const da = r.get(m.id);
+    if (!da || (m.pflicht && !da.pflicht)) r.set(m.id, m);
+  }
+  return [...r.values()];
+}
+export const minutenProWoche = (weg: Pick<Weg, 'protokolle'>, protokolle: ProtokollInfo[]) => weg.protokolle.reduce((s, p) => s + p.tage_pro_woche * (protokolle.find((x) => x.id === p.protokoll)?.dauer_min ?? 0), 0);
+// hat nennt je Kennung ja oder nein. Was fehlt, ist unbekannt und wird gefragt, nie geraten. freie_minuten je Woche, null heißt unbekannt.
+export type Vorrat = { hat: Record<string, boolean>; freie_minuten: number | null };
+export type Abgleich = { minuten: number; zeit: 'passt' | 'zu_wenig' | 'offen'; fehlt: Mittel[]; ersetzt: Mittel[]; offen: Mittel[]; stand: 'passt' | 'passt_nicht' | 'offen' };
+export function abgleich(weg: Pick<Weg, 'protokolle' | 'mittel'>, protokolle: ProtokollInfo[], vorrat: Vorrat): Abgleich {
+  const minuten = minutenProWoche(weg, protokolle), noetig = mittelVon(weg, protokolle).filter((m) => m.pflicht);
+  const ohne = noetig.filter((m) => vorrat.hat[m.id] === false), offen = noetig.filter((m) => vorrat.hat[m.id] === undefined);
+  const zeit = vorrat.freie_minuten === null ? 'offen' : minuten > vorrat.freie_minuten ? 'zu_wenig' : 'passt', fehlt = ohne.filter((m) => !m.ersatz);
+  return { minuten, zeit, fehlt, ersetzt: ohne.filter((m) => m.ersatz), offen, stand: fehlt.length || zeit === 'zu_wenig' ? 'passt_nicht' : offen.length || zeit === 'offen' ? 'offen' : 'passt' };
+}
+/** Was passt, steht vorn, danach Offenes, zuletzt was gerade nicht geht. Sonst gilt die Reihenfolge der KDB. */
+export function nachPassung<T extends Pick<Weg, 'protokolle' | 'mittel'>>(wege: T[], protokolle: ProtokollInfo[], vorrat: Vorrat): { weg: T; abgleich: Abgleich }[] {
+  const rang = { passt: 0, offen: 1, passt_nicht: 2 };
+  return wege.map((weg) => ({ weg, abgleich: abgleich(weg, protokolle, vorrat) })).sort((a, b) => rang[a.abgleich.stand] - rang[b.abgleich.stand]);
 }
 
 // Plan und Auswirkungen

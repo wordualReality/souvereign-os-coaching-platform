@@ -22,6 +22,9 @@ SATZ = "Ersetzt keine Beratung durch eine Fachperson."
 PROTOKOLLE = {"fokusblock": {"area": "MIND", "modul": "ATTENTION_OS", "status": "geprueft"}, "offen": {"area": "MIND", "modul": "ATTENTION_OS", "status": "entwurf"}}
 
 
+MATTE = {"id": "matte", "titel": "Matte", "art": "ding", "areas": ["BODY", "SPIRIT"], "pflicht": True, "ersatz": None}
+
+
 def frei(**felder):
     """Ein freigegebener Eintrag, der alle neun Areas beantwortet."""
     a = copy.deepcopy(next(a for a in ECHT["anliegen"] if a["id"] == "fokus-finden"))
@@ -105,6 +108,22 @@ console.log(JSON.stringify(r));"""
                 with self.subTest(a["id"], weg=w["id"]):
                     self.assertEqual(alle - set(w["nicht_betroffen"]) - anliegen.betroffene_areas(w, anliegen.protokolle_von(bestand)), set())
 
+    def test_mittel_zeit_und_schonen(self):
+        """Der Weg trägt seine Mittel und die seiner Protokolle, dieselbe Rechnung wie mittelVon in den Apps."""
+        daten, protokolle = copy.deepcopy(ECHT), copy.deepcopy(anliegen.protokolle_von(export.Bestand(BASIS / "quelle")))
+        a = next(a for a in daten["anliegen"] if a["wege"])
+        w, erstes = a["wege"][0], a["wege"][0]["protokolle"][0]["protokoll"]
+        w.update(schonen=["knie"], mittel=[{**MATTE, "pflicht": False}])
+        protokolle[erstes]["mittel"] = [MATTE, {**MATTE, "id": "tuch", "titel": "Tuch", "ersatz": "Ein Schal"}]
+        d = tagesplan.datei({**daten, "ungeprueft": []}, protokolle)
+        self.assertEqual(export.schema_fehler("wege.v1", d, "wege"), [])
+        r = next(x for x in d["wege"] if x["id"] == w["id"] and x["anliegen"] == a["id"])
+        self.assertEqual([(m["id"], m["pflicht"]) for m in r["mittel"]], [("matte", True), ("tuch", True)])
+        self.assertEqual(r["schonen"], ["knie"])
+        self.assertEqual(r["minuten_pro_woche"], sum(p["tage_pro_woche"] * protokolle[p["protokoll"]]["dauer_min"] for p in w["protokolle"]))
+        self.assertIn("belastet knie", anliegen.schonen_fehler(daten, [{"protokoll": erstes, "sperre": ["knie"]}])[0])
+        self.assertEqual(anliegen.schonen_fehler(daten, [{"protokoll": erstes, "sperre": ["huefte"]}]), [])
+
     def test_freigabe(self):
         self.assertEqual(self.fehler(frei()), "")
 
@@ -133,6 +152,10 @@ console.log(JSON.stringify(r));"""
                 ("unbekannte Quelle", auswirkung(quelle="nix")),
                 ("herkunft fehlt", auswirkung(klasse="COACH", herkunft=None)),
                 ("Claim-Kennung", auswirkung(was="mahlzeit", minuten=None, tage_pro_woche=1, rezept={"titel": "x", "zutaten": ["y"], "mahlzeit": "abend"})),
+                ("Mittel matte ist doppelt", weg(mittel=[MATTE, MATTE])),
+                ("ersatz gibt es nur bei pflicht", weg(mittel=[{**MATTE, "pflicht": False, "ersatz": "Ein Teppich"}])),
+                ("areas", weg(mittel=[{**MATTE, "areas": []}])),
+                ("schonen", weg(schonen=["nase"])),
                 ("$.anliegen[0].wege", {"wege": frei()["wege"] * 4})):
             with self.subTest(text):
                 self.assertIn(text, self.fehler(frei(**felder)))

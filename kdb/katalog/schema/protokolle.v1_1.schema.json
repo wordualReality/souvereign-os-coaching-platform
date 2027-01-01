@@ -26,6 +26,7 @@
     }
   },
   "$defs": {
+    "mittel": {"type": "object", "additionalProperties": false, "required": ["id", "titel", "art", "areas", "pflicht", "ersatz"], "properties": {"id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Gleiche Sache, gleiche Kennung in jedem Protokoll, zum Beispiel matte"}, "titel": {"type": "string", "pattern": "\\S"}, "art": {"enum": ["ding", "ort", "mensch", "wissen", "geld"]}, "areas": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["BODY", "MIND", "RHYTHM", "RELATIONSHIPS", "HOME", "WORK", "FINANCE", "ADMIN", "SPIRIT"]}, "description": "Alle Lebensbereiche, denen diese Ressource dient"}, "pflicht": {"type": "boolean", "description": "false heißt: hilft, geht aber auch ohne"}, "ersatz": {"type": ["string", "null"], "pattern": "\\S", "description": "Was es auch tut. null heißt: nichts genannt"}}},
     "protokoll": {
       "type": "object",
       "additionalProperties": false,
@@ -269,6 +270,7 @@
           "format": "date"
         },
         "leichtere_stufen": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/stufe" }, "description": "Freiwillig (KDB-C22). Der volle Ablauf steht in schritte. Ohne Beleg geht eine Stufe nicht in den Export" },
+        "mittel": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mittel" }, "description": "Freiwillig (KDB-C28). Dinge, Orte, Menschen, Wissen oder Geld, die das Protokoll braucht" },
         "rueckzug_grund": {
           "type": [
             "string",

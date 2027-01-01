@@ -75,3 +75,16 @@ test('Kalenderdatei', () => {
   assert.ok(lang.split('\r\n').every((z) => new TextEncoder().encode(z).length <= 75));
   assert.ok(lang.replaceAll('\r\n ', '').includes('Ü'.repeat(90)));
 });
+
+const M = (id: string, rest: Partial<A.Mittel> = {}): A.Mittel => ({ id, titel: id, art: 'ding', areas: ['BODY'], pflicht: true, ersatz: null, ...rest });
+test('Zeit und Mittel: zwei Menschen, zwei Reihenfolgen', () => {
+  const info: A.ProtokollInfo[] = [{ ...P[0], mittel: [M('matte', { pflicht: false }), M('tuch', { ersatz: 'Ein Schal' })] }, P[1]];
+  const lang: A.Weg = { ...WEG, id: 'lang', mittel: [M('matte')] }, kurz: A.Weg = { ...WEG, id: 'kurz', protokolle: [{ protokoll: 'atem', tage_pro_woche: 5, tageszeit: 'morgens' }] };
+  assert.deepEqual(A.mittelVon(lang, info).map((m) => [m.id, m.pflicht]), [['matte', true], ['tuch', true]]);
+  const fuer = (v: A.Vorrat) => A.nachPassung([lang, kurz], info, v).map((x) => [x.weg.id, x.abgleich.stand]);
+  assert.deepEqual(fuer({ hat: { matte: true, tuch: true }, freie_minuten: 60 }), [['lang', 'passt'], ['kurz', 'passt']]);
+  assert.deepEqual(fuer({ hat: { matte: false }, freie_minuten: 30 }), [['kurz', 'passt'], ['lang', 'passt_nicht']]);
+  assert.deepEqual(fuer({ hat: {}, freie_minuten: null }), [['lang', 'offen'], ['kurz', 'offen']]);
+  const a = A.abgleich(lang, info, { hat: { matte: true, tuch: false }, freie_minuten: 39 });
+  assert.deepEqual([a.minuten, a.zeit, a.fehlt.length, a.ersetzt.map((m) => m.id), a.stand], [40, 'zu_wenig', 0, ['tuch'], 'passt_nicht']);
+});

@@ -14,8 +14,10 @@ const KENNUNG = { doi: "DOI", pmid: "PubMed-Nummer", url: "Webadresse" };
 const STUFE = { 1: "1, systematische Übersicht", 2: "2, randomisierte Studie", 3: "3, Kohorte oder ohne Zufall", 4: "4, Fallserie", 5: "5, Expertenmeinung" };
 const NOTE = { A: "A, stark und einheitlich", B: "B, gut", C: "C, erste Hinweise", D: "D, schwach oder widersprüchlich" };
 const LEICHTER = { leichter: "Leichter", kleinste: "Kleinste Stufe" };
+const MITTEL = { ding: "Ding", ort: "Ort", mensch: "Mensch", wissen: "Wissen", geld: "Geld" };
+const mittelText = (m) => `${m.titel}${m.pflicht ? m.ersatz ? ` (${m.ersatz} geht auch)` : "" : " (hilft, geht auch ohne)"}`;
 const STATUS = { entwurf: "Entwurf", geprueft: "Freigegeben", zurueckgezogen: "Zurückgezogen" };
-const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichtere Stufen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
+const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichtere Stufen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
 
 // Bausteine. Text kommt immer als Textknoten in die Seite, nie als HTML.
 function h(tag, eig = {}, ...kinder) {
@@ -222,6 +224,7 @@ const vorschau = (p) => h("article", { class: "app", "aria-label": "Vorschau wie
   h("div", { class: "staende" }, p.dauer_min > 0 && marker(`${p.dauer_min} Minuten`, "clock"), marker(belegt(p), "library", "gut")),
   p.haeufigkeit && h("p", { class: "leise" }, p.haeufigkeit),
   p.voraussetzung && h("p", {}, h("strong", {}, "Du brauchst: "), p.voraussetzung),
+  p.mittel?.length > 0 && h("p", {}, h("strong", {}, "Dafür nötig: "), p.mittel.map(mittelText).join(", ")),
   h("ol", {}, p.schritte.filter(Boolean).map((s) => h("li", {}, s))),
   (p.leichtere_stufen || []).map((s) => h("details", {}, h("summary", {}, `${LEICHTER[s.stufe]}, ${mehr(s.dauer_min, "Minute", "Minuten")}`),
     !stufeBelegt(s) && h("p", { class: "leise" }, "Ohne Beleg. Diese Stufe bleibt offen und geht nicht in den Export."),
@@ -251,7 +254,7 @@ async function bearbeiten(id, themaId) {
     const saetze = [p.area === "BODY" && S.saetze.body, (heikel(p.area, p.modul) || p.heilkunde_bezug) && S.saetze.beratung].filter(Boolean);
     return saetze.filter((s) => !(p.hinweis || "").includes(s.replace(/\.$/, "")));
   };
-  const app = h("div"), hinweisHilfe = h("span", { class: "leise" }), fehler = h("div"), schritte = h("div", { class: "felder" }), quellen = h("div", { class: "felder" }), aussagen = h("div", { class: "felder" }), leichter = h("div", { class: "felder" }), stufen = h("div", { class: "zwei" });
+  const app = h("div"), hinweisHilfe = h("span", { class: "leise" }), fehler = h("div"), schritte = h("div", { class: "felder" }), quellen = h("div", { class: "felder" }), aussagen = h("div", { class: "felder" }), leichter = h("div", { class: "felder" }), mittel = h("div", { class: "felder" }), stufen = h("div", { class: "zwei" });
   const zeige = () => {
     app.replaceChildren(vorschau(p));
     const fehlt = pflichtsatz();
@@ -322,9 +325,23 @@ async function bearbeiten(id, themaId) {
       neu();
     }))));
   }
+  // Die Kennung folgt dem Namen, bis etwas Gespeichertes da ist. Gleicher Name heißt gleiche Kennung.
+  function zeigeMittel() {
+    const liste = p.mittel || [], neu = () => { if (!liste.length) delete p.mittel; geaendert = true; zeigeMittel(); zeige(); };
+    const kennung = (t) => t.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    mittel.replaceChildren(...liste.map((m, i) => {
+      const haken = (gesetzt, tu) => { const e = h("input", { type: "checkbox", onchange: () => tu(e.checked) }); e.checked = gesetzt; return e; };
+      return h("fieldset", { class: "block" }, h("legend", {}, m.titel || `Nötig ${i + 1}`),
+        h("div", { class: "zwei" }, feld("Name", an(h("input", { value: m.titel, placeholder: "Matte" }), (w) => { m.titel = w.trim(); m.id = kennung(w); })), feld("Art", an(auswahl(MITTEL, m.art), (w) => (m.art = w), "change"))),
+        h("div", { class: "reihe" }, S.katalog.areas.map(({ key }) => h("label", { class: "haken" }, haken(m.areas.includes(key), (dabei) => { m.areas = dabei ? [...m.areas, key] : m.areas.filter((x) => x !== key); geaendert = true; }), N.areas[key]))),
+        h("label", { class: "haken" }, haken(m.pflicht, (w) => { m.pflicht = w; if (!w) m.ersatz = null; neu(); }), "Ohne das geht es nicht"),
+        m.pflicht && feld("Ersatz", an(h("input", { value: m.ersatz || "", placeholder: "Ein Teppich" }), (w) => (m.ersatz = w.trim() || null)), "Was tut es auch? Leer heißt: nichts."),
+        h("div", {}, knopf("Entfernen", "trash-2", () => { liste.splice(i, 1); neu(); })));
+    }), h("div", {}, knopf("Etwas Nötiges", "plus", () => { p.mittel = [...liste, { id: "", titel: "", art: "ding", areas: [p.area], pflicht: true, ersatz: null }]; geaendert = true; zeigeMittel(); })));
+  }
   const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; zeige(); } });
   heil.checked = p.heilkunde_bezug;
-  zeigeSchritte(); zeigeStufen(); zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); zeige();
+  zeigeSchritte(); zeigeStufen(); zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); zeigeMittel(); zeige();
   const form = h("form", { novalidate: true, onsubmit: async (ev) => {
     ev.preventDefault();
     const daten = structuredClone(p);
@@ -340,6 +357,7 @@ async function bearbeiten(id, themaId) {
   h("section", { class: "karte" }, h("h2", {}, "Grundlagen"), feld("Titel", text("titel")), h("div", { class: "zwei" }, ort.felder), h("div", { class: "zwei" }, feld("Dauer in Minuten", an(h("input", { type: "number", min: 1, inputmode: "numeric", value: p.dauer_min }), (w) => (p.dauer_min = Math.trunc(+w)))), feld("Häufigkeit", text("haeufigkeit", "input", { placeholder: "jeden Morgen" })))),
   h("section", { class: "karte" }, h("h2", {}, "Schritte"), schritte),
   h("section", { class: "karte", id: "leichter" }, h("h2", {}, "Leichtere Stufen"), h("p", { class: "leise" }, "Für Tage mit wenig Kraft. Eine Stufe lässt Schritte weg, Pflichtschritte bleiben immer."), leichter),
+  h("section", { class: "karte", id: "mittel" }, h("h2", {}, "Was man braucht"), h("p", { class: "leise" }, "Dinge, Orte, Menschen, Wissen oder Geld. Die Apps schlagen zuerst vor, wofür jemand alles hat. Hake jeden Bereich an, dem die Sache dient."), mittel),
   h("section", { class: "karte" }, h("h2", {}, "Sicherheit"), feld("Voraussetzung", text("voraussetzung")), feld("Gegenanzeige", text("gegenanzeige"), "Für wen passt das nicht? Pflicht im Bereich Körper."), h("div", { class: "felder" }, feld("Hinweis", hinweis), hinweisHilfe), h("label", { class: "haken" }, heil, "Berührt Heilkunde: Krankheit, Medikamente, Schwangerschaft, Wirkdosis")),
   h("section", { class: "karte" }, h("h2", {}, "Evidenz"), stufen),
   h("section", { class: "karte" }, h("h2", {}, "Quellen"), quellen),
@@ -355,6 +373,7 @@ function alsText(feldname, w) {
   if (feldname === "status") return STATUS[w];
   if (feldname === "schritte") return w.map((s, i) => `${i + 1}. ${s}`).join("\n");
   if (feldname === "leichtere_stufen") return w.map((s) => `${LEICHTER[s.stufe]}, ${mehr(s.dauer_min, "Minute", "Minuten")}: Schritte ${s.schritte.join(", ")}, Pflicht ${s.pflicht.join(", ")}\n${stufeBelegt(s) ? `Fundstelle: ${s.fundstelle}\nQuelle: ${s.quelle_id}` : "Ohne Beleg"}`).join("\n\n");
+  if (feldname === "mittel") return w.map((m) => `${mittelText(m)}: ${m.areas.map((a) => N.areas[a]).join(", ")}`).join("\n");
   if (feldname === "evidenz") return [HERKUNFT[w.herkunft], w.stufe_cebm && `Stufe ${w.stufe_cebm}`, w.note && `Note ${w.note}`].filter(Boolean).join(", ");
   if (feldname === "quellen") return w.map((q) => `${q.titel}\n${q.kennung.wert}, ${LIZENZ[q.lizenz]}, ${NUTZUNG[q.nutzung]}`).join("\n\n") || "leer";
   if (feldname === "aussagen") return w.map((a) => `${a.text}\nFundstelle: ${a.fundstelle}\nQuelle: ${a.quelle_id}${a.claim_kennung ? `\nClaim: ${a.claim_kennung}` : ""}`).join("\n\n") || "leer";
@@ -617,6 +636,8 @@ function wegKarte(d, w) {
     h("p", { class: "leise" }, c.quelle ? `${KLASSE[c.klasse]}: ${quelle(c.quelle)}` : `Herkunft: ${c.herkunft || "fehlt"}`)), marker(EINFLUSS[c.art], c.art === "stoert" ? "triangle-alert" : "check", c.art === "stoert" ? "warn" : "gut"));
   return h("section", { class: "block" }, h("h3", {}, w.titel), h("p", {}, w.warum),
     h("p", { class: "leise" }, `${mehr(w.wochen, "Woche", "Wochen")}. ${w.protokolle.map((p) => `${titel(p.protokoll)}: ${p.tage_pro_woche} mal pro Woche, ${TAGESZEIT[p.tageszeit]}`).join(". ")}.`),
+    d.mittel[w.id].length > 0 && h("p", {}, h("strong", {}, "Dafür nötig: "), d.mittel[w.id].map(mittelText).join(", ")),
+    d.schonen[w.id].length > 0 && h("p", { class: "leise" }, `Soll in dieser Zeit ruhen: ${d.schonen[w.id].join(", ")}`),
     h("ul", { class: "liste" }, S.katalog.areas.map(({ key }) => {
       const hier = w.auswirkungen.filter((c) => c.area === key), betroffen = d.betroffen[w.id].includes(key);
       const folgen = [w.protokolle.some((p) => S.eintraege.find((e) => e.id === p.protokoll)?.area === key) && "Hierher gehört das Protokoll.", key === "RHYTHM" && "Der Weg braucht feste Zeiten im Kalender.", key === "HOME" && w.auswirkungen.some((c) => c.was === "mahlzeit") && "Die Einkaufsliste folgt dem Essensplan."].filter(Boolean);

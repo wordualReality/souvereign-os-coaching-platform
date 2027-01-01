@@ -58,6 +58,9 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 
 | Teil | Inhalt |
 |---|---|
+| `minuten_pro_woche`, `minuten_einmalig` | Zeit für die Protokolle je Woche und für nötige Aufgaben, ohne freiwillige Zugaben |
+| `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (`ding`, `ort`, `mensch`, `wissen`, `geld`), `areas` (alle Bereiche, denen sie dient), `pflicht`, `ersatz` |
+| `schonen` | Was in dieser Zeit ruhen soll, zum Beispiel `knie` |
 | `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` und die Kennungen der `aenderungen` |
 | `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
 | `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `mahlzeit` (`fruehstueck`, `mittag`, `abend`, `snack`), `zutaten` und der `aenderung`, zu der er gehört |
@@ -94,6 +97,8 @@ python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuer
 - **Notfallworte gehen vor.** Dann gibt es nur Hilfe und keine Vorschläge. Sie stehen auch im Export, wenn sonst nichts freigegeben ist.
 - **Jede der neun Areas braucht eine Antwort**, sonst lässt sich ein Weg nicht freigeben. Ein Weg trifft immer `RHYTHM`, eine Mahlzeit über die Einkaufsliste immer `HOME`.
 - `muss`, `hilft` und `stoert` bedeuten dasselbe wie in den Fähigkeitsbäumen. `stoert` ändert nichts, es warnt.
+- `mittel` steht am besten am Protokoll, dann gilt es für jeden Weg und jedes Ziel damit. Gleiche Sache heißt gleiche `id`. Kosten in Euro gibt es noch nicht, unbekannt heißt nicht kostenlos.
+- `schonen` darf nichts nennen, was ein Protokoll des Wegs selbst belastet. Das prüft der Export.
 - Eine Wirkung von Lebensmitteln steht nie an der Mahlzeit. Sie gehört mit Claim-Kennung in `aussagen`.
 - Nicht Freigegebenes geht nur mit Titel und Stichworten in `ungeprueft` hinaus. So kann die App ehrlich sagen, dass es den Begriff gibt.
 

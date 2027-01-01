@@ -62,6 +62,8 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         raise Pruefung("\n".join(fehler))
     videos = export_datei(lies(Path(quelle) / "ressourcen.json"), mit_entwuerfen)
     anliegen = anl.export_datei(anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle(), mit_entwuerfen)
+    if fehler := anl.schonen_fehler(anliegen, belege["belege"]):
+        raise Pruefung("\n".join(fehler))
     wege_notion = tagesplan.datei(anliegen, baeume.protokolle())
     if fehler := schema_fehler(tagesplan.SCHEMA_WEGE, wege_notion, "wege.json"):
         raise Pruefung("\n".join(fehler))

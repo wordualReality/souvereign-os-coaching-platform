@@ -144,10 +144,17 @@ async function main() {
     await seite.getByLabel("Schritt 1 entfernen", { exact: true }).click();
     pruefe("Nummern ziehen nach, wenn ein Schritt wegfällt", await mittel.getByLabel(/^2\. Trage dafür/).isChecked() && await mittel.getByLabel(/^3\. Schütze/).isChecked() && !(await mittel.getByLabel(/^4\. /).isChecked()));
     await seite.getByLabel("Schritt 1", { exact: true }).fill("Schreibe höchstens fünf Dinge auf.");
+    const noetig = seite.locator("#mittel");
+    await noetig.getByRole("button", { name: "Etwas Nötiges" }).click();
+    await noetig.getByLabel("Name").fill("Kleiner Zettelblock");
+    await noetig.getByLabel("Ersatz").fill("Die Rückseite eines Briefs");
+    await noetig.getByLabel("Arbeit", { exact: true }).check();
+    pruefe("Vorschau nennt, was man braucht", await seite.locator(".app").getByText("Kleiner Zettelblock (Die Rückseite eines Briefs geht auch)").isVisible());
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
+    pruefe("Was man braucht steht im Vergleich, mit allen Bereichen", /Kleiner Zettelblock.*: .+, .+/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")));
     pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
     await bild("08_vergleich");
 
