@@ -652,7 +652,7 @@ function anliegenKarte(d, offen) {
     h("p", {}, a.kurz), h("div", { class: "hinweis" }, h("strong", {}, "Wann ärztlich klären"), h("p", {}, a.abklaeren)), a.hinweis && h("p", { class: "leise" }, a.hinweis),
     h("details", {}, h("summary", {}, `${mehr(a.aussagen.length, "Aussage", "Aussagen")} mit Quelle`), h("ul", { class: "liste" }, a.aussagen.map((x) => h("li", {}, h("div", { class: "weit" }, h("p", {}, x.text), h("blockquote", { class: "leise" }, x.fundstelle), h("p", { class: "leise" }, a.quellen.find((q) => q.id === x.quelle_id).titel)))))),
     a.wege.map((w) => wegKarte(d, w)), !a.wege.length && h("p", { class: "leise" }, "Noch kein Weg ausgearbeitet. Die Apps zeigen nur die Erklärung."),
-    d.wartet.length > 0 && h("p", {}, marker(`Wartet auf die Freigabe von: ${d.wartet.join(", ")}`, "clock", "warn")),
+    d.wartet.length > 0 && h("p", {}, marker(`Wartet auf die Freigabe von: ${d.wartet.join(", ")}`, "clock", "warn lang")),
     a.status === "entwurf" && h("details", {}, h("summary", {}, "Freigeben"), aktion("Freigeben", d.heikel ? "Heikler Bereich: Die Fachperson liest zuerst und trägt sich ein, danach gibst du frei. Zwei verschiedene Menschen." : "Danach geht das Anliegen in den nächsten Export. Nur ein Mensch gibt frei.",
       [d.heikel && h("fieldset", { class: "felder" }, h("legend", {}, "Fachperson"), fach.felder), h("fieldset", { class: "felder" }, h("legend", {}, "Freigabe"), u.felder)], "Freigeben", "check", "Die Freigabe wurde abgelehnt",
       async () => { const f = fach.werte(), r = await api("anliegen_freigabe", { aid: a.id, stand: d.stand, ...u.werte(), ...(d.heikel ? { fach_name: f.name, fach_datum: f.datum } : {}) }); await nachher(r, `Freigegeben als Version ${r.version}`); })),
