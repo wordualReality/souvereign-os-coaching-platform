@@ -11,10 +11,15 @@ export type Auswirkung = {
   klasse: 'FORSCHUNG' | 'TRADITION' | 'SELBSTBERICHT' | 'COACH'; quelle: string | null; herkunft: string | null; fundstelle: string | null;
   rezept: Rezept | null; minuten: number | null; protokoll: string | null; tage_pro_woche: number | null; tageszeit: Tageszeit | null;
 };
+// Was ein Weg oder Protokoll braucht. domains nennt, wofür der Weg die Sache braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus. Ohne pflicht geht es auch ohne sie.
+export type Mittel = { id: string; titel: string; art: MittelArt; domains: string[]; pflicht: boolean; ersatz: string | null };
 export type Weg = {
   id: string; titel: string; warum: string; wochen: number;
   protokolle: { protokoll: string; tage_pro_woche: number; tageszeit: Tageszeit }[];
   auswirkungen: Auswirkung[]; nicht_betroffen: string[];
+  schonen?: string[]; // Was in dieser Zeit ruhen soll, zum Beispiel knie. Die App prüft damit laufende Ziele.
+  gewohnheiten?: { id: string; gehoert_zu: string; titel: string; mal_pro_woche: number; zaehlt_wenn: string }[]; // Zum Abhaken, vor allem für Notion.
+  mittel?: Mittel[]; // Was an keinem Protokoll des Wegs steht.
 };
 export type Quelle = { id: string; titel: string; typ: string; kennung: { art: 'doi' | 'pmid' | 'url'; wert: string }; jahr: number | null; lizenz: string; nutzung: string };
 export type Anliegen = {
@@ -29,9 +34,60 @@ export type AnliegenDatei = {
   vorsicht: { stichworte: string[]; text: string }; anliegen: Anliegen[]; ungeprueft?: Ungeprueft[];
 };
 // Was die App von einem Protokoll wissen muss. gesperrt nennt den Grund, null heißt frei.
-export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null };
+export type ProtokollInfo = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null; mittel?: Mittel[] };
 
 export const AREAS = ['BODY', 'MIND', 'RHYTHM', 'RELATIONSHIPS', 'HOME', 'WORK', 'FINANCE', 'ADMIN', 'SPIRIT'];
+// Arten von Ressourcen: Vorschlag vom 01.01.2027, noch nicht bestätigt.
+export const MITTEL_ART = {
+  geraet: 'Geräte und Hilfsmittel',
+  vorrat: 'Essen und Vorräte',
+  mobilitaet: 'Mobilität',
+  draussen: 'Umgebung draußen',
+  mensch: 'Menschen und Gemeinschaften',
+  technik: 'Technik',
+  geld: 'Geld und Rücklagen',
+  zeit: 'Zeitfenster',
+  wissen: 'Können und Wissen',
+  unterlagen: 'Unterlagen und Zugänge',
+  fachperson: 'Fachleute und Dienste',
+  abo: 'Abos und Software',
+  raum: 'Räume und Orte',
+  kraft: 'Kraft und Gesundheit',
+  gewohnheit: 'Laufende Gewohnheiten',
+  werk: 'Eigene Werke',
+} as const;
+export type MittelArt = keyof typeof MITTEL_ART;
+// Die 27 Domains der KDB mit Lebensbereich und deutschem Namen. Ein Test vergleicht sie mit katalog.json.
+export const DOMAINS: Record<string, { area: string; name: string }> = {
+  AUTHORITIES_TAX_ENTITLEMENTS: { area: 'ADMIN', name: 'Ämter, Steuern, Ansprüche' },
+  CONTRACTS_INSURANCE_LEGAL_AFFAIRS: { area: 'ADMIN', name: 'Verträge, Versicherungen, Recht' },
+  RECORDS_IDENTITY_SERVICE_ADMINISTRATION: { area: 'ADMIN', name: 'Unterlagen, Ausweise, Konten' },
+  MOVEMENT_PHYSICAL_CAPACITY: { area: 'BODY', name: 'Bewegung und Kraft' },
+  NUTRITION_METABOLISM: { area: 'BODY', name: 'Ernährung' },
+  PHYSIOLOGICAL_REGULATION_RECOVERY: { area: 'BODY', name: 'Erholung des Körpers' },
+  PREVENTIVE_CLINICAL_CARE: { area: 'BODY', name: 'Vorsorge und Behandlung' },
+  CASH_FLOW_LIQUIDITY: { area: 'FINANCE', name: 'Geld im Alltag' },
+  INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE: { area: 'FINANCE', name: 'Einkommen und Verpflichtungen' },
+  SAVING_INVESTING_WEALTH: { area: 'FINANCE', name: 'Sparen und Vermögen' },
+  HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES: { area: 'HOME', name: 'Haushalt und Dinge' },
+  LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE: { area: 'HOME', name: 'Wohnräume' },
+  MOBILITY_ACCESS_MATERIAL_LOGISTICS: { area: 'HOME', name: 'Wege und Transport' },
+  COGNITION_LEARNING: { area: 'MIND', name: 'Denken und Lernen' },
+  CREATIVE_EXPRESSION_PLAY: { area: 'MIND', name: 'Kreativität und Spiel' },
+  EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION: { area: 'MIND', name: 'Gefühle' },
+  NERVOUS_SYSTEM_SELF_REGULATION: { area: 'MIND', name: 'Innere Ruhe' },
+  FAMILY_PARENTING: { area: 'RELATIONSHIPS', name: 'Familie und Kinder' },
+  FRIENDSHIP_COMMUNITY: { area: 'RELATIONSHIPS', name: 'Freunde und Gemeinschaft' },
+  ROMANTIC_PARTNERSHIP_INTIMACY: { area: 'RELATIONSHIPS', name: 'Partnerschaft' },
+  SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION: { area: 'RHYTHM', name: 'Schlaf und Tagesrhythmus' },
+  TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES: { area: 'RHYTHM', name: 'Zeit und feste Gewohnheiten' },
+  IDENTITY_VALUES_MEANING: { area: 'SPIRIT', name: 'Werte und Sinn' },
+  WORLDVIEW_TRANSCENDENCE: { area: 'SPIRIT', name: 'Weltbild und Glaube' },
+  PROFESSIONAL_CAPABILITY_PRACTICE: { area: 'WORK', name: 'Können im Beruf' },
+  PROFESSIONAL_PRESENCE_OFFERINGS: { area: 'WORK', name: 'Auftritt und Angebote' },
+  WORK_DIRECTION_ENGAGEMENT: { area: 'WORK', name: 'Richtung in der Arbeit' },
+};
+export const areasVon = (domains: string[]) => AREAS.filter((a) => domains.some((d) => DOMAINS[d]?.area === a));
 export const MAHLZEIT: Record<Mahlzeit, string> = { fruehstueck: 'Frühstück', mittag: 'Mittagessen', abend: 'Abendessen', snack: 'Snack' };
 // Wochentage zählen wie im Kalender des iPhone: 1 ist Sonntag.
 export const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -75,6 +131,33 @@ export function suche(daten: AnliegenDatei, anfrage: string, protokolle: { id: s
 /** Findet die Suche nur ein Protokoll, wird daraus ein Weg ohne geprüfte Auswirkungen. Der Zeitrahmen ist ein Startwert. */
 export function wegAusProtokoll(p: ProtokollInfo): Weg {
   return { id: `protokoll-${p.id}`, titel: p.titel, warum: 'Die KDB kennt dieses Protokoll, aber noch keinen ausgearbeiteten Weg.', wochen: 2, protokolle: [{ protokoll: p.id, tage_pro_woche: 3, tageszeit: 'egal' }], auswirkungen: [], nicht_betroffen: [] };
+}
+
+// Zeit und Mittel: Passt ein Weg zu dem, was jemand hat?
+
+/** Eigene Mittel des Wegs und die seiner Protokolle, jede Sache einmal. Pflicht gewinnt. */
+export function mittelVon(weg: Pick<Weg, 'protokolle' | 'mittel'>, protokolle: ProtokollInfo[]): Mittel[] {
+  const r = new Map<string, Mittel>();
+  for (const m of [...(weg.mittel ?? []), ...weg.protokolle.flatMap((p) => protokolle.find((x) => x.id === p.protokoll)?.mittel ?? [])]) {
+    const da = r.get(m.id);
+    if (!da || (m.pflicht && !da.pflicht)) r.set(m.id, m);
+  }
+  return [...r.values()];
+}
+export const minutenProWoche = (weg: Pick<Weg, 'protokolle'>, protokolle: ProtokollInfo[]) => weg.protokolle.reduce((s, p) => s + p.tage_pro_woche * (protokolle.find((x) => x.id === p.protokoll)?.dauer_min ?? 0), 0);
+// hat nennt je Kennung ja oder nein. Was fehlt, ist unbekannt und wird gefragt, nie geraten. freie_minuten je Woche, null heißt unbekannt.
+export type Vorrat = { hat: Record<string, boolean>; freie_minuten: number | null };
+export type Abgleich = { minuten: number; zeit: 'passt' | 'zu_wenig' | 'offen'; fehlt: Mittel[]; ersetzt: Mittel[]; offen: Mittel[]; stand: 'passt' | 'passt_nicht' | 'offen' };
+export function abgleich(weg: Pick<Weg, 'protokolle' | 'mittel'>, protokolle: ProtokollInfo[], vorrat: Vorrat): Abgleich {
+  const minuten = minutenProWoche(weg, protokolle), noetig = mittelVon(weg, protokolle).filter((m) => m.pflicht);
+  const ohne = noetig.filter((m) => vorrat.hat[m.id] === false), offen = noetig.filter((m) => vorrat.hat[m.id] === undefined);
+  const zeit = vorrat.freie_minuten === null ? 'offen' : minuten > vorrat.freie_minuten ? 'zu_wenig' : 'passt', fehlt = ohne.filter((m) => !m.ersatz);
+  return { minuten, zeit, fehlt, ersetzt: ohne.filter((m) => m.ersatz), offen, stand: fehlt.length || zeit === 'zu_wenig' ? 'passt_nicht' : offen.length || zeit === 'offen' ? 'offen' : 'passt' };
+}
+/** Was passt, steht vorn, danach Offenes, zuletzt was gerade nicht geht. Sonst gilt die Reihenfolge der KDB. */
+export function nachPassung<T extends Pick<Weg, 'protokolle' | 'mittel'>>(wege: T[], protokolle: ProtokollInfo[], vorrat: Vorrat): { weg: T; abgleich: Abgleich }[] {
+  const rang = { passt: 0, offen: 1, passt_nicht: 2 };
+  return wege.map((weg) => ({ weg, abgleich: abgleich(weg, protokolle, vorrat) })).sort((a, b) => rang[a.abgleich.stand] - rang[b.abgleich.stand]);
 }
 
 // Plan und Auswirkungen
@@ -155,6 +238,12 @@ export function auswirkungen(weg: Weg, plan: Plan, protokolle: ProtokollInfo[], 
     RHYTHM: [`Der Weg braucht ${wochen} Minuten pro Woche.`, ...(bestand.freie_minuten !== null && wochen > bestand.freie_minuten ? [`Frei sind noch ${Math.max(0, Math.round(bestand.freie_minuten))} Minuten. Das passt nicht ganz.`] : [])],
     ...(belegteMahlzeit.size ? { HOME: ['Die Einkaufsliste folgt dem Essensplan.'] } : {}),
   };
+  // Ein Bereich, in dem der Weg etwas Nötiges braucht, ist betroffen, auch wenn sich dort sonst nichts ändert.
+  const noetig = mittelVon(weg, protokolle).filter((m) => m.pflicht);
+  for (const area of AREAS) {
+    const hier = noetig.filter((m) => areasVon(m.domains).includes(area)).map((m) => m.titel);
+    if (hier.length) (folgen[area] ??= []).push(`Dafür brauchst du: ${hier.join(', ')}.`);
+  }
   return AREAS.map((area) => {
     const z = zeilen.filter((x) => x.area === area), f = folgen[area] ?? [];
     return { area, zeilen: z, folgen: f, stand: z.length || f.length ? 'betroffen' : weg.nicht_betroffen.includes(area) ? 'nicht_betroffen' : 'ungeprueft' };

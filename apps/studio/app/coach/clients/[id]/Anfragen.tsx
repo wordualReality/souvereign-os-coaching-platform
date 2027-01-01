@@ -2,8 +2,9 @@ import Link from "next/link";
 import { gibAnfrageFrei, lehneAnfrageAb, merkeLuecke, stelleAnfrageFuerKlient } from "../../../anfrage-actions";
 import { Hilfe, Quellen } from "../../../AnfrageTeile";
 import { Wahl } from "../../../Wahl";
-import { planEnde, planStart, suche, tageText, tagNach, wegAusProtokoll } from "@/lib/anliegen";
-import { bestandFuer, bilanz, freieWochenzeit, fuerKlient, heute, type KdbAnfrage } from "@/lib/anfrage";
+import { mittelVon, nachPassung, planEnde, planStart, suche, tageText, tagNach, wegAusProtokoll } from "@/lib/anliegen";
+import { bestandFuer, bilanz, freieWochenzeit, fuerKlient, heute, noetig, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
+import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
 import { darfHeilkunde } from "@/lib/profile";
@@ -29,7 +30,11 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
   };
   const wahl = sp.anliegen && fund?.treffer.includes(sp.anliegen) ? wegeFuer(sp.anliegen) : null, weg = wahl?.wege.find(w => w.id === sp.weg);
   // Gerichte des Klienten bleiben privat. Der Coach sieht nur, dass der Weg den Essensplan ändert.
-  const bestand = { ...bestandFuer(s, clientId, datum, freieWochenzeit(s.assessments.find(x => x.client_id === clientId), KAPAZITAET_PUFFER)), gerichte: [] };
+  const assessment = s.assessments.find(x => x.client_id === clientId);
+  const bestand = { ...bestandFuer(s, clientId, datum, freieWochenzeit(assessment, KAPAZITAET_PUFFER)), gerichte: [] };
+  const vorrat = vorratFuer(s.kdb_anfragen, clientId, bestand.freie_minuten), ziele = bestaetigteZiele(assessment);
+  const sagt = (id: string) => vorrat.hat[id] === undefined ? "noch nicht gefragt" : vorrat.hat[id] ? "hat " + vorname : "hat " + vorname + " nicht";
+  const fehltIn = (a: KdbAnfrage) => a.status === "freigegeben" && a.vorschlag ? noetig(a.vorschlag).filter(m => a.mittel?.[m.id]?.hat === false && !m.ersatz).map(m => m.titel) : [];
   const beteiligt = weg ? kdb.protokolle.filter(p => weg.protokolle.some(x => x.protokoll === p.id) || weg.auswirkungen.some(c => c.protokoll === p.id)) : [];
   const versteckt = offen && <><input type="hidden" name="client_id" value={clientId} /><input type="hidden" name="anfrage_id" value={offen.id} /></>;
   const naechsterMontag = (() => { let d = tagNach(datum, 1); while (new Date(d + "T12:00:00Z").getUTCDay() !== 1) d = tagNach(d, 1); return d; })();
@@ -57,7 +62,9 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
                     {a && <><p>{a.kurz}</p><p className="warn">{a.abklaeren}</p>
                       <details className={styles.neben}><summary>Was dazu belegt ist</summary><ul>{a.aussagen.map(x => <li key={x.text}>{x.text} <span className="muted">({a.quellen.find(q => q.id === x.quelle_id)?.titel ?? x.quelle_id})</span></li>)}</ul></details></>}
                     {wege.length === 0 && <p className="empty">Dazu gibt es in der KDB noch keinen Weg.</p>}
-                    {wege.map(w => <div key={w.id}><strong>{w.titel}</strong><p className="muted">{w.warum}</p><div className={styles.knoepfe}><Link className="btn" href={pfad({ anfrage: offen.id, ...(sp.q ? { q: sp.q } : {}), anliegen: id, weg: w.id })} data-testid={"weg-" + w.id}>Auswirkungen ansehen</Link></div></div>)}
+                    {nachPassung(wege, kdb.protokolle, vorrat).map(({ weg: w, abgleich: p }) => <div key={w.id} data-testid={"vorschlag-" + w.id}><strong>{w.titel}</strong>{p.stand === "passt_nicht" && <> <span className="pill S">passt gerade nicht</span></>}<p className="muted">{w.warum}</p>
+                      <p className={p.zeit === "zu_wenig" ? styles.warnung : "muted"}>Braucht {p.minuten} Minuten pro Woche, {vorrat.freie_minuten === null ? "freie Zeit unbekannt" : "frei sind " + Math.max(0, vorrat.freie_minuten)}.</p>
+                      {mittelVon(w, kdb.protokolle).map(m => <p key={m.id} className={p.fehlt.includes(m) ? styles.warnung : "muted"}>{m.titel}: {m.pflicht ? sagt(m.id) : "hilft, geht aber auch ohne"}{m.ersatz && ". Geht auch: " + m.ersatz}.</p>)}<div className={styles.knoepfe}><Link className="btn" href={pfad({ anfrage: offen.id, ...(sp.q ? { q: sp.q } : {}), anliegen: id, weg: w.id })} data-testid={"weg-" + w.id}>Auswirkungen ansehen</Link></div></div>)}
                   </article>
                 );
               })}
@@ -83,7 +90,7 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
                 </details>
               ))}
               <p className="muted">Vergleich mit <Link href={"/coach/clients/" + clientId + "?tab=assessment"}>dem Assessment</Link>. Termine außerhalb von Arcava sind hier nicht bekannt. Was {vorname} isst, bleibt privat.</p>
-              <Wahl key={offen.id + weg.id} modus="coach" weg={weg} start={planStart(weg, naechsterMontag)} protokolle={kdb.protokolle} bestand={bestand} gerichte={[]} bereiche={BEREICHE} quellen={Object.fromEntries((wahl?.a?.quellen ?? []).map(q => [q.id, q.titel]))}
+              <Wahl key={offen.id + weg.id} modus="coach" weg={weg} ziele={ziele} start={planStart(weg, naechsterMontag)} protokolle={kdb.protokolle} bestand={bestand} gerichte={[]} bereiche={BEREICHE} quellen={Object.fromEntries((wahl?.a?.quellen ?? []).map(q => [q.id, q.titel]))}
                 versteckt={{ client_id: clientId, anfrage_id: offen.id, anliegen_id: sp.anliegen!, weg_id: weg.id }} knopf={"Für " + vorname + " freigeben"} action={gibAnfrageFrei}>
                 <label>Nachricht an {vorname} (optional)<textarea name="nachricht" placeholder="Warum du das vorschlägst" /></label>
                 <p className="muted">Mit der Freigabe sagst du: Gegenanzeigen und Auswirkungen passen zu {vorname}.</p>
@@ -114,6 +121,8 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
               <li key={a.id}>
                 <span className={styles.absatz}><strong>{a.vorschlag?.titel ?? a.body}</strong>{a.vorschlag && <><br /><span className="muted">„{a.body}“</span></>}
                   {u && <><br />{u.serien.map(x => x.titel + ": " + tageText(x.tage) + ", " + x.uhrzeit + " Uhr").join("; ")}<br /><span className="muted">{tag(u.plan.start)} bis {tag(planEnde(u.plan))}, {b!.erledigt} von {b!.dran} Terminen abgehakt{a.bewertung && ", Rückmeldung: " + GEFUEHL[a.bewertung]}</span></>}
+                  {u?.pausiert && <><br /><span className="muted">{a.status === "uebernommen" ? "Auf später gestellt, solange der Weg läuft: " : "War solange auf später: "}{u.pausiert.map(z => z.ziel).join(", ")}</span></>}
+                  {fehltIn(a).length > 0 && <><br /><span className={styles.warnung} data-testid="fehlt-mittel">{vorname} hat nicht: {fehltIn(a).join(", ")}</span></>}
                   {u && u.nicht_gewaehlt.length > 0 && <><br /><span className="muted">Nicht gewählt: {u.nicht_gewaehlt.join(", ")}</span></>}
                   {a.vorschlag && a.vorschlag.weggelassen.length > 0 && <><br /><span className="muted">Von dir gestrichen: {a.vorschlag.weggelassen.join(", ")}</span></>}
                   {a.absage?.text && <><br /><span className="muted">{a.absage.von === "coach" ? "Du" : vorname}: {a.absage.text}</span></>}</span>

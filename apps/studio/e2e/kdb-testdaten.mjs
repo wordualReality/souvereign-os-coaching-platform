@@ -26,14 +26,19 @@ const abend = (id, titel) => ({
 const anliegen = (id, titel, stichworte, mehr) => ({ id, titel, tradition: null, area: "BODY", modul: null, stichworte, kurz: "Erfundene Erklärung zum Testen.", abklaeren: "Testhinweis: Hält es an, kläre es ärztlich.",
   heilkunde_bezug: false, hinweis: SATZ, quellen: [quelle], aussagen: [{ text: "Erfundene Aussage zum Testen.", quelle_id: "erfunden", fundstelle: "Erfunden" }], wege: [], version: "1.0.0", ...frei, ...mehr });
 
+// Ein Thema mit zwei Wegen: einer braucht Zeit und eine Matte, der andere nichts.
+const matte = { id: "test-matte", titel: "Matte", art: "geraet", domains: ["MOVEMENT_PHYSICAL_CAPACITY"], pflicht: true, ersatz: null };
+const ruecken = (id, titel, protokoll, tage_pro_woche) => ({ id, titel, warum: "Erfundener Grund zum Testen.", wochen: 4, protokolle: [{ protokoll, tage_pro_woche, tageszeit: "morgens" }], schonen: ["ueberkopf"], auswirkungen: [], nicht_betroffen: ["ADMIN", "FINANCE", "HOME", "MIND", "RELATIONSHIPS", "SPIRIT", "WORK"] });
+
 export const DATEN = {
   "katalog.json": { schema: "katalog.v1", version: "1.0.0", domains: ["BODY", "RHYTHM", "MIND", "HOME", "WORK", "RELATIONSHIPS"].map(a => ({ key: "TEST_" + a, area: a, heikel: a === "BODY" || a === "MIND" })), module: [] },
-  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null })] },
-  "belege.json": { schema: "belege.v1", version: "1.0.0", belege: [{ protokoll: "test-abendruhe" }] },
+  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-matte", "Kräftigen auf der Matte", "BODY", 20, { mittel: [matte] }), protokoll("test-ruecken", "Rücken lockern", "BODY", 10), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null })] },
+  "belege.json": { schema: "belege.v1", version: "1.0.0", belege: ["test-abendruhe", "test-matte", "test-ruecken"].map(protokoll => ({ protokoll })) },
   "anliegen.json": { schema: "anliegen.v1", version: "1.0.0", ...notfall, ungeprueft: [{ id: "test-offen", titel: "Offenes Testthema", stichworte: ["testthema"], tradition: null, grund: "noch nicht freigegeben" }], anliegen: [
     anliegen("test-yin", "Yin-Mangel", ["yin mangel", "yin deficiency", "young deficiency"], { tradition: "TCM", heilkunde_bezug: true, wege: [abend("yin-auffuellen", "Yin auffüllen")] }),
     anliegen("test-yang", "Yang-Mangel", ["yang mangel", "yang deficiency", "young deficiency"], { tradition: "TCM", heilkunde_bezug: true }),
     anliegen("test-abend", "Ich kann abends nicht abschalten", ["abschalten", "abends unruhig"], { area: "RHYTHM", wege: [abend("ruhige-abende", "Ruhige Abende")] }),
+    anliegen("test-ruecken", "Mein unterer Rücken schmerzt", ["unterer ruecken", "rueckenschmerz"], { wege: [ruecken("auf-der-matte", "Rücken kräftigen auf der Matte", "test-matte", 4), ruecken("ruecken-entlasten", "Rücken entlasten", "test-ruecken", 5)] }),
   ] },
 };
 export function schreibe(ordner) {
