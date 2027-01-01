@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import test from "node:test";
-import { auswirkungen, planStart, suche } from "../lib/anliegen.ts";
+import { auswirkungen, nachPassung, planStart, suche } from "../lib/anliegen.ts";
 import * as R from "../lib/anfrage.ts";
 import { kdbLesen, sperrgrund } from "../lib/kdb/lesen.ts";
 import { schreibe } from "../e2e/kdb-testdaten.mjs";
@@ -30,7 +30,7 @@ const teller = (d: R.AnfrageDaten) => Object.fromEntries(R.essenVon(d, "k").geri
 
 test("KDB: liest nur, was Prüfsumme und Freigabe hat", async () => {
   assert.deepEqual(kdb.fehler, []);
-  assert.deepEqual(kdb.protokolle.map(p => [p.id, p.gesperrt !== null, p.gegenanzeige_offen]), [["test-abendruhe", false, false], ["test-atem", false, true], ["test-entwurf", true, true]]);
+  assert.deepEqual(kdb.protokolle.map(p => [p.id, p.gesperrt !== null, p.gegenanzeige_offen]), [["test-abendruhe", false, false], ["test-atem", false, true], ["test-matte", false, false], ["test-ruecken", false, false], ["test-entwurf", true, true]]);
   assert.deepEqual(suche(kdb.daten, "young deficiency").treffer, ["test-yang", "test-yin"]);
   const ohne = await kdbLesen(false, ordner);
   assert.deepEqual(suche(ohne.daten, "young deficiency").treffer, []);
@@ -154,4 +154,37 @@ test("Freie Zeit: nach Puffer, Zielen und laufenden Wegen", () => {
   const d = lage("a");
   nimm(d, d.kdb_anfragen[0], ["protokoll:test-abendruhe"]);
   assert.equal(R.bestandFuer(d, "k", HEUTE, z).freie_minuten, 200);
+});
+
+const RUECKEN = kdb.daten.anliegen.find(a => a.id === "test-ruecken")!.wege;
+test("Ressourcen: zwei Klienten, zwei Reihenfolgen, die Antwort gilt für alle Anfragen", () => {
+  const d: R.AnfrageDaten = { kdb_anfragen: [anfrage("a")], essen: [] }, a = d.kdb_anfragen[0];
+  const reihe = (frei: number | null) => nachPassung(RUECKEN, kdb.protokolle, R.vorratFuer(d.kdb_anfragen, "k", frei)).map(x => [x.weg.id, x.abgleich.stand]);
+  assert.deepEqual(reihe(null), [["auf-der-matte", "offen"], ["ruecken-entlasten", "offen"]]);
+  assert.deepEqual(reihe(60), [["ruecken-entlasten", "passt"], ["auf-der-matte", "passt_nicht"]]);
+  assert.equal(R.gibFrei(a, { ...vorschlag(), weg: RUECKEN[0], plan: planStart(RUECKEN[0], MONTAG) }, [], ZEIT, HEUTE), null);
+  R.merkeMittel(a, "erfunden", true, ZEIT);
+  assert.equal(a.mittel, undefined);
+  R.merkeMittel(a, "test-matte", false, ZEIT);
+  assert.deepEqual(reihe(240), [["ruecken-entlasten", "passt"], ["auf-der-matte", "passt_nicht"]]);
+  d.kdb_anfragen.push(anfrage("b", { mittel: { "test-matte": { hat: true, am: "2027-01-02T10:00:00.000Z" } } }));
+  assert.deepEqual(reihe(240), [["auf-der-matte", "passt"], ["ruecken-entlasten", "passt"]]);
+  assert.deepEqual(R.vorratFuer(d.kdb_anfragen, "anderer", 240).hat, {});
+});
+test("Ziele: nur Angehaktes ruht, Beenden holt es zurück, der Coach behält das letzte Wort", () => {
+  const ziel = (id: string, mehr: Partial<R.LaufendesZiel> = {}): R.LaufendesZiel => ({ id, area: "body", ziel: "Ziel " + id, entscheidung: "aktiv", zeit_pro_woche_min: 60, ...mehr });
+  const lauf = (ziele: R.LaufendesZiel[], spaeter: string[], dazwischen = () => {}) => {
+    const d = lage("a"), a = d.kdb_anfragen[0], b = R.bestandFuer(d, "k", HEUTE, null);
+    assert.equal(R.uebernimm(d, a, a.vorschlag!.plan, ["protokoll:test-abendruhe"], R.standVon(a.vorschlag!, b), b, ZEIT, HEUTE, ziele, spaeter), null);
+    const waehrend = ziele.map(z => z.entscheidung);
+    dazwischen();
+    assert.equal(R.beende(d, a, false, null, ZEIT, ziele), null);
+    return [waehrend, ziele.map(z => z.entscheidung)];
+  };
+  assert.deepEqual(lauf([ziel("1"), ziel("2")], []), [["aktiv", "aktiv"], ["aktiv", "aktiv"]]);
+  assert.deepEqual(lauf([ziel("1"), ziel("2"), ziel("3", { entscheidung: "verworfen" })], ["1", "3", "fremd"]), [["spaeter", "aktiv", "verworfen"], ["aktiv", "aktiv", "verworfen"]]);
+  const z = [ziel("1")];
+  assert.deepEqual(lauf(z, ["1"], () => { z[0].entscheidung = "verworfen"; })[1], ["verworfen"]);
+  const voll = [ziel("1")];
+  assert.deepEqual(lauf(voll, ["1"], () => { voll.push(ziel("2"), ziel("3"), ziel("4")); })[1], ["spaeter", "aktiv", "aktiv", "aktiv"]);
 });

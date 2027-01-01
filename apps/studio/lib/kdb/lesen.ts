@@ -3,14 +3,14 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { Anliegen, AnliegenDatei, ProtokollInfo, Quelle } from "../anliegen.ts";
+import type { Anliegen, AnliegenDatei, Mittel, ProtokollInfo, Quelle } from "../anliegen.ts";
 import notfall from "./notfall.json" with { type: "json" };
 
 export type KdbProtokoll = ProtokollInfo & { schritte: string[]; gegenanzeige: string | null; hinweis: string | null; quelle: string | null; gegenanzeige_offen: boolean };
 export type Kdb = { daten: AnliegenDatei; protokolle: KdbProtokoll[]; fehler: string[] };
 
 type Freigabe = { status: string; geprueft_von?: string | null; fachfreigabe_von?: string | null; fachfreigabe_am?: string | null; hinweis?: string | null; heilkunde_bezug?: boolean };
-type RohProtokoll = Freigabe & { id: string; titel: string; area: string; modul: string | null; dauer_min: number; schritte: string[]; gegenanzeige: string | null; quelle: string | null; quellen?: Quelle[] };
+type RohProtokoll = Freigabe & { id: string; titel: string; area: string; modul: string | null; dauer_min: number; schritte: string[]; gegenanzeige: string | null; quelle: string | null; quellen?: Quelle[]; mittel?: Mittel[] };
 type Katalog = { domains: { key: string; area: string; heikel?: boolean }[]; module: { key: string; domain: string }[] };
 
 export const BERATUNGSSATZ = "Ersetzt keine Beratung durch eine Fachperson.";
@@ -64,7 +64,7 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
   const roh = await lade<{ protokolle: RohProtokoll[] }>("protokolle.v1_1.json", "protokolle.v1_1");
   const belege = await lade<{ belege: { protokoll: string }[] }>("belege.json", "belege.v1");
   const protokolle = (roh?.protokolle ?? []).map(p => ({
-    id: p.id, titel: p.titel, area: p.area, dauer_min: p.dauer_min, gesperrt: sperrgrund(p, heikel(katalog, p), darfHeilkunde),
+    id: p.id, titel: p.titel, area: p.area, dauer_min: p.dauer_min, ...(p.mittel?.length ? { mittel: p.mittel } : {}), gesperrt: sperrgrund(p, heikel(katalog, p), darfHeilkunde),
     schritte: p.schritte, gegenanzeige: p.gegenanzeige, hinweis: p.hinweis ?? null, quelle: p.quelle,
     gegenanzeige_offen: !belege?.belege.some(b => b.protokoll === p.id),
   }));
