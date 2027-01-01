@@ -176,3 +176,13 @@ Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 63 Prü
 | ARC-C57, ARC-C68 | Auswirkungen auf alle neun Bereiche mit vorher, nachher, Grund und Quelle. Der Coach streicht, der Klient wählt | TEIL |
 | neu | Essensplan je Tag und Mahlzeit, Einkaufsliste folgt dem Plan. Beenden holt das frühere Essen zurück | GEBAUT |
 | neu | Liste "Fehlt in der KDB" ohne Person | GEBAUT (Anzeige in der KDB-Werkstatt OFFEN) |
+
+## 13 Stand Einstieg (01.01.2027)
+
+Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
+| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
+| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
