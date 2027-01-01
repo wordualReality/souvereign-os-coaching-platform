@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { finishAcute, startAcute } from "../../../actions";
 import { read } from "@/lib/store";
-import { Video } from "../../../video";
+import { Material } from "../Material";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +61,7 @@ export default async function Acute({ params, searchParams }: {
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="use_id" value={u.id} />
             <h1>{p.title}</h1>
-            <Video url={p.video_url} title={p.title} />
+            <Material s={s} url={p.video_url} title={p.title} />
             <ol className="acute-steps">{p.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>
             <Scale name="after" label="Wie stark ist es jetzt?" />
             <label>Magst du deinem Coach etwas dazu sagen? (optional)<textarea name="note" /></label>

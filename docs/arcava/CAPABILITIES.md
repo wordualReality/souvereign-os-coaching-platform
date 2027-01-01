@@ -186,4 +186,5 @@ Kennungen nach der Liste aller Capabilities vom 01.01.2027. Geprüft mit erfunde
 | ID | Zuwachs | Ist |
 |---|---|---|
 | ARC-NEU-01 | Pull Request 32 vom 22.12.2026 übernommen: tägliche und wöchentliche Schritte kommen wieder, der Entwurf speichert sich selbst, zwei Fenster überschreiben sich nicht. Neu dabei: Auch das Zeitbudget ist so gesichert | GEBAUT (`e2e/alltag.mjs`, `e2e/rhythmus.mjs`) |
-| ARC-NEU-02, ARC-C54 | Klient widerruft den Fortschritt je Schritt, rückwirkend und auch für frühere Schritte. Der Coach sieht danach weder Zeitpunkt noch Bewertung noch Reflexion, in keiner Ansicht und in keinem Hinweis | TEIL (`e2e/teilen.mjs`; Material zurückziehen OFFEN, Schutz durch Anmeldung OFFEN) |
+| ARC-NEU-02, ARC-C54 | Klient widerruft den Fortschritt je Schritt, rückwirkend und auch für frühere Schritte. Der Coach sieht danach weder Zeitpunkt noch Bewertung noch Reflexion, in keiner Ansicht und in keinem Hinweis | TEIL (`e2e/teilen.mjs`; Schutz durch Anmeldung OFFEN) |
+| ARC-NEU-02 | Der Coach zieht Material zurück, mit Grund und wieder aufhebbar. Der Klient bekommt den Link sofort nicht mehr, auch in alten Versionen und im Akut-Protokoll | GEBAUT (`e2e/material.mjs`) |

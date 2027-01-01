@@ -10,6 +10,7 @@ import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
 import { leseBudget } from "@/lib/zeitbudget";
 import { leseSichtbarkeit } from "@/lib/reflexion";
 import { setzeTeilen } from "@/lib/teilen";
+import { gibMaterialFrei, rueckzugFuer, zieheMaterialZurueck } from "@/lib/material";
 import { gleich, type SpeicherErgebnis, type Werte } from "@/lib/merkzettel";
 import { rhythmusFuer } from "@/lib/rhythmus";
 import { abschluesseFuer } from "@/lib/fortschritt";
@@ -216,7 +217,7 @@ export async function publishDraft(form: FormData) {
   const ergebnis = await write(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
     if (!d) return "ohne_entwurf";
-    if (pruefeJourney(d).length) return "befunde";
+    if (pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url))).length) return "befunde";
     const kopf = s.programs.find(p => p.id === id);
     const version = (kopf?.version ?? 0) + 1;
     legeVersionAn(s, id, version, d);
@@ -461,6 +462,17 @@ export async function deleteProtocol(form: FormData) {
   const id = text(form, "id");
   await write(s => { s.acute_protocols = s.acute_protocols.filter(p => p.id !== id); });
   revalidatePath("/coach/akut");
+}
+
+/** Material zurückziehen (ARC-NEU-02). Versionen bleiben unverändert, der Klient bekommt den Link nicht mehr. */
+export async function zieheMaterial(form: FormData) {
+  await write(s => zieheMaterialZurueck(s.material_zurueckgezogen, text(form, "url"), text(form, "grund").slice(0, 200), now()));
+  revalidatePath("/", "layout");
+}
+
+export async function gibMaterialWiederFrei(form: FormData) {
+  await write(s => { s.material_zurueckgezogen = gibMaterialFrei(s.material_zurueckgezogen, text(form, "url")); });
+  revalidatePath("/", "layout");
 }
 
 export async function startAcute(form: FormData) {

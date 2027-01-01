@@ -22,7 +22,7 @@ export function linkArt(url: string | null): LinkArt {
   }
 }
 
-export function pruefeJourney(j: JourneyInhalt): Befund[] {
+export function pruefeJourney(j: JourneyInhalt, zurueckgezogen: (url: string | null) => boolean = () => false): Befund[] {
   const b: Befund[] = [];
   if (!j.title) b.push({ ort: "journey", id: "titel", text: "Der Journey fehlt ein Titel." });
   if (!j.phases.length) b.push({ ort: "journey", id: "phasen", text: "Die Journey braucht mindestens eine Phase." });
@@ -35,6 +35,7 @@ export function pruefeJourney(j: JourneyInhalt): Befund[] {
     const name = st.title ? "„" + st.title + "“" : "Schritt " + (i + 1);
     if (!st.title) b.push({ ort: "schritt", id: st.id, text: "Schritt " + (i + 1) + " fehlt ein Titel." });
     if (linkArt(st.video_url) === "ungueltig") b.push({ ort: "schritt", id: st.id, text: "Der Link bei " + name + " funktioniert nicht. Kopiere die ganze Adresse, zum Beispiel https://youtu.be/..." });
+    else if (zurueckgezogen(st.video_url)) b.push({ ort: "schritt", id: st.id, text: "Das Material bei " + name + " hast du zurückgezogen. Trag einen anderen Link ein oder zeig es unter Material wieder." });
   });
   return b;
 }

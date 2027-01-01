@@ -35,6 +35,9 @@ Jeder Klient hat einen persönlichen Link. Schick ihn nur dieser Person, er erse
 - Eine neue Version ändert bei laufenden Klienten nichts, bis du sie im Reiter "Journey" umstellst.
 - **Zeitbudget:** Trag ein, wie viele Minuten pro Woche ein Klient hat. Die App rechnet jede Phase einzeln: täglich zählt siebenmal, mehrmals pro Woche dreimal, sonst einmal. Liegt eine Phase darüber, warnt sie. Veröffentlichen geht trotzdem.
 
+### Material zurückziehen
+Unter "Material" stehen alle Links aus Journeys und Akut-Protokollen. **Zurückziehen** nimmt einen Link sofort bei allen Klienten weg, auch in älteren Versionen. Der Schritt und seine Anleitung bleiben, der Klient liest deinen Grund. **Wieder zeigen** hebt es auf. Was jemand schon heruntergeladen hat, bleibt bei ihm.
+
 ### Anfragen und Vorschläge aus der KDB
 
 1. Fragt ein Klient etwas an, steht er unter "Braucht dich heute". Öffne ihn und geh auf **Anfragen**.

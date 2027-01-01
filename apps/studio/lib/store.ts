@@ -5,6 +5,7 @@ import * as K from "./katalog";
 import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import { gueltigeZone, type Zeit } from "./rhythmus";
 import type { NichtGeteilt } from "./teilen";
+import type { ZurueckgezogenesMaterial } from "./material";
 import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
@@ -164,6 +165,8 @@ export type Store = {
   step_completions: StepCompletion[];
   /** Schritte, deren Fortschritt der Klient nicht mit dem Coach teilt. Fehlt in Ablagen vor dem 01.01.2027. */
   steps_nicht_geteilt: NichtGeteilt[];
+  /** Links, die der Coach zurückgezogen hat. Fehlt in Ablagen vor dem 01.01.2027. */
+  material_zurueckgezogen: ZurueckgezogenesMaterial[];
   step_reflections: StepReflection[];
   session_preps: SessionPrep[];
   messages: Message[];
@@ -333,7 +336,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, kdb_anfragen: [], essen: [], kdb_luecken: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, kdb_anfragen: [], essen: [], kdb_luecken: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

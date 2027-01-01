@@ -6,6 +6,7 @@ import {
 } from "../../../actions";
 import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
+import { rueckzugFuer } from "@/lib/material";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { Video } from "../../../video";
 import { Zeitbudget } from "./Zeitbudget";
@@ -56,12 +57,13 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
   );
 }
 
-function SchrittInhalt({ st }: { st: Step }) {
+function SchrittInhalt({ s, st }: { s: Store; st: Step }) {
   const art = linkArt(st.video_url);
   return (
     <>
       {st.body && <p className={styles.text}>{st.body}</p>}
       {(art === "video" || art === "material") && <Video url={st.video_url} title={st.title} />}
+      {rueckzugFuer(s.material_zurueckgezogen, st.video_url) && <p className="muted"><span className="pill S">zurückgezogen</span> Klienten sehen dieses Material nicht.</p>}
     </>
   );
 }
@@ -78,9 +80,9 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
 }
 
 /** Bearbeitbarer Entwurf. Änderungen speichern sich selbst, neue Phasen und Schritte merkt sich der Browser bis zum Hinzufügen. */
-function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) {
+function Entwurf({ s, d, zeigeFehler }: { s: Store; d: JourneyDraft; zeigeFehler: boolean }) {
   const id = d.journey_id;
-  const befunde = pruefeJourney(d);
+  const befunde = pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url)));
   const an = (ort: Befund["ort"], bid: string) => (zeigeFehler ? befunde.filter(b => b.ort === ort && b.id === bid) : []);
   return (
     <div className={styles.spalte}>
@@ -132,7 +134,7 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
                   <SchrittKopf st={st} nr={d.steps.indexOf(st) + 1}>
                     <Pfeile action={moveStep} id={id} feld="step_id" wert={st.id} name={st.title || "Schritt"} erster={j === 0} letzter={j === steps.length - 1} />
                   </SchrittKopf>
-                  <SchrittInhalt st={st} />
+                  <SchrittInhalt s={s} st={st} />
                   <Fehler befunde={an("schritt", st.id)} />
                   <details className={styles.auf}>
                     <summary>Schritt bearbeiten</summary>
@@ -171,7 +173,7 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
   );
 }
 
-function VersionAnsicht({ j }: { j: JourneyInhalt }) {
+function VersionAnsicht({ s, j }: { s: Store; j: JourneyInhalt }) {
   return (
     <div className={styles.spalte} data-testid="version-ansicht">
       {j.phases.map((ph, i) => (
@@ -181,7 +183,7 @@ function VersionAnsicht({ j }: { j: JourneyInhalt }) {
           {!j.steps.some(st => st.phase_id === ph.id) && <p className="empty">Diese Phase hat keine Schritte.</p>}
           <ol className={styles.schritte}>
             {j.steps.filter(st => st.phase_id === ph.id).map(st => (
-              <li key={st.id} className={styles.schritt} data-testid="schritt"><SchrittKopf st={st} nr={j.steps.indexOf(st) + 1} /><SchrittInhalt st={st} /></li>
+              <li key={st.id} className={styles.schritt} data-testid="schritt"><SchrittKopf st={st} nr={j.steps.indexOf(st) + 1} /><SchrittInhalt s={s} st={st} /></li>
             ))}
           </ol>
         </section>
@@ -268,7 +270,7 @@ export default async function JourneyPage({ params, searchParams }: {
         {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist.</p>}
       </section>
       <div className={styles.layout}>
-        {gewaehlt ? <VersionAnsicht j={gewaehlt} /> : <Entwurf d={d!} zeigeFehler={sp.pruefung === "1"} />}
+        {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} />}
         <aside className={styles.spalte}>
           <Zeitbudget id={id} j={zeigt} bearbeitbar={!gewaehlt} />
           {versionen.length > 0 && (

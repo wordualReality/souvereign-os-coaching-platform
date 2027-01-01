@@ -9,7 +9,7 @@ import { istGeteilt } from "@/lib/teilen";
 import { assignedPrograms, kadenzText, newId, progressFor, read, zeitFuer, type Step } from "@/lib/store";
 import { abschluesseFuer, faelligerSchritt, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer, tagVon } from "@/lib/rhythmus";
-import { Video } from "../../video";
+import { Material } from "./Material";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import { NeuerTag } from "./NeuerTag";
 import { Woche } from "./Woche";
@@ -94,7 +94,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                   <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
                     <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
                     {st.body && <p>{st.body}</p>}
-                    <Video url={st.video_url} title={st.title} />
+                    <Material s={s} url={st.video_url} title={st.title} />
                     {istWiederkehrend(st.cadence) && <Woche cadence={st.cadence} r={r} />}
                     {isDone && !r.ruecknehmbar ? (
                       <p className={styles.bleibt} data-testid="bleibt-erledigt">{ERLEDIGT[st.cadence]} <span className="muted">Mehrere Male gemacht, das bleibt gespeichert.</span></p>

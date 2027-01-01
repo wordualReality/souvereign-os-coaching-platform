@@ -23,6 +23,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 - `/coach/programs` Journeys: Bibliothek mit Version und Entwurf, neue Journey anlegen
 - `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen, Zeitbudget pro Woche mit Warnung. Änderungen speichern sich selbst. Was noch nicht auf dem Server ist, bleibt im Browser liegen und steht nach Neuladen, Absturz oder ohne Netz wieder da
 - `/coach/clients/[id]` Programm zuweisen, Fortschritt je Schritt mit geteilten Reflexionen und Fragen, Reiter Aktivität mit Filter, übergebene Gesprächsseite, Chat, Klientenlink
+- `/coach/material` alle Links, zurückziehen und wieder zeigen
 - `/coach/akut` Akut-Protokolle pflegen (Schritte, Video, KDB-Kennung)
 - `/k/[token]/akut` Akut-Knopf: Protokoll wählen, Stärke vorher/nachher, Notiz an Coach, Krisennummern
 - `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion (tägliche und wöchentliche Schritte kommen von selbst wieder), Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Reflexion und Frage je Schritt, bestätigte Ziele, Chat
@@ -44,6 +45,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116
     ARCAVA_STUDIO_DATA=/tmp/alltag.json node e2e/alltag.mjs ./screens     # ebenso, Port 3114
     ARCAVA_STUDIO_DATA=/tmp/teilen.json node e2e/teilen.mjs ./screens     # ebenso, Port 3118
+    ARCAVA_STUDIO_DATA=/tmp/material.json node e2e/material.mjs ./screens   # ebenso, Port 3119
     node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
 
 ## Wiederkehrende Schritte

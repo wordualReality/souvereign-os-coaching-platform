@@ -28,6 +28,8 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 | `journey.ts` | Entwurf, Prüfung, Phasen und Schritte |
 | `fortschritt.ts` | Nächste Aktion, Stand je Phase, Meilensteine |
 | `zeitbudget.ts` | Minuten je Phase und Woche gegen das Budget |
+| `material.ts` | Material zurückziehen, Übersicht aller Links |
+| `teilen.ts` | Was der Coach vom Fortschritt sieht |
 | `reflexion.ts` | Wer welche Reflexion sieht, Nachrichten zum Schritt |
 | `gespraech.ts` | Seite "Zum Mitbringen" samt Schutz vor alten Fenstern, bestätigte Ziele |
 | `eingabe.ts` | Zweimal getippt wird einmal gespeichert |
@@ -47,6 +49,7 @@ Die Namen folgen `database/migrations/001`, damit ein späterer Umzug auf Postgr
 - `programs` ist die neueste veröffentlichte Fassung, `journey_versions` jede veröffentlichte Fassung (wird nie geändert), `journey_drafts` höchstens ein Entwurf je Journey
 - `assignments` bindet einen Klienten an eine feste Version
 - `steps_nicht_geteilt` hält je Klient und Schritt den Widerruf fest (`lib/teilen.ts`). Ohne Eintrag ist der Fortschritt geteilt
+- `material_zurueckgezogen` hält zurückgezogene Links fest (`lib/material.ts`). Versionen bleiben unverändert
 - `step_completions` mit einem Eintrag je Zeitraum (Tag oder Woche, `lib/rhythmus.ts`), `step_reflections`, `messages` (mit `step`, wenn sie sich auf einen Schritt bezieht)
 - `session_preps` mit den Zuständen `entwurf`, `geteilt`, `abgeschlossen`
 - `assessments`, `onboarding_sessions` (Vorversion), `acute_protocols`, `acute_uses`
@@ -63,6 +66,7 @@ Neue Felder sind immer optional oder bekommen in `read()` einen Standard. So ble
 | Reflexion | privat | nur bei `visibility = "coach"`, über `geteilteReflexionen` |
 | Gesprächsseite | Entwurf | erst nach dem Übergeben, über `uebergebeneSeiten` |
 | Fortschritt je Schritt (Abschluss, Bewertung) | geteilt, je Schritt widerrufbar | nur wenn geteilt, über `coachSicht`. Sonst steht dort „nicht geteilt“ |
+| Zurückgezogenes Material | | der Klient bekommt weder Link noch Video, nur den Hinweis und den Grund. Klientenseiten zeigen Material nur über `Material.tsx` |
 | Bereich im Assessment | geteilt, je Bereich abschaltbar | nur wenn geteilt |
 | Anfrage mit Notfallworten | wird nicht gespeichert | nie, der Klient sieht sofort die Hilfe |
 | Essensplan und Einkauf | privat | nie. Der Coach sieht nur Gerichte, die er selbst vorgeschlagen hat |
@@ -83,6 +87,7 @@ Diese Punkte standen in keiner Quelle. Sie sind Lesarten von PRODUKTBAU und leic
 - "Mehrmals pro Woche" erinnert den Klienten, bis zwei verschiedene Tage geschafft sind. Das Zeitbudget rechnet vorsichtiger mit drei.
 - Der Fortschritt je Schritt ist ohne Zutun geteilt, wie vorher auch. Ein Widerruf gilt rückwirkend und macht geteilte Reflexionen zu diesem Schritt privat. Nachrichten an den Coach bleiben.
 - Der Coach erfährt, dass ein Schritt nicht geteilt ist. Sonst hielte er ihn für offen.
+- "Material zurückziehen" meint den Coach, der einen Link zurückzieht. Das gilt je Link für alle Klienten und alle Versionen. Schritt und Anleitung bleiben.
 - Der Coach erfährt nicht, dass es private Reflexionen gibt.
 - Das Stichwort "Darüber möchte ich noch nicht sprechen" geht mit der Gesprächsseite an den Coach. Ein Hinweis am Feld sagt das.
 - Der Klient sieht seine Stufe (Alarm, Stabil, Wachstum) an den Zielen nicht.
@@ -108,5 +113,4 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Anmeldung, Rechte, Hosting, Löschen von Klienten
 - Gegenanzeigen-Prüfung (ARC-C55): bei Anfragen sichtbar, Schritte einer Journey haben weiter keine Verbindung zur KDB. In der echten KDB ist bisher nur ein Protokoll und kein Anliegen freigegeben
 - Termine aus dem eigenen Kalender des Klienten kennt Arcava nicht
-- Material, das der Coach schon ausgespielt hat, zurückziehen (zweiter Teil von ARC-NEU-02)
 - Hinweis auf eine übergebene Gesprächsseite in der Klientenliste, Formular für den Wochenrückblick
