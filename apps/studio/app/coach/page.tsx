@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../actions";
+import { ErsteSchritte } from "./ErsteSchritte";
 import { assignedPrograms, progressFor, read } from "@/lib/store";
 import {
   assessmentOffen,
@@ -36,11 +37,12 @@ function GrundZeichen({ art }: { art: GrundArt }) {
 export default async function CoachHome({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string | string[] }>;
+  searchParams: Promise<{ filter?: string | string[]; spaeter?: string }>;
 }) {
   const s = await read();
-  if (!s.coach_profile) redirect("/coach/profil");
   const sp = await searchParams;
+  // Beim ersten Start zuerst das Profil (75A v1.2 P1), auf Wunsch später. Mit dem ersten Klienten gibt es keinen Umweg mehr.
+  if (!s.coach_profile && !s.clients.length && !sp.spaeter) redirect("/coach/profil");
   const filter = leseFilter(sp.filter);
   const jetzt = new Date();
   const braucht = s.clients
@@ -50,6 +52,7 @@ export default async function CoachHome({
 
   return (
     <div>
+      <ErsteSchritte s={s} />
       <section className={"card " + styles.heute} aria-labelledby="heute" data-testid="braucht-heute">
         <div className={styles.heuteKopf}>
           <h1 id="heute">Braucht dich heute</h1>

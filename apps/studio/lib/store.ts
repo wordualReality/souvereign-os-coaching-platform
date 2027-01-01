@@ -273,21 +273,7 @@ export function normalisiere(a: Assessment): Assessment {
   return a;
 }
 
-/** Schrittfolge nach Doc 75A v1.1: gemeinsamer Einstieg, Zweig, Vollversion nur auf Wunsch und nie im Alarm. */
-export function schritteFuer(a: Assessment, fachFragen = false): string[] {
-  const s = ["e0", "profil", "start", "lage", "ort", "dosha_kurz"];
-  if (a.ausgangslage === "ziel") s.push("zweig_ziel");
-  if (a.ausgangslage === "baseline") s.push("zweig_baseline");
-  if (a.ausgangslage === "alarm") s.push("probleme", "top3", "erleichterung");
-  if (a.ausgangslage === "halten") s.push("zweig_halten");
-  if (a.ausgangslage && a.ausgangslage !== "alarm" && fachFragen) s.push("fach");
-  if (a.ausgangslage && a.ausgangslage !== "alarm") {
-    s.push("vertiefen");
-    if (a.vollversion) s.push("e2a", "e2b", ...K.AREAS.map(x => "area:" + x.key), "e4", "e5", "dosha_voll");
-  }
-  s.push("fertig");
-  return s;
-}
+export { schritteFuer } from "./einstieg";
 
 /** Schrittfolge der Vollversion (Doc 75 v2.0), Stand Bauschritt 1. Gilt weiter als Teil von schritteFuer. */
 export const SCHRITTE: string[] = ["e0", "e1", "e2a", "e2b", ...K.AREAS.map(a => "area:" + a.key), "e4", "fertig"];

@@ -14,7 +14,7 @@ export default async function FortschrittSeite({ params }: { params: Promise<{ t
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const assessment = s.assessments.find(x => x.client_id === c.id);
-  if (!assessment || assessment.status === "in_arbeit") redirect("/k/" + token + "/assessment");
+  if (!assessment || (assessment.status === "in_arbeit" && !assessment.e0.einwilligung)) redirect("/k/" + token + "/assessment");
   const ap = assignedPrograms(s, c.id);
   const programme = fortschrittFuerKlient(ap, s.step_completions, c.id);
   return (
