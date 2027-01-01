@@ -41,6 +41,7 @@
           "mittel",
           "schonen",
           "gewohnheiten",
+          "protokolle",
           "bereiche",
           "aenderungen",
           "eintraege"
@@ -311,6 +312,102 @@
                 }
               }
             }
+          },
+          "protokolle": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "aenderungen",
+                "titel",
+                "version",
+                "dauer_min",
+                "schritte",
+                "voraussetzung",
+                "gegenanzeige",
+                "hinweis"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "Dieselbe Kennung wie protokoll in eintraege"
+                },
+                "aenderungen": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "description": "Gehört zu diesen Änderungen. Wird keine davon übernommen, erscheint auch die Anleitung nicht"
+                },
+                "titel": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "dauer_min": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "schritte": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "nr",
+                      "text"
+                    ],
+                    "properties": {
+                      "nr": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "text": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  },
+                  "description": "Der volle Ablauf in Reihenfolge, nr beginnt bei 1"
+                },
+                "voraussetzung": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "\\S",
+                  "description": "Was vorher da sein muss. null heißt: nichts genannt"
+                },
+                "gegenanzeige": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "\\S",
+                  "description": "Wann nicht oder erst nach Klärung. Gehört sichtbar zu den Schritten"
+                },
+                "hinweis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "\\S",
+                  "description": "Gehört sichtbar zu den Schritten"
+                }
+              }
+            },
+            "description": "Die Anleitung zu jedem Protokoll des Wegs, jedes einmal"
           },
           "bereiche": {
             "type": "array",

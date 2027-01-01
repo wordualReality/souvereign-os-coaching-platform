@@ -19,7 +19,17 @@
      "pflicht": true,
      "ersatz": null
     }
-   ]
+   ],
+   "version": "1.0.0",
+   "voraussetzung": "Platz für eine Matte",
+   "schritte": [
+    "Leg die Matte aus und leg dich auf den Rücken.",
+    "Stell die Füße auf und atme ein paar Mal ruhig.",
+    "Lass beide Knie langsam nach rechts und links sinken, zehn Mal.",
+    "Roll dich auf die Seite und steh langsam auf."
+   ],
+   "gegenanzeige": "Erfunden: Bei starken Schmerzen nicht üben, sondern erst klären lassen.",
+   "hinweis": "Erfunden: nur zum Testen. Ersetzt keine Beratung durch eine Fachperson."
   }
  },
  "anliegen": {
@@ -181,6 +191,38 @@
       "rhythmus": "mehrmals pro Woche",
       "mal_pro_woche": 5,
       "zaehlt_wenn": "Du bist an dem Tag viermal aufgestanden."
+     }
+    ],
+    "protokolle": [
+     {
+      "id": "erfunden-lockern",
+      "aenderungen": [
+       "protokoll:erfunden-lockern"
+      ],
+      "schritte": [
+       {
+        "nr": 1,
+        "text": "Leg die Matte aus und leg dich auf den Rücken."
+       },
+       {
+        "nr": 2,
+        "text": "Stell die Füße auf und atme ein paar Mal ruhig."
+       },
+       {
+        "nr": 3,
+        "text": "Lass beide Knie langsam nach rechts und links sinken, zehn Mal."
+       },
+       {
+        "nr": 4,
+        "text": "Roll dich auf die Seite und steh langsam auf."
+       }
+      ],
+      "titel": "Rücken lockern auf der Matte",
+      "version": "1.0.0",
+      "dauer_min": 20,
+      "voraussetzung": "Platz für eine Matte",
+      "gegenanzeige": "Erfunden: Bei starken Schmerzen nicht üben, sondern erst klären lassen.",
+      "hinweis": "Erfunden: nur zum Testen. Ersetzt keine Beratung durch eine Fachperson."
      }
     ],
     "bereiche": [
