@@ -25,6 +25,8 @@ import { rueckzuege } from "@/lib/kdb/rueckzug";
 import { Material } from "./Material";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import { NeuerTag } from "./NeuerTag";
+import { Vorbereiten, wennDannFuer } from "./Vorbereiten";
+import { satz } from "@/lib/vorbereitung";
 import { Woche } from "./Woche";
 import styles from "./klient.module.css";
 
@@ -64,6 +66,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
     gesperrt: new Set([...planIn.steps.filter(st => st.kdb && weg.has(st.kdb.id)).map(st => st.id), ...abgleichFuer(s, c.id, planIn.steps).filter(x => x.art === "treffer").map(x => x.stepId)]),
   }) : null;
   const jetzt = wahl?.schritt ?? null, next = planIn && jetzt ? alsAktion(planIn, jetzt) : null;
+  const satzJetzt = planIn && jetzt ? wennDannFuer(s, c.id, planIn.id, jetzt) : null;
   const fortschrittHref = "/k/" + token + "/fortschritt";
   return (
     <>
@@ -91,6 +94,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
                   {next.minutes != null && <span className="pill">{next.minutes} Min</span>}
                 </div>
                 {jetzt && <Anleitung st={jetzt} />}
+                {satzJetzt && <p className={styles.eintrag} style={{ marginBottom: ".8rem" }} data-testid="naechstes-satz"><strong>Dein Satz:</strong> {satz(satzJetzt)}</p>}
                 {jetzt?.kdb && weg.has(jetzt.kdb.id) && <QuelleWeg />}
                 <form action={setStepDone}>
                   <input type="hidden" name="token" value={token} />
@@ -127,7 +131,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
                 const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeit, st.pro_woche);
                 const isDone = r.erledigt;
                 return (
-                  <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
+                  <article key={st.id} id={"s:" + program.id + ":" + st.id} className={"card step" + (isDone ? " is-done" : "")}>
                     <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence, st.pro_woche)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
                     <Anleitung st={st} />
                     {st.kdb && weg.has(st.kdb.id) && <QuelleWeg />}
@@ -158,6 +162,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
                           ))}
                         </div>
                     )}
+                    <Vorbereiten s={s} clientId={c.id} token={token} programId={program.id} st={st} />
                     <SchrittNotizen s={s} clientId={c.id} token={token} programId={program.id} st={st} />
                     <SchrittTeilen token={token} programId={program.id} stepId={st.id} geteilt={istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)} />
                   </article>

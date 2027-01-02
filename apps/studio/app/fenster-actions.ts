@@ -47,9 +47,10 @@ export async function beantworte(form: FormData) {
       if (art === "s") schliesseSchrittAb(s, c.id, a, b);
       if (art === "t") setzeHaken(s.kdb_anfragen.find(x => x.id === a && x.client_id === c.id), b, f.lage.tag, true, now());
     }
+    if (k.frage === "vorbereitung") for (const v of wert.split(",")) { const [art, a, b] = v.split(":"); if (art === "v") s.vorbereitet.push({ id: newId(), client_id: c.id, program_id: a, step_id: b, am: now() }); }
     if (k.frage.startsWith("war:")) { const [, p, st] = k.frage.split(":"); bewerte(s, c.id, p, st, wert as Rating); }
     if (k.frage.startsWith("reiz:")) { const r = s.reize.find(x => "reiz:" + x.id === k.frage && x.client_id === c.id); if (r) { r.erfuellt = aus(ERFUELLT, wert); r.bewertung = aus(BEWERTUNG, text(form, "zusatz")); } }
-    merke(k.frage, k.text, k.sicht === "wie_sonst" ? "" : wert);
+    merke(k.frage, k.text, k.sicht === "wie_sonst" || k.frage === "vorbereitung" ? "" : wert);
   });
   fertig(token);
   redirect(daheim(token) + (frage === "zustand" && werte[0] === "1" ? "?schwer=1" : "") + "#kurz");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  holeVorbereitung,
   addKdbStep, ersetzeKdbStep, addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
   saveJourneyDraft, savePhase, saveStep, setzeJourneyStufe, startDraft, upgradeAssignment,
 } from "../../../actions";
@@ -12,6 +13,7 @@ import { STUFEN, STUFEN_NAMEN } from "@/lib/stand";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { AREAS } from "@/lib/katalog";
 import { abgleichFuer, ersatzFuer, hatTreffer } from "@/lib/gegenanzeige";
+import { satz, VORLAUF, wannText } from "@/lib/vorbereitung";
 import { kdbLesen, type KdbProtokoll } from "@/lib/kdb/lesen";
 import { darfHeilkunde } from "@/lib/profile";
 import { Gegenanzeigen, KdbKennzeichen } from "../../Gegenanzeigen";
@@ -53,6 +55,15 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
       <label>Titel<input name="title" required defaultValue={st?.title} placeholder="z. B. Bestandsaufnahme" /></label>
       <label>Anleitung<textarea name="body" defaultValue={st?.body} placeholder="Was soll der Klient tun? Eine Zeile je Punkt" /></label>
       <label>Aufgabe zum Schluss<textarea name="aufgabe" defaultValue={st?.aufgabe ?? ""} placeholder="z. B. Schreib einen Satz auf, was dir leichtfiel." /></label>
+      <label>Vorbereitung, eine Zeile je Punkt, höchstens drei<textarea name="vorbereitung" defaultValue={st?.vorbereitung?.schritte.join("\n") ?? ""} placeholder="z. B. Tasche am Vorabend packen" /></label>
+      <div className={styles.felder}>
+        <label>Wann vorbereiten<select name="vorlauf" defaultValue={st?.vorbereitung?.vorlauf ?? "vorabend"}>{VORLAUF.map(v => <option key={v.v} value={v.v}>{v.l}</option>)}</select></label>
+        <label>Minuten dafür<input name="vorbereitung_min" type="number" min="1" defaultValue={st?.vorbereitung?.dauer_min ?? ""} placeholder="2" /></label>
+      </div>
+      <div className={styles.felder}>
+        <label>Wenn …<input name="wenn" maxLength={160} defaultValue={st?.wenn_dann?.wenn ?? ""} placeholder="ich spät aus dem Training komme" /></label>
+        <label>… dann …<input name="dann" maxLength={160} defaultValue={st?.wenn_dann?.dann ?? ""} placeholder="mache ich nur die kurze Fassung" /></label>
+      </div>
       <label>Link zu Video oder Material<input name="video_url" inputMode="url" defaultValue={st?.video_url ?? ""} placeholder="https://youtu.be/..." /></label>
       <div className={styles.felder}>
         <label>Wie oft<select name="cadence" defaultValue={st?.cadence ?? "einmalig"}>{KADENZEN.map(k => <option key={k.v} value={k.v}>{k.l}</option>)}</select></label>
@@ -74,6 +85,8 @@ function SchrittInhalt({ s, st }: { s: Store; st: Step }) {
     <>
       {st.body && <p className={styles.text}>{st.body}</p>}
       {st.aufgabe && <p className={styles.text}><strong>Aufgabe:</strong> {st.aufgabe}</p>}
+      {st.vorbereitung && <p className={styles.text} data-testid="schritt-vorbereitung"><strong>Vorbereitung, {wannText(st.vorbereitung)}:</strong> {st.vorbereitung.schritte.join(" · ")}</p>}
+      {st.wenn_dann && <p className={styles.text} data-testid="schritt-satz"><strong>Satz:</strong> {satz(st.wenn_dann)}</p>}
       {st.kdb && <KdbKennzeichen kdb={st.kdb} />}
       {(art === "video" || art === "material") && <Video url={st.video_url} title={st.title} />}
       {rueckzugFuer(s.material_zurueckgezogen, st.video_url) && <p className="muted"><span className="pill S">zurückgezogen</span> Klienten sehen dieses Material nicht.</p>}
@@ -90,6 +103,18 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
       {st.ort && <span className="pill">{st.ort === "draussen" ? "draußen" : "drinnen"}</span>}
       {children}
     </div>
+  );
+}
+
+const SCHWER: Record<string, string> = { kochen: "Kochen", denken: "Denken", bewegung: "Bewegung", atemuebung_mit_anstrengung: "Atemübungen mit Anstrengung", gespraech: "schwierige Gespräche", einschlafen: "Einschlafen" };
+/** Was die KDB zur Vorbereitung weiß (Doc 108, P29 Punkt 1). Übernommen wird erst mit einem Klick. */
+function AusKdb({ id, st, p }: { id: string; st: Step; p: KdbProtokoll | undefined }) {
+  const v = st.vorbereitung ? undefined : p?.vorbereitung, schwer = p?.danach_schwer?.map(x => SCHWER[x]).filter(Boolean) ?? [];
+  return (
+    <>
+      {v && <form action={holeVorbereitung} className="warn" style={{ display: "flex", gap: ".6rem", alignItems: "center", flexWrap: "wrap" }} data-testid="vorbereitung-kdb"><Id id={id} /><input type="hidden" name="step_id" value={st.id} /><span style={{ flex: "1 1 14rem" }}>Vorschlag aus der KDB, {wannText(v)}: {v.schritte.join(" ")}</span><button type="submit" className="ghost">Übernehmen</button></form>}
+      {schwer.length > 0 && <p className="muted" data-testid="danach-schwer">Danach fällt oft schwer: {schwer.join(", ")}. Das ist Erfahrung, kein Beleg. Ein Wenn-dann-Satz kann das auffangen.</p>}
+    </>
   );
 }
 
@@ -162,6 +187,7 @@ function Entwurf({ s, d, zeigeFehler, protokolle, quelleWeg }: { s: Store; d: Jo
                   </SchrittKopf>
                   <SchrittInhalt s={s} st={st} />
                   {st.kdb && (quelleWeg.has(st.kdb.id) || trifft(st)) && <Ersatz id={id} st={st} grund={quelleWeg.has(st.kdb.id) ? "Die KDB hat diese Quelle zurückgezogen." : "Passt zu einer Gegenanzeige bei einem Klienten."} liste={ersatzFuer(st, d.steps, protokolle, trifft)} />}
+                  <AusKdb id={id} st={st} p={protokolle.find(p => p.id === st.kdb?.id)} />
                   <Fehler befunde={an("schritt", st.id)} />
                   <details className={styles.auf}>
                     <summary>Schritt bearbeiten</summary>

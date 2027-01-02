@@ -3,6 +3,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
+import type { MusterAntwort } from "./muster";
+import type { SchrittAnpassung, Vorbereitet, Vorbereitung, WennDann } from "./vorbereitung";
 import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import type { CoachFrage, FensterAntwort, FensterWahl } from "./fenster";
 import type { Reiz, ReizWahl } from "./reize";
@@ -50,6 +52,9 @@ export type Step = {
   area?: K.AreaKey | "";
   /** Wo der Schritt stattfindet. Nur damit tauscht die App bei nassem Wetter (Doc 103, P14). */
   ort?: "draussen" | "drinnen" | "";
+  /** Was vorher zu tun ist, und was der Klient tut, wenn etwas dazwischenkommt (Doc 108, P29). */
+  vorbereitung?: Vorbereitung | null;
+  wenn_dann?: WennDann | null;
   /** Steht nur an Schritten, die aus der KDB eingefügt wurden. Kopie vom Zeitpunkt des Einfügens. */
   kdb?: KdbBezug;
 };
@@ -164,7 +169,7 @@ export type SessionPrep = {
   id: string;
   client_id: string;
   status: "entwurf" | "geteilt" | "abgeschlossen";
-  stolz: string; haengt: string; versucht: string; klaeren: string; nicht_sprechen: string;
+  stolz: string; haengt: string; /** „Was kam dir zuletzt dazwischen?“ Fehlt auf Seiten vor dem 02.01.2027. */ dazwischen?: string; versucht: string; klaeren: string; nicht_sprechen: string;
   programm: "" | "leicht" | "passend" | "zu_viel" | "weiss_nicht";
   vereinbart: string; naechster_schritt: string;
   /** Datum JJJJ-MM-TT oder leer. */
@@ -231,6 +236,10 @@ export type Store = {
   reiz_wahl: ReizWahl[];
   /** Was der Coach mit Vorschlägen zur Betreuung gemacht hat. Der Klient sieht das nie. */
   betreuung_entscheidungen: Entscheidung[];
+  /** Eigene Fassung und Haken zur Vorbereitung sieht nur der Klient, ein Muster erst nach seiner Freigabe (Doc 108, P29). Fehlen in Ablagen vor dem 02.01.2027. */
+  schritt_anpassungen: SchrittAnpassung[];
+  vorbereitet: Vorbereitet[];
+  muster: MusterAntwort[];
   /** Höchstens eine Angabe je Klient, nur für ihn selbst. */
   freie_zeit: FreieZeit[];
   /** Stand aus der SOV-App, höchstens einer je Klient. */
@@ -387,7 +396,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], stand_einwaende: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [], reize: [], reiz_wahl: [], betreuung_entscheidungen: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], stand_einwaende: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [], reize: [], reiz_wahl: [], betreuung_entscheidungen: [], schritt_anpassungen: [], vorbereitet: [], muster: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

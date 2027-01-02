@@ -2,6 +2,7 @@ import { ZUSTAND } from "@/lib/fenster";
 import type { Hilfe, Lage } from "@/lib/lage";
 import { areaName, STUFEN_NAMEN, type Stufe } from "@/lib/stand";
 import type { AreaKey } from "@/lib/katalog";
+import { musterSatz, type MusterAntwort } from "@/lib/muster";
 import { Linie } from "./Messwerte";
 import styles from "./bild.module.css";
 
@@ -46,6 +47,19 @@ export function Befinden({ werte, von, bis }: { werte: { tag: string; wert: numb
       <h2>Wie es dir ging</h2>
       <p>Zuletzt: <strong>{wort(werte.at(-1)!.wert)}</strong>, aus {werte.length === 1 ? "einem Tag" : werte.length + " Tagen"}. <span className="muted">Nur du siehst das.</span></p>
       {werte.length >= 3 && <Linie g={{ name: "Befinden, oben ist besser", einheit: "" }} werte={werte.map(w => ({ id: w.tag, am: w.tag, wert: w.wert }))} skala={{ min: 1, max: 5, oben: "Sehr gut", unten: "Gar nicht gut", von, bis }} zeige={wort} />}
+    </section>
+  );
+}
+
+/** Muster beim Coach, nur was der Klient geteilt hat (Doc 108, P29 Punkt 3). Dazu ein Vorschlag fürs Gespräch. */
+export function MusterCoach({ liste, vorname }: { liste: MusterAntwort[]; vorname: string }) {
+  if (!liste.length) return null;
+  return (
+    <section className="card" data-testid="muster-coach" style={{ marginBottom: "1.25rem" }}>
+      <h2>Was bei {vorname} oft zusammenkam</h2>
+      {liste.map(m => <p key={m.id}>{musterSatz(m)} <span className="muted">Geteilt am {new Date(m.am).toLocaleDateString("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" })}.</span></p>)}
+      <p className="muted">Es war oft zusammen, bewiesen ist damit nichts.</p>
+      <p><strong>Fürs Gespräch:</strong> „Was würde es dir an solchen Tagen leichter machen: vorher erledigen, kleiner machen, verschieben oder bewusst weglassen?“ Legt den Wenn-dann-Satz dann zusammen fest.</p>
     </section>
   );
 }

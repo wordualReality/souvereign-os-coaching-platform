@@ -20,7 +20,7 @@ import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
 import { Zugang } from "./Zugang";
 import { Aufnahme } from "./Aufnahme";
 import { Sov } from "./Sov";
-import { Hilfreich, LageKarte } from "@/app/Lage";
+import { Hilfreich, LageKarte, MusterCoach } from "@/app/Lage";
 import { hilfeVon, lageVon, standWorte } from "@/lib/ueberblick";
 import { StandJeBereich } from "./StandJeBereich";
 import { Zuweisen } from "./Zuweisen";
@@ -169,6 +169,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {tab === "ueberblick" && ap.length > 0 && <RueckblickKarte s={s} clientId={c.id} zeit={zeitFuer(s, c.id)} wunsch={sp.rueck} titel={"Rückblick mit " + vor} href={a => "?tab=ueberblick&zeit=" + zeitraumAus(sp.zeit) + "&rueck=" + a}
         unvollstaendig={s.steps_nicht_geteilt.some(x => x.client_id === c.id) ? "Unvollständig, gezählt wird nur Geteiltes." : undefined}
         journeys={ap.map(x => ({ assignment: x.assignment, program: nurGeteilte(s.steps_nicht_geteilt, c.id, x.program), versionen: geteilteVersionen(x.program.id) }))} />}
+      {tab === "ueberblick" && <MusterCoach liste={s.muster.filter(m => m.client_id === c.id)} vorname={vor} />}
       {tab === "ueberblick" && <Hilfreich h={hilfeVon(s, c.id, ap.map(x => ({ assignment: x.assignment, program: x.program, versionen: [] })))} titel={"Was " + vor + " hilft"} />}
       {tab === "ueberblick" && s.reize.some(r => r.client_id === c.id) && <section className="card" data-testid="klient-reize" style={{ marginBottom: "1.25rem" }}><h2>Reize und Gewohnheiten</h2><p className={bildStil.satz}>{auswerten(s.reize.filter(r => r.client_id === c.id), zeitFuer(s, c.id)).satz}</p><Link className="btn" href={"/coach/clients/" + c.id + "/gewohnheiten"}>Bild und Vorschläge ansehen</Link></section>}
       {tab === "ueberblick" && uebrige.length > 0 && <section className="card" data-testid="klient-werte" style={{ marginBottom: "1.25rem" }}><h2>Messwerte</h2><div className={bildStil.messwerte}>{uebrige.map(g => <MesswertBild key={g.id} g={g} alle={s.messwerte} bezug={bezugText(s, g.bezug)} />)}</div></section>}

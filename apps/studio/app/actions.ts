@@ -1,6 +1,7 @@
 "use server";
 
 import { akutAuswahl } from "@/lib/akut";
+import { leseVorbereitung, leseWennDann } from "@/lib/vorbereitung";
 import { kdbSchritt } from "@/lib/kdb/schritt";
 import { schliesseSchrittAb } from "@/lib/abschluss";
 import { revalidatePath } from "next/cache";
@@ -164,7 +165,7 @@ export async function movePhase(form: FormData) {
 const ORTE = ["draussen", "drinnen"] as const;
 const bereichAus = (form: FormData) => K.AREAS.find(a => a.key === text(form, "area"))?.key ?? "";
 
-function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id" | "kdb"> | null {
+function schrittFelder(form: FormData, phases: Phase[], vorher?: Step): Omit<Step, "id" | "kdb"> | null {
   const phaseId = text(form, "phase_id");
   if (!phases.some(x => x.id === phaseId)) return null;
   const minutes = Number(text(form, "minutes"));
@@ -173,7 +174,8 @@ function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id" | "kdb"
     minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
     cadence: KADENZEN.some(k => k.v === cadence) ? cadence : "einmalig",
     pro_woche: Number.isInteger(mal) && mal >= 2 && mal <= 6 ? mal : null,
-    aufgabe: text(form, "aufgabe"), area: bereichAus(form), ort: ORTE.find(o => o === text(form, "ort")) ?? "" };
+    aufgabe: text(form, "aufgabe"), area: bereichAus(form), ort: ORTE.find(o => o === text(form, "ort")) ?? "",
+    vorbereitung: leseVorbereitung({ zeilen: text(form, "vorbereitung"), vorlauf: text(form, "vorlauf"), minuten: text(form, "vorbereitung_min") }, vorher?.vorbereitung), wenn_dann: leseWennDann(text(form, "wenn"), text(form, "dann")) };
 }
 
 export async function addStep(form: FormData) {
@@ -186,11 +188,12 @@ export async function addStep(form: FormData) {
 }
 
 const schrittWerte = (st: Step): Werte => ({ title: st.title, body: st.body, video_url: st.video_url ?? "", cadence: st.cadence, pro_woche: st.pro_woche ? String(st.pro_woche) : "",
-  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id, aufgabe: st.aufgabe ?? "", area: st.area ?? "", ort: st.ort ?? "" });
+  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id, aufgabe: st.aufgabe ?? "", area: st.area ?? "", ort: st.ort ?? "",
+  vorbereitung: st.vorbereitung?.schritte.join("\n") ?? "", vorlauf: st.vorbereitung?.vorlauf ?? "vorabend", vorbereitung_min: st.vorbereitung?.dauer_min ? String(st.vorbereitung.dauer_min) : "", wenn: st.wenn_dann?.wenn ?? "", dann: st.wenn_dann?.dann ?? "" });
 
 export async function saveStep(form: FormData) {
   return speichereStelle(form, d => d.steps.find(x => x.id === text(form, "step_id")), schrittWerte, (st, d) => {
-    const felder = schrittFelder(form, d.phases);
+    const felder = schrittFelder(form, d.phases, st);
     if (!felder) return false;
     Object.assign(st, felder);
   });
@@ -206,6 +209,17 @@ export async function ersetzeKdbStep(form: FormData) {
     d.steps[i] = { id: neu, phase_id: d.steps[i].phase_id, cadence: d.steps[i].cadence, pro_woche: d.steps[i].pro_woche ?? null, ort: d.steps[i].ort ?? "", aufgabe: "", ...kdbSchritt(p) };
   });
   redirect(journeyPfad(programId) + "#schritt-" + (p ? neu : stepId));
+}
+
+/** Holt die Vorbereitung aus der KDB an einen Schritt, der noch keine hat (Doc 108, P29). Danach ist sie frei änderbar. */
+export async function holeVorbereitung(form: FormData) {
+  const stepId = text(form, "step_id"), kdb = (await kdbLesen(P.darfHeilkunde((await coachLies()).coach_profile?.fachrichtungen ?? []))).protokolle;
+  await aendereEntwurf(form, d => {
+    const st = d.steps.find(x => x.id === stepId), v = kdb.find(p => p.id === st?.kdb?.id && !p.gesperrt)?.vorbereitung;
+    if (!st || !v || st.vorbereitung) return false;
+    st.vorbereitung = structuredClone(v);
+  });
+  redirect(journeyPfad(text(form, "program_id")) + "#schritt-" + stepId);
 }
 
 /** Fügt ein freigegebenes KDB-Protokoll als Schritt ein (ARC-C55). Gesperrtes lässt sich auch mit einer selbst gebauten Anfrage nicht wählen. */

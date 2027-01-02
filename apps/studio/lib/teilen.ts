@@ -1,3 +1,4 @@
+import type { MusterAntwort } from "./muster";
 import type { Program, Step, StepCompletion, StepReflection } from "./store";
 
 // Fortschritt je Schritt teilen und widerrufen (ARC-NEU-02, ARC-C54). Reine Regeln ohne Datenzugriff.
@@ -12,8 +13,10 @@ export const istGeteilt = (liste: NichtGeteilt[], clientId: string, programId: s
   !liste.some(x => x.client_id === clientId && x.program_id === programId && x.step_id === stepId);
 
 /** Die Ablage, wie der Coach sie sehen darf: ohne Abschlüsse und Bewertungen aus nicht geteilten Schritten. */
-export function coachSicht<T extends Pick<Ablage, "step_completions" | "steps_nicht_geteilt">>(s: T): T {
-  return { ...s, step_completions: s.step_completions.filter(c => istGeteilt(s.steps_nicht_geteilt, c.client_id, c.program_id, c.step_id)) };
+export function coachSicht<T extends Pick<Ablage, "step_completions" | "steps_nicht_geteilt"> & { muster?: MusterAntwort[] }>(s: T): T {
+  // Ein Muster nennt zwei Vorhaben. Teilt der Klient eines davon nicht mehr, ist auch das Muster weg.
+  const frei = (clientId: string, k: string) => { const [art, p, st] = k.split(":"); return art !== "s" || istGeteilt(s.steps_nicht_geteilt, clientId, p, st); };
+  return { ...s, ...(s.muster ? { muster: s.muster.filter(m => frei(m.client_id, m.x) && frei(m.client_id, m.y)) } : {}), step_completions: s.step_completions.filter(c => istGeteilt(s.steps_nicht_geteilt, c.client_id, c.program_id, c.step_id)) };
 }
 
 /** Nur geteilte Schritte zählen beim Coach. Sonst sähe ein nicht geteilter Schritt dort wie ein offener aus. */

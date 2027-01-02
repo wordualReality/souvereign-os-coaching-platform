@@ -24,7 +24,7 @@ test("Alltagssätze lösen keine Hilfe aus", async () => {
   for (const s of faelle.kein_notfall) assert.deepEqual([await notfallIn(s), sucheLernen(daten, null, s).notfall], [[], []], s);
 });
 test("Innehalten, Nachtrag, kurze Fragen und „Das sehe ich anders“ prüfen vor dem Speichern", () => {
-  for (const [datei, aktionen] of [["reize-actions.ts", ["halteInne", "trageNach"]], ["fenster-actions.ts", [""]], ["stand-actions.ts", ["seheAnders"]]] as const) for (const a of aktionen) {
+  for (const [datei, aktionen] of [["reize-actions.ts", ["halteInne", "trageNach"]], ["vorbereitung-actions.ts", ["passeAn"]], ["fenster-actions.ts", [""]], ["stand-actions.ts", ["seheAnders"]]] as const) for (const a of aktionen) {
     const ab = quelle(datei).slice(a ? quelle(datei).indexOf("function " + a) : quelle(datei).indexOf('"use server"')), pruefung = ab.search(/await (erstHilfe|notfallIn)\(/), speichern = ab.indexOf("await klientSchreibt(");
     assert.ok(pruefung >= 0 && (pruefung < speichern || datei === "fenster-actions.ts"), datei + " " + a);
   }

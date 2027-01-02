@@ -9,6 +9,7 @@
 import { serienAm } from "./anliegen.ts";
 import { plusTage, rhythmusFuer, tagVon, type Zeit } from "./rhythmus.ts";
 import { rueckfrage, type Reiz } from "./reize.ts";
+import { MAX_PUNKTE, punktText, type Punkt } from "./vorbereitung.ts";
 import type { KdbAnfrage } from "./anfrage";
 import type { KlientZiel } from "./gespraech";
 import type { Program, Step, StepCompletion } from "./store";
@@ -43,6 +44,7 @@ export type Lage = {
   fenster: Fenster; tag: string; zeit: Zeit; alarm: boolean;
   journeys: { program: Program; faellig: Step[] }[]; completions: StepCompletion[];
   anfragen: KdbAnfrage[]; ziele: KlientZiel[]; coachfragen: CoachFrage[]; antworten: FensterAntwort[]; reize: Reiz[];
+  /** Vorbereitung für morgen (abends) oder für heute (morgens), schon ohne Erledigtes und Gesperrtes. */ vorzubereiten?: Punkt[];
 };
 
 export const ZUSTAND: Option[] = [{ v: "5", l: "Sehr gut" }, { v: "4", l: "Gut" }, { v: "3", l: "Geht so" }, { v: "2", l: "Nicht gut" }, { v: "1", l: "Gar nicht gut" }];
@@ -55,6 +57,9 @@ const traegt = (l: Lage, programId: string, stepId: string) => {
   return new Set(l.completions.filter(c => c.program_id === programId && c.step_id === stepId).map(c => tagVon(c.completed_at, l.zeit.zone)).filter(t => t >= ab && t < l.tag)).size >= 10;
 };
 
+/** Höchstens drei Punkte auf einer Karte, ein Haken je Punkt (Doc 108, P29). Ohne Vorhaben keine Karte. */
+const vorbereiten = (l: Lage): Kandidat[] => l.vorzubereiten?.length ? [{ frage: "vorbereitung", rang: RANG.vorbereitung, fenster: [l.fenster], text: l.fenster === "abends" ? "Was legst du dir für morgen bereit?" : "Was legst du dir für heute bereit?",
+  hinweis: "Mach es am besten gleich und hak es dann ab. Was du nicht brauchst, bleibt offen.", art: "mehrfach", optionen: l.vorzubereiten.slice(0, MAX_PUNKTE).map(p => ({ v: "v:" + p.programId + ":" + p.stepId, l: punktText(p) })), sicht: "privat" }] : [];
 /** Eine Frage für alles, was heute dran war. So bleibt es auch bei drei Journeys ein Platz. */
 const getan = (l: Lage): Kandidat[] => {
   const schritte = l.journeys.flatMap(({ program, faellig }) => faellig.filter(st => !traegt(l, program.id, st.id)).slice(0, 3).map(st => ({ v: "s:" + program.id + ":" + st.id, l: st.title })));
@@ -81,7 +86,7 @@ const wieWar = (l: Lage): Kandidat[] => {
 };
 
 /** Anmeldestelle. Wer hier nicht steht, fragt nicht. */
-export const QUELLEN: ((l: Lage) => Kandidat[])[] = [getan, zustand, vomCoach, zumReiz, zumZiel, wieWar];
+export const QUELLEN: ((l: Lage) => Kandidat[])[] = [vorbereiten, getan, zustand, vomCoach, zumReiz, zumZiel, wieWar];
 
 export const standardWahl = (clientId: string): FensterWahl => ({ client_id: clientId, fenster: "beide", stumm: [], erinnerung: null });
 const stunde = (z: Zeit) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: z.zone, hour: "2-digit", hourCycle: "h23" }).format(z.jetzt));

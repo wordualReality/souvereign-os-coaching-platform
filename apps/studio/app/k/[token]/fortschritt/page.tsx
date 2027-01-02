@@ -13,6 +13,7 @@ import { Befinden, Hilfreich } from "@/app/Lage";
 import { befinden } from "@/lib/lage";
 import { plusTage, tagVon, wocheVon } from "@/lib/rhythmus";
 import { hilfeVon } from "@/lib/ueberblick";
+import { MusterKarte } from "./Muster";
 import { WoDuStehst } from "./WoDuStehst";
 import bildStil from "@/app/bild.module.css";
 import styles from "../klient.module.css";
@@ -86,6 +87,7 @@ export default async function FortschrittSeite({ params, searchParams }: { param
         {laufend.map(x => karte(x))}
         <Befinden werte={befinden(s.fenster_antworten, c.id, ab)} von={ab} bis={heute} />
         <Hilfreich h={hilfeVon(s, c.id, ap.map(x => ({ ...x, versionen: [] })))} titel="Was dir hilft" />
+        <MusterKarte s={s} clientId={c.id} token={token} />
         <WoDuStehst s={s} clientId={c.id} token={token} />
         {(ap.length > 0 || s.messwerte.length > 0) && <RueckblickKarte s={s} clientId={c.id} zeit={zeit} wunsch={sp.rueck} titel="Dein Rückblick" href={a => "?zeit=" + zeitraum + "&rueck=" + a}
           journeys={ap.map(x => ({ ...x, versionen: s.journey_versions }))} />}

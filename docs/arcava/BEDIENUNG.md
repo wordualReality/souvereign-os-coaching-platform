@@ -56,6 +56,9 @@ Jede Journey kann eine Stufe haben: Grundlage, Vertiefung oder Fortgeschritten. 
 
 Dein Klient liest die Stufe in freundlichen Worten, nie deinen Grund. Sieht er es anders, steht sein Satz an dieser Stelle. Mit „Gesehen“ ist er erledigt.
 
+### Vorbereitung und Wenn-dann-Satz
+Im Journey-Builder gibst du einem Schritt mit, was vorher zu tun ist, und einen Satz für enge Tage. Hat die KDB einen Vorschlag, übernimmst du ihn mit einem Klick. Dein Klient sieht die Vorbereitung am Vorabend und hakt sie ab. Er kann beides für sich ändern, das siehst du nicht. Teilt er ein Muster mit dir, steht es im Überblick und auf der Druckseite, mit beiden Zahlen und einer Frage fürs Gespräch.
+
 ### Ein Klient in Kürze
 Oben im Reiter Überblick stehen vier Antworten: wo er steht, was sich seit dem letzten Gespräch verändert hat, was zu viel war und was als Nächstes ansteht. Tippst du auf eine Säule, siehst du die Tage dieser Woche. „Seite für das Gespräch drucken“ öffnet eine Seite, die auf ein Blatt passt. Auf deiner Startseite siehst du zusätzlich alle laufenden Journeys.
 
@@ -128,6 +131,9 @@ Stellt dir dein Coach mehrere Methoden zur Wahl, steht das auf deiner Startseite
 
 ### Kurze Fragen morgens und abends
 Auf der Startseite stehen morgens und abends höchstens drei kurze Fragen, eine nach der anderen. „Reicht für heute“ beendet sie. Lässt du etwas aus, passiert nichts. Unter „Kurze Fragen“ stellst du ein, ob die App morgens, abends, beides oder gar nicht fragt. Dort legst du auch eine eigene Frage für einen festen Moment fest, zum Beispiel für die Arbeitspause. Bei jeder Frage steht, ob dein Coach die Antwort sieht.
+
+### Für morgen vorbereiten
+Steht morgen etwas an, fragt die App abends zuerst, was du dir bereitlegst. Ein Haken, fertig. Am Schritt kannst du Vorbereitung und Wenn-dann-Satz ändern, auch wenn dein Coach nichts vorgeschlagen hat. Fällt etwas oft am selben Tag aus, an dem du etwas anderes machst, steht das unter Fortschritt. Du sagst, ob es stimmt, und entscheidest, ob dein Coach es sieht.
 
 ### Kurz innehalten
 Bevor du zum Handy, zum Kaffee oder zu etwas Süßem greifst, tippst du auf „Kurz innehalten“. Du wählst, was du gerade suchst, und ob du hungrig, durstig, wütend, einsam oder müde bist. Dann stehen höchstens drei Alternativen da und gleichwertig „Ich mache es trotzdem“. Abends fragt die App höchstens einmal, ob du bekommen hast, was du gesucht hast. Unter „Dein Muster“ siehst du dasselbe Bild, das dein Coach sehen würde. Alles bleibt bei dir, bis du es teilst. Notizen gibst du einzeln frei.

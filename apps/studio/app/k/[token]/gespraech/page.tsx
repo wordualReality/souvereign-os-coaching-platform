@@ -35,7 +35,7 @@ export default async function GespraechSeite({ params }: { params: Promise<{ tok
             {letzte.naechstes_am && <p><strong>Nächstes Gespräch:</strong> {datum(letzte.naechstes_am)}</p>}
           </section>
         )}
-        <GespraechFormular token={token} seite={p ? { id: p.id, stand: p.updated_at, geteilt, felder: leseFelder(k => p[k as keyof PrepFelder]) } : null} />
+        <GespraechFormular token={token} seite={p ? { id: p.id, stand: p.updated_at, geteilt, felder: leseFelder(k => p[k as keyof PrepFelder] ?? "") } : null} />
       </main>
     </>
   );

@@ -10,7 +10,7 @@ import type { Assignment, JourneyVersion, Phase, Step, StepCompletion } from "./
 // - Ein einmaliger Schritt steht jede Woche an, bis er gemacht ist. Danach nicht mehr.
 // - Mehr als geplant füllt keine Lücke bei einem anderen Schritt. Es steht getrennt in mehr.
 
-export type WochenSchritt = { stepId: string; title: string; geplant: number; gemacht: number; mehr: number; tage: string[] };
+export type WochenSchritt = { stepId: string; title: string; geplant: number; gemacht: number; mehr: number; tage: string[]; /** Nur bei täglichen Schritten: an welchen Tagen er geplant war. Andere haben keinen festen Tag. */ soll: string[] };
 export type JourneyWoche = {
   montag: string;
   laufend: boolean;
@@ -95,7 +95,7 @@ export function journeyWochen(a: Assignment, versionen: Plan[], completions: Ste
         : st.cadence === "mehrmals_woche" ? (ende ? Math.min(st.pro_woche ?? MEHRMALS_TAGE, soll.size) : Math.min(st.pro_woche ?? MEHRMALS_TAGE, n))
         : ende || n ? 1 : 0;
       if (!geplant && !n) return [];
-      return [{ stepId: st.id, title: st.title, geplant, gemacht: Math.min(n, geplant), mehr: Math.max(0, n - geplant), tage: getan }];
+      return [{ stepId: st.id, title: st.title, geplant, gemacht: Math.min(n, geplant), mehr: Math.max(0, n - geplant), tage: getan, soll: st.cadence === "taeglich" ? [...soll] : [] }];
     });
     const summe = (k: "geplant" | "gemacht" | "mehr") => schritte.reduce((n, x) => n + x[k], 0);
     wochen.push({ montag, laufend: tage.includes(heute), geplant: version === null ? null : summe("geplant"), gemacht: summe("gemacht"), mehr: summe("mehr"), ohnePlan,

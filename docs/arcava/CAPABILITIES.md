@@ -305,3 +305,15 @@ Aufträge P23 und P26 Punkt 5 und 6. Geprüft lokal mit erfundenen Daten, `tests
 | Druckseite für das Gespräch | GEBAUT | Keine für Klienten |
 | Laufende Journeys auf der Startseite des Coaches | GEBAUT | Keine für Klienten |
 | Stand in freundlichen Worten, „Das sehe ich anders“ | GEBAUT | Ein Satz, nur auf eigenen Wunsch |
+
+## 23 Stand Vorbereitung und Muster (02.01.2027)
+
+Auftrag P29 Punkte 1, 3 und 4 aus Doc 108. Geprüft lokal mit erfundenen Daten, `tests/vorbereitung.test.ts` und `e2e/vorbereitung.mjs` (30 Prüfungen). Die KDB hat noch keine freigegebene Vorbereitung, die Vorschläge dort sind Entwürfe. Die Zeit ist geschätzt. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Vorbereitung und Wenn-dann-Satz am Schritt, Vorschlag aus der KDB | GEBAUT, INHALT FEHLT | Keine für Klienten |
+| Am Vorabend abhaken, höchstens drei Punkte | GEBAUT | Zählt ins Budget, geschätzt 10 Sekunden |
+| Eigene Fassung des Klienten | GEBAUT | Nur auf eigenen Wunsch |
+| Muster mit beiden Zahlen, Freigabe für den Coach | GEBAUT | Ein Tipp, nur auf eigenen Wunsch |
+| „Was kam dir zuletzt dazwischen?“ in der Gesprächsvorbereitung | GEBAUT | Ein Satz vor dem Gespräch |

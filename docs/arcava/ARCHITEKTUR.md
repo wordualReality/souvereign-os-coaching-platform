@@ -221,3 +221,12 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Lesarten ohne Vorgabe: Das letzte Gespräch ist die letzte abgeschlossene Gesprächsseite vor heute, sonst gelten 14 Tage. Verglichen wird mit einer gleich langen Zeit davor, und nur, wenn die Begleitung da schon lief. „Was hilft“ beginnt bei drei Bewertungen und behauptet keine Ursache. Zahlen über mehrere Klienten stehen erst ab drei aktiven Klienten da, in der Reihenfolge des Alphabets.
 - Wie es dem Klienten ging, sieht nur er selbst.
 - `stand_einwaende[]` hält „Das sehe ich anders“. Der Einwand ist erledigt, wenn der Coach ihn gesehen hat oder neu einstuft. Er zählt nicht als dringend.
+
+## Vorbereitung, Wenn-dann-Satz und Muster (P29 Punkte 1, 3 und 4)
+
+- `lib/vorbereitung.ts`: `vorbereitung` und `wenn_dann` stehen am Schritt und damit in der Journey-Version. Das Format ist das der KDB. Die Frage am Vorabend ist in `QUELLEN` von `lib/fenster.ts` angemeldet und hat dort den ersten Rang.
+- `schritt_anpassungen[]` und `vorbereitet[]` sieht nur der Klient. Die Fassung des Coaches bleibt unverändert.
+- Lesarten ohne Vorgabe: Nur tägliche Schritte haben einen festen Tag. Andere stehen am Vorabend da, solange sie diese Woche offen sind. Vorbereitetes gilt, bis der Schritt an einem späteren Tag gemacht ist. Ein Schritt mit treffender Gegenanzeige wird nicht vorbereitet.
+- `lib/muster.ts` rechnet über acht Wochen, nur mit den Daten des Klienten. Ausfallen kann nur, was einen festen Tag hatte: tägliche Schritte und übernommene Termine.
+- Ein Muster braucht drei Ausfälle mit dem anderen Vorhaben, mindestens jedes zweite Mal und 40 Prozentpunkte Abstand zu mindestens drei anderen Tagen. Tage ohne jede Spur zählen nicht. Dass nur eines der beiden Vorhaben eingetragen ist, belegt einen Vergleichstag nicht, sonst entstünden Scheinmuster.
+- `muster[]` hält die Antwort des Klienten mit den Zahlen von damals. Der Coach bekommt die Zeile nur mit `geteilt`, nie nach einem Widerruf, und nicht, wenn einer der beiden Schritte nicht geteilt ist.

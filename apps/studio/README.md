@@ -60,6 +60,7 @@ Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in
     ARCAVA_STUDIO_DATA=/tmp/fenster.json node e2e/fenster.mjs ./screens   # ebenso, Port 3126
     ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/reize.json node e2e/reize.mjs ./screens   # ebenso, Port 3127, Server mit ARCAVA_KDB
     ARCAVA_STUDIO_DATA=/tmp/ueberblick.json node e2e/ueberblick.mjs ./screens   # ebenso, Port 3128
+    ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/vorbereitung.json node e2e/vorbereitung.mjs ./screens   # ebenso, Port 3129, Server mit ARCAVA_KDB
     node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
 
 Die Durchläufe melden sich über `e2e/anmelden.mjs` an. Auch `flow.mjs` braucht dafür `ARCAVA_STUDIO_DATA`. Auf anderen Systemen als dem Mac zeigt `CHROME_PATH` auf Chrome.
