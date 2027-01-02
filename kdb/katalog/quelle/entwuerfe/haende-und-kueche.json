@@ -1,0 +1,123 @@
+{
+  "protokolle": [
+    {
+      "area": "HOME",
+      "aussagen": [
+        {
+          "fundstelle": "\"Eine sorgfältige Händereinigung sollte mit Seife unter fließendem Wasser erfolgen.\"",
+          "quelle_id": "bfr-2024",
+          "text": "Hände wäscht man mit Seife unter fließendem Wasser."
+        },
+        {
+          "fundstelle": "\"für das Schneiden von Fleisch und Geflügel ein Schneidbrett verwenden und ein anderes für Obst und Gemüse\"",
+          "quelle_id": "bfr-2024",
+          "text": "Für Fleisch und Geflügel gehört ein anderes Brett auf den Tisch als für Obst und Gemüse."
+        },
+        {
+          "fundstelle": "\"sollten diese Lebensmittel bei der Zubereitung oder vor dem Verzehr sorgfältig gewaschen werden\"",
+          "quelle_id": "bfr-2024",
+          "text": "Rohes Obst und Gemüse vor dem Essen gut waschen."
+        },
+        {
+          "fundstelle": "\"mindestens 70 °C für zwei Minuten an allen Stellen des Lebensmittels\"",
+          "quelle_id": "bfr-2024",
+          "text": "Gegarte Speisen sollen an jeder Stelle mindestens zwei Minuten lang 70 Grad haben."
+        },
+        {
+          "fundstelle": "Liste der Maßnahmen: \"Hände oft waschen\", \"Unterwäsche täglich wechseln\"",
+          "quelle_id": "gesund-bund-madenwurm-2025",
+          "text": "Genannt werden: Hände oft waschen, Fingernägel kurz schneiden, Unterwäsche täglich wechseln."
+        },
+        {
+          "fundstelle": "\"Diese Maßnahmen sollten auch von Familienmitgliedern und weiteren Personen im Haushalt befolgt werden.\"",
+          "quelle_id": "gesund-bund-madenwurm-2025",
+          "text": "Bei Madenwürmern helfen Hygieneregeln, und alle im Haushalt sollen mitmachen."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Ersetzt keine Behandlung, wenn ein Befall nachgewiesen ist. Sofort ärztliche Hilfe bei Blut im Stuhl, hohem Fieber, starken Bauchschmerzen, Krampfanfällen oder starken neuen Kopfschmerzen. In der Schwangerschaft und bei geschwächter Abwehr gelten strengere Regeln, die nennt die Praxis.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "jeden Tag beim Kochen",
+      "heilkunde_bezug": true,
+      "hinweis": "Die Regeln beugen Ansteckungen vor. Sie entfernen keine Parasiten, die schon da sind. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "haende-und-kueche",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES"
+          ],
+          "ersatz": "Ein Brett, das du nach dem Fleisch heiß mit Spülmittel abwäschst",
+          "id": "zweites-brett",
+          "pflicht": true,
+          "titel": "Zweites Schneidebrett"
+        },
+        {
+          "art": "vorrat",
+          "domains": [
+            "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES"
+          ],
+          "ersatz": null,
+          "id": "seife",
+          "pflicht": true,
+          "titel": "Seife"
+        }
+      ],
+      "modul": "HOUSEHOLD_CARE_OS",
+      "quelle": "Bundesinstitut für Risikobewertung: Lebensmittelinfektionen im Privathaushalt, Quellen erkennen, Risiken vermeiden (2024, url https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden/); Bundesministerium für Gesundheit: Madenwürmer (Enterobiasis). gesund.bund.de (2025, url https://gesund.bund.de/madenwuermer-enterobiasis)",
+      "quellen": [
+        {
+          "id": "bfr-2024",
+          "jahr": 2024,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesinstitut für Risikobewertung: Lebensmittelinfektionen im Privathaushalt, Quellen erkennen, Risiken vermeiden",
+          "typ": "webseite"
+        },
+        {
+          "id": "gesund-bund-madenwurm-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesund.bund.de/madenwuermer-enterobiasis"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesministerium für Gesundheit: Madenwürmer (Enterobiasis). gesund.bund.de",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Wasch die Hände mit Seife unter fließendem Wasser, vor dem Essen, nach der Toilette und nach rohem Fleisch.",
+        "Nimm ein Brett für Fleisch und ein anderes für Obst und Gemüse.",
+        "Wasch rohes Obst und Gemüse vor dem Essen gut ab.",
+        "Gare Fleisch und Fisch ganz durch, mindestens zwei Minuten bei 70 Grad im Inneren.",
+        "Wisch zum Schluss die Arbeitsfläche ab und wechsle den Lappen oft."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Hände und Küche sauber halten",
+      "version": "0.1.0",
+      "voraussetzung": "Keine",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

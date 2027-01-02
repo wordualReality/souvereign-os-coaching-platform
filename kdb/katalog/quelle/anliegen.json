@@ -780,7 +780,7 @@
     },
     {
       "id": "yang-mangel",
-      "titel": "Yang-Mangel",
+      "titel": "Yang-Mangel, auch der Niere (Nieren-Yang-Mangel)",
       "tradition": "TCM",
       "area": "BODY",
       "modul": "HOMEOSTASIS_OS",
@@ -793,13 +793,30 @@
         "yang auffuellen",
         "yang replenishing",
         "young replenishing",
-        "zu wenig yang"
+        "zu wenig yang",
+        "nieren yang",
+        "niere yang",
+        "yang der niere",
+        "yang der nieren",
+        "kidney yang"
       ],
-      "kurz": "In der TCM steht Yang für das Wärmende und Bewegende. Mit Yang-Mangel ist dort ein Muster mit Kälte und Müdigkeit gemeint, zum Beispiel kalte Hände und Füße. Das ist ein Begriff der TCM und keine Diagnose der Schulmedizin.",
-      "abklaeren": "Ständiges Frieren, Müdigkeit, Gewichtszunahme oder geschwollene Beine können viele Ursachen haben, zum Beispiel an Schilddrüse, Blut oder Herz. Kläre das zuerst ärztlich.",
+      "kurz": "In der TCM steht Yang für das Wärmende und Bewegende. Mit Yang-Mangel ist dort ein Muster mit Kälte und Müdigkeit gemeint. Beim Nieren-Yang-Mangel kommen Kälte im unteren Rücken und nächtlicher Harndrang dazu. Das ist ein Begriff der TCM und keine Diagnose der Schulmedizin. Mit einer Nierenerkrankung ist er nicht gleichzusetzen.",
+      "abklaeren": "Kläre die Beschwerden zuerst ärztlich. Ständiges Frieren, Müdigkeit und Gewichtszunahme können von der Schilddrüse oder vom Blut kommen. Geschwollene Beine, Atemnot bei Belastung oder häufiger Harndrang in der Nacht können mit Herz, Nieren, Prostata oder Diabetes zu tun haben. Geh rasch in eine Praxis bei Fieber, Schmerzen seitlich am Rücken, Blut im Urin oder wenn Finger oder Zehen weiß oder blau werden.",
       "heilkunde_bezug": true,
-      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "hinweis": "Die Wege folgen der Tradition. Dass sie einen Yang-Mangel beheben, ist nicht belegt. Mit Allergien, Diabetes, Bluthochdruck, in der Schwangerschaft oder bei einer verordneten Ernährung vorher ärztlich besprechen. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
       "quellen": [
+        {
+          "id": "meandqi-nieren-yang",
+          "titel": "Me & Qi: Kidney Yang Deficiency (Lehrtext zur TCM, kommerzielle Seite)",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.meandqi.com/knowledge-base/patterns/kidney-yang-deficiency"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
         {
           "id": "hsu-2022",
           "titel": "Hsu, Tang, Pan u. a.: Different traditional Chinese medicine constitution is associated with dietary and lifestyle behaviors among adults in Taiwan",
@@ -810,6 +827,18 @@
           },
           "jahr": 2022,
           "lizenz": "cc-by-nc",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "hkbu-konstitution",
+          "titel": "Hong Kong Baptist University: Introduction for Chinese Medicine Constitutions",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://eshop.hkbu.edu.hk/en/pages/introduction-for-chinese-medicine-constitutions"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen"
         },
         {
@@ -837,19 +866,65 @@
           "nutzung": "zusammenfassen"
         },
         {
-          "id": "hkbu-konstitution",
-          "titel": "Hong Kong Baptist University: Introduction for Chinese Medicine Constitutions",
+          "id": "gesund-bund-schilddruese-2026",
+          "titel": "Bundesministerium für Gesundheit: Schilddrüsenunterfunktion. gesund.bund.de",
           "typ": "webseite",
           "kennung": {
             "art": "url",
-            "wert": "https://eshop.hkbu.edu.hk/en/pages/introduction-for-chinese-medicine-constitutions"
+            "wert": "https://gesund.bund.de/schilddruesenunterfunktion"
           },
-          "jahr": null,
+          "jahr": 2026,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "dak-harndrang-2026",
+          "titel": "DAK-Gesundheit: Nächtlicher Harndrang, Ursachen verstehen und Hilfe finden",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.dak.de/dak/gesundheit/erkrankungen/symptome/naechtlicher-harndrang-ursachen-verstehen-und-hilfe-finden_237786"
+          },
+          "jahr": 2026,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "buijze-2016",
+          "titel": "Buijze u. a.: The Effect of Cold Showering on Health and Work: A Randomized Controlled Trial. PLoS ONE",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0161749"
+          },
+          "jahr": 2016,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "haghayegh-2019",
+          "titel": "Haghayegh u. a.: Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis. Sleep Medicine Reviews",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.smrv.2019.04.008"
+          },
+          "jahr": 2019,
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen"
         }
       ],
       "aussagen": [
+        {
+          "text": "Beim Nieren-Yang-Mangel nennt die Lehre Kälte vor allem im unteren Rücken und in den Beinen, häufigen Harndrang in der Nacht und Müdigkeit.",
+          "quelle_id": "meandqi-nieren-yang",
+          "fundstelle": "Abschnitt Hauptzeichen: \"Feeling cold, especially in the lower back and legs,\""
+        },
+        {
+          "text": "Vom Nieren-Yin-Mangel grenzt die Lehre ihn so ab: Yang-Mangel heißt Kälte und blasse Zunge, Yin-Mangel heißt Hitze, Nachtschweiß und rote Zunge.",
+          "quelle_id": "meandqi-nieren-yang",
+          "fundstelle": "\"Kidney Yang Deficiency patients are genuinely cold: cold limbs, preference for warmth, pale tongue.\""
+        },
         {
           "text": "In einer Befragung in Taiwan werden für Yang-Mangel Kältegefühl, wenig Unterhautfett und ein niedriger BMI genannt.",
           "quelle_id": "hsu-2022",
@@ -869,9 +944,508 @@
           "text": "Eine Übersicht hält die Übereinstimmung zwischen TCM-Behandelnden nach ihrem Maßstab meist für nicht ausreichend.",
           "quelle_id": "jacobson-2019",
           "fundstelle": "Abstract: \"With few exceptions, outcomes were inadequate to that standard.\""
+        },
+        {
+          "text": "Die Lehre rät, den unteren Rücken und die Füße vor Kälte zu schützen.",
+          "quelle_id": "meandqi-nieren-yang",
+          "fundstelle": "\"Protecting the lower back and feet from cold is essential.\""
+        },
+        {
+          "text": "Sie rät ab von eiskalten Getränken, rohen Salaten und viel rohem Obst.",
+          "quelle_id": "meandqi-nieren-yang",
+          "fundstelle": "\"iced drinks, ice cream, raw salads, cold smoothies, excessive raw fruit\""
+        },
+        {
+          "text": "Sie rät, vor 23 Uhr ins Bett zu gehen.",
+          "quelle_id": "meandqi-nieren-yang",
+          "fundstelle": "\"Go to bed early (before 11 PM) and aim for 7-8 hours of sleep.\""
+        },
+        {
+          "text": "Sie rät zu sanfter Bewegung wie Tai Chi oder Qigong.",
+          "quelle_id": "meandqi-nieren-yang",
+          "fundstelle": "\"Gentle practices like Tai Chi, Qigong, or swimming in warm water are ideal.\""
+        },
+        {
+          "text": "Frieren, Müdigkeit und leichte Gewichtszunahme sind auch Anzeichen einer Schilddrüsenunterfunktion. Ein Bluttest klärt das.",
+          "quelle_id": "gesund-bund-schilddruese-2026",
+          "fundstelle": "Abschnitt Symptome: \"Frieren und Kälteempfindlichkeit\", \"Schwäche und Müdigkeit\""
+        },
+        {
+          "text": "Nächtlicher Harndrang kann an Herzschwäche, Diabetes, Prostata, Medikamenten oder spätem Trinken liegen. Nicht immer steckt eine Krankheit dahinter.",
+          "quelle_id": "dak-harndrang-2026",
+          "fundstelle": "Abschnitt Ursachen: \"Nicht immer steckt eine Erkrankung dahinter.\""
+        },
+        {
+          "text": "In einer Studie mit Gesunden meldeten sich Menschen, die kalt duschten, seltener krank. Die Zahl der Krankheitstage änderte sich nicht, viele behielten danach ein Kältegefühl.",
+          "quelle_id": "buijze-2016",
+          "fundstelle": "Abstract: \"For illness days there was no significant group effect.\""
         }
       ],
-      "wege": [],
+      "wege": [
+        {
+          "id": "warm-essen-und-abend",
+          "titel": "Wärmen: warme Mahlzeiten und dreimal pro Woche ein Fußbad",
+          "warum": "Der Weg verbindet Speisen, die in der TCM bei Yang-Mangel genannt werden, mit einem warmen Abend. Belegt ist nur, dass warmes Baden beim Einschlafen hilft.",
+          "wochen": 4,
+          "protokolle": [
+            {
+              "protokoll": "fussbad-warm",
+              "tage_pro_woche": 3,
+              "tageszeit": "abends"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "abklaeren-lassen",
+              "area": "BODY",
+              "modul": "CLINICAL_CARE_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Frieren, Müdigkeit und Harndrang ärztlich abklären lassen",
+              "text": "Dahinter kann eine Krankheit stecken, die man behandeln kann. Ein Bluttest klärt zum Beispiel die Schilddrüse.",
+              "klasse": "FORSCHUNG",
+              "quelle": "gesund-bund-schilddruese-2026",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Symptome: \"Frieren und Kälteempfindlichkeit\", \"Schwäche und Müdigkeit\"",
+              "rezept": null,
+              "minuten": 15,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "hafer-walnuss",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Warmer Haferbrei mit Walnüssen und Datteln",
+              "text": "In der TCM werden Walnüsse und Datteln bei Yang-Mangel genannt.",
+              "klasse": "TRADITION",
+              "quelle": "hkbu-konstitution",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Yang-Mangel, empfohlene Lebensmittel: \"Lamb, chicken, shrimp, sea cucumber, ginger, chili peppers, pumpkin, Chinese yam\", danach unter anderem Karotten, Datteln, Walnüsse und Cashewkerne",
+              "rezept": {
+                "titel": "Warmer Haferbrei mit Walnüssen und Datteln",
+                "zutaten": [
+                  "Haferflocken",
+                  "Walnüsse",
+                  "Datteln",
+                  "Milch oder Haferdrink"
+                ],
+                "mahlzeit": "fruehstueck"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 3,
+              "tageszeit": null
+            },
+            {
+              "id": "huhn-ingwer",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Hühnersuppe mit Karotten und Ingwer",
+              "text": "In der TCM werden Huhn, Karotten und Ingwer bei Yang-Mangel genannt.",
+              "klasse": "TRADITION",
+              "quelle": "hkbu-konstitution",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Yang-Mangel, empfohlene Lebensmittel: \"Lamb, chicken, shrimp, sea cucumber, ginger, chili peppers, pumpkin, Chinese yam\", danach unter anderem Karotten, Datteln, Walnüsse und Cashewkerne",
+              "rezept": {
+                "titel": "Hühnersuppe mit Karotten und Ingwer",
+                "zutaten": [
+                  "Hähnchen",
+                  "Karotten",
+                  "Ingwer",
+                  "Reis"
+                ],
+                "mahlzeit": "abend"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 2,
+              "tageszeit": null
+            },
+            {
+              "id": "kuerbis-ingwer",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Kürbissuppe mit Ingwer und Cashewkernen",
+              "text": "In der TCM werden Kürbis, Ingwer und Cashewkerne bei Yang-Mangel genannt.",
+              "klasse": "TRADITION",
+              "quelle": "hkbu-konstitution",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Yang-Mangel, empfohlene Lebensmittel: \"Lamb, chicken, shrimp, sea cucumber, ginger, chili peppers, pumpkin, Chinese yam\", danach unter anderem Karotten, Datteln, Walnüsse und Cashewkerne",
+              "rezept": {
+                "titel": "Kürbissuppe mit Ingwer und Cashewkernen",
+                "zutaten": [
+                  "Kürbis",
+                  "Ingwer",
+                  "Cashewkerne",
+                  "Brot"
+                ],
+                "mahlzeit": "abend"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 1,
+              "tageszeit": null
+            },
+            {
+              "id": "kaltes-essen",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Eiskalte Getränke und viel Rohes",
+              "text": "Die Lehre rät davon ab. Prüfe, was du in dieser Zeit warm essen kannst, ohne auf Gemüse zu verzichten.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"iced drinks, ice cream, raw salads, cold smoothies, excessive raw fruit\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "essenszeit",
+              "area": "RHYTHM",
+              "modul": "SCHEDULE_COORDINATION_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Feste Zeit für ein warmes Abendessen festlegen",
+              "text": "Dann bleibt danach Zeit für das Fußbad.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "frueh-ins-bett",
+              "area": "RHYTHM",
+              "modul": "SLEEP_WAKE_RHYTHM_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Zeit zum Schlafengehen vor 23 Uhr festlegen",
+              "text": "Die Lehre nennt diese Uhrzeit. Für die Uhrzeit selbst gibt es hier keinen Beleg aus Studien.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"Go to bed early (before 11 PM) and aim for 7-8 hours of sleep.\"",
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "jahreszeit",
+              "area": "RHYTHM",
+              "modul": "CIRCADIAN_CUE_ALIGNMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Warme Jahreszeit",
+              "text": "Bei Hitze passt ein Weg mit viel Wärme schlecht. Prüfe, ob du ihn in die kalte Zeit legst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "kalte-dusche",
+              "area": "MIND",
+              "modul": "AUTONOMIC_REGULATION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Kalte Dusche und Eisbad",
+              "text": "Sie passen nicht zur Lehre, die hier zu Wärme rät. Prüfe, ob sie in dieser Zeit ruhen.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"Protecting the lower back and feet from cold is essential.\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "warme-kleidung",
+              "area": "HOME",
+              "modul": "ENVIRONMENTAL_CONDITIONS_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Warme Socken, Decke und Nierenwärmer bereitlegen",
+              "text": "Die Lehre rät, Füße und unteren Rücken warm zu halten.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"Protecting the lower back and feet from cold is essential.\"",
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "mitessen",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Absprechen, wer mitisst",
+              "text": "Der Essensplan ändert sich an mehreren Tagen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "FINANCE",
+            "SPIRIT",
+            "WORK"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "warm-gegessen",
+              "gehoert_zu": "hafer-walnuss",
+              "titel": "Warm gefrühstückt",
+              "mal_pro_woche": 3,
+              "zaehlt_wenn": "Du hast an diesem Tag ein warmes Frühstück gegessen."
+            },
+            {
+              "id": "fuesse-gewaermt",
+              "gehoert_zu": "protokoll:fussbad-warm",
+              "titel": "Fußbad gemacht",
+              "mal_pro_woche": 3,
+              "zaehlt_wenn": "Du hast die Füße mindestens zehn Minuten gewärmt."
+            }
+          ]
+        },
+        {
+          "id": "sanft-bewegen",
+          "titel": "Bewegen: fünfmal pro Woche zehn Minuten Qigong",
+          "warum": "Die Lehre rät zu sanfter Bewegung statt zu erschöpfendem Training. Qigong verbesserte in Studien Schlaf und Gleichgewicht, ein Yang-Mangel wurde dabei nicht untersucht.",
+          "wochen": 6,
+          "protokolle": [
+            {
+              "protokoll": "qigong-kurz",
+              "tage_pro_woche": 5,
+              "tageszeit": "morgens"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "abklaeren-lassen",
+              "area": "BODY",
+              "modul": "CLINICAL_CARE_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Frieren, Müdigkeit und Harndrang ärztlich abklären lassen",
+              "text": "Dahinter kann eine Krankheit stecken, die man behandeln kann. Ein Bluttest klärt zum Beispiel die Schilddrüse.",
+              "klasse": "FORSCHUNG",
+              "quelle": "gesund-bund-schilddruese-2026",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Symptome: \"Frieren und Kälteempfindlichkeit\", \"Schwäche und Müdigkeit\"",
+              "rezept": null,
+              "minuten": 15,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "atem-abends",
+              "area": "MIND",
+              "modul": "AUTONOMIC_REGULATION_OS",
+              "art": "hilft",
+              "was": "protokoll",
+              "titel": "An zwei Abenden ruhig atmen",
+              "text": "Ergänzt das Üben am Morgen. Eine Wirkung auf einen Yang-Mangel ist nicht belegt.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": "atem-ruhig",
+              "tage_pro_woche": 2,
+              "tageszeit": "abends"
+            },
+            {
+              "id": "kalte-dusche",
+              "area": "MIND",
+              "modul": "AUTONOMIC_REGULATION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Kalte Dusche und Eisbad",
+              "text": "Sie passen nicht zur Lehre, die hier zu Wärme rät. Prüfe, ob sie in dieser Zeit ruhen.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"Protecting the lower back and feet from cold is essential.\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "hafer-walnuss",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Warmer Haferbrei mit Walnüssen und Datteln",
+              "text": "In der TCM werden Walnüsse und Datteln bei Yang-Mangel genannt.",
+              "klasse": "TRADITION",
+              "quelle": "hkbu-konstitution",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Yang-Mangel, empfohlene Lebensmittel: \"Lamb, chicken, shrimp, sea cucumber, ginger, chili peppers, pumpkin, Chinese yam\", danach unter anderem Karotten, Datteln, Walnüsse und Cashewkerne",
+              "rezept": {
+                "titel": "Warmer Haferbrei mit Walnüssen und Datteln",
+                "zutaten": [
+                  "Haferflocken",
+                  "Walnüsse",
+                  "Datteln",
+                  "Milch oder Haferdrink"
+                ],
+                "mahlzeit": "fruehstueck"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 3,
+              "tageszeit": null
+            },
+            {
+              "id": "hartes-training",
+              "area": "BODY",
+              "modul": "PHYSICAL_CAPACITY_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Sehr anstrengendes Training",
+              "text": "Die Lehre rät zu sanfter Bewegung. Prüfe, ob du dich nach dem Training erholst oder dauernd müde bist.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"Gentle practices like Tai Chi, Qigong, or swimming in warm water are ideal.\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "frueher-aufstehen",
+              "area": "RHYTHM",
+              "modul": "SLEEP_WAKE_RHYTHM_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Zehn Minuten früher aufstehen",
+              "text": "Das darf nicht auf Kosten des Schlafs gehen. Prüfe, ob du früher ins Bett gehst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "jahreszeit",
+              "area": "RHYTHM",
+              "modul": "CIRCADIAN_CUE_ALIGNMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Warme Jahreszeit",
+              "text": "Bei Hitze passt ein Weg mit viel Wärme schlecht. Prüfe, ob du ihn in die kalte Zeit legst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "warme-kleidung",
+              "area": "HOME",
+              "modul": "ENVIRONMENTAL_CONDITIONS_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Warme Socken, Decke und Nierenwärmer bereitlegen",
+              "text": "Die Lehre rät, Füße und unteren Rücken warm zu halten.",
+              "klasse": "TRADITION",
+              "quelle": "meandqi-nieren-yang",
+              "herkunft": null,
+              "fundstelle": "\"Protecting the lower back and feet from cold is essential.\"",
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "ruhe-am-morgen",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Zu Hause sagen, wann du morgens übst",
+              "text": "Dann wirst du seltener unterbrochen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "FINANCE",
+            "SPIRIT",
+            "WORK"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "qigong-geuebt",
+              "gehoert_zu": "protokoll:qigong-kurz",
+              "titel": "Qigong geübt",
+              "mal_pro_woche": 5,
+              "zaehlt_wenn": "Du hast mindestens fünf Minuten geübt."
+            }
+          ]
+        }
+      ],
       "version": "0.1.0",
       "status": "entwurf",
       "geprueft_von": null,
@@ -1014,6 +1588,18 @@
           "jahr": 2019,
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "van-looveren-2021",
+          "titel": "Van Looveren u. a.: The Association between Sleep and Chronic Spinal Pain: A Systematic Review from the Last Decade. Journal of Clinical Medicine",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/jcm10173836"
+          },
+          "jahr": 2021,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
         }
       ],
       "aussagen": [
@@ -1071,6 +1657,21 @@
           "text": "Gegenbeleg: Mehr Stehen oder Gehen am Arbeitsplatz minderte Beschwerden im unteren Rücken in den bisherigen Studien nicht nachweisbar.",
           "quelle_id": "parry-2019",
           "fundstelle": "Zusammenfassung auf cochrane.org, Stehtische: \"There was no significant difference in the intensity of low back symptoms\""
+        },
+        {
+          "text": "Schlafprobleme kommen bei Menschen mit langen Rückenschmerzen oft vor. Der Zusammenhang ist schwach bis mäßig belegt, eine Ursache ist damit nicht gezeigt.",
+          "quelle_id": "van-looveren-2021",
+          "fundstelle": "Abstract: \"The majority of studies reported weak to moderate evidence for an association\""
+        },
+        {
+          "text": "Die Leitlinie zählt Niedergeschlagenheit und Stress, vor allem durch die Arbeit, zu den Risiken dafür, dass Kreuzschmerzen bleiben.",
+          "quelle_id": "nvl-kreuzschmerz-2017",
+          "fundstelle": "Abschnitt 2.2.1, Tabelle 3, Seite 17. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet."
+        },
+        {
+          "text": "Auch schwere körperliche Arbeit und eine einseitige Haltung bei der Arbeit zählt die Leitlinie zu den Risiken.",
+          "quelle_id": "nvl-kreuzschmerz-2017",
+          "fundstelle": "Abschnitt 2.2.2, Tabelle 4, Seiten 17 und 18. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet."
         }
       ],
       "wege": [
@@ -1158,12 +1759,101 @@
               "protokoll": null,
               "tage_pro_woche": null,
               "tageszeit": null
+            },
+            {
+              "id": "sitzpausen",
+              "area": "RHYTHM",
+              "modul": "ROUTINE_CADENCE_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Erinnerung für Sitzpausen stellen",
+              "text": "Steh zwischendurch kurz auf. Wie oft am besten ist, ist nicht belegt.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Rat auf gesund.bund.de: bei der Arbeit nicht lange unbeweglich sitzen",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "schlaf-beachten",
+              "area": "RHYTHM",
+              "modul": "SLEEP_WAKE_RHYTHM_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Schlechter Schlaf",
+              "text": "Lange Rückenschmerzen und schlechter Schlaf treten oft zusammen auf. Prüfe, ob dein Schlaf gerade zu kurz kommt.",
+              "klasse": "FORSCHUNG",
+              "quelle": "van-looveren-2021",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"The majority of studies reported weak to moderate evidence for an association\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "rechnerzeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Viele Stunden am Rechner in einer Haltung",
+              "text": "Eine einseitige Haltung bei der Arbeit gilt als Risiko. Prüfe, wo du die Haltung wechseln kannst.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nvl-kreuzschmerz-2017",
+              "herkunft": null,
+              "fundstelle": "Abschnitt 2.2.2, Tabelle 4, Seiten 17 und 18. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "stress-beachten",
+              "area": "MIND",
+              "modul": "EMOTIONAL_PROCESSING_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Stress und Niedergeschlagenheit",
+              "text": "Sie gelten als Risiko dafür, dass der Schmerz bleibt. Sprich es in der Praxis mit an, wenn dich viel belastet.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nvl-kreuzschmerz-2017",
+              "herkunft": null,
+              "fundstelle": "Abschnitt 2.2.1, Tabelle 3, Seite 17. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "liegeplatz",
+              "area": "HOME",
+              "modul": "LIVING_SPACE_CONFIGURATION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Matratze und Arbeitsplatz zu Hause",
+              "text": "Prüfe, ob du nachts gut liegst und am Tisch die Haltung wechseln kannst. Kaufe nichts Neues nur wegen dieses Wegs.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
             }
           ],
           "nicht_betroffen": [
             "ADMIN",
             "FINANCE",
-            "MIND",
             "SPIRIT"
           ],
           "gewohnheiten": [
@@ -1242,13 +1932,101 @@
               "protokoll": null,
               "tage_pro_woche": null,
               "tageszeit": null
+            },
+            {
+              "id": "sitzpausen",
+              "area": "RHYTHM",
+              "modul": "ROUTINE_CADENCE_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Erinnerung für Sitzpausen stellen",
+              "text": "Steh zwischendurch kurz auf. Wie oft am besten ist, ist nicht belegt.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Rat auf gesund.bund.de: bei der Arbeit nicht lange unbeweglich sitzen",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "schlaf-beachten",
+              "area": "RHYTHM",
+              "modul": "SLEEP_WAKE_RHYTHM_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Schlechter Schlaf",
+              "text": "Lange Rückenschmerzen und schlechter Schlaf treten oft zusammen auf. Prüfe, ob dein Schlaf gerade zu kurz kommt.",
+              "klasse": "FORSCHUNG",
+              "quelle": "van-looveren-2021",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"The majority of studies reported weak to moderate evidence for an association\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "rechnerzeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Viele Stunden am Rechner in einer Haltung",
+              "text": "Eine einseitige Haltung bei der Arbeit gilt als Risiko. Prüfe, wo du die Haltung wechseln kannst.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nvl-kreuzschmerz-2017",
+              "herkunft": null,
+              "fundstelle": "Abschnitt 2.2.2, Tabelle 4, Seiten 17 und 18. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "stress-beachten",
+              "area": "MIND",
+              "modul": "EMOTIONAL_PROCESSING_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Stress und Niedergeschlagenheit",
+              "text": "Sie gelten als Risiko dafür, dass der Schmerz bleibt. Sprich es in der Praxis mit an, wenn dich viel belastet.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nvl-kreuzschmerz-2017",
+              "herkunft": null,
+              "fundstelle": "Abschnitt 2.2.1, Tabelle 3, Seite 17. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "liegeplatz",
+              "area": "HOME",
+              "modul": "LIVING_SPACE_CONFIGURATION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Matratze und Arbeitsplatz zu Hause",
+              "text": "Prüfe, ob du nachts gut liegst und am Tisch die Haltung wechseln kannst. Kaufe nichts Neues nur wegen dieses Wegs.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
             }
           ],
           "nicht_betroffen": [
             "ADMIN",
             "FINANCE",
-            "HOME",
-            "MIND",
             "SPIRIT"
           ],
           "gewohnheiten": [
@@ -1363,6 +2141,664 @@
               "protokoll": null,
               "tage_pro_woche": null,
               "tageszeit": null
+            },
+            {
+              "id": "sitzpausen",
+              "area": "RHYTHM",
+              "modul": "ROUTINE_CADENCE_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Erinnerung für Sitzpausen stellen",
+              "text": "Steh zwischendurch kurz auf. Wie oft am besten ist, ist nicht belegt.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Rat auf gesund.bund.de: bei der Arbeit nicht lange unbeweglich sitzen",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "schlaf-beachten",
+              "area": "RHYTHM",
+              "modul": "SLEEP_WAKE_RHYTHM_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Schlechter Schlaf",
+              "text": "Lange Rückenschmerzen und schlechter Schlaf treten oft zusammen auf. Prüfe, ob dein Schlaf gerade zu kurz kommt.",
+              "klasse": "FORSCHUNG",
+              "quelle": "van-looveren-2021",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"The majority of studies reported weak to moderate evidence for an association\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "rechnerzeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Viele Stunden am Rechner in einer Haltung",
+              "text": "Eine einseitige Haltung bei der Arbeit gilt als Risiko. Prüfe, wo du die Haltung wechseln kannst.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nvl-kreuzschmerz-2017",
+              "herkunft": null,
+              "fundstelle": "Abschnitt 2.2.2, Tabelle 4, Seiten 17 und 18. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "stress-beachten",
+              "area": "MIND",
+              "modul": "EMOTIONAL_PROCESSING_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Stress und Niedergeschlagenheit",
+              "text": "Sie gelten als Risiko dafür, dass der Schmerz bleibt. Sprich es in der Praxis mit an, wenn dich viel belastet.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nvl-kreuzschmerz-2017",
+              "herkunft": null,
+              "fundstelle": "Abschnitt 2.2.1, Tabelle 3, Seite 17. Die Leitlinie ist seit März 2022 abgelaufen und wird überarbeitet.",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "liegeplatz",
+              "area": "HOME",
+              "modul": "LIVING_SPACE_CONFIGURATION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Matratze und Arbeitsplatz zu Hause",
+              "text": "Prüfe, ob du nachts gut liegst und am Tisch die Haltung wechseln kannst. Kaufe nichts Neues nur wegen dieses Wegs.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "SPIRIT"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "gekraeftigt",
+              "gehoert_zu": "protokoll:ruecken-kraeftigen",
+              "titel": "Rücken und Rumpf gekräftigt",
+              "mal_pro_woche": 3,
+              "zaehlt_wenn": "Du hast mindestens einen Durchgang mit beiden Übungen gemacht."
+            }
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "parasitenreinigung",
+      "titel": "Ich will eine Parasitenreinigung machen",
+      "tradition": null,
+      "area": "BODY",
+      "modul": "CLINICAL_CARE_OS",
+      "stichworte": [
+        "parasiten",
+        "parasitenreinigung",
+        "parasitenkur",
+        "parasitenbefall",
+        "parasite cleanse",
+        "darmparasit",
+        "wurmkur",
+        "entwurmen",
+        "entwurmung",
+        "wuermer im stuhl",
+        "wuermer im darm",
+        "wurmbefall",
+        "madenwuermer",
+        "madenwurm",
+        "bandwurm"
+      ],
+      "kurz": "Parasitenkuren aus Kräutern oder Diäten sind nicht belegt und können schaden. Ob ein Parasit da ist, zeigt nur eine Untersuchung, meist eine Stuhlprobe. Wird etwas gefunden, gibt es dafür gezielte Behandlungen aus der Praxis.",
+      "abklaeren": "Geh in eine Praxis bei Jucken am After in der Nacht, sichtbaren Würmern, Durchfall über mehrere Tage, ungewolltem Gewichtsverlust oder Beschwerden nach einer Fernreise. Geh sofort zur ärztlichen Hilfe bei Blut im Stuhl, hohem Fieber, starken Bauchschmerzen, Krampfanfällen oder starken neuen Kopfschmerzen. In der Schwangerschaft, bei Kindern und bei geschwächter Abwehr nicht abwarten.",
+      "heilkunde_bezug": true,
+      "hinweis": "Dieser Eintrag nennt bewusst keine Kur, keine Mengen und keine Medikamente. Wermut ist bei Lebererkrankung und verschlossenen Gallenwegen nicht geeignet und wird in Schwangerschaft und Stillzeit nicht empfohlen. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "quellen": [
+        {
+          "id": "cleveland-2025",
+          "titel": "Cleveland Clinic: No, You Don’t Need a Parasite Cleanse",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://health.clevelandclinic.org/parasite-cleanse"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "gesund-bund-madenwurm-2025",
+          "titel": "Bundesministerium für Gesundheit: Madenwürmer (Enterobiasis). gesund.bund.de",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesund.bund.de/madenwuermer-enterobiasis"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "gv-giardiasis-2023",
+          "titel": "Gesundheitsportal Österreich: Giardiasis (Lambliasis)",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheit.gv.at/krankheiten/immunsystem/infektionskrankheiten-auf-reisen/giardiasis-lambliasis.html"
+          },
+          "jahr": 2023,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "msd-bandwurm-2025",
+          "titel": "MSD Manual, Ausgabe für Patienten: Bandwurminfektion",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.msdmanuals.com/de/heim/infektionen/parasiteninfektionen-zestoden-bandw%C3%BCrmer/bandwurminfektion"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "npr-2026",
+          "titel": "NPR: Influencers push parasite cleanses, but doctors say to steer clear",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.npr.org/2026/03/16/nx-s1-5745200/parasite-cleanse-safety-science"
+          },
+          "jahr": 2026,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "ema-wermut",
+          "titel": "Europäische Arzneimittel-Agentur: Assessment report on Artemisia absinthium L., herba, Revision 1",
+          "typ": "monographie",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.ema.europa.eu/en/documents/herbal-report/final-assessment-report-artemisia-absinthium-l-herba-revision-1_en.pdf"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "kugo-2018",
+          "titel": "Kugo u. a.: Fortification of Carica papaya fruit seeds to school meal snacks may aid Africa mass deworming programs: a preliminary survey. BMC Complementary and Alternative Medicine",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1186/s12906-018-2379-2"
+          },
+          "jahr": 2018,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "adak-2022",
+          "titel": "Adak, Kumar: Herbal anthelmintic agents: a narrative review. Journal of Traditional Chinese Medicine",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.19852/j.cnki.jtcm.2022.04.007"
+          },
+          "jahr": 2022,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "bfr-2024",
+          "titel": "Bundesinstitut für Risikobewertung: Lebensmittelinfektionen im Privathaushalt, Quellen erkennen, Risiken vermeiden",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden/"
+          },
+          "jahr": 2024,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "Für Parasitenkuren gibt es keinen wissenschaftlichen Beleg, dass sie wirken.",
+          "quelle_id": "cleveland-2025",
+          "fundstelle": "\"But no scientific evidence shows that these so-called 'parasite cleanse diets' actually work.\""
+        },
+        {
+          "text": "Ob du einen Parasiten hast, kannst du nicht selbst feststellen. Das geht nur mit einer Untersuchung.",
+          "quelle_id": "cleveland-2025",
+          "fundstelle": "\"But you can't self-diagnose a parasitic infection; only a healthcare provider can do that.\""
+        },
+        {
+          "text": "Madenwürmer machen sich meist durch Jucken am After bemerkbar, vor allem nachts. Bei Verdacht ist ärztlicher Rat sinnvoll.",
+          "quelle_id": "gesund-bund-madenwurm-2025",
+          "fundstelle": "\"Wenn Symptome auftreten, kommt es meist zu Juckreiz in der Aftergegend.\"; \"Bei Verdacht auf eine Wurminfektion ist ärztlicher Rat sinnvoll.\""
+        },
+        {
+          "text": "Giardien machen zum Beispiel Bauchkrämpfe, Blähungen und fettigen Durchfall. Manchmal sind für den Nachweis mehrere Stuhlproben nötig.",
+          "quelle_id": "gv-giardiasis-2023",
+          "fundstelle": "Abschnitt Diagnose: \"Unter Umständen sind dafür mehrere Stuhlproben erforderlich.\""
+        },
+        {
+          "text": "Einen Bandwurm im Darm weist eine Praxis in der Stuhlprobe nach.",
+          "quelle_id": "msd-bandwurm-2025",
+          "fundstelle": "\"Ein Arzt diagnostiziert eine Bandwurminfektion im Darm, indem er Wurmsegmente oder -eier in einer Stuhlprobe findet.\""
+        },
+        {
+          "text": "Als Risiken der Kuren werden Nährstoffmangel, Durchfall und wenig Energie genannt.",
+          "quelle_id": "cleveland-2025",
+          "fundstelle": "Abschnitt Risiken: \"Vitamin and nutrient deficiencies,\" \"GI issues, like diarrhea,\" and \"Low energy levels.\""
+        },
+        {
+          "text": "Was nach einer Kur im Stuhl wie ein Wurm aussieht, ist nach Angabe eines Arztes oft Schleim, Ballaststoffe oder Darmschleimhaut. Sicher zeigt es erst das Mikroskop.",
+          "quelle_id": "npr-2026",
+          "fundstelle": "Aussage von Dr. Ihab Ahmed: \"Unless they're actually looking at it under a microscope\""
+        },
+        {
+          "text": "Für Wermut gegen Würmer gibt es laut der europäischen Arzneimittelbehörde keine veröffentlichte Studie zur Wirkung beim Menschen.",
+          "quelle_id": "ema-wermut",
+          "fundstelle": "Abschnitt 4.4: \"there are no published studies evaluating the efficacy for these indications in humans\""
+        },
+        {
+          "text": "Wermut ist nicht geeignet bei verschlossenen Gallenwegen, Gallenwegsentzündung oder Lebererkrankung. In Schwangerschaft und Stillzeit wird er nicht empfohlen, hohe Mengen Thujon schaden dem Nervensystem.",
+          "quelle_id": "ema-wermut",
+          "fundstelle": "Abschnitt 5.5.2: \"contraindicated in case of obstruction of the bile duct, cholangitis or liver disease.\"; Schwangerschaft: Abschnitt 5.5.5"
+        },
+        {
+          "text": "In einer Vorstudie mit Schulkindern in Kenia sank mit Papayasamen im Brei die Zahl der Eier von Spulwürmern um 64 Prozent. Das ersetzt keine Behandlung, und für Erwachsene in Europa sagt es wenig.",
+          "quelle_id": "kugo-2018",
+          "fundstelle": "Abstract: \"Papaya seed fortified porridge reduced the Ascaris lumbricoides egg count by 63.9%\""
+        },
+        {
+          "text": "Eine Übersicht zu Pflanzen gegen Würmer fand vor allem Versuche im Labor und nur wenige an lebenden Tieren oder Menschen.",
+          "quelle_id": "adak-2022",
+          "fundstelle": "Schlussfolgerung: \"Most of the studies reported in vitro activity and only a few studies report in vivo activity.\""
+        },
+        {
+          "text": "Gegarte Speisen sollen an jeder Stelle mindestens zwei Minuten lang 70 Grad haben.",
+          "quelle_id": "bfr-2024",
+          "fundstelle": "\"mindestens 70 °C für zwei Minuten an allen Stellen des Lebensmittels\""
+        },
+        {
+          "text": "Für Fleisch und Geflügel gehört ein anderes Brett auf den Tisch als für Obst und Gemüse.",
+          "quelle_id": "bfr-2024",
+          "fundstelle": "\"für das Schneiden von Fleisch und Geflügel ein Schneidbrett verwenden und ein anderes für Obst und Gemüse\""
+        },
+        {
+          "text": "Bei Madenwürmern helfen Hygieneregeln, und alle im Haushalt sollen mitmachen.",
+          "quelle_id": "gesund-bund-madenwurm-2025",
+          "fundstelle": "\"Diese Maßnahmen sollten auch von Familienmitgliedern und weiteren Personen im Haushalt befolgt werden.\""
+        }
+      ],
+      "wege": [
+        {
+          "id": "erst-abklaeren",
+          "titel": "Erst abklären: Beschwerden notieren und in die Praxis gehen",
+          "warum": "Nur eine Untersuchung zeigt, ob ein Parasit da ist und welcher. Kuren auf Verdacht sind nicht belegt und können schaden.",
+          "wochen": 2,
+          "protokolle": [
+            {
+              "protokoll": "parasiten-abklaeren",
+              "tage_pro_woche": 1,
+              "tageszeit": "egal"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "termin-praxis",
+              "area": "ADMIN",
+              "modul": "RECORDS_STEWARDSHIP_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Termin in der Hausarztpraxis vereinbaren",
+              "text": "Sag am Telefon kurz, worum es geht, und frag, ob du eine Stuhlprobe mitbringen sollst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "kasse-fragen",
+              "area": "ADMIN",
+              "modul": "INSURANCE_ADMINISTRATION_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "In der Praxis oder bei der Krankenkasse nach den Kosten fragen",
+              "text": "Frag vorher, ob die Kasse die Untersuchung zahlt oder ob du selbst zahlst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "kur-ruht",
+              "area": "BODY",
+              "modul": "DIGESTIVE_FUNCTION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Parasitenkuren und Kräuter gegen Würmer",
+              "text": "Für die Kuren fehlt der Beleg. Prüfe, ob sie ruhen können, bis der Befund da ist.",
+              "klasse": "FORSCHUNG",
+              "quelle": "cleveland-2025",
+              "herkunft": null,
+              "fundstelle": "\"But no scientific evidence shows that these so-called 'parasite cleanse diets' actually work.\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "sorge",
+              "area": "MIND",
+              "modul": "EMOTIONAL_PROCESSING_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Der Gedanke an Parasiten lässt dich nicht los",
+              "text": "Das kann sehr belasten. Sprich es in der Praxis offen mit an.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "haushalt-info",
+              "area": "RELATIONSHIPS",
+              "modul": "FAMILY_CONNECTION_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Bei einem Befund mit allen im Haushalt sprechen",
+              "text": "Bei Madenwürmern sollen alle bei der Hygiene mitmachen.",
+              "klasse": "FORSCHUNG",
+              "quelle": "gesund-bund-madenwurm-2025",
+              "herkunft": null,
+              "fundstelle": "\"Diese Maßnahmen sollten auch von Familienmitgliedern und weiteren Personen im Haushalt befolgt werden.\"",
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "hygiene-zuhause",
+              "area": "HOME",
+              "modul": "HOUSEHOLD_CARE_OS",
+              "art": "hilft",
+              "was": "protokoll",
+              "titel": "An fünf Tagen auf Hände und Küche achten",
+              "text": "Beugt Ansteckungen vor, während du auf den Befund wartest.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": "haende-und-kueche",
+              "tage_pro_woche": 5,
+              "tageszeit": "abends"
+            },
+            {
+              "id": "kosten-kuren",
+              "area": "FINANCE",
+              "modul": "CASHFLOW_MANAGEMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Kuren und Selbsttests kosten Geld",
+              "text": "Prüfe, ob du das Geld sparen kannst, bis ein Befund da ist.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "SPIRIT",
+            "WORK"
+          ],
+          "gewohnheiten": [
+            {
+              "id": "liste-gefuehrt",
+              "gehoert_zu": "protokoll:parasiten-abklaeren",
+              "titel": "Liste für die Praxis ergänzt",
+              "mal_pro_woche": 1,
+              "zaehlt_wenn": "Du hast Beschwerden, Reisen und Mittel aufgeschrieben."
+            }
+          ]
+        },
+        {
+          "id": "vorbeugen-und-essen",
+          "titel": "Vorbeugen: saubere Küche und durchgegartes Essen",
+          "warum": "Hygiene und Durchgaren senken das Risiko, sich anzustecken. Einen vorhandenen Befall behandelt das nicht.",
+          "wochen": 4,
+          "protokolle": [
+            {
+              "protokoll": "haende-und-kueche",
+              "tage_pro_woche": 7,
+              "tageszeit": "abends"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "haferbrei-apfel",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Haferbrei mit gekochtem Apfel",
+              "text": "Ein einfaches warmes Frühstück.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Beispiel für ein durchgegartes Essen. Es wirkt nicht gegen Parasiten.",
+              "fundstelle": null,
+              "rezept": {
+                "titel": "Haferbrei mit gekochtem Apfel",
+                "zutaten": [
+                  "Haferflocken",
+                  "Äpfel",
+                  "Milch oder Haferdrink"
+                ],
+                "mahlzeit": "fruehstueck"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 2,
+              "tageszeit": null
+            },
+            {
+              "id": "linsen-karotten",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Linseneintopf mit Karotten und Kartoffeln",
+              "text": "Eine volle Mahlzeit ohne Fleisch.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Beispiel für ein durchgegartes Essen. Es wirkt nicht gegen Parasiten.",
+              "fundstelle": null,
+              "rezept": {
+                "titel": "Linseneintopf mit Karotten und Kartoffeln",
+                "zutaten": [
+                  "Linsen",
+                  "Karotten",
+                  "Kartoffeln",
+                  "Zwiebeln"
+                ],
+                "mahlzeit": "abend"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 2,
+              "tageszeit": null
+            },
+            {
+              "id": "haehnchen-ofen",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Hähnchen aus dem Ofen mit Kartoffeln und Brokkoli",
+              "text": "Gare das Hähnchen ganz durch.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Beispiel für ein durchgegartes Essen. Es wirkt nicht gegen Parasiten.",
+              "fundstelle": null,
+              "rezept": {
+                "titel": "Hähnchen aus dem Ofen mit Kartoffeln und Brokkoli",
+                "zutaten": [
+                  "Hähnchen",
+                  "Kartoffeln",
+                  "Brokkoli"
+                ],
+                "mahlzeit": "abend"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 1,
+              "tageszeit": null
+            },
+            {
+              "id": "langes-fasten",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Lange Fastenphasen und strenge Kuren",
+              "text": "Als Risiken von Parasitenkuren werden Nährstoffmangel und wenig Energie genannt. Prüfe, ob du normal weiter isst.",
+              "klasse": "FORSCHUNG",
+              "quelle": "cleveland-2025",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Risiken: \"Vitamin and nutrient deficiencies,\" \"GI issues, like diarrhea,\" and \"Low energy levels.\"",
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "bretter-trennen",
+              "area": "HOME",
+              "modul": "HOUSEHOLD_CARE_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Ein Brett für Fleisch und eins für Gemüse festlegen",
+              "text": "So gelangen Erreger nicht vom Fleisch an das Gemüse.",
+              "klasse": "FORSCHUNG",
+              "quelle": "bfr-2024",
+              "herkunft": null,
+              "fundstelle": "\"für das Schneiden von Fleisch und Geflügel ein Schneidbrett verwenden und ein anderes für Obst und Gemüse\"",
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "termin-bei-zeichen",
+              "area": "ADMIN",
+              "modul": "RECORDS_STEWARDSHIP_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Bei Beschwerden einen Arzttermin vereinbaren",
+              "text": "Vorbeugen reicht nicht, wenn du schon Beschwerden hast.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "alle-machen-mit",
+              "area": "RELATIONSHIPS",
+              "modul": "FAMILY_CONNECTION_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Küchenregeln mit allen im Haushalt absprechen",
+              "text": "Sie wirken nur, wenn alle mitmachen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "kosten-kuren",
+              "area": "FINANCE",
+              "modul": "CASHFLOW_MANAGEMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Kuren und Selbsttests kosten Geld",
+              "text": "Prüfe, ob du das Geld sparen kannst, bis ein Befund da ist.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
             }
           ],
           "nicht_betroffen": [
@@ -1372,11 +2808,11 @@
           ],
           "gewohnheiten": [
             {
-              "id": "gekraeftigt",
-              "gehoert_zu": "protokoll:ruecken-kraeftigen",
-              "titel": "Rücken und Rumpf gekräftigt",
-              "mal_pro_woche": 3,
-              "zaehlt_wenn": "Du hast mindestens einen Durchgang mit beiden Übungen gemacht."
+              "id": "kueche-sauber",
+              "gehoert_zu": "protokoll:haende-und-kueche",
+              "titel": "Hände gewaschen und Bretter getrennt",
+              "mal_pro_woche": 7,
+              "zaehlt_wenn": "Du hast an diesem Tag vor dem Essen die Hände gewaschen und beim Kochen die Bretter getrennt."
             }
           ]
         }
