@@ -144,3 +144,8 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 /* Bezug einer Nachricht zu einem Schritt (ARC-C62) */
 .bezug { display: block; font-size: .8rem; opacity: .85; overflow-wrap: anywhere; }
 a.chip { text-decoration: none; }
+/* Einstieg: leise Wege neben der Haupttaste */
+.neben { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; }
+.neben > * { min-height: 44px; display: inline-flex; align-items: center; }
+button.leise { background: none; color: var(--soft); text-decoration: underline; font-weight: 500; padding: 0 .4rem; }
+.choice > input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; }

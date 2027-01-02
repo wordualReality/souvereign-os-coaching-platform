@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, setStepDone } from "../../actions";
 import { bestaetigteZiele } from "@/lib/gespraech";
+import { ErsterTag, Umsehen, Weitermachen } from "./Einstieg";
 import { Heute } from "./Heute";
 import { FuerDich } from "./FuerDich";
 import { SchrittNotizen } from "./SchrittNotizen";
@@ -24,7 +25,7 @@ const ERLEDIGT: Record<Step["cadence"], string> = { einmalig: "Erledigt ✓", ta
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
-export default async function ClientHome({ params }: { params: Promise<{ token: string }> }) {
+export default async function ClientHome({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ umsehen?: string }> }) {
   const { token } = await params;
   const s = await read();
   const c = s.clients.find(x => x.access_token === token);
@@ -33,7 +34,12 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
   const msgs = s.messages.filter(m => m.client_id === c.id);
   // Assessment nach Doc 75 v2.0 ersetzt das frühere Kurz-Onboarding (Onboarding.tsx bleibt als Vorversion im Repo).
   const assessment = s.assessments.find(x => x.client_id === c.id);
-  if (!assessment || assessment.status === "in_arbeit") redirect("/k/" + token + "/assessment");
+  const vorname = c.name.split(" ")[0];
+  // Der Einstieg blockiert nie: ohne Einwilligung nur umsehen (nichts wird gespeichert), danach immer die Tagesansicht, die Fragen liegen daneben.
+  if (!assessment || (assessment.status === "in_arbeit" && !assessment.e0.einwilligung)) {
+    if ((await searchParams).umsehen) return <Umsehen token={token} vorname={vorname} mitProgramm={ap.length > 0} />;
+    redirect("/k/" + token + "/assessment");
+  }
   const zeit = zeitFuer(s, c.id);
   const next = naechsteAktion(ap, s.step_completions, c.id, zeit);
   const wiederkehrend = hatWiederkehrende(ap);
@@ -43,7 +49,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
       <NeuerTag tag={tagVon(zeit.jetzt, zeit.zone)} zone={zeit.zone} />
       <nav className={"top " + styles.top}>
         <span className="brand">Arcava</span>
-        <span>Hallo {c.name.split(" ")[0]}</span>
+        <span>Hallo {vorname}</span>
         <a className={styles.navLink} href={fortschrittHref}>Fortschritt</a>
         <a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a>
       </nav>
@@ -78,12 +84,11 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
             )}
           </section>
         )}
+        {ap.length === 0 && <ErsterTag a={assessment} vorname={vorname} />}
+        {assessment.status === "in_arbeit" && <Weitermachen s={s} a={assessment} token={token} />}
         <Heute s={s} clientId={c.id} token={token} />
         <div className="grid">
-          <section>
-            {ap.length === 0 && (
-              <div className="card" data-testid="warte-auf-coach"><h1>Danke, {c.name.split(" ")[0]}</h1><p className="empty">Dein Assessment ist bei deinem Coach. Dein Coach wertet es aus und stellt deine erste Journey zusammen. Du bekommst hier Bescheid.</p></div>
-            )}
+          {ap.length > 0 && <section>
             {ap.map(({ program }) => {
               const pr = progressFor(s, c.id, program);
               const open = faelligerSchritt(program, s.step_completions, c.id, zeit);
@@ -147,7 +152,7 @@ export default async function ClientHome({ params }: { params: Promise<{ token: 
                 </div>
               );
             })}
-          </section>
+          </section>}
           <section className="card" aria-labelledby="chat">
             <h2 id="chat">Nachricht an deinen Coach</h2>
             <div className="chat">

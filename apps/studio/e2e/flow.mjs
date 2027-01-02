@@ -142,7 +142,9 @@ await k.fill("textarea[name=i_abendstoerer]", "Serien und Grübeln.");
 await shot(k, "14-assessment-bereich-rhythmus");
 await weiter("Speichern und weiter");
 // Fortsetzbar: Seite neu laden landet auf Körper, Rhythmus ist gespeichert
-await k.goto(link); await k.waitForURL(/assessment/);
+await k.goto(link);
+ok((await k.textContent("[data-testid=weitermachen]")).includes("Körper"), "Mitten in den Fragen zeigt der Link die Tagesansicht mit dem offenen Schritt daneben");
+await k.click("a:has-text('Weitermachen')"); await k.waitForURL(/assessment/);
 ok(await k.isVisible("h1:has-text('Körper')"), "Fortsetzbar: nach Neuladen weiter bei Körper");
 await k.fill("textarea[name=g2]", "Kaum Bewegung im Alltag.");
 await k.click("fieldset:has-text('Wo stehst du') label.chip:has-text('Stabil')");

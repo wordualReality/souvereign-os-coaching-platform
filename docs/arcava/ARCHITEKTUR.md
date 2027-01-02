@@ -25,6 +25,7 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 
 | Datei | Wofür |
 |---|---|
+| `einstieg.ts` | Reihenfolge der Assessment-Seiten, erster Tag aus den eigenen Antworten |
 | `journey.ts` | Entwurf, Prüfung, Phasen und Schritte |
 | `fortschritt.ts` | Nächste Aktion, Stand je Phase, Meilensteine |
 | `zeitbudget.ts` | Minuten je Phase und Woche gegen das Budget |
@@ -97,6 +98,9 @@ Diese Punkte standen in keiner Quelle. Sie sind Lesarten von PRODUKTBAU und leic
 - Heilkunde-Einträge sieht nur ein Coach mit Heilkunde-Fachrichtung.
 - Gewählte Gerichte gelten sofort, weil der Essensplan keine Kalenderwochen kennt.
 
+- Ohne Einwilligung speichert Arcava nichts. Umsehen geht trotzdem.
+- Nach der Einwilligung ist keine Frage Pflicht. Der erste Tag zeigt nur, was der Klient selbst gewählt hat.
+
 ## Tests
 
 | Was | Befehl | Braucht |
@@ -110,6 +114,7 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 
 ## Bekannte Lücken
 
+- Widerruft ein Klient die Einwilligung, sieht der Coach frühere Antworten weiter. Nachrichten und andere Aktionen prüfen die Einwilligung nicht selbst, nur die Seiten tun es
 - Anmeldung, Rechte, Hosting, Löschen von Klienten
 - Gegenanzeigen-Prüfung (ARC-C55): bei Anfragen sichtbar, Schritte einer Journey haben weiter keine Verbindung zur KDB. In der echten KDB ist bisher nur ein Protokoll und kein Anliegen freigegeben
 - Termine aus dem eigenen Kalender des Klienten kennt Arcava nicht
