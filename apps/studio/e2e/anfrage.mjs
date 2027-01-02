@@ -1,6 +1,6 @@
 // E2E Anfrage: Klient fragt, Coach prüft und streicht, Klient wählt aus, Kalender, Essen, Einkauf, Beenden (ARC-C15, C30, C55).
 // Aufruf: node e2e/kdb-testdaten.mjs <kdb-ordner>, Server auf Port 3116 mit ARCAVA_KDB=<kdb-ordner> und ARCAVA_STUDIO_DATA,
-// dann ARCAVA_STUDIO_DATA=<dieselbe Datei> node e2e/anfrage.mjs <screenshot-ordner>. Die Datei wird überschrieben, nur Testdaten verwenden.
+// dann ARCAVA_KDB=<kdb-ordner> ARCAVA_STUDIO_DATA=<dieselbe Datei> node e2e/anfrage.mjs <screenshot-ordner>. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { DATEN, schreibe } from "./kdb-testdaten.mjs";
