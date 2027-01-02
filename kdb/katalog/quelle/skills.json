@@ -1008,6 +1008,18 @@
           "jahr": 2022,
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "mogk-2006",
+          "titel": "Mogk u. a.: Health effects of expressive writing on stressful or traumatic experiences, a meta-analysis",
+          "typ": "review",
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2736499/"
+          },
+          "jahr": 2006,
+          "lizenz": "cc-by-nc-nd",
+          "nutzung": "zusammenfassen"
         }
       ],
       "methoden": [
@@ -1066,6 +1078,12 @@
               "klasse": "FORSCHUNG",
               "quelle": "guo-2023",
               "fundstelle": "Ergebnisteil, erste Nachuntersuchung: g = 0,05, p = 0,53."
+            },
+            {
+              "text": "Gegenbeleg: Eine Auswertung von 30 Versuchen fand keinen gesicherten Nutzen für Körper oder Psyche. Die Autoren raten davon ab, es allgemein zu empfehlen.",
+              "klasse": "FORSCHUNG",
+              "quelle": "mogk-2006",
+              "fundstelle": "Ergebnisteil: körperlich g = 0,07, psychisch g = 0,01, beide nicht gesichert."
             }
           ]
         },
