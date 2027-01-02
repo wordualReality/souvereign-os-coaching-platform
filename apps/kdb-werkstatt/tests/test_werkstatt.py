@@ -547,6 +547,44 @@ class ProgrammTest(Basis):
         self.abgelehnt("Zurückgezogen und noch im Programm", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
 
 
+class ArtikelTest(Basis):
+    def lege_an(self, **mehr):
+        q = {"id": "erfunden-2026", "titel": "Erfundene Quelle", "typ": "webseite", "kennung": {"art": "url", "wert": "https://example.org/a"}, "jahr": 2026, "lizenz": "alle-rechte-vorbehalten", "nutzung": "zusammenfassen"}
+        a = {"id": "erfunden", "titel": "Erfundener Artikel", "stichworte": ["erfunden"], "area": "RHYTHM", "modul": "ROUTINE_CADENCE_OS", "subdomain": None, "kurz": "Erfunden.",
+             "abschnitte": [{"titel": "Erfunden", "aussagen": [{"text": "Erfunden.", "herkunft": "erfahrung", "quelle_id": "erfunden-2026", "fundstelle": "Erfunden."}]}], "offen": "Alles erfunden.",
+             "ausprobieren": [{"auf": f"protokoll:{BEISPIEL['id']}", "warum": "Erfunden."}], "quellen": [q], "heilkunde_bezug": False, "hinweis": None, "version": "0.1.0",
+             "status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None, **mehr}
+        (self.quelle / "artikel.json").write_bytes(kdb.als_bytes({"schema": "artikel.v1", "version": "1.0.0", "artikel": [a]}))
+
+    def stand_jetzt(self):
+        return self.a.artikel()["artikel"][0]["stand"]
+
+    def im_export(self):
+        self.a.exportiere()
+        r = kdb.lade(self.a.ausgabe / "artikel.json")
+        return [(a["id"], a["status"], len(a["ausprobieren"])) for a in r["artikel"]], [u["id"] for u in r["ungeprueft"]]
+
+    def test_freigabe_verweis_und_rueckzug(self):
+        self.lege_an()
+        self.assertNotIn("ROUTINE_CADENCE_OS", self.a.artikel()["ohne"])
+        self.assertEqual(self.im_export(), ([], ["erfunden"]))
+        self.abgelehnt("Nur ein Mensch", self.a.artikel_freigabe, "erfunden", self.stand_jetzt(), "Claude", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.artikel_freigabe, "erfunden", "alt", "Testperson", TAG)
+        self.assertEqual(self.a.artikel_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG)["version"], "1.0.0")
+        self.assertEqual(self.im_export(), ([("erfunden", "geprueft", 0)], []))  # Lesbar, aber ohne Verweis auf Ungeprüftes.
+        self.frei(BEISPIEL["id"])
+        self.assertEqual(self.im_export()[0], [("erfunden", "geprueft", 1)])
+        self.a.rueckzug(BEISPIEL["id"], "Testperson", TAG, "Erfundener Grund")
+        self.assertEqual(self.im_export()[0], [("erfunden", "geprueft", 0)])
+        self.a.artikel_rueckzug("erfunden", self.stand_jetzt())
+        self.assertEqual(self.im_export()[0], [("erfunden", "zurueckgezogen", 0)])
+
+    def test_heikles_braucht_zwei_menschen(self):
+        self.lege_an(area="FINANCE", modul="BUDGET_FORECASTING_OS", hinweis="Ersetzt keine Beratung durch eine Fachperson.")
+        self.abgelehnt("Name fehlt", self.a.artikel_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+        self.a.artikel_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)
+
+
 class VideoTest(Basis):
     VIDEO = {"id": "v", "titel": "Erfunden", "art": "video", "url": "https://example.org/v", "anbieter": "Erfunden", "start_sekunden": 0,
              "dauer_min": 12, "niveau": None, "ausruestung": None, "area": "MIND", "modul": "ATTENTION_OS", "weitere_module": [],

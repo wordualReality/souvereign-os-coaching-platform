@@ -33,6 +33,7 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 
 8. **Suche**: findet Wörter in Protokollen, Entwürfen, offenen Themen und Quellen, mit Filter nach Bereich und Status (KDB-C11). Fehlt die Prüfung der Gegenanzeigen, steht das am Treffer.
 9. **Programme**: zeigt je Lebensbereich, was über mehrere Wochen geplant ist, mit Etappen und Minuten. Hier wird ein Programm freigegeben oder zurückgezogen. Entwürfe stehen in `kdb/katalog/quelle/programme.json`.
+10. **Artikel** (Knopf auf der Übersicht): kurze Erklärungen mit Quelle je Aussage. Hier wird ein Artikel freigegeben oder zurückgezogen, unten stehen die Module ohne Artikel. Entwürfe stehen in `kdb/katalog/quelle/artikel.json`.
 
 Heikle Bereiche bleiben Entwurf, bis eine Fachperson und danach eine zweite Person freigibt. Alle anderen Entwürfe gehen auch gesammelt, wenn vorher jeder fünfte gelesen ist. Ändert sich danach ein Eintrag, verwirfst du die Stichprobe und ziehst neu. Freigaben landen als Dateien in `kdb/katalog/quelle/` und werden wie Code committet. Vorher exportieren, sonst meldet die CI eine veraltete Ausgabe.
 

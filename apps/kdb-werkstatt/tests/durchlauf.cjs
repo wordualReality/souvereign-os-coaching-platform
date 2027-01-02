@@ -230,6 +230,16 @@ async function main() {
     pruefe("Etappen mit Empfehlung, fehlende Protokolle sind benannt", /unterlagen-abheften gibt es noch nicht/.test(await papier.innerText()) && /Weiter, wenn:/.test(await papier.innerText()));
     await bild("09c_programme");
 
+    // Artikel: Aussagen mit Quelle, Gegenbeleg und offener Frage
+    await seite.goto(`${seite.url().split("#")[0]}#/artikel`);
+    await seite.getByRole("heading", { level: 1, name: "Artikel" }).waitFor();
+    const pausen = seite.locator("#artikel-MIND details.karte").first();
+    await pausen.locator("summary").first().click();
+    pruefe("Artikel nennt Gegenbeleg und was offen ist", /Dagegen:/.test(await pausen.innerText()) && /Was offen ist:/.test(await pausen.innerText()));
+    pruefe("Jede Aussage im Artikel führt zur Quelle", (await pausen.locator("section ul.liste > li").count()) === (await pausen.locator("section ul.liste > li a[href^=http]").count()));
+    pruefe("Module ohne Artikel sind genannt", await seite.getByText("Module ohne Artikel").count() === 1);
+    await bild("09d_artikel");
+
     // Körper ohne Hinweis
     await geh("neu", "Neues Protokoll");
     await seite.getByLabel("Titel").fill("Erfundene Bewegung");

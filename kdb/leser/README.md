@@ -31,10 +31,10 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 `auskunft.ts` ist der Einstieg für Apps: ein Satz hinein, höchstens drei Vorschläge heraus. Sie nutzt die Suchen von oben zusammen: Wege, Skills, Alternativen, Abläufe für Ideen und Programme. Eine App braucht keine eigene Vorschlagslogik.
 
 ```ts
-auskunft({ anliegen, skills, protokolle, stufen, programme }, satz, { gesperrt: { 'laufen-locker': 'Passt nicht bei: schwindel' } })
+auskunft({ anliegen, skills, protokolle, stufen, programme, artikel }, satz, { gesperrt: { 'laufen-locker': 'Passt nicht bei: schwindel' } })
 ```
 
-`protokolle` ist die Liste aus `protokolle.v1_1.json`, `stufen` die Liste `eintraege` aus `stufen.json`, `programme` die ganze Datei `programme.json`. Ohne `programme` kommen keine Programme, sonst ändert sich nichts. Je Vorschlag kommen Protokolle mit Gegenanzeige, Querbezüge (`muss`, `hilft`, `stoert`, `braucht`), Stufe, Zeit und Grund.
+`protokolle` ist die Liste aus `protokolle.v1_1.json`, `stufen` die Liste `eintraege` aus `stufen.json`, `programme` die ganze Datei `programme.json`. `artikel` ist die ganze Datei `artikel.json`. Ohne `programme` oder `artikel` kommt davon nichts, sonst ändert sich nichts. Je Vorschlag kommen Protokolle mit Gegenanzeige, Querbezüge (`muss`, `hilft`, `stoert`, `braucht`), Stufe, Zeit und Grund.
 
 | `stand` | Was die App tut |
 |---|---|
@@ -71,6 +71,12 @@ Wer Wege nur aus `wege.json`, `skills.json` oder `anliegen.json` liest, merkt vo
 
 So wird daraus eine Journey: je Etappe eine Phase, je Eintrag in `protokolle` ein Schritt mit `mal_pro_woche`. `einmal: true` heißt einmal in der Etappe, nicht jede Woche. Wege sind dort schon aufgelöst. Die Journey speichert die Version des Programms. `weiter_wenn` zeigt die App als Vorschlag, sie sperrt nichts. Ist ein Protokoll für den Menschen gesperrt, gilt das für das ganze Programm.
 
+## Wissensartikel
+
+`artikel.ts` beschreibt `artikel.json`. Die Auskunft nennt höchstens zwei Artikel in `lesen`, neben den Vorschlägen und nie an ihrer Stelle. Passt nur ein Artikel, ist `stand` `treffer` und `vorschlaege` leer. `artikelZu` findet, was zu einem Protokoll, Weg, Programm oder Modul zu lesen ist.
+
+Die App zeigt zu jeder Aussage die Quelle, kennzeichnet Tradition und Erfahrung und zeigt `offen` und `hinweis` immer mit. Ob etwas unter `ausprobieren` für diesen Menschen gesperrt ist, prüft sie wie bei jedem Protokoll.
+
 ## App-Zeit
 
 Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woher eine Angabe kommt und wie viel Zeit sie kosten darf. Die Sekunden sind Schätzungen, gemessen wird in den Apps.
@@ -84,3 +90,4 @@ Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woh
 | Stufen | Haken und Kalender. Die Testfrage eines Grundpfeilers nur, wenn es keine Haken gibt | ein Vorschlag im Wochenrückblick | 10 Sekunden je Woche | „trägt noch nicht“ heißt dann „keine Daten“, kein Vorwurf |
 | Vorbereitung | steht am Protokoll, niemand gibt sie ein | abends, auf einer gemeinsamen Karte | 5 Sekunden zum Abhaken, das Vorbereiten selbst zählt nicht | ohne Vorhaben oder ohne Angabe keine Karte |
 | Programme | Haken im Plan, `weiter_wenn` einmal am Ende einer Etappe | im Wochenrückblick, statt einer anderen Frage | 10 Sekunden je Etappe | Etappe läuft weiter, keine Erinnerung |
+| Artikel | keine Angabe nötig | nur wenn der Mensch lesen will | etwa 1 Minute Lesen | keine Nachfrage |

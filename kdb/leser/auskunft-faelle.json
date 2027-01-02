@@ -693,6 +693,96 @@
      "grund": "noch nicht freigegeben"
     }
    ]
+  },
+  "artikel": {
+   "schema": "artikel.v1",
+   "version": "1.0.0",
+   "artikel": [
+    {
+     "id": "lesen-a",
+     "titel": "Erfunden: lesen-a",
+     "stichworte": [
+      "lesestoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 2
+    },
+    {
+     "id": "lesen-b",
+     "titel": "Erfunden: lesen-b",
+     "stichworte": [
+      "lesestoff",
+      "stoffkunde"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 1
+    },
+    {
+     "id": "lesen-c",
+     "titel": "Erfunden: lesen-c",
+     "stichworte": [
+      "lesestoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 3
+    },
+    {
+     "id": "lesen-heil",
+     "titel": "Erfunden: lesen-heil",
+     "stichworte": [
+      "heilstoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": true,
+     "lesedauer_min": 1
+    },
+    {
+     "id": "lesen-alt",
+     "titel": "Erfunden: lesen-alt",
+     "stichworte": [
+      "altstoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "zurueckgezogen",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 1
+    },
+    {
+     "id": "lesen-ruhe",
+     "titel": "Erfunden: lesen-ruhe",
+     "stichworte": [
+      "ruhewochen"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 1
+    }
+   ],
+   "ungeprueft": [
+    {
+     "id": "lesen-neu",
+     "titel": "Erfundener Entwurf",
+     "stichworte": [
+      "neustoff"
+     ],
+     "area": "MIND",
+     "grund": "noch nicht freigegeben"
+    }
+   ]
   }
  },
  "faelle": [
@@ -810,7 +900,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -886,7 +977,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1001,7 +1093,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1118,7 +1211,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1189,7 +1283,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1245,7 +1340,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1271,7 +1367,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
-    "stand": "gesperrt"
+    "stand": "gesperrt",
+    "lesen": []
    }
   },
   {
@@ -1295,7 +1392,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
-    "stand": "gesperrt"
+    "stand": "gesperrt",
+    "lesen": []
    }
   },
   {
@@ -1319,7 +1417,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
-    "stand": "gesperrt"
+    "stand": "gesperrt",
+    "lesen": []
    }
   },
   {
@@ -1343,7 +1442,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
-    "stand": "gesperrt"
+    "stand": "gesperrt",
+    "lesen": []
    }
   },
   {
@@ -1364,7 +1464,8 @@
      "bauen"
     ],
     "text": "Dazu kenne ich nichts.",
-    "stand": "unbekannt"
+    "stand": "unbekannt",
+    "lesen": []
    }
   },
   {
@@ -1385,7 +1486,8 @@
     ],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
-    "stand": "nicht_freigegeben"
+    "stand": "nicht_freigegeben",
+    "lesen": []
    }
   },
   {
@@ -1406,7 +1508,8 @@
      "bauen"
     ],
     "text": "Dazu kenne ich nichts.",
-    "stand": "unbekannt"
+    "stand": "unbekannt",
+    "lesen": []
    }
   },
   {
@@ -1427,7 +1530,8 @@
      "bauen"
     ],
     "text": "Dazu kenne ich nichts.",
-    "stand": "unbekannt"
+    "stand": "unbekannt",
+    "lesen": []
    }
   },
   {
@@ -1447,7 +1551,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "notfall"
+    "stand": "notfall",
+    "lesen": []
    }
   },
   {
@@ -1523,7 +1628,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1594,7 +1700,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1641,7 +1748,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1667,7 +1775,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
-    "stand": "gesperrt"
+    "stand": "gesperrt",
+    "lesen": []
    }
   },
   {
@@ -1712,7 +1821,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1733,7 +1843,8 @@
      "bauen"
     ],
     "text": "Dazu kenne ich nichts.",
-    "stand": "unbekannt"
+    "stand": "unbekannt",
+    "lesen": []
    }
   },
   {
@@ -1792,7 +1903,8 @@
     "offen": [],
     "zur_wahl": [],
     "text": null,
-    "stand": "treffer"
+    "stand": "treffer",
+    "lesen": []
    }
   },
   {
@@ -1915,6 +2027,14 @@
     "gesperrt": [],
     "offen": [],
     "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
     "text": null,
     "stand": "treffer"
    }
@@ -1941,6 +2061,14 @@
     ],
     "offen": [],
     "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
     "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
     "stand": "gesperrt"
    }
@@ -1962,7 +2090,8 @@
     ],
     "zur_wahl": [],
     "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
-    "stand": "nicht_freigegeben"
+    "stand": "nicht_freigegeben",
+    "lesen": []
    }
   },
   {
@@ -2020,8 +2149,180 @@
     "gesperrt": [],
     "offen": [],
     "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
     "text": null,
     "stand": "treffer"
+   }
+  },
+  {
+   "name": "Nur ein Artikel passt",
+   "satz": "Ich suche Lesestoff und Stoffkunde",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-b",
+      "titel": "Erfunden: lesen-b",
+      "area": "MIND",
+      "minuten": 1
+     },
+     {
+      "auf": "artikel:lesen-a",
+      "titel": "Erfunden: lesen-a",
+      "area": "MIND",
+      "minuten": 2
+     }
+    ],
+    "text": "Dazu gibt es etwas zum Lesen.",
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Artikel neben einem Programm",
+   "satz": "ruhewochen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „ruhewochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel."
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen"
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Artikel zu Heilkunde bleibt zu",
+   "satz": "Heilstoff",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Zurückgezogener Artikel kommt nie",
+   "satz": "Altstoff",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Artikel noch nicht freigegeben",
+   "satz": "Neustoff",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [
+     "Erfundener Entwurf"
+    ],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
+    "stand": "nicht_freigegeben"
    }
   }
  ]

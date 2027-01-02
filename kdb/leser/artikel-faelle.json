@@ -1,0 +1,105 @@
+{
+ "hinweis": "Erfundene Artikel. Beide Fassungen müssen dasselbe liefern.",
+ "artikel": [
+  {
+   "id": "zwei",
+   "modul": "RUHE",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "ausprobieren": [
+    {
+     "auf": "protokoll:x",
+     "warum": "Erfunden."
+    }
+   ]
+  },
+  {
+   "id": "eins",
+   "modul": "RUHE",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "ausprobieren": []
+  },
+  {
+   "id": "drei",
+   "modul": "PLAN",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "ausprobieren": [
+    {
+     "auf": "protokoll:x",
+     "warum": "Erfunden."
+    },
+    {
+     "auf": "weg:y",
+     "warum": "Erfunden."
+    }
+   ]
+  },
+  {
+   "id": "alt",
+   "modul": "RUHE",
+   "status": "zurueckgezogen",
+   "heilkunde_bezug": false,
+   "ausprobieren": [
+    {
+     "auf": "protokoll:x",
+     "warum": "Erfunden."
+    }
+   ]
+  },
+  {
+   "id": "heil",
+   "modul": "RUHE",
+   "status": "geprueft",
+   "heilkunde_bezug": true,
+   "ausprobieren": [
+    {
+     "auf": "protokoll:x",
+     "warum": "Erfunden."
+    }
+   ]
+  }
+ ],
+ "faelle": [
+  {
+   "name": "Verweis zuerst, dann das Modul",
+   "auf": [
+    "protokoll:x"
+   ],
+   "modul": "RUHE",
+   "ergebnis": [
+    "drei",
+    "zwei",
+    "eins"
+   ]
+  },
+  {
+   "name": "Nur das Modul",
+   "auf": [],
+   "modul": "RUHE",
+   "ergebnis": [
+    "eins",
+    "zwei"
+   ]
+  },
+  {
+   "name": "Nur der Weg",
+   "auf": [
+    "weg:y"
+   ],
+   "modul": null,
+   "ergebnis": [
+    "drei"
+   ]
+  },
+  {
+   "name": "Nichts passt",
+   "auf": [
+    "protokoll:z"
+   ],
+   "modul": "ANDERES",
+   "ergebnis": []
+  }
+ ]
+}

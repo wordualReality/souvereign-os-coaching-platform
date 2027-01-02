@@ -17,6 +17,7 @@ import anliegen as anl  # noqa: E402
 import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
+import artikel  # noqa: E402
 import programme  # noqa: E402
 import regeln  # noqa: E402
 import ressourcen  # noqa: E402
@@ -381,6 +382,51 @@ class Ablage:
             if p["status"] != "geprueft":
                 raise Abgelehnt("Nur ein freigegebenes Programm lässt sich zurückziehen")
             return self._schreibe_programm(*rest, {**p, "status": "zurueckgezogen"})
+
+    def _artikel(self, aid=None, stand=None):
+        bestand = self._bestand()
+        ziele = artikel.ziele_von(anl.protokolle_von(bestand), anl.lies(self.quelle / "anliegen.json"), programme.lies(self.quelle / "programme.json"))
+        daten = artikel.lies(self.quelle / "artikel.json")
+        a = next((a for a in daten["artikel"] if a["id"] == aid), None)
+        if aid is not None and a is None:
+            raise Abgelehnt("Diesen Artikel gibt es nicht")
+        if aid is not None and stand != kdb.pruefsumme(a):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return bestand.katalog, daten, ziele, a
+
+    def artikel(self):
+        """Alle Artikel so, wie die Apps sie nach der Freigabe lesen, hier auch Entwürfe. Dazu die Module ohne Artikel."""
+        with self.sperre:
+            katalog, daten, ziele, _ = self._artikel()
+        fertig = {a["id"]: a for a in artikel.export_datei(daten, katalog, set(ziele), True)["artikel"]}
+        return {"artikel": [{"eintrag": fertig[a["id"]], "stand": kdb.pruefsumme(a), "heikel": artikel.ist_heikel(katalog, a)} for a in daten["artikel"]],
+                "ohne": artikel.module_ohne_artikel(katalog, daten)}
+
+    def _schreibe_artikel(self, katalog, daten, ziele, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", "artikel": [neu if a["id"] == neu["id"] else a for a in daten["artikel"]]}
+        fehler = artikel.pruefe_artikel(katalog, daten, ziele)
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix(f"artikel.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("artikel.json", daten)
+        return {"version": neu["version"]}
+
+    def artikel_freigabe(self, aid, stand, name, datum, fach_name=None, fach_datum=None):
+        with self.sperre:
+            katalog, daten, ziele, a = self._artikel(aid, stand)
+            if a["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if artikel.ist_heikel(katalog, a) else (None, None)
+            return self._schreibe_artikel(katalog, daten, ziele, {**a, "status": "geprueft", "version": f"{int(a['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                                                                  "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def artikel_rueckzug(self, aid, stand):
+        with self.sperre:
+            katalog, daten, ziele, a = self._artikel(aid, stand)
+            if a["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebener Artikel lässt sich zurückziehen")
+            return self._schreibe_artikel(katalog, daten, ziele, {**a, "status": "zurueckgezogen"})
 
     def protokoll(self, pid):
         with self.sperre:

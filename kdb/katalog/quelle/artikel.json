@@ -1,0 +1,710 @@
+{
+  "artikel": [
+    {
+      "abschnitte": [
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Abstract: \"when scheduled 1–2 h before bedtime for little as 10 min significant shortening of SOL.\"",
+              "herkunft": "forschung",
+              "quelle_id": "haghayegh-2019",
+              "text": "Eine warme Dusche oder ein warmes Bad ein bis zwei Stunden vor dem Schlafen hing mit schnellerem Einschlafen zusammen, schon ab zehn Minuten."
+            },
+            {
+              "fundstelle": "Abstract und Methode, eine Nacht im Schlaflabor.",
+              "herkunft": "forschung",
+              "quelle_id": "scullin-2017",
+              "text": "57 junge Erwachsene schliefen schneller ein, wenn sie vorher fünf Minuten anstehende Aufgaben aufschrieben statt erledigter."
+            }
+          ],
+          "titel": "Was geholfen hat"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Abstract: \"Restricting mobile phone use before bedtime for four weeks was effective in reducing sleep latency\"",
+              "herkunft": "forschung",
+              "quelle_id": "he-2020",
+              "text": "38 Studierende, die schlecht schliefen, schliefen schneller ein, nachdem sie das Telefon vier Wochen lang 30 Minuten vorher weglegten."
+            },
+            {
+              "fundstelle": "Abstract: \"There were no significant differences in sleep outcomes across the three experimental groups\"",
+              "gegenbeleg": true,
+              "herkunft": "forschung",
+              "quelle_id": "duraccio-2021",
+              "text": "In einem größeren Versuch mit 167 jungen Erwachsenen schliefen Menschen ohne Telefon in der letzten Stunde nicht besser."
+            }
+          ],
+          "titel": "Das Handy am Abend"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Abschnitt zur Reizkontrolle. Die Seite sagt auch: Welche Methode am meisten hilft, ist nicht geklärt.",
+              "herkunft": "forschung",
+              "quelle_id": "iqwig-schlaf-2024",
+              "text": "Wer nicht einschlafen kann, soll aufstehen und erst müde wieder ins Bett gehen."
+            }
+          ],
+          "titel": "Wenn du wach liegst"
+        }
+      ],
+      "area": "RHYTHM",
+      "ausprobieren": [
+        {
+          "auf": "protokoll:abendroutine",
+          "warum": "Die geprüften Teile als Abend."
+        },
+        {
+          "auf": "protokoll:akut-abends-wach",
+          "warum": "Wenn du gerade wach liegst."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Schläfst du über Wochen schlecht, sprich mit einer Ärztin oder einem Arzt. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "einschlafen-was-geprueft-ist",
+      "kurz": "Für Wärme am Abend und das Aufschreiben offener Aufgaben gibt es Belege. Ob das Handy weg muss, ist weniger klar, als oft gesagt wird.",
+      "modul": "SLEEP_WAKE_RHYTHM_OS",
+      "offen": "Ob allgemeine Schlaftipps gesunden Menschen direkt helfen, ist kaum untersucht. Das heißt nicht, dass sie wirkungslos sind.",
+      "quellen": [
+        {
+          "id": "haghayegh-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.smrv.2019.04.008"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Haghayegh u. a.: Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis. Sleep Medicine Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "scullin-2017",
+          "jahr": 2017,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/xge0000374"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Scullin u. a.: The Effects of Bedtime Writing on Difficulty Falling Asleep: A Polysomnographic Study Comparing To-Do Lists and Completed Activity Lists. Journal of Experimental Psychology: General",
+          "typ": "rct"
+        },
+        {
+          "id": "he-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0228756"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "He, Tu, Xiao, Su, Tang: Effect of restricting bedtime mobile phone use on sleep, arousal, mood, and working memory: A randomized pilot trial. PLOS ONE",
+          "typ": "rct"
+        },
+        {
+          "id": "duraccio-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.sleh.2021.03.005"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Duraccio, Zaugg, Blackburn, Jensen: Does iPhone night shift mitigate negative effects of smartphone use on sleep outcomes in emerging adults? Sleep Health",
+          "typ": "rct"
+        },
+        {
+          "id": "iqwig-schlaf-2024",
+          "jahr": 2024,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/was-tun-bei-schlafproblemen.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsinformation.de: Was tun bei Schlafproblemen?",
+          "typ": "webseite"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "einschlafen",
+        "schlafhygiene",
+        "schlaftipps",
+        "handy vor dem schlafen"
+      ],
+      "subdomain": null,
+      "titel": "Einschlafen: was geprüft ist",
+      "version": "0.1.0"
+    },
+    {
+      "abschnitte": [
+        {
+          "aussagen": [
+            {
+              "fundstelle": "\"Those who flossed after brushing (rather than before) tended to form stronger flossing habits\"",
+              "herkunft": "forschung",
+              "quelle_id": "judah-2013",
+              "text": "In einem Versuch mit Zahnseide wurde sie eher zur Gewohnheit, wenn sie nach dem Putzen kam und nicht davor."
+            },
+            {
+              "fundstelle": "Zusammenfassung, Nachuntersuchung nach acht Monaten, sinngemäß wiedergegeben.",
+              "herkunft": "forschung",
+              "quelle_id": "judah-2013",
+              "text": "Auch nach acht Monaten war die Gewohnheit bei denen stärker, die das Neue hinten angehängt hatten."
+            }
+          ],
+          "titel": "Hinten anhängen"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Zusammenfassung: \"Implementation intention formation both enhanced the accessibility of specified opportunities\"",
+              "herkunft": "forschung",
+              "quelle_id": "gollwitzer-2006",
+              "text": "Ein Plan mit Wenn und Dann macht den passenden Moment leichter erkennbar."
+            },
+            {
+              "fundstelle": "Zusammenfassung: Effekte von d = 0,27 bis 0,66.",
+              "herkunft": "forschung",
+              "quelle_id": "sheeran-2025",
+              "text": "Eine Übersicht mit 642 Tests fand einen Nutzen. Er war größer, wenn Menschen das Ziel wirklich wollten und den Satz übten."
+            }
+          ],
+          "titel": "Den Moment festlegen"
+        }
+      ],
+      "area": "RHYTHM",
+      "ausprobieren": [
+        {
+          "auf": "protokoll:anker-finden",
+          "warum": "Such zuerst, woran du etwas hängen kannst."
+        },
+        {
+          "auf": "protokoll:wenn-dann-satz",
+          "warum": "Schreib den Satz für deinen Moment."
+        },
+        {
+          "auf": "programm:struktur-im-alltag",
+          "warum": "Wenn du es über mehrere Wochen aufbauen willst."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "gewohnheit-entsteht",
+      "kurz": "Neues hält eher, wenn es an etwas hängt, das du ohnehin tust. Ein Satz mit Wenn und Dann hilft, den Moment nicht zu verpassen.",
+      "modul": "ROUTINE_CADENCE_OS",
+      "offen": "Der Versuch zum Anhängen betraf nur Zahnseide. Ob die Reihenfolge bei Sport oder Lernen genauso zählt, ist damit nicht gezeigt.",
+      "quellen": [
+        {
+          "id": "judah-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/j.2044-8287.2012.02086.x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Judah, Gardner, Aunger: Forming a flossing habit. British Journal of Health Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "gollwitzer-2006",
+          "jahr": 2006,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S0065-2601(06)38002-1"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38",
+          "typ": "review"
+        },
+        {
+          "id": "sheeran-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1080/10463283.2024.2334563"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Sheeran, Listrom, Gollwitzer: The when and how of planning, meta-analysis of the scope and components of implementation intentions in 642 tests. European Review of Social Psychology 36",
+          "typ": "review"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "gewohnheit",
+        "routine aufbauen",
+        "wenn dann plan",
+        "dranbleiben"
+      ],
+      "subdomain": null,
+      "titel": "Wie eine Gewohnheit entsteht",
+      "version": "0.1.0"
+    },
+    {
+      "abschnitte": [
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Abstract: Energie d = .36, Müdigkeit d = .35.",
+              "herkunft": "forschung",
+              "quelle_id": "albulescu-2022",
+              "text": "In 22 Stichproben hingen Pausen von höchstens zehn Minuten mit etwas mehr Energie und weniger Müdigkeit zusammen."
+            },
+            {
+              "fundstelle": "Abstract, Ergebnis zur Leistung, sinngemäß wiedergegeben.",
+              "gegenbeleg": true,
+              "herkunft": "forschung",
+              "quelle_id": "albulescu-2022",
+              "text": "Die Leistung stieg im Schnitt nicht sicher."
+            }
+          ],
+          "titel": "Energie und Leistung"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Ergebnisteil: gelöste Aufgaben 6,38 mit Handy, 8,13 mit anderen Medien, 5,32 ohne Pause.",
+              "herkunft": "forschung",
+              "quelle_id": "kang-2019",
+              "text": "414 Studierende machten mitten in Denkaufgaben eine Pause. Mit dem Handy lösten sie danach weniger Aufgaben als mit Papier oder Computer, aber mehr als ohne Pause."
+            },
+            {
+              "fundstelle": "Mitteilung der Hochschule, Abschnitt zum Versuch, sinngemäß wiedergegeben.",
+              "herkunft": "forschung",
+              "quelle_id": "lee-2015",
+              "text": "150 Studierende machten in einer eintönigen Aufgabe weniger Fehler, nachdem sie 40 Sekunden ein grünes Dach statt eines Betondachs angesehen hatten."
+            }
+          ],
+          "titel": "Womit du Pause machst"
+        }
+      ],
+      "area": "MIND",
+      "ausprobieren": [
+        {
+          "auf": "protokoll:pause-ohne-handy",
+          "warum": "Eine kurze Pause, in der das Handy liegen bleibt."
+        },
+        {
+          "auf": "protokoll:blick-ins-gruene",
+          "warum": "Wenn nur wenig Zeit da ist."
+        },
+        {
+          "auf": "programm:reizpause",
+          "warum": "Wenn du insgesamt weniger Reize willst."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "pausen-und-aufmerksamkeit",
+      "kurz": "Kurze Pausen geben etwas Energie zurück. Dass du danach mehr schaffst, ist nicht sicher, und mit dem Handy bringt die Pause weniger.",
+      "modul": "ATTENTION_OS",
+      "offen": "Beide Versuche liefen mit Studierenden und kurzen Aufgaben. Wie oft und wie lange Pausen im Arbeitsalltag am besten sind, sagen sie nicht.",
+      "quellen": [
+        {
+          "id": "albulescu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Albulescu u. a.: Give me a break! A systematic review and meta-analysis on micro-breaks. PLOS ONE",
+          "typ": "review"
+        },
+        {
+          "id": "kang-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1556/2006.8.2019.21"
+          },
+          "lizenz": "cc-by-nc",
+          "nutzung": "zusammenfassen",
+          "titel": "Kang, Kurtzberg: Reach for your cell phone at your own risk, the cognitive costs of media choice for breaks. Journal of Behavioral Addictions",
+          "typ": "rct"
+        },
+        {
+          "id": "lee-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.eurekalert.org/news-releases/761779"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Lee u. a.: 40-second green roof views sustain attention, Zusammenfassung der Universität Melbourne",
+          "typ": "webseite"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "pausen",
+        "kurze pause",
+        "konzentration laesst nach",
+        "handy in der pause"
+      ],
+      "subdomain": null,
+      "titel": "Was kurze Pausen bringen",
+      "version": "0.1.0"
+    },
+    {
+      "abschnitte": [
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Risikoverhältnis 0,60 bis 0,47 gegenüber dem Viertel mit den wenigsten Schritten.",
+              "herkunft": "forschung",
+              "quelle_id": "paluch-2022",
+              "text": "In 15 Langzeitstudien mit 47471 Erwachsenen starb seltener, wer mehr Schritte ging. Je nach Alter kam ab etwa 6000 bis 10000 Schritten kaum noch etwas dazu."
+            },
+            {
+              "fundstelle": "Langzeitbeobachtung ohne Auslosung, daher kein Nachweis einer Ursache.",
+              "herkunft": "forschung",
+              "quelle_id": "paluch-2022",
+              "text": "Das zeigt einen Zusammenhang, keine Ursache."
+            }
+          ],
+          "titel": "Was die Zahlen zeigen"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Ergebnisteil: Kniestreckung plus 13 Prozent, Ausdauer beim Gehen plus 9 Prozent.",
+              "herkunft": "forschung",
+              "quelle_id": "nemoto-2007",
+              "text": "Nach fünf Monaten hatten Menschen zwischen 44 und 78 Jahren mit schnellem und langsamem Gehen im Wechsel mehr Ausdauer und Beinkraft als mit gleichmäßigem Gehen."
+            },
+            {
+              "fundstelle": "Methodenteil und Grenzen der Studie.",
+              "herkunft": "forschung",
+              "quelle_id": "nemoto-2007",
+              "text": "Rund 40 Prozent je Gruppe wurden nicht ausgewertet, weil sie das Ziel nicht schafften. Das kann das Ergebnis besser aussehen lassen."
+            }
+          ],
+          "titel": "Tempo"
+        }
+      ],
+      "area": "BODY",
+      "ausprobieren": [
+        {
+          "auf": "protokoll:gehen-im-wechsel",
+          "warum": "Wenn du das Tempo ausprobieren willst."
+        },
+        {
+          "auf": "programm:essen-trinken-gehen",
+          "warum": "Wenn du Bewegung mit Essen und Trinken verbinden willst."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Kläre vorher, was für dich geht, wenn du krank bist oder Schmerzen hast. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "schritte-am-tag",
+      "kurz": "Mehr Schritte hängen mit einem längeren Leben zusammen, aber nicht ohne Ende. Schon unter 10000 flacht die Kurve ab.",
+      "modul": "MOVEMENT_OS",
+      "offen": "Ob zusätzliche Schritte selbst das Leben verlängern, können solche Beobachtungen nicht beweisen. Wer gesünder ist, geht vielleicht von sich aus mehr.",
+      "quellen": [
+        {
+          "id": "paluch-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S2468-2667(21)00302-9"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Paluch, Bajpai, Bassett und andere: Daily steps and all-cause mortality, a meta-analysis of 15 international cohorts. Lancet Public Health 7",
+          "typ": "review"
+        },
+        {
+          "id": "nemoto-2007",
+          "jahr": 2007,
+          "kennung": {
+            "art": "url",
+            "wert": "https://soar-ir.repo.nii.ac.jp/record/4031/files/mcpNemoto.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Nemoto, Gen-no, Masuki, Okazaki, Nose: Effects of high-intensity interval walking training on physical fitness and blood pressure in middle-aged and older people. Mayo Clinic Proceedings 82",
+          "typ": "studie"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "schritte am tag",
+        "10000 schritte",
+        "zehntausend schritte",
+        "spazieren gehen"
+      ],
+      "subdomain": null,
+      "titel": "Wie viele Schritte am Tag",
+      "version": "0.1.0"
+    },
+    {
+      "abschnitte": [
+        {
+          "aussagen": [
+            {
+              "fundstelle": "\"people significantly underestimate how much others will appreciate being reached out to\"",
+              "herkunft": "forschung",
+              "quelle_id": "liu-2022",
+              "text": "In Versuchen mit mehr als 5.900 Personen unterschätzten Menschen, wie sehr sich andere über eine unerwartete Nachricht freuen."
+            },
+            {
+              "fundstelle": "Mitteilung der Hochschule, Abschnitt zum ersten Versuch, sinngemäß wiedergegeben.",
+              "herkunft": "forschung",
+              "quelle_id": "kumar-2020",
+              "text": "200 Personen meldeten sich bei alten Freunden. Nach einem Anruf fühlten sie sich stärker verbunden als nach einer E-Mail, und es war nicht peinlicher."
+            }
+          ],
+          "titel": "Die falsche Erwartung"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Abstract und Ergebnisteil: gesamt g = 0,19.",
+              "herkunft": "forschung",
+              "quelle_id": "choi-2025",
+              "text": "Dankbarkeitsübungen hoben das Wohlbefinden in 145 Arbeiten etwas."
+            },
+            {
+              "fundstelle": "Ergebnisteil zum Vergleich mit anderen Tätigkeiten, sinngemäß wiedergegeben.",
+              "gegenbeleg": true,
+              "herkunft": "forschung",
+              "quelle_id": "choi-2025",
+              "text": "Gegen andere angenehme Tätigkeiten war Dankbarkeit nicht besser."
+            }
+          ],
+          "titel": "Danke sagen"
+        }
+      ],
+      "area": "RELATIONSHIPS",
+      "ausprobieren": [
+        {
+          "auf": "protokoll:nachricht-senden",
+          "warum": "Der kleinste Anfang."
+        },
+        {
+          "auf": "protokoll:kurz-anrufen",
+          "warum": "Wenn du die Stimme hören willst."
+        },
+        {
+          "auf": "programm:wieder-in-kontakt",
+          "warum": "Fünf Wochen für mehrere Menschen."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "sich-melden",
+      "kurz": "Menschen freuen sich über eine Nachricht meist mehr, als man vorher denkt. Ein Anruf verbindet stärker als eine E-Mail.",
+      "modul": "FRIENDSHIP_OS",
+      "offen": "Gemessen wurde die Freude in dem Moment. Ob eine Nachricht eine Freundschaft auf Dauer trägt, ist damit nicht gezeigt.",
+      "quellen": [
+        {
+          "id": "liu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Liu u. a.: The surprise of reaching out, appreciated more than we think. Mitteilung der American Psychological Association",
+          "typ": "webseite"
+        },
+        {
+          "id": "kumar-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Kumar, Epley: Mitteilung der University of Texas, Phone calls create stronger bonds than text-based communications",
+          "typ": "webseite"
+        },
+        {
+          "id": "choi-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12280877/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Choi u. a.: Übersicht zu Dankbarkeitsübungen. PNAS",
+          "typ": "review"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "sich melden",
+        "alte freunde",
+        "kontakt aufnehmen",
+        "einsamkeit"
+      ],
+      "subdomain": null,
+      "titel": "Warum sich melden leichter ist als gedacht",
+      "version": "0.1.0"
+    },
+    {
+      "abschnitte": [
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Abstract: \"Unfinished goals caused intrusive thoughts during an unrelated reading task.\"",
+              "herkunft": "forschung",
+              "quelle_id": "masicampo-2011",
+              "text": "Unerledigte Ziele drängten sich in Versuchen beim Lesen in die Gedanken."
+            },
+            {
+              "fundstelle": "Abstract: \"Allowing participants to formulate specific plans for their unfulfilled goals\"; \"eliminated the various activation and interference effects.\"",
+              "herkunft": "forschung",
+              "quelle_id": "masicampo-2011",
+              "text": "Schrieben die Teilnehmenden konkrete Pläne für diese Ziele, verschwand die Störung."
+            }
+          ],
+          "titel": "Was hängen bleibt"
+        },
+        {
+          "aussagen": [
+            {
+              "fundstelle": "Zusammenfassung, vier Studien.",
+              "herkunft": "forschung",
+              "quelle_id": "leroy-2018",
+              "text": "Wer vor dem Wechsel kurz plante, wie es weitergeht, war weniger bei der alten Aufgabe und machte die neue besser."
+            },
+            {
+              "fundstelle": "Mitteilung der Hochschule, sinngemäß wiedergegeben.",
+              "herkunft": "forschung",
+              "quelle_id": "leroy-uw-2018",
+              "text": "Eine Minute reicht für den Plan. Zwei der Versuche hatten nur 66 und 44 Studierende."
+            },
+            {
+              "fundstelle": "\"reminders do not influence future-oriented thinking in block 1 but do improve PM target detection [...].\"",
+              "gegenbeleg": true,
+              "herkunft": "forschung",
+              "quelle_id": "dupre-2023",
+              "text": "In einer anderen Studie halfen Erinnerungen beim Drandenken, machten den Kopf vorher aber nicht freier."
+            }
+          ],
+          "titel": "Beim Wechsel"
+        }
+      ],
+      "area": "WORK",
+      "ausprobieren": [
+        {
+          "auf": "protokoll:wiedereinstieg-notieren",
+          "warum": "Der Zettel für den Moment der Störung."
+        },
+        {
+          "auf": "protokoll:gedanken-sortieren",
+          "warum": "Wenn viele Dinge offen sind."
+        },
+        {
+          "auf": "programm:ungestoert-arbeiten",
+          "warum": "Wenn das jeden Tag so geht."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "unterbrechungen-im-kopf",
+      "kurz": "Wer mitten in einer Aufgabe wechselt, nimmt sie im Kopf mit. Ein kurzer Plan, wie es weitergeht, macht den Kopf für das Nächste freier.",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "offen": "Ob man danach besser in die erste Aufgabe zurückfindet, hat die Studie zum Wechsel nicht geprüft.",
+      "quellen": [
+        {
+          "id": "masicampo-2011",
+          "jahr": 2011,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/a0024192"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Masicampo, Baumeister: Consider It Done! Plan Making Can Eliminate the Cognitive Effects of Unfulfilled Goals. Journal of Personality and Social Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "leroy-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1287/orsc.2017.1184"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Leroy, Glomb: Tasks interrupted, how a ready-to-resume plan mitigates the effects. Organization Science 29",
+          "typ": "studie"
+        },
+        {
+          "id": "leroy-uw-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.washington.edu/news/2018/01/16/task-interrupted-a-plan-for-returning-helps-you-move-on/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "University of Washington: Task interrupted, a plan for returning helps you move on",
+          "typ": "webseite"
+        },
+        {
+          "id": "dupre-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3758/s13423-023-02423-x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Dupre, Peper, Ball: The role of offloading intentions on future-oriented thinking. Psychonomic Bulletin & Review",
+          "typ": "studie"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "unterbrechung",
+        "unterbrochen",
+        "multitasking",
+        "aufgabenwechsel",
+        "offene aufgaben"
+      ],
+      "subdomain": null,
+      "titel": "Warum Unterbrechungen nachwirken",
+      "version": "0.1.0"
+    }
+  ],
+  "schema": "artikel.v1",
+  "version": "1.0.0"
+}

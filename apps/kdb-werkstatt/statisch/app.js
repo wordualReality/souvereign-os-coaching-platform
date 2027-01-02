@@ -111,7 +111,7 @@ const kopf = (titel, text, ...rechts) => h("div", { class: "reihe" }, h("div", {
 function uebersicht() {
   const module = new Set(S.eintraege.map((e) => e.modul).filter(Boolean));
   return [
-    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf", href: "#/stufen" }, sym("list-checks"), "Stufen und Lücken"), h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
+    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf", href: "#/stufen" }, sym("list-checks"), "Stufen und Lücken"), h("a", { class: "knopf", href: "#/artikel" }, sym("library"), "Artikel"), h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
     S.defekt.length > 0 && fehlerbox(S.defekt.map((d) => `${d.id}: ${d.fehler.join(", ")}`), "Diese Dateien sind nicht lesbar"),
     h("div", { class: "areas" }, S.katalog.areas.map(({ key }) => {
       const eigene = S.eintraege.filter((e) => e.area === key);
@@ -810,10 +810,18 @@ async function anfragen() {
   await suche();
   return [kopf("Anfragen", "So antworten SOV und Arcava auf eine Frage in eigenen Worten. Entwürfe siehst nur du."), h("section", { class: "karte" }, feld("Was ist los?", text)), ergebnis];
 }
+// Freigeben und Zurückziehen für Programme und Artikel. Heikles braucht zwei verschiedene Menschen.
+function freigabeTeil(d, pfad, schluessel, danach, weg) {
+  const e = d.eintrag, u = unterschrift(), fach = unterschrift();
+  if (e.status === "entwurf") return h("details", {}, h("summary", {}, "Freigeben"), aktion("Freigeben", `${d.heikel ? "Heikler Bereich: Die Fachperson liest zuerst und trägt sich ein, danach gibst du frei. Zwei verschiedene Menschen. " : ""}${danach}`,
+    [d.heikel && h("fieldset", { class: "felder" }, h("legend", {}, "Fachperson"), fach.felder), h("fieldset", { class: "felder" }, h("legend", {}, "Freigabe"), u.felder)], "Freigeben", "check", "Die Freigabe wurde abgelehnt",
+    async () => { const f = fach.werte(), r = await api(`${pfad}_freigabe`, { [schluessel]: e.id, stand: d.stand, ...u.werte(), ...(d.heikel ? { fach_name: f.name, fach_datum: f.datum } : {}) }); await nachher(r, `Freigegeben als Version ${r.version}`); }));
+  return e.status === "geprueft" && h("details", {}, h("summary", {}, "Zurückziehen"), aktion("Zurückziehen", weg, null, "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api(`${pfad}_rueckzug`, { [schluessel]: e.id, stand: d.stand }), "Zurückgezogen")));
+}
 // Programme über Wochen (KDB-C05): lesen, freigeben, zurückziehen. Geschrieben werden sie in quelle/programme.json.
 const PROGRAMM_TYP = { problem: "Löst ein Problem", wissen: "Vermittelt etwas Neues" };
 function programmKarte(d) {
-  const p = d.eintrag, u = unterschrift(), fach = unterschrift(), titel = (id) => S.eintraege.find((e) => e.id === id);
+  const p = d.eintrag, titel = (id) => S.eintraege.find((e) => e.id === id);
   const warum = (e, id) => e.schritte.find((s) => s.auf === `protokoll:${id}`)?.warum;
   return h("details", { class: "karte" }, h("summary", {}, p.titel, " ", marker(STATUS[p.status], p.status === "geprueft" ? "check" : "file-text", p.status === "geprueft" ? "gut" : "offen")),
     h("p", {}, p.kurz), h("p", { class: "leise" }, [PROGRAMM_TYP[p.typ], `${p.wochen} Wochen`, S.katalog.phasen.find((x) => x.key === p.phase).name, N.areas[p.area], N.domains[p.kette.domain], N.module[p.modul], p.subdomain && subdomainName(p.subdomain)].filter(Boolean).join(" · ")),
@@ -829,16 +837,33 @@ function programmKarte(d) {
     h("p", {}, h("strong", {}, "An schweren Tagen: "), p.an_schweren_tagen.text), h("p", {}, h("strong", {}, "Danach: "), p.danach),
     h("p", { class: "leise" }, `Reihenfolge aus Erfahrung, nicht geprüft: ${p.reihenfolge}`), p.hinweis && h("p", { class: "leise" }, p.hinweis),
     d.wartet.length > 0 && h("p", {}, marker(`Wartet auf die Freigabe von ${mehr(d.wartet.length, "Eintrag", "Einträgen")}`, "clock", "warn lang")),
-    p.status === "entwurf" && h("details", {}, h("summary", {}, "Freigeben"), aktion("Freigeben", `${d.heikel ? "Heikler Bereich: Die Fachperson liest zuerst und trägt sich ein, danach gibst du frei. Zwei verschiedene Menschen. " : ""}Die Apps zeigen das Programm erst, wenn auch alle Protokolle darin freigegeben sind.`,
-      [d.heikel && h("fieldset", { class: "felder" }, h("legend", {}, "Fachperson"), fach.felder), h("fieldset", { class: "felder" }, h("legend", {}, "Freigabe"), u.felder)], "Freigeben", "check", "Die Freigabe wurde abgelehnt",
-      async () => { const f = fach.werte(), r = await api("programm_freigabe", { pid: p.id, stand: d.stand, ...u.werte(), ...(d.heikel ? { fach_name: f.name, fach_datum: f.datum } : {}) }); await nachher(r, `Freigegeben als Version ${r.version}`); })),
-    p.status === "geprueft" && h("details", {}, h("summary", {}, "Zurückziehen"), aktion("Zurückziehen", "Die Apps bieten das Programm danach nicht mehr an. Laufende Pläne bleiben.", null, "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("programm_rueckzug", { pid: p.id, stand: d.stand }), "Zurückgezogen"))));
+    freigabeTeil(d, "programm", "pid", "Die Apps zeigen das Programm erst, wenn auch alle Protokolle darin freigegeben sind.", "Die Apps bieten das Programm danach nicht mehr an. Laufende Pläne bleiben."));
 }
 async function programme() {
   const { programme: alle } = await api("programme", {});
   return [kopf("Programme", "Mehrere Wochen aus vorhandenen Protokollen, als Vorlage für eine Journey in SOV und Arcava."),
     !alle.length && h("section", { class: "karte" }, h("p", {}, "Noch kein Programm.")),
     Object.keys(N.areas).filter((a) => alle.some((d) => d.eintrag.area === a)).map((a) => h("section", { class: "felder", id: `programme-${a}` }, h("h2", {}, N.areas[a]), alle.filter((d) => d.eintrag.area === a).map(programmKarte)))];
+}
+// Wissensartikel (KDB-C06): lesen, freigeben, zurückziehen. Geschrieben werden sie in quelle/artikel.json.
+function artikelKarte(d) {
+  const a = d.eintrag, quelle = (id) => a.quellen.find((q) => q.id === id);
+  const ziel = (auf) => { const [art, id] = auf.split(":"), p = art === "protokoll" && S.eintraege.find((e) => e.id === id); return p ? h("a", { href: `#/eintrag/${id}` }, p.titel) : art === "programm" ? h("a", { href: "#/programme" }, `Programm ${id}`) : auf; };
+  return h("details", { class: "karte" }, h("summary", {}, a.titel, " ", marker(STATUS[a.status], a.status === "geprueft" ? "check" : "file-text", a.status === "geprueft" ? "gut" : "offen")),
+    h("p", {}, a.kurz), h("p", { class: "leise" }, [N.areas[a.area], N.module[a.modul], a.subdomain && subdomainName(a.subdomain), `etwa ${mehr(a.lesedauer_min, "Minute", "Minuten")} zu lesen`].filter(Boolean).join(" · ")),
+    a.abschnitte.map((s) => h("section", {}, h("h3", {}, s.titel), h("ul", { class: "liste" }, s.aussagen.map((x) => h("li", {}, h("div", { class: "weit" }, x.gegenbeleg && h("strong", {}, "Dagegen: "), x.text),
+      h("p", { class: "leise unter" }, `${HERKUNFT[x.herkunft]}: `, h("a", { href: quellLink(quelle(x.quelle_id)), target: "_blank", rel: "noreferrer noopener" }, quelle(x.quelle_id).titel), ` ${x.fundstelle}`)))))),
+    h("p", {}, h("strong", {}, "Was offen ist: "), a.offen),
+    a.ausprobieren.length > 0 && h("section", {}, h("h3", {}, "Ausprobieren"), h("ul", {}, a.ausprobieren.map((x) => h("li", {}, ziel(x.auf), `. ${x.warum}`)))),
+    a.hinweis && h("p", { class: "leise" }, a.hinweis),
+    freigabeTeil(d, "artikel", "aid", "Die Apps zeigen den Artikel danach zum Nachlesen.", "Die Apps zeigen den Artikel danach nicht mehr."));
+}
+async function artikel() {
+  const { artikel: alle, ohne } = await api("artikel", {});
+  return [kopf("Artikel", "Kurz erklärt, mit Quelle je Aussage. Was man tun kann, steht am Protokoll."),
+    !alle.length && h("section", { class: "karte" }, h("p", {}, "Noch kein Artikel.")),
+    Object.keys(N.areas).filter((x) => alle.some((d) => d.eintrag.area === x)).map((x) => h("section", { class: "felder", id: `artikel-${x}` }, h("h2", {}, N.areas[x]), alle.filter((d) => d.eintrag.area === x).map(artikelKarte))),
+    ohne.length > 0 && h("details", { class: "karte" }, h("summary", {}, `${mehr(ohne.length, "Modul", "Module")} ohne Artikel`), h("ul", {}, ohne.map((m) => h("li", {}, N.module[m]))))];
 }
 // Sucht in Protokollen, Entwürfen, Themen und Quellen. Jedes Wort muss vorkommen.
 function suche() {
@@ -865,7 +890,7 @@ function suche() {
 }
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, programme, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, programme, artikel, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
 const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["programme", "Programme", "list-checks"], ["anfragen", "Fragen", "quote"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
 const ELTERN = { bereich: "", stufen: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;

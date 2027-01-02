@@ -57,6 +57,8 @@ class AuskunftTest(unittest.TestCase):
         self.assertEqual(r["Ein Programm über Wochen"]["vorschlaege"][0]["zeit"], {"minuten": 20, "je": "woche"})
         self.assertEqual((r["Programm gesperrt durch eine spätere Etappe"]["stand"], auf["Programm gesperrt durch eine spätere Etappe"]), ("gesperrt", []))
         self.assertEqual(r["Programm noch nicht freigegeben"]["stand"], "nicht_freigegeben")
+        self.assertEqual((r["Nur ein Artikel passt"]["stand"], auf["Nur ein Artikel passt"], [x["auf"] for x in r["Nur ein Artikel passt"]["lesen"]]), ("treffer", [], ["artikel:lesen-b", "artikel:lesen-a"]))
+        self.assertEqual([r[n]["lesen"] for n in ("Artikel zu Heilkunde bleibt zu", "Zurückgezogener Artikel kommt nie", "Artikel noch nicht freigegeben")], [[], [], []])
         weg = r["Gesperrte Protokolle nehmen den Weg heraus"]["vorschlaege"][0]
         self.assertEqual((weg["zeit"], [b["art"] for b in weg["querbezuege"]], weg["stufe"]), ({"minuten": 30, "je": "woche"}, ["muss", "stoert"], "einstieg"))
 

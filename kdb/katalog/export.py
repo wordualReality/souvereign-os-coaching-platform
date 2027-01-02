@@ -13,6 +13,7 @@ from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
 from regeln import nur_belegte_stufen  # noqa: E402
 import anliegen as anl  # noqa: E402
+import artikel  # noqa: E402
 import programme  # noqa: E402
 import skills  # noqa: E402
 import stufen  # noqa: E402
@@ -47,6 +48,8 @@ def pruefe_quelle(quelle):
                                   + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle())
                                   + skills.pruefe_skills(bestand.katalog, skills.lies(Path(quelle) / "skills.json"), baeume.protokolle(), baeume.ids())
                                   + programme.pruefe_programme(bestand.katalog, programme.lies(Path(quelle) / "programme.json"), baeume.protokolle(), anl.lies(Path(quelle) / "anliegen.json")))
+    ziele = artikel.ziele_von(baeume.protokolle(), anl.lies(Path(quelle) / "anliegen.json"), programme.lies(Path(quelle) / "programme.json")) if not fehler else {}
+    fehler = fehler or artikel.pruefe_artikel(bestand.katalog, artikel.lies(Path(quelle) / "artikel.json"), ziele)
     fehler = fehler or stufen.pruefe_stufen(stufen.lies(Path(quelle) / "stufen.json"), alles_mit_stufe(quelle, bestand))
     if fehler:
         raise Pruefung("\n".join(fehler))
@@ -83,6 +86,10 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     plaene = programme.export_datei(programme.lies(Path(quelle) / "programme.json"), baeume.protokolle(), bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), mit_entwuerfen)
     if fehler := schema_fehler(programme.SCHEMA_PROGRAMME, plaene, "programme.json"):
         raise Pruefung("\n".join(fehler))
+    raus = artikel.ziele_von({p["id"]: p for p in auswahl}, anliegen, plaene)
+    wissen = artikel.export_datei(artikel.lies(Path(quelle) / "artikel.json"), bestand.katalog, {auf for auf, status in raus.items() if status != "zurueckgezogen"}, mit_entwuerfen)
+    if fehler := schema_fehler(artikel.SCHEMA_ARTIKEL, wissen, "artikel.json"):
+        raise Pruefung("\n".join(fehler))
     einordnung = stufen.export_datei(stufen.lies(Path(quelle) / "stufen.json"), alles_mit_stufe(quelle, bestand), mit_entwuerfen)
     if fehler := schema_fehler(stufen.SCHEMA_STUFEN, einordnung, "stufen.json"):
         raise Pruefung("\n".join(fehler))
@@ -100,12 +107,14 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         "skills.json": als_bytes(koennen),
         "stufen.json": als_bytes(einordnung),
         "programme.json": als_bytes(plaene),
+        "artikel.json": als_bytes(wissen),
     }
     versionen = {"katalog.json": bestand.katalog["version"], "baeume.json": baum_datei["version"],
                  "belege.json": belege["version"],
                  "ressourcen.json": videos["version"], "anliegen.json": anliegen["version"],
                  "wege.json": wege_notion["version"],
-                 "skills.json": koennen["version"], "stufen.json": einordnung["version"], "programme.json": plaene["version"]}
+                 "skills.json": koennen["version"], "stufen.json": einordnung["version"], "programme.json": plaene["version"],
+                 "artikel.json": wissen["version"]}
     dateien["manifest.json"] = als_bytes({
         "schema": "manifest.v1",
         "mit_entwuerfen": mit_entwuerfen,

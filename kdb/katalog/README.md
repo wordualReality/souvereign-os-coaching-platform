@@ -15,6 +15,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, dazu Abläufe für Ideen, Form `skills.v1` |
 | `stufen.json` | Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich, Form `stufen.v1` |
 | `programme.json` | Programme über Wochen aus vorhandenen Protokollen und Wegen, Vorlage für eine Journey, Form `programme.v1` (KDB-C05) |
+| `artikel.json` | Wissensartikel je Modul, mit Quelle je Aussage, Form `artikel.v1` (KDB-C06) |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -279,3 +280,20 @@ Ein Programm ordnet vorhandene Protokolle und Wege in zwei bis sechs Etappen. Es
 - Ein freigegebenes Programm wartet, bis jedes Protokoll darin freigegeben ist. Wird eines zurückgezogen, wartet es wieder.
 
 Geschrieben werden Programme in `quelle/programme.json`, gelesen und freigegeben in der Werkstatt unter „Programme“. Heikle brauchen Fachperson und zweite Person.
+
+## Wissensartikel
+
+```bash
+python3 kdb/katalog/artikel.py gewohnheit-entsteht --mit-entwuerfen
+python3 kdb/katalog/artikel.py --luecken
+```
+
+Ein Artikel erklärt ein Thema in etwa einer Minute. Anleitungen stehen an den Protokollen, der Artikel verweist nur darauf.
+
+- **Dieses Repository ist öffentlich.** Hier stehen nur neu geschriebene Texte. Inhalte aus dem privaten Wiki kommen nicht hinein.
+- Jede Aussage nennt Herkunft, Quelle und Fundstelle. `gegenbeleg` kennzeichnet, was dagegen spricht.
+- `offen` ist Pflicht und sagt, was nicht geklärt ist.
+- Ein freigegebener Artikel wartet nicht auf seine Protokolle. Was in der Ausgabe fehlt, fehlt dann auch unter `ausprobieren`.
+- Heikle Artikel brauchen Fachperson und zweite Person. Artikel mit `heilkunde_bezug` nennt die Auskunft nie.
+
+Geschrieben werden Artikel in `quelle/artikel.json`, gelesen und freigegeben in der Werkstatt unter Übersicht, Knopf „Artikel“. `--luecken` nennt die Module ohne Artikel.

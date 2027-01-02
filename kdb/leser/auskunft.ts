@@ -3,13 +3,14 @@
 // Die KDB sagt, was zusammenpasst. Den Kalender, laufende Ziele und das Einfügen in eine Journey rechnet die App.
 import { normal, suche, type AnliegenDatei } from './anliegen.ts';
 import { alternativen, type Beduerfnis, type Kandidat, type Lage as AlternativenLage } from './alternativen.ts';
+import type { ArtikelDatei } from './artikel.ts';
 import type { ProgrammDatei } from './programme.ts';
 import type { SkillDatei } from './skills.ts';
 import type { Eintrag, Stufe } from './stufen.ts';
 
 export type Protokoll = Kandidat & { titel: string; area: string; gegenanzeige: string | null; hinweis: string | null };
-// anliegen.json, skills.json, die Liste protokolle aus protokolle.v1_1.json, die Liste eintraege aus stufen.json. programme.json ist freiwillig, Apps ohne Programme lassen es weg.
-export type Daten = { anliegen: AnliegenDatei; skills: SkillDatei; protokolle: Protokoll[]; stufen: Eintrag[]; programme?: ProgrammDatei };
+// anliegen.json, skills.json, die Liste protokolle aus protokolle.v1_1.json, die Liste eintraege aus stufen.json. programme.json und artikel.json sind freiwillig, Apps ohne sie lassen sie weg.
+export type Daten = { anliegen: AnliegenDatei; skills: SkillDatei; protokolle: Protokoll[]; stufen: Eintrag[]; programme?: ProgrammDatei; artikel?: ArtikelDatei };
 export type Lage = {
   // Pflicht: je Protokoll der Grund, aus dem die App es für diesen Menschen sperrt (Gegenanzeigen, nicht geprüft). Die Auskunft prüft Gegenanzeigen nicht selbst.
   gesperrt: Record<string, string>;
@@ -32,9 +33,10 @@ export type Auskunft = {
   stand: 'notfall' | 'treffer' | 'gesperrt' | 'nicht_freigegeben' | 'unbekannt';
   notfall: string[]; vorsicht: string | null; vorschlaege: Vorschlag[]; weitere: number;
   gesperrt: { auf: string; titel: string; grund: string }[]; offen: string[]; zur_wahl: string[]; text: string | null;
+  lesen: { auf: string; titel: string; area: string; minuten: number }[]; // Wissensartikel, auf ist artikel:<id>. Kommt nur etwas zum Lesen, ist stand 'treffer' und vorschlaege leer.
 };
 
-const HOECHSTENS = 3, KURZ = 5;
+const HOECHSTENS = 3, LESEN = 2, KURZ = 5;
 const STUFEN: Stufe[] = ['einstieg', 'mittel', 'fortgeschritten'];
 const HEILKUNDE = 'Heilkunde, bis zur Rechtsprüfung gesperrt', FEHLT = 'Ein Protokoll fehlt oder ist zurückgezogen';
 const ZUR_WAHL = ['gestalten', 'bauen'];
@@ -50,6 +52,7 @@ const TEXT: Record<string, string> = {
   gesperrt: 'Dazu gibt es etwas, es ist für dich gerade gesperrt.',
   nicht_freigegeben: 'Dazu gibt es etwas, es ist aber noch nicht freigegeben.',
   unbekannt: 'Dazu kenne ich nichts.',
+  nur_lesen: 'Dazu gibt es etwas zum Lesen.',
 };
 
 type Treffer<T> = { rang: [number, number]; wort: string; e: T };
@@ -73,7 +76,7 @@ type Quelle = { rang: [number, number]; liste: Vorschlag[] };
 
 export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
   const text = normal(satz), { anliegen, skills } = daten;
-  const r: Auskunft = { stand: 'unbekannt', notfall: [], vorsicht: null, vorschlaege: [], weitere: 0, gesperrt: [], offen: [], zur_wahl: [], text: null };
+  const r: Auskunft = { stand: 'unbekannt', notfall: [], vorsicht: null, vorschlaege: [], weitere: 0, gesperrt: [], offen: [], zur_wahl: [], lesen: [], text: null };
   // Den Notfall erkennt nur suche() in anliegen.ts, damit es dafür genau eine Regel gibt.
   const notfall = suche(anliegen, satz).notfall;
   r.notfall = anliegen.notfall.filter((n) => notfall.includes(n.id)).map((n) => n.text);
@@ -175,11 +178,14 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
   // Eine Alternative, die schon in einem Weg, Skill oder Programm steckt, kommt nicht noch einmal allein.
   const enthalten = new Set(alle.filter((v) => ['weg', 'skill', 'programm'].includes(v.art)).flatMap((v) => v.protokolle.map((p) => p.id)));
   const vorschlaege = alle.filter((v) => v.art !== 'alternative' || !enthalten.has(v.protokolle[0].id));
-  r.offen = [...new Set(rang(text, [...(anliegen.ungeprueft ?? []), ...skills.ungeprueft, ...(skills.ablaeufe_ungeprueft ?? []), ...(daten.programme?.ungeprueft ?? [])]).map((x) => x.e.titel))];
+  r.offen = [...new Set(rang(text, [...(anliegen.ungeprueft ?? []), ...skills.ungeprueft, ...(skills.ablaeufe_ungeprueft ?? []), ...(daten.programme?.ungeprueft ?? []), ...(daten.artikel?.ungeprueft ?? [])]).map((x) => x.e.titel))];
   r.vorschlaege = vorschlaege.slice(0, HOECHSTENS);
   r.weitere = Math.max(0, vorschlaege.length - HOECHSTENS);
-  r.stand = vorschlaege.length ? 'treffer' : r.gesperrt.length ? 'gesperrt' : r.offen.length ? 'nicht_freigegeben' : 'unbekannt';
-  r.text = TEXT[r.stand] ?? null;
+  // Heilkunde bleibt auch beim Lesen zu. Ein Artikel verdrängt nie einen Vorschlag.
+  r.lesen = rang(text, (daten.artikel?.artikel ?? []).filter((a) => a.status !== 'zurueckgezogen' && !a.heilkunde_bezug)).slice(0, LESEN)
+    .map(({ e: a }) => ({ auf: `artikel:${a.id}`, titel: a.titel, area: a.area, minuten: a.lesedauer_min }));
+  r.stand = vorschlaege.length ? 'treffer' : r.gesperrt.length ? 'gesperrt' : r.offen.length ? 'nicht_freigegeben' : r.lesen.length ? 'treffer' : 'unbekannt';
+  r.text = r.stand === 'treffer' && !vorschlaege.length ? TEXT.nur_lesen : TEXT[r.stand] ?? null;
   if (r.stand === 'unbekannt') r.zur_wahl = ZUR_WAHL.filter((i) => ablaeufe.some((a) => a.id === i));
   return r;
 }

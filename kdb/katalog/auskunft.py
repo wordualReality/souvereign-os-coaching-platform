@@ -2,7 +2,7 @@
 """Eine Auskunft für alle Apps: ein Satz hinein, höchstens drei Vorschläge heraus (P33, Doc 110 Abschnitt 7).
 
 Sie fasst die vorhandenen Suchen zusammen: Wege aus Anliegen, Skills, Alternativen, Abläufe für Ideen und Programme über Wochen. Findet keine etwas, zählt der Titel eines Protokolls.
-Die KDB sagt, was zusammenpasst. Den Kalender und laufende Ziele rechnet die App.
+Dazu kommen in lesen höchstens zwei Wissensartikel. Die KDB sagt, was zusammenpasst. Den Kalender und laufende Ziele rechnet die App.
 Feste Regeln, kein Sprachmodell. Dieselben Regeln stehen in kdb/leser/auskunft.ts, beide laufen gegen auskunft-faelle.json.
 """
 import argparse
@@ -19,7 +19,7 @@ import anliegen as anl  # noqa: E402
 import export  # noqa: E402
 from bestand import BASIS, Pruefung  # noqa: E402
 
-HOECHSTENS = 3
+HOECHSTENS, LESEN = 3, 2
 STUFEN = ("einstieg", "mittel", "fortgeschritten")
 HEILKUNDE = "Heilkunde, bis zur Rechtsprüfung gesperrt"
 FEHLT = "Ein Protokoll fehlt oder ist zurückgezogen"
@@ -35,6 +35,7 @@ TEXT = {
     "gesperrt": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
     "nicht_freigegeben": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
     "unbekannt": "Dazu kenne ich nichts.",
+    "nur_lesen": "Dazu gibt es etwas zum Lesen.",
 }
 
 
@@ -178,13 +179,13 @@ class _Auskunft:
 
 
 def auskunft(daten, satz, lage):
-    """daten: anliegen, skills (je die ganze Exportdatei), protokolle (Liste aus protokolle.v1_1), stufen (Liste eintraege), programme (ganze Datei, freiwillig).
+    """daten: anliegen, skills (je die ganze Exportdatei), protokolle (Liste aus protokolle.v1_1), stufen (Liste eintraege), programme und artikel (je die ganze Datei, freiwillig).
 
     lage.gesperrt ist Pflicht: je Protokoll der Grund, aus dem die App es für diesen Menschen sperrt. Die Auskunft prüft Gegenanzeigen nicht selbst.
     """
     lage = {"beduerfnis": None, "energie": None, "minuten": None, "im_weg": [], "geholfen": {}, "sicher": [], **lage}
     a, text = _Auskunft(daten, satz, lage), anl.normal(satz)
-    leer = {"notfall": [], "vorsicht": None, "vorschlaege": [], "weitere": 0, "gesperrt": [], "offen": [], "zur_wahl": [], "text": None}
+    leer = {"notfall": [], "vorsicht": None, "vorschlaege": [], "weitere": 0, "gesperrt": [], "offen": [], "zur_wahl": [], "lesen": [], "text": None}
     # Den Notfall erkennt nur anl.suche(), damit es dafür genau eine Regel gibt.
     erkannt = anl.suche(daten["anliegen"], satz)["notfall"]
     notfall = [n["text"] for n in daten["anliegen"]["notfall"] if n["id"] in erkannt]
@@ -201,21 +202,24 @@ def auskunft(daten, satz, lage):
     # Eine Alternative, die schon in einem Weg, Skill oder Programm steckt, kommt nicht noch einmal allein.
     enthalten = {p["id"] for v in alle if v["art"] in ("weg", "skill", "programm") for p in v["protokolle"]}
     vorschlaege = [v for v in alle if v["art"] != "alternative" or v["protokolle"][0]["id"] not in enthalten]
-    ungeprueft = [*daten["anliegen"].get("ungeprueft", []), *daten["skills"]["ungeprueft"], *daten["skills"].get("ablaeufe_ungeprueft", []), *daten.get("programme", {}).get("ungeprueft", [])]
+    ungeprueft = [*daten["anliegen"].get("ungeprueft", []), *daten["skills"]["ungeprueft"], *daten["skills"].get("ablaeufe_ungeprueft", []), *daten.get("programme", {}).get("ungeprueft", []), *daten.get("artikel", {}).get("ungeprueft", [])]
     offen = list(dict.fromkeys(x[4]["titel"] for x in _rang(text, ungeprueft)))
-    stand = "treffer" if vorschlaege else "gesperrt" if a.gesperrt else "nicht_freigegeben" if offen else "unbekannt"
+    # Heilkunde bleibt auch beim Lesen zu. Ein Artikel verdrängt nie einen Vorschlag.
+    artikel = _rang(text, [x for x in daten.get("artikel", {}).get("artikel", []) if x["status"] != "zurueckgezogen" and not x["heilkunde_bezug"]])
+    lesen = [{"auf": f"artikel:{x[4]['id']}", "titel": x[4]["titel"], "area": x[4]["area"], "minuten": x[4]["lesedauer_min"]} for x in artikel[:LESEN]]
+    stand = "treffer" if vorschlaege else "gesperrt" if a.gesperrt else "nicht_freigegeben" if offen else "treffer" if lesen else "unbekannt"
     frei = {x["id"] for x in daten["skills"].get("ablaeufe", []) if x["status"] != "zurueckgezogen"}
     return {**leer, "stand": stand, "vorschlaege": vorschlaege[:HOECHSTENS], "weitere": max(0, len(vorschlaege) - HOECHSTENS), "gesperrt": a.gesperrt, "offen": offen,
-            "zur_wahl": [i for i in ablaeufe.ZUR_WAHL if i in frei] if stand == "unbekannt" else [], "text": TEXT.get(stand)}
+            "zur_wahl": [i for i in ablaeufe.ZUR_WAHL if i in frei] if stand == "unbekannt" else [], "lesen": lesen, "text": TEXT["nur_lesen"] if stand == "treffer" and not vorschlaege else TEXT.get(stand)}
 
 
 def lade_ausgabe(ordner):
     lies = lambda name: json.loads((Path(ordner) / name).read_text("utf-8"))  # noqa: E731
-    return {"anliegen": lies("anliegen.json"), "skills": lies("skills.json"), "protokolle": lies("protokolle.v1_1.json")["protokolle"], "stufen": lies("stufen.json")["eintraege"], "programme": lies("programme.json")}, lies("belege.json")
+    return {"anliegen": lies("anliegen.json"), "skills": lies("skills.json"), "protokolle": lies("protokolle.v1_1.json")["protokolle"], "stufen": lies("stufen.json")["eintraege"], "programme": lies("programme.json"), "artikel": lies("artikel.json")}, lies("belege.json")
 
 
 def zeige(r):
-    zeilen = [*r["notfall"], *([r["vorsicht"]] if r["vorsicht"] else [])]
+    zeilen = [*(f"Zum Lesen: {x['titel']}" for x in r["lesen"]), *r["notfall"], *([r["vorsicht"]] if r["vorsicht"] else [])]
     for nr, v in enumerate(r["vorschlaege"], 1):
         zeilen.append(f"{nr}. {v['titel']} ({v['art']}, {v['area']}, {v['zeit']['minuten']} Minuten {'pro Woche' if v['zeit']['je'] == 'woche' else 'einmal'}, Stufe {v['stufe'] or 'keine'})")
         zeilen.append(f"   {v['grund']}")
