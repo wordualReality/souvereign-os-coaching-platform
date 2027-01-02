@@ -1,0 +1,86 @@
+{
+ "hinweis": "Erfundene Testdaten für den Einstieg über Sätze.",
+ "programme": [
+  {
+   "id": "ruhe-wochen",
+   "status": "geprueft",
+   "profil": [
+    "Satz A zu ruhe-wochen.",
+    "Gemeinsamer Satz."
+   ]
+  },
+  {
+   "id": "ruhe-alt",
+   "status": "zurueckgezogen",
+   "profil": [
+    "Satz A zu ruhe-alt.",
+    "Gemeinsamer Satz."
+   ]
+  },
+  {
+   "id": "anfang",
+   "status": "geprueft",
+   "profil": [
+    "Gemeinsamer Satz.",
+    "Nur hier."
+   ]
+  },
+  {
+   "id": "leer",
+   "status": "geprueft",
+   "profil": []
+  }
+ ],
+ "faelle": [
+  {
+   "angetippt": [],
+   "ergebnis": []
+  },
+  {
+   "angetippt": [
+    "Gemeinsamer Satz."
+   ],
+   "ergebnis": [
+    {
+     "programm": "anfang",
+     "saetze": [
+      "Gemeinsamer Satz."
+     ]
+    },
+    {
+     "programm": "ruhe-wochen",
+     "saetze": [
+      "Gemeinsamer Satz."
+     ]
+    }
+   ]
+  },
+  {
+   "angetippt": [
+    "Gemeinsamer Satz.",
+    "Satz A zu ruhe-wochen."
+   ],
+   "ergebnis": [
+    {
+     "programm": "ruhe-wochen",
+     "saetze": [
+      "Satz A zu ruhe-wochen.",
+      "Gemeinsamer Satz."
+     ]
+    },
+    {
+     "programm": "anfang",
+     "saetze": [
+      "Gemeinsamer Satz."
+     ]
+    }
+   ]
+  },
+  {
+   "angetippt": [
+    "Kennt niemand."
+   ],
+   "ergebnis": []
+  }
+ ]
+}

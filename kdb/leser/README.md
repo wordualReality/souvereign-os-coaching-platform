@@ -28,13 +28,13 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 
 ## Eine Auskunft für alles
 
-`auskunft.ts` ist der Einstieg für Apps: ein Satz hinein, höchstens drei Vorschläge heraus. Sie nutzt die Suchen von oben zusammen: Wege, Skills, Alternativen und Abläufe für Ideen. Eine App braucht keine eigene Vorschlagslogik.
+`auskunft.ts` ist der Einstieg für Apps: ein Satz hinein, höchstens drei Vorschläge heraus. Sie nutzt die Suchen von oben zusammen: Wege, Skills, Alternativen, Abläufe für Ideen und Programme. Eine App braucht keine eigene Vorschlagslogik.
 
 ```ts
-auskunft({ anliegen, skills, protokolle, stufen }, satz, { gesperrt: { 'laufen-locker': 'Passt nicht bei: schwindel' } })
+auskunft({ anliegen, skills, protokolle, stufen, programme }, satz, { gesperrt: { 'laufen-locker': 'Passt nicht bei: schwindel' } })
 ```
 
-`protokolle` ist die Liste aus `protokolle.v1_1.json`, `stufen` die Liste `eintraege` aus `stufen.json`. Je Vorschlag kommen Protokolle mit Gegenanzeige, Querbezüge (`muss`, `hilft`, `stoert`, `braucht`), Stufe, Zeit und Grund.
+`protokolle` ist die Liste aus `protokolle.v1_1.json`, `stufen` die Liste `eintraege` aus `stufen.json`, `programme` die ganze Datei `programme.json`. Ohne `programme` kommen keine Programme, sonst ändert sich nichts. Je Vorschlag kommen Protokolle mit Gegenanzeige, Querbezüge (`muss`, `hilft`, `stoert`, `braucht`), Stufe, Zeit und Grund.
 
 | `stand` | Was die App tut |
 |---|---|
@@ -65,6 +65,12 @@ Bei Skills ist `auf` ein Startvorschlag nach Stufe und Zeit, keine beste Methode
 
 Wer Wege nur aus `wege.json`, `skills.json` oder `anliegen.json` liest, merkt von alldem nichts. `stufen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_stufen.py`.
 
+## Programme über Wochen
+
+`programme.ts` beschreibt `programme.json`. Die Suche nach einem Satz läuft über `auskunft.ts`, `auf` ist dann `programm:<id>`. `nachProfil` ist der Einstieg über Sätze, in denen sich jemand wiedererkennt.
+
+So wird daraus eine Journey: je Etappe eine Phase, je Eintrag in `protokolle` ein Schritt mit `mal_pro_woche`. `einmal: true` heißt einmal in der Etappe, nicht jede Woche. Wege sind dort schon aufgelöst. Die Journey speichert die Version des Programms. `weiter_wenn` zeigt die App als Vorschlag, sie sperrt nichts. Ist ein Protokoll für den Menschen gesperrt, gilt das für das ganze Programm.
+
 ## App-Zeit
 
 Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woher eine Angabe kommt und wie viel Zeit sie kosten darf. Die Sekunden sind Schätzungen, gemessen wird in den Apps.
@@ -77,3 +83,4 @@ Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woh
 | Alternativen | ein Tipp im Moment, wenn der Mensch selbst will | keins, höchstens eine Bewertung abends | 10 Sekunden | keine Nachfrage, Energie unbekannt zählt als niedrig |
 | Stufen | Haken und Kalender. Die Testfrage eines Grundpfeilers nur, wenn es keine Haken gibt | ein Vorschlag im Wochenrückblick | 10 Sekunden je Woche | „trägt noch nicht“ heißt dann „keine Daten“, kein Vorwurf |
 | Vorbereitung | steht am Protokoll, niemand gibt sie ein | abends, auf einer gemeinsamen Karte | 5 Sekunden zum Abhaken, das Vorbereiten selbst zählt nicht | ohne Vorhaben oder ohne Angabe keine Karte |
+| Programme | Haken im Plan, `weiter_wenn` einmal am Ende einer Etappe | im Wochenrückblick, statt einer anderen Frage | 10 Sekunden je Etappe | Etappe läuft weiter, keine Erinnerung |

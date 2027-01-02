@@ -16,6 +16,10 @@
       "sha256": "82cb6dc25e9cec95ffa9245271ea963d2fd2230bc060554f3cf0f695ac3dd1f2",
       "version": "1.2.0"
     },
+    "programme.json": {
+      "sha256": "1640fbdbaf80bb1faa9c4e310cb27b87eefe99cffe455460b6aede5dfbe2ba84",
+      "version": "1.0.0"
+    },
     "protokolle.json": {
       "sha256": "1f0e5025ebee6aa858231dd3ecc66e3c4afb56b85b18902f2e03399ad53c0f15",
       "version": "1.0.1"

@@ -503,6 +503,50 @@ class AnfrageTest(Basis):
         self.abgelehnt("gibt es nicht", self.a.anliegen_rueckzug, "nix", "x")
 
 
+class ProgrammTest(Basis):
+    def lege_an(self, **mehr):
+        schritt = {"auf": f"protokoll:{BEISPIEL['id']}", "mal_pro_woche": 3, "tageszeit": "morgens", "warum": "Erfunden."}
+        etappe = {"titel": "Erfunden", "wochen": 1, "ziel": "Erfunden.", "schritte": [schritt], "weiter_wenn": "Erfunden.", "sonst": "Erfunden."}
+        p = {"id": "erfunden", "titel": "Erfundenes Programm", "typ": "wissen", "phase": "S", "stichworte": ["erfunden"], "area": "RHYTHM", "modul": "ROUTINE_CADENCE_OS", "subdomain": None,
+             "kurz": "Erfunden.", "profil": [], "endzustand": "Erfunden.", "reihenfolge": "Erfunden.", "etappen": [{"id": "a", **etappe}, {"id": "b", **etappe}],
+             "an_schweren_tagen": {"protokoll": BEISPIEL["id"], "text": "Erfunden."}, "danach": "Erfunden.", "heilkunde_bezug": False, "hinweis": None, "version": "0.1.0",
+             "status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None, **mehr}
+        (self.quelle / "programme.json").write_bytes(kdb.als_bytes({"schema": "programme.v1", "version": "1.0.0", "programme": [p]}))
+
+    def stand_jetzt(self):
+        return self.a.programme()["programme"][0]["stand"]
+
+    def im_export(self):
+        self.a.exportiere()
+        r = kdb.lade(self.a.ausgabe / "programme.json")
+        return [(p["id"], p["status"]) for p in r["programme"]], [u["grund"] for u in r["ungeprueft"]]
+
+    def test_freigabe_wartet_auf_das_protokoll_und_rueckzug_geht(self):
+        self.lege_an()
+        self.abgelehnt("Nur ein Mensch", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Claude", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.programm_freigabe, "erfunden", "alt", "Testperson", TAG)
+        self.assertEqual(self.a.programm_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG)["version"], "1.0.0")
+        self.assertEqual(self.im_export(), ([], ["wartet auf seine Protokolle"]))
+        self.frei(BEISPIEL["id"])
+        self.assertEqual(self.im_export(), ([("erfunden", "geprueft")], []))
+        self.a.rueckzug(BEISPIEL["id"], "Testperson", TAG, "Erfundener Grund")
+        self.assertEqual(self.im_export(), ([], ["wartet auf seine Protokolle"]))  # Der Rückzug des Protokolls hält den Export nicht auf.
+        self.a.programm_rueckzug("erfunden", self.stand_jetzt())
+        self.assertEqual(self.im_export(), ([("erfunden", "zurueckgezogen")], []))
+
+    def test_heikles_braucht_zwei_menschen(self):
+        self.lege_an(area="FINANCE", modul="BUDGET_FORECASTING_OS", hinweis="Ersetzt keine Beratung durch eine Fachperson.")
+        self.abgelehnt("Name fehlt", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+        self.abgelehnt("zwei verschiedene", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG, "Testperson", TAG)
+        self.a.programm_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)
+
+    def test_zurueckgezogenes_protokoll_wird_nicht_mit_freigegeben(self):
+        self.lege_an()
+        self.frei(BEISPIEL["id"])
+        self.a.rueckzug(BEISPIEL["id"], "Testperson", TAG, "Erfundener Grund")
+        self.abgelehnt("Zurückgezogen und noch im Programm", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+
+
 class VideoTest(Basis):
     VIDEO = {"id": "v", "titel": "Erfunden", "art": "video", "url": "https://example.org/v", "anbieter": "Erfunden", "start_sekunden": 0,
              "dauer_min": 12, "niveau": None, "ausruestung": None, "area": "MIND", "modul": "ATTENTION_OS", "weitere_module": [],

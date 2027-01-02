@@ -221,6 +221,15 @@ async function main() {
     pruefe("Grundpfeiler ohne Eintrag lassen sich nicht freigeben", true);
     await bild("09b_stufen");
 
+    // Programme: Entwürfe lesen. In dieser Kopie fehlen ihre Protokolle, die Seite muss das aushalten
+    await seite.goto(`${seite.url().split("#")[0]}#/programme`);
+    await seite.getByRole("heading", { level: 1, name: "Programme" }).waitFor();
+    pruefe("Programme aus allen neun Bereichen", (await seite.locator("section[id^=programme-]").count()) === 9);
+    const papier = seite.locator("#programme-ADMIN details.karte").first();
+    await papier.locator("summary").first().click();
+    pruefe("Etappen mit Empfehlung, fehlende Protokolle sind benannt", /unterlagen-abheften gibt es noch nicht/.test(await papier.innerText()) && /Weiter, wenn:/.test(await papier.innerText()));
+    await bild("09c_programme");
+
     // Körper ohne Hinweis
     await geh("neu", "Neues Protokoll");
     await seite.getByLabel("Titel").fill("Erfundene Bewegung");

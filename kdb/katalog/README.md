@@ -14,6 +14,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
 | `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, dazu Abläufe für Ideen, Form `skills.v1` |
 | `stufen.json` | Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich, Form `stufen.v1` |
+| `programme.json` | Programme über Wochen aus vorhandenen Protokollen und Wegen, Vorlage für eine Journey, Form `programme.v1` (KDB-C05) |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -219,7 +220,7 @@ Heraus kommen höchstens drei Treffer oder „Nichts Passendes“. Gesperrte Ein
 python3 kdb/katalog/auskunft.py "Ich möchte abends malen statt Handy" --mit-entwuerfen
 ```
 
-Ein Satz bringt höchstens drei Vorschläge aus Wegen, Skills, Alternativen und Abläufen. Aus jeder Suche kommt zuerst das Beste, damit ein Anliegen mit drei Wegen den passenden Skill nicht verdrängt. Ohne Freigabe schlägt sie nichts vor. Ein Bedürfnis erkennt sie nur an klaren Worten wie „müde“ oder „einsam“. Das Format für die Apps steht in `kdb/leser/README.md`.
+Ein Satz bringt höchstens drei Vorschläge aus Wegen, Skills, Alternativen, Abläufen und Programmen. Aus jeder Suche kommt zuerst das Beste, damit ein Anliegen mit drei Wegen den passenden Skill nicht verdrängt. Ohne Freigabe schlägt sie nichts vor. Ein Bedürfnis erkennt sie nur an klaren Worten wie „müde“ oder „einsam“. Das Format für die Apps steht in `kdb/leser/README.md`.
 
 ## Stufen und Grundpfeiler
 
@@ -261,3 +262,19 @@ Fehlen die Felder, ändert sich für die Apps nichts. Dauert die Vorbereitung l�
 Dazu kommen `interessenkonflikt` an der Quelle und `gegenbeleg: true` an einer Aussage, die gegen den Eintrag spricht oder ihn einschränkt.
 
 `katalog.json` kennt ab 1.2.0 freiwillig `subdomains` aus amtlichen Verzeichnissen: MeSH für Körper, KldB 2010 für Arbeit, ESVG 2010 für Finanzen, COICOP 2018 für Kleidung. Alle 34 stehen auf `vorschlag` und damit nur im Testexport. `frueher` hält alte Namen nach einer Umbenennung, der Schlüssel bleibt.
+
+## Programme über Wochen
+
+```bash
+python3 kdb/katalog/programme.py vortrag-halten --mit-entwuerfen
+```
+
+Ein Programm ordnet vorhandene Protokolle und Wege in zwei bis sechs Etappen. Es ist die Vorlage für eine Journey in SOV und Arcava. Es verweist nur: Schritte, Belege und Gegenanzeigen bleiben am Protokoll, `wege.v1` bleibt unverändert.
+
+- `typ` ist `problem` oder `wissen`, `phase` ist S, O oder W. `kette` nennt Area, Domain, Modul und Subdomain, das rechnet der Export.
+- `profil` sind Sätze zum Wiedererkennen. Sie sind ein Einstieg, keine Diagnose und keine Punktzahl.
+- `weiter_wenn` und `sonst` sind Empfehlungen. Keine Etappe wird gesperrt, weil die vorige nicht klappt.
+- `reihenfolge` ist immer Erfahrung. Kein Programm ist als Ganzes untersucht.
+- Ein freigegebenes Programm wartet, bis jedes Protokoll darin freigegeben ist. Wird eines zurückgezogen, wartet es wieder.
+
+Geschrieben werden Programme in `quelle/programme.json`, gelesen und freigegeben in der Werkstatt unter „Programme“. Heikle brauchen Fachperson und zweite Person.

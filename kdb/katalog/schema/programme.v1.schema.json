@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "programme.v1.schema.json",
+  "title": "Programme über Wochen (KDB-C05, KDB-C29)",
+  "description": "Ein Programm ordnet vorhandene Protokolle und Wege über Wochen. Es ist die Vorlage für eine Journey. wege.v1 bleibt davon unberührt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "programme"
+  ],
+  "properties": {
+    "schema": {
+      "const": "programme.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "programme": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/programm"
+      }
+    },
+    "ungeprueft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titel",
+          "stichworte",
+          "area",
+          "grund"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stichworte": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "area": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "grund": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "description": "Schreibt nur der Export"
+    }
+  },
+  "$defs": {
+    "schritt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "auf",
+        "mal_pro_woche",
+        "tageszeit",
+        "warum"
+      ],
+      "properties": {
+        "auf": {
+          "type": "string",
+          "pattern": "^(protokoll|weg):[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Verweis auf ein Protokoll oder einen Weg aus anliegen.json. Nie eine Kopie"
+        },
+        "mal_pro_woche": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 7,
+          "description": "null genau bei einem Weg, der bringt seine eigenen Tage mit"
+        },
+        "tageszeit": {
+          "enum": [
+            "morgens",
+            "mittags",
+            "nachmittags",
+            "abends",
+            "egal",
+            null
+          ],
+          "description": "Vorschlag. null genau bei einem Weg"
+        },
+        "warum": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 300
+        },
+        "einmal": {
+          "const": true,
+          "description": "Freiwillig. Nur einmal in dieser Etappe, nicht jede Woche"
+        }
+      }
+    },
+    "etappe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "wochen",
+        "ziel",
+        "schritte",
+        "weiter_wenn",
+        "sonst"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 80
+        },
+        "wochen": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "ziel": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 300
+        },
+        "schritte": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/schritt"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "weiter_wenn": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 300,
+          "description": "Woran man merkt, dass die nächste Etappe passt. Eine Empfehlung, keine Sperre"
+        },
+        "sonst": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 300,
+          "description": "Was man tut, wenn es noch nicht trägt"
+        },
+        "protokolle": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "protokoll",
+              "mal_pro_woche",
+              "tageszeit",
+              "einmal"
+            ],
+            "properties": {
+              "protokoll": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "mal_pro_woche": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              "tageszeit": {
+                "enum": [
+                  "morgens",
+                  "mittags",
+                  "nachmittags",
+                  "abends",
+                  "egal"
+                ]
+              },
+              "einmal": {
+                "type": "boolean"
+              }
+            }
+          },
+          "description": "Schreibt nur der Export. Wege sind hier in ihre Protokolle aufgelöst"
+        },
+        "minuten_pro_woche": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Schreibt nur der Export"
+        }
+      }
+    },
+    "programm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "typ",
+        "phase",
+        "stichworte",
+        "area",
+        "modul",
+        "subdomain",
+        "kurz",
+        "profil",
+        "endzustand",
+        "reihenfolge",
+        "etappen",
+        "an_schweren_tagen",
+        "danach",
+        "heilkunde_bezug",
+        "hinweis",
+        "version",
+        "status",
+        "geprueft_von",
+        "geprueft_am",
+        "fachfreigabe_von",
+        "fachfreigabe_am"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 80
+        },
+        "typ": {
+          "enum": [
+            "problem",
+            "wissen"
+          ],
+          "description": "problem: löst etwas, das stört. wissen: führt zu etwas, das man können will"
+        },
+        "phase": {
+          "enum": [
+            "S",
+            "O",
+            "W"
+          ],
+          "description": "Stabilisieren, Ordnen oder Wachsen, wie in katalog.json"
+        },
+        "stichworte": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "minLength": 3
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "area": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "modul": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "subdomain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "Schlüssel aus katalog.subdomains"
+        },
+        "kurz": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400
+        },
+        "profil": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 160
+          },
+          "maxItems": 5,
+          "uniqueItems": true,
+          "description": "Sätze zum Wiedererkennen als Einstieg. Keine Diagnose und keine Punktzahl"
+        },
+        "endzustand": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 300
+        },
+        "reihenfolge": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400,
+          "description": "Warum diese Reihenfolge. Immer Erfahrung, die Belege stehen an den Protokollen"
+        },
+        "etappen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/etappe"
+          },
+          "minItems": 2,
+          "maxItems": 6
+        },
+        "an_schweren_tagen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "protokoll",
+            "text"
+          ],
+          "properties": {
+            "protokoll": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 300
+            }
+          },
+          "description": "Was reicht, wenn es zu viel ist"
+        },
+        "danach": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 300
+        },
+        "heilkunde_bezug": {
+          "type": "boolean"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "fachfreigabe_von": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fachfreigabe_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "wochen": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "Schreibt nur der Export"
+        },
+        "kette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "area",
+            "domain",
+            "modul",
+            "subdomain"
+          ],
+          "properties": {
+            "area": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "domain": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "modul": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "subdomain": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "description": "Schreibt nur der Export"
+        }
+      }
+    }
+  }
+}

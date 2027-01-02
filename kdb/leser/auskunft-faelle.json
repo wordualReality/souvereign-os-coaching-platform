@@ -591,7 +591,109 @@
     "stufe": "einstieg",
     "baut_auf": []
    }
-  ]
+  ],
+  "programme": {
+   "schema": "programme.v1",
+   "version": "1.0.0",
+   "programme": [
+    {
+     "id": "ruhe-wochen",
+     "titel": "Erfunden: ruhe-wochen",
+     "stichworte": [
+      "ruhewochen",
+      "vier wochen"
+     ],
+     "area": "MIND",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "profil": [
+      "Satz A zu ruhe-wochen.",
+      "Gemeinsamer Satz."
+     ],
+     "an_schweren_tagen": {
+      "protokoll": "zettel",
+      "text": "Erfunden."
+     },
+     "etappen": [
+      {
+       "id": "e1",
+       "minuten_pro_woche": 20,
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "mal_pro_woche": 2,
+         "tageszeit": "egal",
+         "einmal": false
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "minuten_pro_woche": 40,
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "mal_pro_woche": 2,
+         "tageszeit": "egal",
+         "einmal": false
+        },
+        {
+         "protokoll": "gehen",
+         "mal_pro_woche": 1,
+         "tageszeit": "egal",
+         "einmal": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ruhe-alt",
+     "titel": "Erfunden: ruhe-alt",
+     "stichworte": [
+      "ruhewochen alt"
+     ],
+     "area": "MIND",
+     "status": "zurueckgezogen",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "profil": [
+      "Satz A zu ruhe-alt.",
+      "Gemeinsamer Satz."
+     ],
+     "an_schweren_tagen": {
+      "protokoll": "zettel",
+      "text": "Erfunden."
+     },
+     "etappen": [
+      {
+       "id": "e1",
+       "minuten_pro_woche": 20,
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "mal_pro_woche": 2,
+         "tageszeit": "egal",
+         "einmal": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ungeprueft": [
+    {
+     "id": "ruhe-neu",
+     "titel": "Erfunden: wartet",
+     "stichworte": [
+      "wartewochen"
+     ],
+     "area": "MIND",
+     "grund": "noch nicht freigegeben"
+    }
+   ]
+  }
  },
  "faelle": [
   {
@@ -1632,6 +1734,294 @@
     ],
     "text": "Dazu kenne ich nichts.",
     "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Ein Programm über Wochen",
+   "satz": "Ich will vier Wochen Ruhe",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „vier Wochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel."
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen"
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Programm und Weg zusammen",
+   "satz": "Ruhewochen, denn der Kopf ist voll und ich grübel",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „Ruhewochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel."
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen"
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-a",
+      "titel": "Kopf leeren",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 3,
+        "gegenanzeige": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "platz",
+        "art": "muss",
+        "area": "HOME",
+        "titel": "Ein Platz für Zettel"
+       },
+       {
+        "id": "serie",
+        "art": "stoert",
+        "area": "RHYTHM",
+        "titel": "Serie am Abend"
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-b",
+      "titel": "Abends gehen",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 40,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": 2,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel."
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null
+     }
+    ],
+    "weitere": 1,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Programm gesperrt durch eine spätere Etappe",
+   "satz": "ruhewochen",
+   "lage": {
+    "gesperrt": {
+     "gehen": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "grund": "Erfundener Grund"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Programm noch nicht freigegeben",
+   "satz": "wartewochen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [
+     "Erfunden: wartet"
+    ],
+    "zur_wahl": [],
+    "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
+    "stand": "nicht_freigegeben"
+   }
+  },
+  {
+   "name": "Zurückgezogenes Programm kommt nie allein",
+   "satz": "alte ruhewochen alt",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „ruhewochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel."
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen"
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "text": null,
+    "stand": "treffer"
    }
   }
  ]

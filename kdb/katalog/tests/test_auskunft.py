@@ -41,6 +41,10 @@ class AuskunftTest(unittest.TestCase):
             self.assertEqual((r[name]["stand"], auf[name], r[name]["zur_wahl"]), ("unbekannt", [], ["gestalten", "bauen"]), name)
         self.assertEqual((r["Notfall geht vor"]["stand"], auf["Notfall geht vor"]), ("notfall", []))
         self.assertEqual(auf["Bedürfnis angetippt, wenig Zeit"], ["protokoll:pause"])
+        self.assertEqual(auf["Ein Programm über Wochen"], ["programm:ruhe-wochen"])
+        self.assertEqual(r["Ein Programm über Wochen"]["vorschlaege"][0]["zeit"], {"minuten": 20, "je": "woche"})
+        self.assertEqual((r["Programm gesperrt durch eine spätere Etappe"]["stand"], auf["Programm gesperrt durch eine spätere Etappe"]), ("gesperrt", []))
+        self.assertEqual(r["Programm noch nicht freigegeben"]["stand"], "nicht_freigegeben")
         weg = r["Gesperrte Protokolle nehmen den Weg heraus"]["vorschlaege"][0]
         self.assertEqual((weg["zeit"], [b["art"] for b in weg["querbezuege"]], weg["stufe"]), ({"minuten": 30, "je": "woche"}, ["muss", "stoert"], "einstieg"))
 
@@ -56,7 +60,7 @@ class AuskunftTest(unittest.TestCase):
             self.assertLessEqual(len(r["vorschlaege"]), 3)
             self.assertIn(r["stand"], ("treffer", "gesperrt"), a["id"])
             for v in r["vorschlaege"]:
-                self.assertTrue(v["art"] == "ablauf" or v["auf"] in bekannt, v["auf"])
+                self.assertTrue(v["art"] in ("ablauf", "programm") or v["auf"] in bekannt, v["auf"])
 
     def test_ohne_freigabe_schlaegt_die_auskunft_nichts_vor(self):
         for satz in ("Ich möchte malen", "Mein Rücken tut weh", "ich bin müde", "Mein Kopf ist voll"):

@@ -1,0 +1,1070 @@
+{
+  "schema": "programme.v1",
+  "version": "1.0.0",
+  "programme": [
+    {
+      "id": "papierkram-im-griff",
+      "titel": "Papierkram im Griff",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "papierkram",
+        "unterlagen",
+        "ablage",
+        "briefe stapeln",
+        "zettelchaos",
+        "wichtige papiere"
+      ],
+      "area": "ADMIN",
+      "modul": "RECORDS_STEWARDSHIP_OS",
+      "subdomain": null,
+      "kurz": "In sechs Wochen bekommt jedes wichtige Papier einen festen Platz und eine Kopie.",
+      "profil": [
+        "Ich suche wichtige Unterlagen oft lange.",
+        "Bei mir stapeln sich Briefe.",
+        "Ich wüsste nicht, was bei einem Brand weg wäre."
+      ],
+      "endzustand": "Du findest ein wichtiges Papier, ohne zu suchen, und es gibt eine Kopie davon.",
+      "reihenfolge": "Erst der Platz, dann das Einsortieren, zuletzt die Kopie. So räumst du nichts zweimal um.",
+      "etappen": [
+        {
+          "id": "platz",
+          "titel": "Plätze festlegen",
+          "wochen": 1,
+          "ziel": "Es gibt eine Gliederung mit wenigen Fächern.",
+          "schritte": [
+            {
+              "auf": "protokoll:unterlagen-gliederung",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Ohne Fächer landet alles wieder auf einem Stapel.",
+              "einmal": true
+            }
+          ],
+          "weiter_wenn": "Die Fächer stehen und haben Namen.",
+          "sonst": "Nimm nur drei Fächer und fang damit an."
+        },
+        {
+          "id": "abheften",
+          "titel": "Abheften",
+          "wochen": 3,
+          "ziel": "Der Stapel wird jede Woche kleiner.",
+          "schritte": [
+            {
+              "auf": "protokoll:unterlagen-abheften",
+              "mal_pro_woche": 2,
+              "tageszeit": "egal",
+              "warum": "Zwei kurze Runden sind leichter als ein ganzer Samstag."
+            }
+          ],
+          "weiter_wenn": "Neue Briefe liegen höchstens eine Woche.",
+          "sonst": "Mach nur die neuen Briefe. Der alte Stapel darf warten."
+        },
+        {
+          "id": "sichern",
+          "titel": "Scannen und sichern",
+          "wochen": 2,
+          "ziel": "Die wichtigsten Papiere gibt es zweimal.",
+          "schritte": [
+            {
+              "auf": "protokoll:unterlagen-scannen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Nur was digital vorliegt, lässt sich leicht kopieren."
+            },
+            {
+              "auf": "protokoll:unterlagen-sichern",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Eine Kopie an einem anderen Ort hilft, wenn zu Hause etwas passiert."
+            }
+          ],
+          "weiter_wenn": "Du hast eine Datei aus der Kopie geöffnet.",
+          "sonst": "Fang mit Ausweis und Versicherungen an."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "wiedereinstieg-notieren",
+        "text": "Notier nur, wo du aufgehört hast. Das reicht für heute."
+      },
+      "danach": "Einmal im Monat abheften und die Kopie erneuern.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "essen-trinken-gehen",
+      "titel": "Essen, Trinken, Gehen",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "regelmäßig essen",
+        "mehr bewegen",
+        "zu wenig trinken",
+        "kaum bewegung",
+        "ungesund"
+      ],
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "subdomain": null,
+      "kurz": "Fünf Wochen für drei einfache Dinge: in Ruhe essen, trinken und etwas gehen.",
+      "profil": [
+        "Ich esse meist nebenbei.",
+        "Ich vergesse zu trinken.",
+        "Ich komme an vielen Tagen kaum raus."
+      ],
+      "endzustand": "An den meisten Tagen isst du einmal in Ruhe, und zweimal in der Woche gehst du.",
+      "reihenfolge": "Erst etwas, das ohnehin passiert, nämlich Essen und Trinken. Das Gehen braucht eigene Zeit und kommt danach.",
+      "etappen": [
+        {
+          "id": "essen",
+          "titel": "In Ruhe essen und trinken",
+          "wochen": 2,
+          "ziel": "Eine Mahlzeit ohne Bildschirm wird normal.",
+          "schritte": [
+            {
+              "auf": "protokoll:essen-ohne-bildschirm",
+              "mal_pro_woche": 3,
+              "tageszeit": "egal",
+              "warum": "Gegessen wird sowieso, es kommt nichts dazu."
+            },
+            {
+              "auf": "protokoll:glas-wasser",
+              "mal_pro_woche": 5,
+              "tageszeit": "egal",
+              "warum": "Zwei Minuten, passt neben die Mahlzeit."
+            }
+          ],
+          "weiter_wenn": "Es klappt an drei Tagen in der Woche, ohne dass du dich zwingst.",
+          "sonst": "Bleib bei einer Mahlzeit in der Woche, zum Beispiel sonntags."
+        },
+        {
+          "id": "gehen",
+          "titel": "Gehen dazu",
+          "wochen": 3,
+          "ziel": "Zwei feste Zeiten zum Gehen.",
+          "schritte": [
+            {
+              "auf": "protokoll:essen-ohne-bildschirm",
+              "mal_pro_woche": 3,
+              "tageszeit": "egal",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "protokoll:gehen-im-wechsel",
+              "mal_pro_woche": 2,
+              "tageszeit": "nachmittags",
+              "warum": "Der Wechsel zwischen langsam und schneller braucht keine Geräte."
+            }
+          ],
+          "weiter_wenn": "Zwei Mal in der Woche gehen fühlt sich normal an.",
+          "sonst": "Geh nur fünf Minuten und lass den schnellen Teil weg."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "glas-wasser",
+        "text": "Trink ein Glas Wasser. Mehr muss heute nicht sein."
+      },
+      "danach": "Wenn du mehr willst, passt der Skill Ausdauer.",
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "finanzielle-ruhe",
+      "titel": "Finanzielle Ruhe",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "finanzielle ruhe",
+        "geldsorgen",
+        "wohin mein geld",
+        "geld reicht nicht",
+        "überblick geld",
+        "finanzen ordnen"
+      ],
+      "area": "FINANCE",
+      "modul": "BUDGET_FORECASTING_OS",
+      "subdomain": "FIN_F2",
+      "kurz": "Sechs Wochen, bis du weißt, was reinkommt, was rausgeht und was übrig bleibt.",
+      "profil": [
+        "Ich weiß am Monatsende nicht, wo das Geld geblieben ist.",
+        "Ich schaue ungern auf mein Konto.",
+        "Ungeplante Ausgaben bringen mich durcheinander."
+      ],
+      "endzustand": "Du kennst deinen Wochenbetrag und siehst einmal in der Woche nach.",
+      "reihenfolge": "Erst sehen, dann lenken. Ein Limit ohne Überblick ist geraten.",
+      "etappen": [
+        {
+          "id": "ueberblick",
+          "titel": "Überblick",
+          "wochen": 1,
+          "ziel": "Einnahmen und feste Ausgaben stehen auf einer Seite.",
+          "schritte": [
+            {
+              "auf": "protokoll:budget-ueberblick",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Daraus ergibt sich dein Wochenbetrag.",
+              "einmal": true
+            }
+          ],
+          "weiter_wenn": "Du kennst deinen Wochenbetrag.",
+          "sonst": "Schreib nur Miete, Strom und Versicherungen auf."
+        },
+        {
+          "id": "eintragen",
+          "titel": "Einmal in der Woche eintragen",
+          "wochen": 3,
+          "ziel": "Jede Ausgabe steht in einer Gruppe.",
+          "schritte": [
+            {
+              "auf": "protokoll:budget-woche-eintragen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Ein fester Termin statt täglicher Kontrolle."
+            }
+          ],
+          "weiter_wenn": "Drei Wochen sind eingetragen.",
+          "sonst": "Trag nur die drei größten Ausgaben ein."
+        },
+        {
+          "id": "lenken",
+          "titel": "Eine Gruppe lenken",
+          "wochen": 2,
+          "ziel": "Eine Ausgabengruppe hat ein Limit.",
+          "schritte": [
+            {
+              "auf": "protokoll:budget-woche-eintragen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Du siehst, ob das Limit passt."
+            },
+            {
+              "auf": "protokoll:budget-umschlaege",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Ein eigener Betrag macht das Limit sichtbar."
+            }
+          ],
+          "weiter_wenn": "Das Limit hat zwei Wochen gepasst.",
+          "sonst": "Setz das Limit höher. Es soll passen und nicht strafen."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "gedanken-sortieren",
+        "text": "Schreib auf, was dich am Geld gerade beschäftigt. Rechnen kannst du morgen."
+      },
+      "danach": "Einmal in der Woche eintragen, einmal im Monat Bilanz.",
+      "heilkunde_bezug": false,
+      "hinweis": "Keine Anlageberatung. Kannst du Schulden nicht mehr bezahlen, geh zuerst zu einer Schuldnerberatung. Ersetzt keine Beratung durch eine Fachperson.",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "eine-stelle-dann-ein-raum",
+      "titel": "Eine Stelle, dann ein Raum",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "wohnung chaos",
+        "unordnung",
+        "aufräumen",
+        "ordnung schaffen",
+        "haushalt wächst"
+      ],
+      "area": "HOME",
+      "modul": "LIVING_SPACE_CONFIGURATION_OS",
+      "subdomain": null,
+      "kurz": "Sechs Wochen Ordnung in kleinen Schritten, angefangen bei der Spüle.",
+      "profil": [
+        "Ich weiß nicht, wo ich anfangen soll.",
+        "Nach dem Aufräumen ist es schnell wieder unordentlich.",
+        "Ich lade ungern jemanden ein."
+      ],
+      "endzustand": "Eine Stelle bleibt abends frei, und jede Woche kommt eine Zone dazu.",
+      "reihenfolge": "Erst eine Stelle, die sichtbar fertig wird. Aussortieren kostet mehr Kraft und kommt zuletzt.",
+      "etappen": [
+        {
+          "id": "stelle",
+          "titel": "Die Spüle",
+          "wochen": 2,
+          "ziel": "Eine Stelle ist abends leer und sauber.",
+          "schritte": [
+            {
+              "auf": "protokoll:spuele-glaenzen",
+              "mal_pro_woche": 5,
+              "tageszeit": "abends",
+              "warum": "Fünf Minuten mit sichtbarem Ergebnis."
+            }
+          ],
+          "weiter_wenn": "Die Spüle ist an den meisten Abenden frei.",
+          "sonst": "Nimm eine kleinere Stelle, zum Beispiel den Nachttisch."
+        },
+        {
+          "id": "zonen",
+          "titel": "Eine Zone je Woche",
+          "wochen": 3,
+          "ziel": "Ein Bereich der Wohnung nach dem anderen.",
+          "schritte": [
+            {
+              "auf": "protokoll:spuele-glaenzen",
+              "mal_pro_woche": 5,
+              "tageszeit": "abends",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "protokoll:zone-15-minuten",
+              "mal_pro_woche": 2,
+              "tageszeit": "egal",
+              "warum": "Der Wecker beendet die Runde, auch wenn nicht alles fertig ist."
+            }
+          ],
+          "weiter_wenn": "Du warst in drei Zonen.",
+          "sonst": "Bleib bei einer Zone und fang dort noch einmal an."
+        },
+        {
+          "id": "aussortieren",
+          "titel": "Eine Gruppe aussortieren",
+          "wochen": 1,
+          "ziel": "Eine Art von Dingen ist durchgesehen.",
+          "schritte": [
+            {
+              "auf": "protokoll:konmari-gruppe",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Weniger Dinge machen das Aufräumen kürzer.",
+              "einmal": true
+            }
+          ],
+          "weiter_wenn": "Eine Gruppe ist fertig.",
+          "sonst": "Nimm nur ein Fach statt der ganzen Gruppe."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "spuele-glaenzen",
+        "text": "Räum nur die Spüle leer."
+      },
+      "danach": "Die Spüle am Abend und eine Zone in der Woche.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "freier-kopf",
+      "titel": "Freier Kopf",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "kopf voll",
+        "freier kopf",
+        "alles zu viel im kopf",
+        "offene gedanken",
+        "viel um die ohren"
+      ],
+      "area": "MIND",
+      "modul": "THINKING_DECISION_OS",
+      "subdomain": null,
+      "kurz": "Vier Wochen, in denen Offenes aufs Papier kommt und Pausen wieder Pausen sind.",
+      "profil": [
+        "Mir fallen ständig Dinge ein, die ich noch tun muss.",
+        "In Pausen greife ich zum Handy.",
+        "Ich vergesse Kleinigkeiten."
+      ],
+      "endzustand": "Offenes steht auf einer Liste, und eine Pause am Tag ist ohne Handy.",
+      "reihenfolge": "Erst aufschreiben, denn in einer stillen Pause kommen sonst alle offenen Dinge hoch.",
+      "etappen": [
+        {
+          "id": "aufschreiben",
+          "titel": "Aufschreiben",
+          "wochen": 2,
+          "ziel": "Offenes steht auf Papier.",
+          "schritte": [
+            {
+              "auf": "protokoll:gedanken-sortieren",
+              "mal_pro_woche": 3,
+              "tageszeit": "abends",
+              "warum": "Ein fester Abend ist leichter zu merken als bei Bedarf."
+            }
+          ],
+          "weiter_wenn": "Du hast sechsmal sortiert.",
+          "sonst": "Schreib nur drei Punkte auf, ohne zu planen."
+        },
+        {
+          "id": "pausen",
+          "titel": "Echte Pausen",
+          "wochen": 2,
+          "ziel": "Eine Pause am Tag ohne Handy.",
+          "schritte": [
+            {
+              "auf": "protokoll:gedanken-sortieren",
+              "mal_pro_woche": 2,
+              "tageszeit": "abends",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "protokoll:pause-ohne-handy",
+              "mal_pro_woche": 5,
+              "tageszeit": "mittags",
+              "warum": "Fünf Minuten reichen zum Ausprobieren."
+            }
+          ],
+          "weiter_wenn": "Eine Pause ohne Handy fällt dir nicht mehr schwer.",
+          "sonst": "Leg das Handy nur außer Reichweite und mach, was du willst."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "drei-geraeusche",
+        "text": "Hör drei Minuten auf drei Geräusche."
+      },
+      "danach": "Sortieren, wenn der Kopf voll ist. Die Pause bleibt.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "wieder-in-kontakt",
+      "titel": "Wieder in Kontakt",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "wieder kontakt",
+        "freunde verloren",
+        "kaum kontakt",
+        "freundschaft pflegen",
+        "allein fühle"
+      ],
+      "area": "RELATIONSHIPS",
+      "modul": "FRIENDSHIP_OS",
+      "subdomain": null,
+      "kurz": "Fünf Wochen, um dich bei Menschen zu melden, die dir wichtig sind.",
+      "profil": [
+        "Ich melde mich selten von mir aus.",
+        "Ich habe Freunde aus den Augen verloren.",
+        "Nach langer Zeit weiß ich nicht, was ich schreiben soll."
+      ],
+      "endzustand": "Mit zwei Menschen bist du wieder in regelmäßigem Kontakt.",
+      "reihenfolge": "Erst schreiben, dann sprechen. Eine Nachricht kostet am wenigsten Mut.",
+      "etappen": [
+        {
+          "id": "schreiben",
+          "titel": "Schreiben",
+          "wochen": 2,
+          "ziel": "Zwei Nachrichten in der Woche.",
+          "schritte": [
+            {
+              "auf": "protokoll:nachricht-senden",
+              "mal_pro_woche": 2,
+              "tageszeit": "egal",
+              "warum": "Drei Minuten, und die andere Person antwortet, wann sie mag."
+            }
+          ],
+          "weiter_wenn": "Du hast vier Nachrichten geschickt. Antworten zählen nicht.",
+          "sonst": "Schreib einer einzigen Person."
+        },
+        {
+          "id": "sprechen",
+          "titel": "Sprechen",
+          "wochen": 3,
+          "ziel": "Ein Anruf in der Woche.",
+          "schritte": [
+            {
+              "auf": "protokoll:kurz-anrufen",
+              "mal_pro_woche": 1,
+              "tageszeit": "abends",
+              "warum": "Zehn Minuten sind ein ganzes Gespräch."
+            },
+            {
+              "auf": "protokoll:danke-sagen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Ein konkreter Dank ist ein guter Anlass."
+            }
+          ],
+          "weiter_wenn": "Ein Anruf in der Woche ist normal geworden.",
+          "sonst": "Bleib beim Schreiben, das zählt auch."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "nachricht-senden",
+        "text": "Schick einer Person einen Satz."
+      },
+      "danach": "Ein fester Anruf in der Woche.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "struktur-im-alltag",
+      "titel": "Struktur im Alltag",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "struktur im alltag",
+        "mehr struktur",
+        "tagesstruktur",
+        "routine aufbauen",
+        "tage verschwimmen"
+      ],
+      "area": "RHYTHM",
+      "modul": "ROUTINE_CADENCE_OS",
+      "subdomain": null,
+      "kurz": "Sechs Wochen mit einem festen Punkt am Morgen und einem am Abend.",
+      "profil": [
+        "Meine Tage laufen mir davon.",
+        "Ich nehme mir viel vor und mache dann anderes.",
+        "Morgens suche ich meine Sachen zusammen."
+      ],
+      "endzustand": "Der Tag hat morgens und abends einen festen Punkt.",
+      "reihenfolge": "Erst ein kurzer Blick am Morgen, dann das Vorbereiten am Abend. Ein eigener Plan für eine neue Gewohnheit kommt, wenn beides steht.",
+      "etappen": [
+        {
+          "id": "morgen",
+          "titel": "Fester Punkt am Morgen",
+          "wochen": 2,
+          "ziel": "Du weißt morgens, was heute zählt.",
+          "schritte": [
+            {
+              "auf": "protokoll:morgen-check-in",
+              "mal_pro_woche": 5,
+              "tageszeit": "morgens",
+              "warum": "Fünf Minuten, bevor der Tag dich holt."
+            }
+          ],
+          "weiter_wenn": "Es klappt an den meisten Morgen.",
+          "sonst": "Beantworte nur eine Frage aus dem Check-in."
+        },
+        {
+          "id": "abend",
+          "titel": "Fester Punkt am Abend",
+          "wochen": 2,
+          "ziel": "Am Abend liegt bereit, was du morgen brauchst.",
+          "schritte": [
+            {
+              "auf": "protokoll:morgen-check-in",
+              "mal_pro_woche": 5,
+              "tageszeit": "morgens",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "protokoll:bereitlegen-am-vorabend",
+              "mal_pro_woche": 3,
+              "tageszeit": "abends",
+              "warum": "Am Morgen fällt eine Entscheidung weg."
+            }
+          ],
+          "weiter_wenn": "Drei Abende in der Woche klappen ohne Erinnern.",
+          "sonst": "Leg nur eine Sache bereit."
+        },
+        {
+          "id": "eigenes",
+          "titel": "Etwas Eigenes verankern",
+          "wochen": 2,
+          "ziel": "Eine neue Gewohnheit hängt an einer alten.",
+          "schritte": [
+            {
+              "auf": "protokoll:morgen-check-in",
+              "mal_pro_woche": 5,
+              "tageszeit": "morgens",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "protokoll:anker-finden",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Eine alte Gewohnheit erinnert dich an die neue.",
+              "einmal": true
+            },
+            {
+              "auf": "protokoll:direkt-danach",
+              "mal_pro_woche": 3,
+              "tageszeit": "egal",
+              "warum": "So probierst du den Anker aus."
+            }
+          ],
+          "weiter_wenn": "Das Neue hat sechsmal geklappt.",
+          "sonst": "Such einen anderen Anker."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "bereitlegen-am-vorabend",
+        "text": "Leg eine Sache für morgen bereit."
+      },
+      "danach": "Die zwei festen Punkte bleiben. Neues kommt einzeln dazu.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "bewusster-leben",
+      "titel": "Bewusster leben",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "bewusstsein",
+        "bewusster leben",
+        "achtsamer",
+        "im autopilot",
+        "zur ruhe kommen"
+      ],
+      "area": "SPIRIT",
+      "modul": "PURPOSE_MEANING_OS",
+      "subdomain": null,
+      "kurz": "Fünf Wochen mit kleinen Momenten, in denen du merkst, was gerade ist.",
+      "profil": [
+        "Ganze Tage ziehen an mir vorbei.",
+        "Ich mache vieles nebenbei.",
+        "Ich weiß selten, was mir heute gutgetan hat."
+      ],
+      "endzustand": "An den meisten Tagen gibt es einen Moment, den du bewusst erlebst.",
+      "reihenfolge": "Erst hören und tun, dann still sitzen. Stille ohne Übung fällt vielen schwer.",
+      "etappen": [
+        {
+          "id": "bemerken",
+          "titel": "Bemerken",
+          "wochen": 2,
+          "ziel": "Einmal am Tag kurz innehalten.",
+          "schritte": [
+            {
+              "auf": "protokoll:drei-geraeusche",
+              "mal_pro_woche": 4,
+              "tageszeit": "egal",
+              "warum": "Hören geht überall und dauert drei Minuten."
+            },
+            {
+              "auf": "protokoll:zehn-minuten-freude",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Etwas Schönes gehört dazu."
+            }
+          ],
+          "weiter_wenn": "Du hältst von selbst inne.",
+          "sonst": "Nimm nur ein Geräusch."
+        },
+        {
+          "id": "stille",
+          "titel": "Stille",
+          "wochen": 3,
+          "ziel": "Zweimal in der Woche still sitzen.",
+          "schritte": [
+            {
+              "auf": "protokoll:drei-geraeusche",
+              "mal_pro_woche": 3,
+              "tageszeit": "egal",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "protokoll:sammlung-wort-waehlen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Ein Wort gibt der Stille einen Halt. Die Übung kommt aus dem christlichen Gebet.",
+              "einmal": true
+            },
+            {
+              "auf": "protokoll:sammlung-stille",
+              "mal_pro_woche": 2,
+              "tageszeit": "morgens",
+              "warum": "Eine feste Zeit, in der niemand etwas will."
+            }
+          ],
+          "weiter_wenn": "Die Stille tut dir gut.",
+          "sonst": "Lass das Sitzen weg und bleib beim Hören."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "drei-geraeusche",
+        "text": "Hör drei Minuten zu. Das reicht."
+      },
+      "danach": "Behalt, was dir gutgetan hat.",
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für Hilfe in einer Krise. Hör auf, wenn beim stillen Sitzen Angst aufkommt, und sprich mit einer Fachperson. Ersetzt keine Beratung durch eine Fachperson.",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "ungestoert-arbeiten",
+      "titel": "Ungestört arbeiten",
+      "typ": "problem",
+      "phase": "S",
+      "stichworte": [
+        "ungestört arbeiten",
+        "ständig unterbrochen",
+        "komme zu nichts",
+        "störungen bei der arbeit"
+      ],
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "subdomain": null,
+      "kurz": "Fünf Wochen bis zu drei festen Zeiten, in denen du an einer Sache bleibst.",
+      "profil": [
+        "Ich werde bei der Arbeit ständig unterbrochen.",
+        "Nach einer Störung finde ich schwer zurück.",
+        "Am Abend ist das Wichtige liegen geblieben."
+      ],
+      "endzustand": "In der Woche gibt es drei Blöcke ohne Störung.",
+      "reihenfolge": "Erst mit Störungen umgehen, denn die kommen sofort. Den eigenen Block musst du erst absprechen.",
+      "etappen": [
+        {
+          "id": "zurueckfinden",
+          "titel": "Zurückfinden",
+          "wochen": 2,
+          "ziel": "Nach einer Störung weißt du, wo du warst.",
+          "schritte": [
+            {
+              "auf": "protokoll:wiedereinstieg-notieren",
+              "mal_pro_woche": 5,
+              "tageszeit": "egal",
+              "warum": "Zwei Minuten, genau dann, wenn es stört."
+            }
+          ],
+          "weiter_wenn": "Der Zettel ist dir zur Gewohnheit geworden.",
+          "sonst": "Schreib nur ein Wort auf."
+        },
+        {
+          "id": "block",
+          "titel": "Feste Blöcke",
+          "wochen": 3,
+          "ziel": "Drei Blöcke in der Woche.",
+          "schritte": [
+            {
+              "auf": "protokoll:wiedereinstieg-notieren",
+              "mal_pro_woche": 5,
+              "tageszeit": "egal",
+              "warum": "Was trägt, bleibt."
+            },
+            {
+              "auf": "weg:fokus-ueben",
+              "mal_pro_woche": null,
+              "tageszeit": null,
+              "warum": "Der Weg bringt auch die Absprache im Team und den Platz fürs Telefon mit."
+            }
+          ],
+          "weiter_wenn": "Zwei von drei Blöcken klappen.",
+          "sonst": "Mach einen Block in der Woche und sprich ihn vorher ab."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "wiedereinstieg-notieren",
+        "text": "Schreib auf, wo du aufgehört hast."
+      },
+      "danach": "Die Blöcke bleiben im Kalender.",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "vortrag-halten",
+      "titel": "Einen Vortrag halten",
+      "typ": "wissen",
+      "phase": "W",
+      "stichworte": [
+        "vortrag halten",
+        "präsentation halten",
+        "rede halten",
+        "vor leuten sprechen",
+        "referat"
+      ],
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRESENCE_OS",
+      "subdomain": null,
+      "kurz": "Fünf Wochen vom ersten Satz bis zu einem Vortrag vor Menschen.",
+      "profil": [
+        "Ich muss bald vor Leuten sprechen.",
+        "Ich will einen Vortrag nicht ablesen."
+      ],
+      "endzustand": "Du hältst einen kurzen Vortrag vor Menschen, die du kennst.",
+      "reihenfolge": "Erst allein, dann mit Kamera, dann vor Menschen. Die Hürde wächst mit dir.",
+      "etappen": [
+        {
+          "id": "allein",
+          "titel": "Laut und allein",
+          "wochen": 1,
+          "ziel": "Der Vortrag steht in einem Satz und drei Stichworten.",
+          "schritte": [
+            {
+              "auf": "protokoll:vortrag-laut-allein",
+              "mal_pro_woche": 3,
+              "tageszeit": "egal",
+              "warum": "Beim Sprechen merkst du, was zu lang ist."
+            }
+          ],
+          "weiter_wenn": "Du kommst einmal ohne Abbruch durch.",
+          "sonst": "Sprich nur den ersten Satz und die Stichworte."
+        },
+        {
+          "id": "kamera",
+          "titel": "Mit Kamera",
+          "wochen": 2,
+          "ziel": "Du siehst, was andere sehen.",
+          "schritte": [
+            {
+              "auf": "protokoll:vortrag-aufnehmen",
+              "mal_pro_woche": 2,
+              "tageszeit": "egal",
+              "warum": "Eine Aufnahme zeigt, was du beim Sprechen nicht merkst."
+            },
+            {
+              "auf": "protokoll:vortrag-auswerten",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Eine Sache je Woche ändern reicht."
+            }
+          ],
+          "weiter_wenn": "Du hast zwei Dinge geändert.",
+          "sonst": "Nimm nur den Ton auf."
+        },
+        {
+          "id": "menschen",
+          "titel": "Vor Menschen",
+          "wochen": 2,
+          "ziel": "Ein Durchgang vor Freunden.",
+          "schritte": [
+            {
+              "auf": "protokoll:vortrag-vor-freunden",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Ein freundliches Publikum ist der letzte Schritt vor dem echten.",
+              "einmal": true
+            }
+          ],
+          "weiter_wenn": "Du hast einmal vor Menschen gesprochen.",
+          "sonst": "Nimm eine einzige Person."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "vortrag-laut-allein",
+        "text": "Sprich nur den wichtigsten Satz laut."
+      },
+      "danach": "Vor dem echten Termin einmal allein laut durchgehen.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "kreativ-werden",
+      "titel": "Kreativ werden",
+      "typ": "wissen",
+      "phase": "W",
+      "stichworte": [
+        "kreativ werden",
+        "kreativität",
+        "kreativer",
+        "zeichnen lernen",
+        "malen lernen"
+      ],
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "subdomain": null,
+      "kurz": "Sechs Wochen Zeichnen und Malen ohne Vorkenntnisse.",
+      "profil": [
+        "Ich möchte etwas mit den Händen machen.",
+        "Ich glaube, ich kann nicht zeichnen."
+      ],
+      "endzustand": "Du hast ein Heft mit eigenen Bildern und weißt, was dir Spaß macht.",
+      "reihenfolge": "Erst ohne Anspruch, dann genauer hinsehen, dann frei. Wer mit Technik anfängt, hört eher auf, das ist Erfahrung und nicht geprüft.",
+      "etappen": [
+        {
+          "id": "locker",
+          "titel": "Locker anfangen",
+          "wochen": 1,
+          "ziel": "Vier schnelle Blätter, schön müssen sie nicht sein.",
+          "schritte": [
+            {
+              "auf": "protokoll:zeichnen-blind-umriss",
+              "mal_pro_woche": 4,
+              "tageszeit": "egal",
+              "warum": "Ohne Blick aufs Papier kann es gar nicht stimmen."
+            }
+          ],
+          "weiter_wenn": "Vier Blätter liegen da.",
+          "sonst": "Mach ein Blatt."
+        },
+        {
+          "id": "hinsehen",
+          "titel": "Genauer hinsehen",
+          "wochen": 3,
+          "ziel": "Zweimal in der Woche zeichnen.",
+          "schritte": [
+            {
+              "auf": "protokoll:zeichnen-linie-fuer-linie",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Du zeichnest, was du siehst."
+            },
+            {
+              "auf": "protokoll:zeichnen-grundformen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Du baust aus Kreis, Kasten und Zylinder."
+            }
+          ],
+          "weiter_wenn": "Du weißt, welche Art dir mehr liegt.",
+          "sonst": "Bleib bei der Art, die dir mehr Freude macht."
+        },
+        {
+          "id": "frei",
+          "titel": "Frei malen",
+          "wochen": 2,
+          "ziel": "Zwei eigene Bilder.",
+          "schritte": [
+            {
+              "auf": "protokoll:malen-eine-farbe",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Eine Farbe nimmt dir die meisten Entscheidungen ab."
+            }
+          ],
+          "weiter_wenn": "Zwei Bilder sind fertig, gut müssen sie nicht sein.",
+          "sonst": "Mal dasselbe Bild kleiner."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "zeichnen-blind-umriss",
+        "text": "Ein Umriss, fünf Minuten."
+      },
+      "danach": "Der Skill Zeichnen und Malen führt weiter.",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "reizpause",
+      "titel": "Reizpause",
+      "typ": "problem",
+      "phase": "O",
+      "stichworte": [
+        "reizpause",
+        "dopamin pause",
+        "dopamin detox",
+        "ständig am handy",
+        "weniger handy",
+        "weniger bildschirm",
+        "scrolle"
+      ],
+      "area": "MIND",
+      "modul": "ATTENTION_OS",
+      "subdomain": null,
+      "kurz": "Vier Wochen mit weniger Reizen. Du schaust erst hin und änderst dann die Umgebung.",
+      "profil": [
+        "Ich greife zum Handy, ohne es zu merken.",
+        "Ich scrolle länger, als ich will.",
+        "Mir fällt Nichtstun schwer."
+      ],
+      "endzustand": "Ein Reiz ist schwerer zu erreichen, und du hast etwas, das du stattdessen gern machst.",
+      "reihenfolge": "Erst aufschreiben, was zieht. Dann weißt du, was du wegräumen willst und was du stattdessen brauchst.",
+      "etappen": [
+        {
+          "id": "hinsehen",
+          "titel": "Hinsehen",
+          "wochen": 1,
+          "ziel": "Du kennst deinen stärksten Reiz.",
+          "schritte": [
+            {
+              "auf": "protokoll:reize-aufschreiben",
+              "mal_pro_woche": 7,
+              "tageszeit": "abends",
+              "warum": "Sieben Tage zeigen ein Muster."
+            }
+          ],
+          "weiter_wenn": "Du kannst sagen, wann und wo es dich zieht.",
+          "sonst": "Schreib nur einmal am Tag einen Satz auf."
+        },
+        {
+          "id": "umgebung",
+          "titel": "Umgebung ändern",
+          "wochen": 3,
+          "ziel": "Der Reiz ist nicht mehr in Reichweite.",
+          "schritte": [
+            {
+              "auf": "protokoll:versuchung-wegraeumen",
+              "mal_pro_woche": 1,
+              "tageszeit": "egal",
+              "warum": "Einmal wegräumen ist leichter, als jedes Mal zu widerstehen.",
+              "einmal": true
+            },
+            {
+              "auf": "protokoll:pause-ohne-handy",
+              "mal_pro_woche": 5,
+              "tageszeit": "mittags",
+              "warum": "Eine Pause am Tag zum Ausprobieren."
+            },
+            {
+              "auf": "protokoll:blick-ins-gruene",
+              "mal_pro_woche": 3,
+              "tageszeit": "egal",
+              "warum": "Etwas Kurzes, das du stattdessen tun kannst."
+            }
+          ],
+          "weiter_wenn": "Du greifst seltener hin, ohne zu kämpfen.",
+          "sonst": "Räum nur nachts weg, zum Beispiel in ein anderes Zimmer."
+        }
+      ],
+      "an_schweren_tagen": {
+        "protokoll": "pause-ohne-handy",
+        "text": "Eine Pause ohne Handy, mehr nicht."
+      },
+      "danach": "Die neue Umgebung bleibt. Alle paar Monate eine Woche aufschreiben.",
+      "heilkunde_bezug": false,
+      "hinweis": "„Dopamin-Pause“ ist ein Schlagwort. Hier geht es um weniger Reize, gemessen wird nichts im Körper. Bei einer Sucht ist das nicht das richtige Programm, dann hilft eine Suchtberatung. Ersetzt keine Beratung durch eine Fachperson.",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    }
+  ]
+}

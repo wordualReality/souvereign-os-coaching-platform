@@ -810,6 +810,36 @@ async function anfragen() {
   await suche();
   return [kopf("Anfragen", "So antworten SOV und Arcava auf eine Frage in eigenen Worten. Entwürfe siehst nur du."), h("section", { class: "karte" }, feld("Was ist los?", text)), ergebnis];
 }
+// Programme über Wochen (KDB-C05): lesen, freigeben, zurückziehen. Geschrieben werden sie in quelle/programme.json.
+const PROGRAMM_TYP = { problem: "Löst ein Problem", wissen: "Vermittelt etwas Neues" };
+function programmKarte(d) {
+  const p = d.eintrag, u = unterschrift(), fach = unterschrift(), titel = (id) => S.eintraege.find((e) => e.id === id);
+  const warum = (e, id) => e.schritte.find((s) => s.auf === `protokoll:${id}`)?.warum;
+  return h("details", { class: "karte" }, h("summary", {}, p.titel, " ", marker(STATUS[p.status], p.status === "geprueft" ? "check" : "file-text", p.status === "geprueft" ? "gut" : "offen")),
+    h("p", {}, p.kurz), h("p", { class: "leise" }, [PROGRAMM_TYP[p.typ], `${p.wochen} Wochen`, S.katalog.phasen.find((x) => x.key === p.phase).name, N.areas[p.area], N.domains[p.kette.domain], N.module[p.modul], p.subdomain && subdomainName(p.subdomain)].filter(Boolean).join(" · ")),
+    p.profil.length > 0 && h("section", {}, h("h3", {}, "Für wen es passt"), h("ul", {}, p.profil.map((x) => h("li", {}, x)))),
+    h("p", {}, h("strong", {}, "Am Ende: "), p.endzustand),
+    p.etappen.map((e, i) => h("section", {}, h("h3", {}, `${i + 1}. ${e.titel}`), h("p", { class: "leise" }, `${mehr(e.wochen, "Woche", "Wochen")}, etwa ${mehr(e.minuten_pro_woche, "Minute", "Minuten")} je Woche. ${e.ziel}`),
+      h("ul", { class: "liste" }, e.protokolle.map((x) => {
+        const wann = h("p", { class: "leise unter" }, [x.einmal ? "Einmal" : `${x.mal_pro_woche} mal je Woche`, x.tageszeit !== "egal" && x.tageszeit].filter(Boolean).join(", "), warum(e, x.protokoll) && `. ${warum(e, x.protokoll)}`);
+        return titel(x.protokoll) ? eintragZeile(titel(x.protokoll), wann) : h("li", {}, h("div", { class: "weit" }, `${x.protokoll} gibt es noch nicht.`), wann);
+      })),
+      e.schritte.filter((s) => s.auf.startsWith("weg:")).map((s) => h("p", { class: "leise" }, s.warum)),
+      h("p", {}, h("strong", {}, "Weiter, wenn: "), e.weiter_wenn), h("p", {}, h("strong", {}, "Sonst: "), e.sonst))),
+    h("p", {}, h("strong", {}, "An schweren Tagen: "), p.an_schweren_tagen.text), h("p", {}, h("strong", {}, "Danach: "), p.danach),
+    h("p", { class: "leise" }, `Reihenfolge aus Erfahrung, nicht geprüft: ${p.reihenfolge}`), p.hinweis && h("p", { class: "leise" }, p.hinweis),
+    d.wartet.length > 0 && h("p", {}, marker(`Wartet auf die Freigabe von ${mehr(d.wartet.length, "Eintrag", "Einträgen")}`, "clock", "warn lang")),
+    p.status === "entwurf" && h("details", {}, h("summary", {}, "Freigeben"), aktion("Freigeben", `${d.heikel ? "Heikler Bereich: Die Fachperson liest zuerst und trägt sich ein, danach gibst du frei. Zwei verschiedene Menschen. " : ""}Die Apps zeigen das Programm erst, wenn auch alle Protokolle darin freigegeben sind.`,
+      [d.heikel && h("fieldset", { class: "felder" }, h("legend", {}, "Fachperson"), fach.felder), h("fieldset", { class: "felder" }, h("legend", {}, "Freigabe"), u.felder)], "Freigeben", "check", "Die Freigabe wurde abgelehnt",
+      async () => { const f = fach.werte(), r = await api("programm_freigabe", { pid: p.id, stand: d.stand, ...u.werte(), ...(d.heikel ? { fach_name: f.name, fach_datum: f.datum } : {}) }); await nachher(r, `Freigegeben als Version ${r.version}`); })),
+    p.status === "geprueft" && h("details", {}, h("summary", {}, "Zurückziehen"), aktion("Zurückziehen", "Die Apps bieten das Programm danach nicht mehr an. Laufende Pläne bleiben.", null, "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("programm_rueckzug", { pid: p.id, stand: d.stand }), "Zurückgezogen"))));
+}
+async function programme() {
+  const { programme: alle } = await api("programme", {});
+  return [kopf("Programme", "Mehrere Wochen aus vorhandenen Protokollen, als Vorlage für eine Journey in SOV und Arcava."),
+    !alle.length && h("section", { class: "karte" }, h("p", {}, "Noch kein Programm.")),
+    Object.keys(N.areas).filter((a) => alle.some((d) => d.eintrag.area === a)).map((a) => h("section", { class: "felder", id: `programme-${a}` }, h("h2", {}, N.areas[a]), alle.filter((d) => d.eintrag.area === a).map(programmKarte)))];
+}
 // Sucht in Protokollen, Entwürfen, Themen und Quellen. Jedes Wort muss vorkommen.
 function suche() {
   const wort = h("input", { type: "search", placeholder: "zum Beispiel Kalender" }), area = auswahl(N.areas, "", "Alle Bereiche"), status = auswahl(STATUS, "", "Jeder Status");
@@ -835,8 +865,8 @@ function suche() {
 }
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
-const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["anfragen", "Fragen", "quote"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, programme, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
+const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["programme", "Programme", "list-checks"], ["anfragen", "Fragen", "quote"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
 const ELTERN = { bereich: "", stufen: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;
 

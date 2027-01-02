@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Eine Auskunft für alle Apps: ein Satz hinein, höchstens drei Vorschläge heraus (P33, Doc 110 Abschnitt 7).
 
-Sie fasst die vorhandenen Suchen zusammen: Wege aus Anliegen, Skills, Alternativen und Abläufe für Ideen. Findet keine etwas, zählt der Titel eines Protokolls.
+Sie fasst die vorhandenen Suchen zusammen: Wege aus Anliegen, Skills, Alternativen, Abläufe für Ideen und Programme über Wochen. Findet keine etwas, zählt der Titel eines Protokolls.
 Die KDB sagt, was zusammenpasst. Den Kalender und laufende Ziele rechnet die App.
 Feste Regeln, kein Sprachmodell. Dieselben Regeln stehen in kdb/leser/auskunft.ts, beide laufen gegen auskunft-faelle.json.
 """
@@ -131,6 +131,21 @@ class _Auskunft:
         return gefunden, [self.vorschlag("ablauf", f"ablauf:{a['id']}", f"{a['titel']}: {a['versuch']['titel']}", a["area"], f"Passt zu „{_aus_dem_satz(self.satz, wort)}“.", [], a["versuch"]["minuten"], "mal",
                                          hinweis=a["vorsicht"], skills=a["passende_skills"]) for *_, wort, a in gefunden]
 
+    def programme(self, text):
+        """Gezeigt wird die erste Etappe. Gesperrt ist ein Programm, sobald eines seiner Protokolle gesperrt ist."""
+        gefunden = _rang(text, [p for p in self.daten.get("programme", {}).get("programme", []) if p["status"] != "zurueckgezogen"])
+        r = []
+        for *_, wort, p in gefunden:
+            auf, start = f"programm:{p['id']}", p["etappen"][0]
+            ids = list(dict.fromkeys(x["protokoll"] for e in p["etappen"] for x in e["protokolle"]))
+            if grund := self.sperrgrund([*ids, p["an_schweren_tagen"]["protokoll"]], p["heilkunde_bezug"]):
+                self.sperre(auf, p["titel"], grund)
+                continue
+            bezuege = [{"id": f"protokoll:{i}", "art": "hilft", "area": x["area"], "titel": x["titel"]} for i in ids for x in [self.protokolle[i]] if x["area"] != p["area"]]
+            r.append(self.vorschlag("programm", auf, p["titel"], p["area"], f"Passt zu „{_aus_dem_satz(self.satz, wort)}“.", ids, start["minuten_pro_woche"], "woche", bezuege,
+                                    {x["protokoll"]: x["mal_pro_woche"] for x in start["protokolle"]}, hinweis=p["hinweis"]))
+        return gefunden, r
+
     def alternativen(self, text):
         worte = _rang(text, [{"id": b, "stichworte": w} for b, w in BEDUERFNIS_WORTE.items()])
         beduerfnis = self.lage["beduerfnis"] or (worte[0][2] if worte else None)
@@ -163,7 +178,7 @@ class _Auskunft:
 
 
 def auskunft(daten, satz, lage):
-    """daten: anliegen, skills (je die ganze Exportdatei), protokolle (Liste aus protokolle.v1_1), stufen (Liste eintraege).
+    """daten: anliegen, skills (je die ganze Exportdatei), protokolle (Liste aus protokolle.v1_1), stufen (Liste eintraege), programme (ganze Datei, freiwillig).
 
     lage.gesperrt ist Pflicht: je Protokoll der Grund, aus dem die App es für diesen Menschen sperrt. Die Auskunft prüft Gegenanzeigen nicht selbst.
     """
@@ -179,14 +194,14 @@ def auskunft(daten, satz, lage):
     leer["vorsicht"] = vorsicht["text"] if anl._treffer(text, vorsicht["stichworte"]) else None
 
     # Aus jeder Suche zuerst das Beste, dann das Zweitbeste. So verdrängt ein Anliegen mit drei Wegen nicht den passenden Skill.
-    quellen = [(rang[0][:2], nr, liste) for nr, (rang, liste) in enumerate([a.wege(text), a.skills(text), a.ablaeufe(text), a.alternativen(text)]) if rang and liste]
+    quellen = [(rang[0][:2], nr, liste) for nr, (rang, liste) in enumerate([a.wege(text), a.skills(text), a.ablaeufe(text), a.alternativen(text), a.programme(text)]) if rang and liste]
     quellen.sort(key=lambda q: q[:2])
     alle = [liste[i] for i in range(max((len(q[2]) for q in quellen), default=0)) for *_, liste in quellen if i < len(liste)]
     alle = alle or a.titel(text)
-    # Eine Alternative, die schon in einem Weg oder Skill steckt, kommt nicht noch einmal allein.
-    enthalten = {p["id"] for v in alle if v["art"] in ("weg", "skill") for p in v["protokolle"]}
+    # Eine Alternative, die schon in einem Weg, Skill oder Programm steckt, kommt nicht noch einmal allein.
+    enthalten = {p["id"] for v in alle if v["art"] in ("weg", "skill", "programm") for p in v["protokolle"]}
     vorschlaege = [v for v in alle if v["art"] != "alternative" or v["protokolle"][0]["id"] not in enthalten]
-    ungeprueft = [*daten["anliegen"].get("ungeprueft", []), *daten["skills"]["ungeprueft"], *daten["skills"].get("ablaeufe_ungeprueft", [])]
+    ungeprueft = [*daten["anliegen"].get("ungeprueft", []), *daten["skills"]["ungeprueft"], *daten["skills"].get("ablaeufe_ungeprueft", []), *daten.get("programme", {}).get("ungeprueft", [])]
     offen = list(dict.fromkeys(x[4]["titel"] for x in _rang(text, ungeprueft)))
     stand = "treffer" if vorschlaege else "gesperrt" if a.gesperrt else "nicht_freigegeben" if offen else "unbekannt"
     frei = {x["id"] for x in daten["skills"].get("ablaeufe", []) if x["status"] != "zurueckgezogen"}
@@ -196,7 +211,7 @@ def auskunft(daten, satz, lage):
 
 def lade_ausgabe(ordner):
     lies = lambda name: json.loads((Path(ordner) / name).read_text("utf-8"))  # noqa: E731
-    return {"anliegen": lies("anliegen.json"), "skills": lies("skills.json"), "protokolle": lies("protokolle.v1_1.json")["protokolle"], "stufen": lies("stufen.json")["eintraege"]}, lies("belege.json")
+    return {"anliegen": lies("anliegen.json"), "skills": lies("skills.json"), "protokolle": lies("protokolle.v1_1.json")["protokolle"], "stufen": lies("stufen.json")["eintraege"], "programme": lies("programme.json")}, lies("belege.json")
 
 
 def zeige(r):

@@ -3,12 +3,13 @@
 // Die KDB sagt, was zusammenpasst. Den Kalender, laufende Ziele und das Einfügen in eine Journey rechnet die App.
 import { normal, suche, type AnliegenDatei } from './anliegen.ts';
 import { alternativen, type Beduerfnis, type Kandidat, type Lage as AlternativenLage } from './alternativen.ts';
+import type { ProgrammDatei } from './programme.ts';
 import type { SkillDatei } from './skills.ts';
 import type { Eintrag, Stufe } from './stufen.ts';
 
 export type Protokoll = Kandidat & { titel: string; area: string; gegenanzeige: string | null; hinweis: string | null };
-// anliegen.json, skills.json, die Liste protokolle aus protokolle.v1_1.json, die Liste eintraege aus stufen.json.
-export type Daten = { anliegen: AnliegenDatei; skills: SkillDatei; protokolle: Protokoll[]; stufen: Eintrag[] };
+// anliegen.json, skills.json, die Liste protokolle aus protokolle.v1_1.json, die Liste eintraege aus stufen.json. programme.json ist freiwillig, Apps ohne Programme lassen es weg.
+export type Daten = { anliegen: AnliegenDatei; skills: SkillDatei; protokolle: Protokoll[]; stufen: Eintrag[]; programme?: ProgrammDatei };
 export type Lage = {
   // Pflicht: je Protokoll der Grund, aus dem die App es für diesen Menschen sperrt (Gegenanzeigen, nicht geprüft). Die Auskunft prüft Gegenanzeigen nicht selbst.
   gesperrt: Record<string, string>;
@@ -16,11 +17,11 @@ export type Lage = {
   energie?: number | null; minuten?: number | null; im_weg?: string[]; geholfen?: Record<string, number>; sicher?: string[]; // Wie bei alternativen().
 };
 export type Vorschlag = {
-  art: 'weg' | 'skill' | 'alternative' | 'ablauf' | 'protokoll';
-  auf: string; // weg:<Weg>, methode:<Skill>/<Methode>, protokoll:<id> wie in stufen.json, dazu ablauf:<id>.
+  art: 'weg' | 'skill' | 'alternative' | 'ablauf' | 'protokoll' | 'programm';
+  auf: string; // weg:<Weg>, methode:<Skill>/<Methode>, protokoll:<id> wie in stufen.json, dazu ablauf:<id> und programm:<id>.
   titel: string; area: string; grund: string; stufe: Stufe | null;
   zeit: { minuten: number; je: 'woche' | 'mal' };
-  protokolle: { id: string; titel: string; dauer_min: number; pro_woche: number | null; gegenanzeige: string | null }[];
+  protokolle: { id: string; titel: string; dauer_min: number; pro_woche: number | null; gegenanzeige: string | null }[]; // Bei einem Programm alle, pro_woche nur für die erste Etappe.
   querbezuege: { id: string; art: 'muss' | 'hilft' | 'stoert' | 'braucht'; area: string; titel: string }[];
   baut_auf: { auf: string; art: 'muss' | 'hilft'; titel: string }[];
   methoden: string[]; // Nur bei Skills: alle Methoden, mit denen man anfangen kann. auf ist ein Startvorschlag, keine beste Methode.
@@ -146,6 +147,17 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
     dazu(genannt.find((g) => g.e.id === beduerfnis)?.rang ?? [-1, 0], ids.map((i) => einzeln('alternative', i, `Passt, wenn du ${BEDUERFNIS_NAME[beduerfnis]} suchst.`)));
   }
 
+  // Gezeigt wird die erste Etappe. Gesperrt ist ein Programm, sobald eines seiner Protokolle gesperrt ist.
+  const gefundeneProgramme = rang(text, (daten.programme?.programme ?? []).filter((p) => p.status !== 'zurueckgezogen'));
+  dazu(gefundeneProgramme[0]?.rang, gefundeneProgramme.flatMap(({ wort, e: p }) => {
+    const auf = `programm:${p.id}`, start = p.etappen[0], ids = [...new Set(p.etappen.flatMap((e) => e.protokolle.map((x) => x.protokoll)))];
+    const grund = sperrgrund([...ids, p.an_schweren_tagen.protokoll], p.heilkunde_bezug);
+    if (grund) { sperre(auf, p.titel, grund); return []; }
+    const querbezuege = ids.map((i) => protokoll.get(i)!).filter((x) => x.area !== p.area).map((x) => ({ id: `protokoll:${x.id}`, art: 'hilft' as const, area: x.area, titel: x.titel }));
+    return [vorschlag({ art: 'programm', auf, titel: p.titel, area: p.area, grund: grundZu(wort), zeit: { minuten: start.minuten_pro_woche, je: 'woche' }, querbezuege, hinweis: p.hinweis },
+      ids, Object.fromEntries(start.protokolle.map((x) => [x.protokoll, x.mal_pro_woche])))];
+  }));
+
   // Aus jeder Suche zuerst das Beste, dann das Zweitbeste. So verdrängt ein Anliegen mit drei Wegen nicht den passenden Skill.
   quellen.sort((a, b) => a.rang[0] - b.rang[0] || a.rang[1] - b.rang[1]);
   const alle: Vorschlag[] = [];
@@ -160,10 +172,10 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
       else alle.push(einzeln('protokoll', p.id, `Im Titel steht „${wort}“.`));
     }
   }
-  // Eine Alternative, die schon in einem Weg oder Skill steckt, kommt nicht noch einmal allein.
-  const enthalten = new Set(alle.filter((v) => v.art === 'weg' || v.art === 'skill').flatMap((v) => v.protokolle.map((p) => p.id)));
+  // Eine Alternative, die schon in einem Weg, Skill oder Programm steckt, kommt nicht noch einmal allein.
+  const enthalten = new Set(alle.filter((v) => ['weg', 'skill', 'programm'].includes(v.art)).flatMap((v) => v.protokolle.map((p) => p.id)));
   const vorschlaege = alle.filter((v) => v.art !== 'alternative' || !enthalten.has(v.protokolle[0].id));
-  r.offen = [...new Set(rang(text, [...(anliegen.ungeprueft ?? []), ...skills.ungeprueft, ...(skills.ablaeufe_ungeprueft ?? [])]).map((x) => x.e.titel))];
+  r.offen = [...new Set(rang(text, [...(anliegen.ungeprueft ?? []), ...skills.ungeprueft, ...(skills.ablaeufe_ungeprueft ?? []), ...(daten.programme?.ungeprueft ?? [])]).map((x) => x.e.titel))];
   r.vorschlaege = vorschlaege.slice(0, HOECHSTENS);
   r.weitere = Math.max(0, vorschlaege.length - HOECHSTENS);
   r.stand = vorschlaege.length ? 'treffer' : r.gesperrt.length ? 'gesperrt' : r.offen.length ? 'nicht_freigegeben' : 'unbekannt';

@@ -1,0 +1,166 @@
+{
+  "programme": [],
+  "schema": "programme.v1",
+  "ungeprueft": [
+    {
+      "area": "SPIRIT",
+      "grund": "noch nicht freigegeben",
+      "id": "bewusster-leben",
+      "stichworte": [
+        "bewusstsein",
+        "bewusster leben",
+        "achtsamer",
+        "im autopilot",
+        "zur ruhe kommen"
+      ],
+      "titel": "Bewusster leben"
+    },
+    {
+      "area": "HOME",
+      "grund": "noch nicht freigegeben",
+      "id": "eine-stelle-dann-ein-raum",
+      "stichworte": [
+        "wohnung chaos",
+        "unordnung",
+        "aufräumen",
+        "ordnung schaffen",
+        "haushalt wächst"
+      ],
+      "titel": "Eine Stelle, dann ein Raum"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "essen-trinken-gehen",
+      "stichworte": [
+        "regelmäßig essen",
+        "mehr bewegen",
+        "zu wenig trinken",
+        "kaum bewegung",
+        "ungesund"
+      ],
+      "titel": "Essen, Trinken, Gehen"
+    },
+    {
+      "area": "FINANCE",
+      "grund": "noch nicht freigegeben",
+      "id": "finanzielle-ruhe",
+      "stichworte": [
+        "finanzielle ruhe",
+        "geldsorgen",
+        "wohin mein geld",
+        "geld reicht nicht",
+        "überblick geld",
+        "finanzen ordnen"
+      ],
+      "titel": "Finanzielle Ruhe"
+    },
+    {
+      "area": "MIND",
+      "grund": "noch nicht freigegeben",
+      "id": "freier-kopf",
+      "stichworte": [
+        "kopf voll",
+        "freier kopf",
+        "alles zu viel im kopf",
+        "offene gedanken",
+        "viel um die ohren"
+      ],
+      "titel": "Freier Kopf"
+    },
+    {
+      "area": "MIND",
+      "grund": "noch nicht freigegeben",
+      "id": "kreativ-werden",
+      "stichworte": [
+        "kreativ werden",
+        "kreativität",
+        "kreativer",
+        "zeichnen lernen",
+        "malen lernen"
+      ],
+      "titel": "Kreativ werden"
+    },
+    {
+      "area": "ADMIN",
+      "grund": "noch nicht freigegeben",
+      "id": "papierkram-im-griff",
+      "stichworte": [
+        "papierkram",
+        "unterlagen",
+        "ablage",
+        "briefe stapeln",
+        "zettelchaos",
+        "wichtige papiere"
+      ],
+      "titel": "Papierkram im Griff"
+    },
+    {
+      "area": "MIND",
+      "grund": "noch nicht freigegeben",
+      "id": "reizpause",
+      "stichworte": [
+        "reizpause",
+        "dopamin pause",
+        "dopamin detox",
+        "ständig am handy",
+        "weniger handy",
+        "weniger bildschirm",
+        "scrolle"
+      ],
+      "titel": "Reizpause"
+    },
+    {
+      "area": "RHYTHM",
+      "grund": "noch nicht freigegeben",
+      "id": "struktur-im-alltag",
+      "stichworte": [
+        "struktur im alltag",
+        "mehr struktur",
+        "tagesstruktur",
+        "routine aufbauen",
+        "tage verschwimmen"
+      ],
+      "titel": "Struktur im Alltag"
+    },
+    {
+      "area": "WORK",
+      "grund": "noch nicht freigegeben",
+      "id": "ungestoert-arbeiten",
+      "stichworte": [
+        "ungestört arbeiten",
+        "ständig unterbrochen",
+        "komme zu nichts",
+        "störungen bei der arbeit"
+      ],
+      "titel": "Ungestört arbeiten"
+    },
+    {
+      "area": "WORK",
+      "grund": "noch nicht freigegeben",
+      "id": "vortrag-halten",
+      "stichworte": [
+        "vortrag halten",
+        "präsentation halten",
+        "rede halten",
+        "vor leuten sprechen",
+        "referat"
+      ],
+      "titel": "Einen Vortrag halten"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "grund": "noch nicht freigegeben",
+      "id": "wieder-in-kontakt",
+      "stichworte": [
+        "wieder kontakt",
+        "freunde verloren",
+        "kaum kontakt",
+        "freundschaft pflegen",
+        "allein fühle"
+      ],
+      "titel": "Wieder in Kontakt"
+    }
+  ],
+  "version": "1.0.0"
+}

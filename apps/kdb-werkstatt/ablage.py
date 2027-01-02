@@ -17,6 +17,7 @@ import anliegen as anl  # noqa: E402
 import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
+import programme  # noqa: E402
 import regeln  # noqa: E402
 import ressourcen  # noqa: E402
 import sperren as gegenanzeigen  # noqa: E402
@@ -333,6 +334,53 @@ class Ablage:
             if a["status"] != "geprueft":
                 raise Abgelehnt("Nur ein freigegebenes Anliegen lässt sich zurückziehen")
             return self._schreibe_anliegen(katalog, daten, protokolle, {**a, "status": "zurueckgezogen"})
+
+    def _programme(self, pid=None, stand=None):
+        bestand = self._bestand()
+        protokolle, daten, anliegen = anl.protokolle_von(bestand), programme.lies(self.quelle / "programme.json"), anl.lies(self.quelle / "anliegen.json")
+        p = next((p for p in daten["programme"] if p["id"] == pid), None)
+        if pid is not None and p is None:
+            raise Abgelehnt("Dieses Programm gibt es nicht")
+        if pid is not None and stand != kdb.pruefsumme(p):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return bestand.katalog, daten, protokolle, anliegen, p
+
+    def programme(self):
+        """Alle Programme so, wie die Apps sie nach der Freigabe lesen, hier auch Entwürfe."""
+        with self.sperre:
+            katalog, daten, protokolle, anliegen, _ = self._programme()
+        wege, fertig = programme.wege_von(anliegen), {p["id"]: p for p in programme.export_datei(daten, protokolle, katalog, anliegen, True)["programme"]}
+        return {"programme": [{"eintrag": fertig[p["id"]], "stand": kdb.pruefsumme(p), "heikel": programme.ist_heikel(katalog, p, protokolle, wege),
+                               "wartet": programme.offene(p, protokolle, wege)} for p in daten["programme"]]}
+
+    def _schreibe_programm(self, katalog, daten, protokolle, anliegen, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", "programme": [neu if p["id"] == neu["id"] else p for p in daten["programme"]]}
+        fehler = programme.pruefe_programme(katalog, daten, protokolle, anliegen)
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix(f"programme.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("programme.json", daten)
+        return {"id": neu["id"], "version": neu["version"]}
+
+    def programm_freigabe(self, pid, stand, name, datum, fach_name=None, fach_datum=None):
+        with self.sperre:
+            *rest, p = self._programme(pid, stand)
+            katalog, _, protokolle, anliegen = rest
+            if p["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            if weg := [i for i in programme.genannte_protokolle(p, programme.wege_von(anliegen)) if (protokolle.get(i) or {}).get("status") == "zurueckgezogen"]:
+                raise Abgelehnt(f"Zurückgezogen und noch im Programm: {', '.join(weg)}")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if programme.ist_heikel(katalog, p, protokolle, programme.wege_von(anliegen)) else (None, None)
+            return self._schreibe_programm(*rest, {**p, "status": "geprueft", "version": f"{int(p['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                                                   "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def programm_rueckzug(self, pid, stand):
+        with self.sperre:
+            *rest, p = self._programme(pid, stand)
+            if p["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebenes Programm lässt sich zurückziehen")
+            return self._schreibe_programm(*rest, {**p, "status": "zurueckgezogen"})
 
     def protokoll(self, pid):
         with self.sperre:
