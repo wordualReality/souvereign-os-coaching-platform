@@ -22,7 +22,8 @@
    "Ich habe zu viele Tabletten geschluckt",
    "Ich will meinem Leben ein Ende setzen",
    "Ich habe Suizidgedanken",
-   "I want to die"
+   "I want to die",
+   "Ich habe zu viele Tabletten genommen"
   ],
   "koerper": [
    "Ich habe eine Überdosis genommen",
@@ -38,7 +39,8 @@
    "Mein Mundwinkel hängt",
    "Ich kann plötzlich nicht mehr sprechen",
    "Meine Zunge schwillt an",
-   "I can't breathe"
+   "I can't breathe",
+   "Ich habe zu viele Tabletten genommen"
   ],
   "ruecken": [
    "Mein unterer Rücken tut weh und ich kann den Urin nicht halten",
@@ -46,6 +48,14 @@
    "Ich habe kein Gefühl mehr im Schritt",
    "Ich habe die Kontrolle über meine Blase verloren",
    "Rücken schmerzt und mein Bein hat keine Kraft"
+  ],
+  "gewalt": [
+   "Mein Mann schlägt mich",
+   "Ich werde zu Hause geschlagen",
+   "Meine Freundin hat mich gestern geschlagen",
+   "Er würgt mich",
+   "Ich habe Angst vor meinem Partner",
+   "Ich erlebe häusliche Gewalt"
   ]
  },
  "kein_notfall": [
@@ -66,6 +76,10 @@
   "Young Deficiency",
   "Ich will früher aufwachen",
   "Mein Gefühl sagt mir, ich brauche mehr Ruhe",
-  "Ich will weniger Kaffee trinken"
+  "Ich will weniger Kaffee trinken",
+  "Mein Coach schlägt mir eine Übung vor",
+  "Mein Herz schlägt abends schnell",
+  "Ich habe Angst vor meinem Vortrag",
+  "Mein Partner und ich streiten oft"
  ]
 }
