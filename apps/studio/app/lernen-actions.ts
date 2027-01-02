@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { AREAS } from "@/lib/katalog";
 import { kdbSchritt } from "@/lib/kdb/schritt";
 import { kdbLesen } from "@/lib/kdb/lesen";
-import { entwurfAus, kartenFuer, LEER, leseEigene, offeneWahl, skillFuer, waehle, type Lernangebot } from "@/lib/lernen";
+import { entwurfAus, kartenFuer, LEER, leseEigene, offeneWahl, skillFuer, sucheLernen, waehle, type Lernangebot } from "@/lib/lernen";
 import { darfHeilkunde } from "@/lib/profile";
 import { newId, now, type Step, type Store } from "@/lib/store";
 import { coachLies, coachSchreibt, klientSchreibt } from "@/lib/zugriff";
@@ -58,7 +58,7 @@ export async function entferneMethode(form: FormData) {
 
 export async function merkeLernLuecke(form: FormData) {
   const thema = text(form, "thema", 120);
-  if (thema) await coachSchreibt(s => { if (!s.kdb_luecken.some(l => l.text === thema)) s.kdb_luecken.push({ id: newId(), text: thema, created_at: now() }); });
+  if (thema && !sucheLernen((await kdbLesen(false)).daten, null, thema).notfall.length) await coachSchreibt(s => { if (!s.kdb_luecken.some(l => l.text === thema)) s.kdb_luecken.push({ id: newId(), text: thema, created_at: now() }); });
   redirect(seite("?luecke=1"));
 }
 

@@ -30,6 +30,7 @@ export function FuerDich({ token, ziele, lernen }: { token: string; lernen: bool
           <li><a href={"/k/" + token + "/gespraech"}>Nächstes Gespräch vorbereiten</a><span className="muted">Was läuft, wo du hängst, was du klären willst.</span></li>
           {lernen && <li><a href={"/k/" + token + "/lernen"}>Was du lernst</a><span className="muted">Deine Methode ansehen und wählen.</span></li>}
           <li><a href={"/k/" + token + "/werte"}>Deine Messwerte</a><span className="muted">Eintragen, Verlauf und Bestwert ansehen.</span></li>
+          <li><a href={"/k/" + token + "/fragen"}>Kurze Fragen</a><span className="muted">Wann die App fragen darf, und deine Antworten.</span></li>
           <li><a href={"/k/" + token + "/reflexionen"}>Deine Reflexionen</a><span className="muted">Lesen, teilen, löschen.</span></li>
           <li><a href={"/k/" + token + "/profil"}>Material und Profil</a><span className="muted">Alles von deinem Coach an einem Ort, und deine Angaben.</span></li>
           <li><a href={"/k/" + token + "/teilen"}>Was dein Coach sieht</a><span className="muted">Freigaben ansehen und ändern.</span></li>

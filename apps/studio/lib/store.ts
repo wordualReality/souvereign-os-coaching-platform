@@ -4,6 +4,7 @@ import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
 import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
+import type { CoachFrage, FensterAntwort, FensterWahl } from "./fenster";
 import type { Lernangebot, Lernwahl } from "./lernen";
 import { gueltigeZone, type Zeit } from "./rhythmus";
 import { ersterStand } from "./wochen";
@@ -217,6 +218,10 @@ export type Store = {
   messgroessen: Messgroesse[];
   /** Angebotene Methoden je Klient und seine Wahl (Doc 104, P17). Fehlt in Ablagen vor dem 02.01.2027. */
   lernwahlen: Lernwahl[];
+  /** Kurze Fenster morgens und abends (Doc 109, P32). Fehlen in Ablagen vor dem 02.01.2027. */
+  fenster_wahl: FensterWahl[];
+  fenster_antworten: FensterAntwort[];
+  fenster_fragen: CoachFrage[];
   messwerte: Messwert[];
   /** Höchstens eine Angabe je Klient, nur für ihn selbst. */
   freie_zeit: FreieZeit[];
@@ -232,7 +237,7 @@ export type CoachProfil = {
   fragen_aus?: string[];
   /** Welche Methoden der Coach anbietet und welche er selbst ergänzt. */
   lernen?: Lernangebot;
-   eigene_fragen?: { id: string; frage: string; weg?: boolean }[];
+  eigene_fragen?: { id: string; frage: string; weg?: boolean }[];
 };
 
 /** Assessment nach Methode 05 und Doc 75 v2.0 (ARC-C01 bis C06, C54, C65). */
@@ -374,7 +379,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

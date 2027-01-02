@@ -50,6 +50,7 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 | `anliegen.ts` | Suche, Auswirkungen, Übernahme, Einkauf, Kalenderdatei. Bytegleiche Kopie aus `kdb/leser`, dort ändern und neu kopieren |
 | `anfrage.ts` | Weg einer Anfrage: freigeben, streichen, auswählen, abhaken, beenden |
 | `skills.ts` | Skills und Methoden aus der KDB. Bytegleiche Kopie aus `kdb/leser`, dort ändern und neu kopieren |
+| `fenster.ts`, `fensterlage.ts` | Einzige Stelle, die entscheidet, welche höchstens drei Fragen morgens und abends kommen |
 | `lernen.ts` | Angebot des Coaches, Wahl des Klienten, Entwurf daraus |
 | `kdb/lesen.ts` | Liest den KDB-Export, prüft Prüfsumme und Freigabe |
 | `youtube.ts` | Video-Kennung aus einem Link |
@@ -184,4 +185,15 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Eine angehakte Methode ist festgelegt, mehrere stehen zur Wahl. Wechseln geht, bis der Entwurf angelegt ist. Die Startstufe gehört zum Skill und bleibt beim Wechsel.
 - `kdb/lesen.ts` nimmt eine Methode nur auf, wenn der Skill und alle Protokolle ihrer Techniken frei sind. Beim Anlegen des Entwurfs wird das noch einmal geprüft.
 - Der Entwurf hat eine Phase je Stufe ab der Startstufe, der Test der Stufe ist ihr Ziel. Eine eigene Methode ergibt eine Phase mit einem Schritt. Zugewiesen wird nur vom Coach, mit der üblichen Prüfung der Gegenanzeigen.
+- `sucheLernen` ist der einzige Weg zur Skillsuche. Sie prüft zuerst die Notfallworte aus `anliegen.ts`, ein Test sperrt direkte Aufrufe von `sucheSkill` und `sucheIdee`.
 - Eigene Methoden prüft die App nicht fachlich. Sie erkennt nur angehaltenen Atem und zeigt dann einen Hinweis.
+
+## Kurze Fenster (P32 Punkt 1)
+
+- Jede Funktion meldet ihre Frage in `QUELLEN` (`lib/fenster.ts`) mit Rang, Fenster und Sichtbarkeit an. Keine Seite fragt selbst. Krisenhilfe, Gegenanzeigen und Sicherheitsfragen laufen nicht hier durch.
+- Rang, wenn es eng wird: Vorbereitung, was heute getan wurde, Zustand, Fragen vom Coach, Gründe und Bewertungen. Vorbereitung meldet sich mit P29 an, das Bedürfnis mit P20.
+- Beantwortetes und Übergangenes zählt ins Budget. Deshalb rückt nie eine vierte Frage nach.
+- Was heute dran war, ist eine einzige Frage, auch bei drei Journeys. Sie hakt dieselben Schritte und Termine ab wie die Startseite.
+- `fenster_antworten[]`: Der Coach bekommt nur Antworten auf seine eigenen Fragen. Übergangenes und `fenster_wahl[]` bekommt er nicht, sonst ließe sich ablesen, wann jemand die App öffnet.
+- Freie Antworten laufen zuerst durch die Notfallworte. Trifft eines, steht Hilfe da und nichts wird gespeichert. Bei „Gar nicht gut“ stehen Akut, Telefonseelsorge und 112 sofort da. Der Coach erfährt es nicht, das sagt die Seite dazu.
+- Die eigene Frage zu einem festen Moment steht bisher nur in der App. Als Meldung kommt sie mit Punkt 2.

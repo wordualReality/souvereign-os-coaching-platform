@@ -1,5 +1,6 @@
 import { PROBLEME } from "./katalog.ts";
 import { PROFIL_PROBLEME } from "./profile.ts";
+import type { FensterAntwort } from "./fenster";
 import type { Assessment, CoachProfil, Store } from "./store";
 
 // Wer darf was sehen und ändern (ARC-C43, ARC-C54, ARC-C56). Reine Regeln ohne Datenzugriff.
@@ -13,7 +14,7 @@ export type Betreuung = { client_id: string; coach: string; vertretung: { coach:
 
 /** Alles, was an einem Klienten hängt. Eine neue Liste mit client_id gehört hierher, der Test prüft das. */
 export const JE_KLIENT = ["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages",
-  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "messgroessen", "messwerte", "freie_zeit", "lernwahlen"] as const;
+  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen"] as const;
 type Zeile = { client_id: string };
 
 /** Ohne Eintrag gehört ein Klient dem ersten Konto. So bleiben Ablagen von vor der Anmeldung lesbar. */
@@ -38,13 +39,15 @@ type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt au
 export const ohneFreigabe = (a: Assessment) => Boolean(a.freigabe_widerrufen) || a.e0?.einwilligung === false;
 export const hatEinwilligung = (a: Assessment | undefined) => Boolean(a) && a!.e0?.einwilligung !== false;
 /** Nach einem Widerruf der Einwilligung bekommt der Coach davon nichts mehr. Nachrichten und vereinbarte Ziele bleiben. */
-const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe", "messgroessen", "messwerte"]);
+const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe", "messgroessen", "messwerte", "fenster_antworten"]);
 export type Sicht = { daten: Store; fremdeJourneys: Set<string> };
 
 /** Zeilen eines betreuten Klienten, die der Coach trotzdem nicht bekommt: private Reflexionen und nicht übergebene Gesprächsseiten. */
 const privat = (liste: string, z: object, schreiben?: boolean) =>
   (schreiben && (liste === "sov_importe" || (liste === "assessments" && ohneFreigabe(z as Assessment)))) || (liste === "step_reflections" && (z as { visibility: string }).visibility !== "coach") || (liste === "session_preps" && (z as { status: string }).status === "entwurf")
-  || (liste === "messgroessen" && !(z as { geteilt: boolean }).geteilt) || liste === "freie_zeit";
+  || (liste === "messgroessen" && !(z as { geteilt: boolean }).geteilt) || liste === "freie_zeit" || liste === "fenster_wahl"
+  // Nur Antworten auf seine eigenen Fragen. Übergangenes sieht der Coach nicht, sonst läse er daraus, wann jemand die App öffnet.
+  || (liste === "fenster_antworten" && (!(z as FensterAntwort).frage?.startsWith("coach:") || !(z as FensterAntwort).wert));
 
 export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Sicht {
   const coach = wer.art === "coach";

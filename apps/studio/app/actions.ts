@@ -2,6 +2,7 @@
 
 import { akutAuswahl } from "@/lib/akut";
 import { kdbSchritt } from "@/lib/kdb/schritt";
+import { schliesseSchrittAb } from "@/lib/abschluss";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, zeitFuer,
@@ -393,16 +394,13 @@ export async function setStepDone(form: FormData) {
   if (done !== "1" && done !== "0") return;
   await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
-    const a = c && s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
+    if (!c) return;
+    if (done === "1") return schliesseSchrittAb(s, c.id, programId, stepId, text(form, "note"));
+    const a = s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
     const st = a && programInVersion(s, programId, a.version)?.steps.find(x => x.id === stepId);
     if (!a || !st) return;
-    const zeit = zeitFuer(s, a.client_id);
-    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, a.client_id, programId, stepId), zeit, st.pro_woche);
-    if (done === "0") {
-      const weg = r.ruecknehmbar;
-      if (weg && weg.completed_at === text(form, "abschluss")) s.step_completions = s.step_completions.filter(x => x !== weg);
-    } else if (!r.erledigt) s.step_completions.push({ client_id: a.client_id, program_id: programId, step_id: stepId,
-      completed_at: now(), note: text(form, "note") });
+    const weg = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, programId, stepId), zeitFuer(s, c.id), st.pro_woche).ruecknehmbar;
+    if (weg && weg.completed_at === text(form, "abschluss")) s.step_completions = s.step_completions.filter(x => x !== weg);
   });
   revalidatePath("/k/" + token);
 }

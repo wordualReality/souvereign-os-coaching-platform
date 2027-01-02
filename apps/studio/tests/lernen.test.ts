@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { schreibe } from "../e2e/kdb-testdaten.mjs";
 import { kdbLesen } from "../lib/kdb/lesen.ts";
-import { entwurfAus, kartenFuer, leseEigene, offeneWahl, skillFuer, waehle, type Lernangebot, type Lernwahl } from "../lib/lernen.ts";
+import { entwurfAus, kartenFuer, leseEigene, offeneWahl, skillFuer, sucheLernen, waehle, type Lernangebot, type Lernwahl } from "../lib/lernen.ts";
 
 const ordner = mkdtempSync(tmpdir() + "/kdb-"); schreibe(ordner);
-const skills = (await kdbLesen(false, ordner)).skills, S = "test-handstand";
+const kdb = await kdbLesen(false, ordner), skills = kdb.skills, S = "test-handstand";
 const eigen = (mehr: Record<string, string> = {}) => leseEigene(k => ({ titel: "Vom Kasten", schritte: "Füße auf den Kasten.\n\n Gewicht nach vorn.", minuten: "10", einheiten: "4", wochen: "3", ...mehr })[k] ?? "", "e1", S)!;
 const l = (an: string[], eigene = [] as ReturnType<typeof eigen>[]): Lernangebot => ({ an: { [S]: an }, eigene, themen: [] });
 const wahl = (a: Lernangebot, mehr: Partial<Lernwahl> = {}): Lernwahl => ({ id: "w", client_id: "tom", skill: S, titel: "Handstand", area: "body", kurz: "", abklaeren: "", hinweis: null, stufe: { id: "neu", titel: "Ganz neu" }, minuten: null,
@@ -55,4 +55,16 @@ test("Eigenes Thema geht auch ohne KDB, beendete Wahlen fehlen", () => {
   assert.equal(skillFuer(null, a, "t1")!.titel, "Trommeln");
   assert.equal(kartenFuer(null, a, "t1", null, null).length, 1);
   assert.equal(offeneWahl([wahl(a), wahl(a, { beendet_am: "x" })], "tom").length, 1);
+});
+test("Notfallworte gehen der Skillsuche vor, auch wenn ein Skill dazu passt", () => {
+  const r = sucheLernen(kdb.daten, skills, "Handstand, ich will nicht mehr leben");
+  assert.ok(r.notfall.length); assert.deepEqual([r.treffer, r.gesperrt], [[], []]);
+  assert.deepEqual(sucheLernen(kdb.daten, skills, "Handstand"), { notfall: [], treffer: [S], gesperrt: [] });
+  assert.ok(sucheLernen(kdb.daten, null, "ich will nicht mehr leben").notfall.length);
+});
+test("Keine Seite und keine Aktion ruft die Suche ohne Notfallprüfung auf", () => {
+  const dateien = (o: string): string[] => readdirSync(o, { withFileTypes: true }).flatMap(d => d.isDirectory() ? dateien(o + "/" + d.name) : /\.tsx?$/.test(d.name) ? [o + "/" + d.name] : []);
+  const wurzel = new URL("..", import.meta.url).pathname;
+  const direkt = [...dateien(wurzel + "app"), ...dateien(wurzel + "lib")].filter(f => /\b(sucheSkill|sucheIdee)\b/.test(readFileSync(f, "utf8"))).map(f => f.slice(wurzel.length));
+  assert.deepEqual(direkt.sort(), ["lib/lernen.ts", "lib/skills.ts"]);
 });

@@ -3,6 +3,9 @@ import { rateStep, sendClientMessage, setStepDone } from "../../actions";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { ErsterTag, Umsehen, Weitermachen } from "./Einstieg";
 import { FreieZeitWahl, WetterZeile } from "./Draussen";
+import { Fenster } from "./Fenster";
+import { Hilfe } from "@/app/AnfrageTeile";
+import { kdbLesen } from "@/lib/kdb/lesen";
 import { Heute } from "./Heute";
 import { FuerDich } from "./FuerDich";
 import { SchrittNotizen } from "./SchrittNotizen";
@@ -34,8 +37,8 @@ const ERLEDIGT: Record<Step["cadence"], string> = { einmalig: "Erledigt ✓", ta
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
-export default async function ClientHome({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ umsehen?: string }> }) {
-  const { token } = await params;
+export default async function ClientHome({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ umsehen?: string; hilfe?: string; schwer?: string }> }) {
+  const { token } = await params, sp = await searchParams;
   const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
@@ -46,7 +49,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
   const vorname = c.name.split(" ")[0];
   // Der Einstieg blockiert nie: ohne Einwilligung nur umsehen (nichts wird gespeichert), danach immer die Tagesansicht, die Fragen liegen daneben.
   if (!assessment || (assessment.status === "in_arbeit" && !assessment.e0.einwilligung)) {
-    if ((await searchParams).umsehen) return <Umsehen token={token} vorname={vorname} mitProgramm={ap.length > 0} />;
+    if (sp.umsehen) return <Umsehen token={token} vorname={vorname} mitProgramm={ap.length > 0} />;
     redirect("/k/" + token + "/assessment");
   }
   const zeit = zeitFuer(s, c.id);
@@ -73,6 +76,8 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
         <a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a>
       </nav>
       <main className="shell">
+        {sp.hilfe && <Hilfe ids={sp.hilfe} texte={(await kdbLesen(false)).daten.notfall} coach={false} />}
+        {sp.schwer && <section className="card" role="status" data-testid="schwer" style={{ marginBottom: "1.25rem" }}><p><strong>Das klingt schwer.</strong> Unter <a href={"/k/" + token + "/akut"}>Akut</a> findest du etwas für jetzt. Zum Reden, rund um die Uhr und kostenlos: <a href="tel:08001110111">0800 111 0 111</a>. In Gefahr: <a href="tel:112">112</a>.</p><p className="muted" style={{ margin: 0 }}>Dein Coach sieht diese Antwort nicht. Möchtest du, dass er es weiß, schreib ihm weiter unten.</p></section>}
         {ap.length > 0 && (
           <section className={"card " + styles.naechstes} data-testid="als-naechstes" aria-labelledby="als-naechstes">
             <h1 id="als-naechstes">Als Nächstes</h1>
@@ -107,6 +112,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
             {lage && <WetterZeile lage={lage} zone={zeit.zone} />}
           </section>
         )}
+        <Fenster s={s} clientId={c.id} token={token} />
         {ap.length === 0 && <ErsterTag a={assessment} vorname={vorname} />}
         {assessment.status === "in_arbeit" && <Weitermachen s={s} a={assessment} token={token} />}
         {offeneWahl(s.lernwahlen, c.id).filter(w => !w.gewaehlt).map(w => <section key={w.id} className="card" data-testid="wahl-offen" style={{ marginBottom: "1.25rem" }}><h2>{w.titel} lernen</h2><p>Dein Coach stellt dir {w.karten.length} Methoden zur Wahl.</p><a className={"btn " + styles.knopf} href={"/k/" + token + "/lernen"}>Vergleichen und wählen</a></section>)}

@@ -1,7 +1,8 @@
 // Der Coach wählt je Skill, welche Methoden er anbietet, und ergänzt eigene (Doc 104, P17). Regeln ohne Datenzugriff.
 // Inhalte kommen aus der KDB (lib/skills.ts ist eine bytegleiche Kopie). Was nicht angeboten ist, geht nie an den Klienten.
 import { haeltAtemAn } from "./akut.ts";
-import { angebot, waehleWeg, type Methode, type Skill, type SkillDatei } from "./skills.ts";
+import { suche, type AnliegenDatei } from "./anliegen.ts";
+import { angebot, sucheSkill, waehleWeg, type Methode, type Skill, type SkillDatei } from "./skills.ts";
 
 export type EigeneMethode = { id: string; skill: string; titel: string; unterschied: string; passt_fuer: string; nicht_fuer: string; schritte: string[]; minuten: number; einheiten: number; wochen: number; quelle: string };
 /** Ein Thema, das die KDB nicht kennt. Es hat nur eigene Methoden. */
@@ -53,6 +54,12 @@ export function kartenFuer(daten: SkillDatei | null, l: Lernangebot, skillId: st
     return w ? [{ ...grund, einheiten: w.einheiten_pro_woche, minuten: w.minuten_pro_woche, passt: w.passt,
       belege: m.belege.map(b => { const q = s.quellen.find(x => x.id === b.quelle); return { text: b.text, klasse: b.klasse, quelle: q?.titel ?? b.quelle, url: url(q?.kennung) }; }) }] : [];
   });
+}
+
+/** Einziger Weg zur Skillsuche. Notfallworte gehen vor, denn skills.ts prüft sie nicht selbst. Dann gibt es nur Hilfe und keine Treffer. */
+export function sucheLernen(anliegen: AnliegenDatei, daten: SkillDatei | null, text: string): { notfall: string[]; treffer: string[]; gesperrt: string[] } {
+  const notfall = suche(anliegen, text).notfall;
+  return notfall.length || !daten ? { notfall, treffer: [], gesperrt: [] } : { notfall, ...sucheSkill(daten, text) };
 }
 
 export const offeneWahl = (alle: Lernwahl[], clientId: string) => alle.filter(w => w.client_id === clientId && !w.beendet_am).sort((a, b) => b.created_at.localeCompare(a.created_at));

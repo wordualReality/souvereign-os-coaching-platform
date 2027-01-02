@@ -57,6 +57,9 @@ Jede Journey kann eine Stufe haben: Grundlage, Vertiefung oder Fortgeschritten. 
 ### Methoden anbieten
 Unter „Methoden“ suchst du einen Skill, zum Beispiel Handstand, vergleichst die Methoden und hakst an, womit du arbeitest. Darunter trägst du eigene Methoden ein, auch zu Themen, die die KDB nicht kennt. Im Reiter Journey des Klienten bietest du unter „Etwas lernen“ eine Methode fest an oder mehrere zur Wahl. Danach legst du mit einem Tipp den Journey-Entwurf an, änderst ihn und weist ihn zu.
 
+### Kurze Fragen vorschlagen
+Im Reiter Nachrichten schlägst du bis zu drei kurze Fragen vor, für morgens oder abends. Der Klient bekommt insgesamt höchstens drei je Fenster. Deine kommen dran, wenn neben dem Tag und dem Befinden Platz ist. Du siehst nur die Antworten auf deine Fragen. Ohne Antwort steht dort „keine Daten“.
+
 ### Draußen oder drinnen
 Gib einem Schritt im Journey-Builder unter „Ort“ an, ob er draußen oder drinnen stattfindet. Hat der Klient das Wetter erlaubt, zeigt ihm die App bei Nässe oder Dunkelheit einen Schritt für drinnen aus derselben Journey. Die Journey ändert sich dadurch nicht.
 
@@ -112,6 +115,9 @@ Unter „Deine Messwerte“ hältst du fest, was du messen willst, zum Beispiel 
 
 ### Eine Methode wählen
 Stellt dir dein Coach mehrere Methoden zur Wahl, steht das auf deiner Startseite. Du vergleichst sie und wählst eine. Wechseln kannst du, bis dein Coach daraus die Journey anlegt. Eigene Methoden deines Coaches sind als solche gekennzeichnet.
+
+### Kurze Fragen morgens und abends
+Auf der Startseite stehen morgens und abends höchstens drei kurze Fragen, eine nach der anderen. „Reicht für heute“ beendet sie. Lässt du etwas aus, passiert nichts. Unter „Kurze Fragen“ stellst du ein, ob die App morgens, abends, beides oder gar nicht fragt. Dort legst du auch eine eigene Frage für einen festen Moment fest, zum Beispiel für die Arbeitspause. Bei jeder Frage steht, ob dein Coach die Antwort sieht.
 
 ### Wetter und freie Zeit
 Unter „Material und Profil“ erlaubst du das Wetter an deinem Wohnort oder schaltest es ab. Übertragen werden nur grobe Koordinaten, nicht dein Name und nicht der Ort. Unter „So viel Zeit habe ich gerade“ sagst du, wie viel passt. Tippst du „Heute ist voll“, schlägt die App nichts vor.

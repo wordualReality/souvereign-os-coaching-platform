@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { entferneMethode, merkeLernLuecke, setzeAngebot, speichereMethode } from "../../lernen-actions";
+import { Hilfe } from "../../AnfrageTeile";
 import { MethodenKarte } from "../../Methoden";
-import { kartenFuer, LEER, type EigeneMethode } from "@/lib/lernen";
+import { kartenFuer, LEER, sucheLernen, type EigeneMethode } from "@/lib/lernen";
 import { kdbLesen } from "@/lib/kdb/lesen";
 import { darfHeilkunde } from "@/lib/profile";
-import { sucheSkill } from "@/lib/skills";
 import { AREAS } from "@/lib/katalog";
 import { coachLies } from "@/lib/zugriff";
 import styles from "../../lernen.module.css";
@@ -32,11 +32,11 @@ function Felder({ m }: { m?: EigeneMethode }) {
 /** Der Coach wählt je Skill, welche Methoden er anbietet, und ergänzt eigene (Doc 104, P17). */
 export default async function Methoden({ searchParams }: { searchParams: Promise<{ q?: string; gespeichert?: string; fehler?: string; entfernt?: string; luecke?: string; weg?: string }> }) {
   const sp = await searchParams, s = await coachLies(), l = s.coach_profile?.lernen ?? LEER, kdb = await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? [])), skills = kdb.skills;
-  const q = sp.q?.trim() ?? "", fund = q && skills ? sucheSkill(skills, q) : null;
+  const q = sp.q?.trim() ?? "", fund = q ? sucheLernen(kdb.daten, skills, q) : null;
   const alle = [...(skills?.skills ?? []).map(x => ({ id: x.id, titel: x.titel, skill: x })), ...l.themen.map(t => ({ id: t.id, titel: t.titel, skill: null }))];
   // Eigene Methoden zu einem Skill, den die KDB inzwischen gesperrt hat, bleiben auffindbar.
   const verwaist = l.eigene.filter(m => !alle.some(x => x.id === m.skill));
-  const klein = q.toLocaleLowerCase("de"), zeigen = q ? alle.filter(x => fund?.treffer.includes(x.id) || x.titel.toLocaleLowerCase("de").includes(klein)) : alle;
+  const klein = q.toLocaleLowerCase("de"), zeigen = fund?.notfall.length ? [] : q ? alle.filter(x => fund?.treffer.includes(x.id) || x.titel.toLocaleLowerCase("de").includes(klein)) : alle;
   const gesperrt = (skills?.ungeprueft ?? []).filter(x => !q || fund?.gesperrt.includes(x.id));
   const eigeneListe = (liste: EigeneMethode[]) => liste.map(m => (
     <details key={m.id} className={styles.feld} data-testid="eigene-aendern"><summary className={styles.haken}>{m.titel} ändern</summary>
@@ -58,7 +58,8 @@ export default async function Methoden({ searchParams }: { searchParams: Promise
         <form className="row"><label>Was soll jemand lernen?<input name="q" defaultValue={q} placeholder="z. B. Handstand" /></label><button type="submit" className={styles.hoch} style={{ flex: "0 0 auto" }}>Suchen</button></form>
         {q && <p><Link href="/coach/lernen">Alle zeigen</Link></p>}
         {!q && alle.length === 0 && <p className="empty">Noch kein freigegebener Skill in der KDB. Eigene Methoden kannst du unten schon eintragen.</p>}
-        {q && zeigen.length === 0 && (
+        {fund && fund.notfall.length > 0 && <Hilfe ids={fund.notfall.join(",")} texte={kdb.daten.notfall} coach />}
+        {q && zeigen.length === 0 && !fund?.notfall.length && (
           <div className="empty" data-testid="kein-skill">
             <p>{gesperrt.length ? "Dazu ist in der KDB noch nichts freigegeben." : "Dazu kennt die KDB noch nichts."} Du kannst eine eigene Methode eintragen.</p>
             {!gesperrt.length && <form action={merkeLernLuecke}><input type="hidden" name="thema" value={q} /><button type="submit" className={"ghost " + styles.hoch}>„{q}“ für die KDB vormerken</button></form>}
@@ -93,7 +94,7 @@ export default async function Methoden({ searchParams }: { searchParams: Promise
         {sp.fehler && <p className="warn" role="alert">Nicht gespeichert. Es braucht einen Namen, mindestens einen Schritt und ein Thema.</p>}
         <form action={speichereMethode} className={"stack " + styles.feld} data-testid="eigene-neu">
           {alle.length > 0 && <label>Gehört zu<select name="skill" defaultValue=""><option value="">Neues Thema</option>{alle.map(x => <option key={x.id} value={x.id}>{x.titel}</option>)}</select></label>}
-          <div className="row"><label>Neues Thema, falls es oben fehlt<input name="thema" maxLength={120} defaultValue={q && zeigen.length === 0 ? q : ""} placeholder="z. B. Trommeln" /></label><label>Lebensbereich<select name="area">{AREAS.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></label></div>
+          <div className="row"><label>Neues Thema, falls es oben fehlt<input name="thema" maxLength={120} defaultValue={q && zeigen.length === 0 && !fund?.notfall.length ? q : ""} placeholder="z. B. Trommeln" /></label><label>Lebensbereich<select name="area">{AREAS.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></label></div>
           <Felder />
           <button type="submit" className={styles.hoch} disabled={!s.coach_profile}>Eigene Methode speichern</button>
         </form>

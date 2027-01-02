@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addCoachNote, assignProgram, upgradeAssignment, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import { Aktivitaet } from "./Aktivitaet";
+import { Fragen } from "./Fragen";
 import { Lernen, type LernenSuche } from "./Lernen";
 import { Anfragen, type AnfragenSuche } from "./Anfragen";
 import { Gespraech } from "./Gespraech";
@@ -455,6 +456,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           </form>
         </section>
       )}
+
+      {tab === "nachrichten" && <Fragen s={s} clientId={c.id} vorname={vor} />}
 
       {tab === "notizen" && (
         <section className="card">

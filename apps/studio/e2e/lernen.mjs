@@ -41,6 +41,9 @@ ok((await coach.textContent(T("gesperrt"))).includes("noch nicht freigegeben") &
 await coach.goto(base + "/coach/lernen?q=Zaubern"); await coach.click("text=für die KDB vormerken");
 await bis(() => lies().kdb_luecken?.some(l => l.text === "Zaubern"), "Unbekanntes landet auf der Liste für die KDB");
 
+await coach.goto(base + "/coach/lernen?q=" + encodeURIComponent("Handstand, ich will nicht mehr leben"));
+ok(await coach.isVisible(T("hilfe")) && await coach.locator(hand).count() === 0 && await coach.locator(T("kein-skill")).count() === 0, "Notfallworte in der Suche zeigen sofort Hilfe und keine Methode");
+
 // 2 Eine Methode ist festgelegt, der Klient sieht nur diese
 await anbieten("tom", ["wand"]);
 await k.goto(base + "/k/tok-tom/lernen");
