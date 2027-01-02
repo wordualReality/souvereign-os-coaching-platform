@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stufen.v1.schema.json",
+  "title": "KDB Stufen v1: Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "bereiche",
+    "eintraege"
+  ],
+  "properties": {
+    "schema": {
+      "const": "stufen.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "bereiche": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bereich"
+      }
+    },
+    "eintraege": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/eintrag"
+      }
+    }
+  },
+  "$defs": {
+    "auf": {
+      "type": "string",
+      "pattern": "^(protokoll:[a-z0-9-]+|weg:[a-z0-9-]+|methode:[a-z0-9-]+/[a-z0-9-]+)$",
+      "description": "Verweis. weg ist die Kennung aus wege.json, methode ist skill/methode aus skills.json"
+    },
+    "bereich": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "area",
+        "status",
+        "geprueft_von",
+        "geprueft_am",
+        "summe",
+        "grundpfeiler"
+      ],
+      "properties": {
+        "area": {
+          "enum": [
+            "ADMIN",
+            "BODY",
+            "FINANCE",
+            "HOME",
+            "MIND",
+            "RELATIONSHIPS",
+            "RHYTHM",
+            "SPIRIT",
+            "WORK"
+          ]
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "summe": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Prüfsumme der freigegebenen Grundpfeiler"
+        },
+        "grundpfeiler": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "auf",
+              "kurz",
+              "test",
+              "rang",
+              "massstab"
+            ],
+            "properties": {
+              "auf": {
+                "$ref": "#/$defs/auf"
+              },
+              "kurz": {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "Passt in den Satz: … trägt noch nicht"
+              },
+              "test": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "rang": {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ],
+                "description": "1 Ruhe und Schlaf, 2 Tagesstruktur, 3 Sinn und Vertiefung"
+              },
+              "massstab": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tage",
+                  "von"
+                ],
+                "properties": {
+                  "tage": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "von": {
+                    "type": "integer",
+                    "minimum": 7,
+                    "maximum": 90
+                  }
+                },
+                "description": "Startwert zum Ausprobieren, keine belegte Grenze"
+              }
+            }
+          }
+        }
+      }
+    },
+    "eintrag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "auf",
+        "stufe",
+        "baut_auf"
+      ],
+      "properties": {
+        "auf": {
+          "$ref": "#/$defs/auf"
+        },
+        "stufe": {
+          "enum": [
+            "einstieg",
+            "mittel",
+            "fortgeschritten"
+          ],
+          "description": "In der Oberfläche Grundlage, Vertiefung, Fortgeschritten"
+        },
+        "baut_auf": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "auf",
+              "art"
+            ],
+            "properties": {
+              "auf": {
+                "$ref": "#/$defs/auf"
+              },
+              "art": {
+                "enum": [
+                  "muss",
+                  "hilft"
+                ],
+                "description": "muss nur, wo es ohne nicht geht oder nicht sicher wäre"
+              },
+              "titel": {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "Nur im Export"
+              }
+            }
+          }
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nur im Export, wie die folgenden Felder"
+        },
+        "area": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "heilkunde_bezug": {
+          "type": "boolean"
+        },
+        "protokolle": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

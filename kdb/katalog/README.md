@@ -13,6 +13,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
 | `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
 | `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, Form `skills.v1` |
+| `stufen.json` | Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich, Form `stufen.v1` |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -186,3 +187,17 @@ python3 kdb/katalog/alternativen.py ausruhen --energie 1 --minuten 10 --mit-entw
 Heraus kommen höchstens drei Treffer oder „Nichts Passendes“. Gesperrte Einträge, Heilkunde und Gegenanzeigen fallen immer weg. Bei Energie 1 oder 2 kommt nichts Aktivierendes. Schnelles Atmen mit Luftanhalten erscheint nur im gewählten Weg, bei Anregung und nach den Sicherheitsfragen. `--mit-entwuerfen` ist eine Testansicht ohne geprüfte Gegenanzeigen.
 
 `wirkung` sagt, was die Übung sein soll, und ist kein Beleg. Was belegt ist, steht in `aussagen`. Ein Weg bekommt seine Bedürfnisse aus seinen Protokollen, `wege.v1` bleibt unverändert.
+
+## Stufen und Grundpfeiler
+
+`quelle/stufen.json` ordnet jeden Weg, jede Methode und jedes Protokoll einer Stufe zu: `einstieg` (Grundlage), `mittel` (Vertiefung), `fortgeschritten`. Es ist eine eigene Datei mit Verweisen, damit freigegebene Protokolle und die Form der Wege unverändert bleiben. Ein Weg, eine Methode oder ein freigegebenes Protokoll ohne Stufe wird abgelehnt.
+
+- **Grundpfeiler:** höchstens drei je Bereich, ein Verweis auf einen vorhandenen Eintrag mit Test und Maßstab. Die Zahlen sind Startwerte, keine belegten Grenzen. Sie gehen erst nach der Freigabe je Bereich in den Export.
+- **`baut_auf`:** `hilft` ist der Normalfall. `muss` nur, wenn es ohne das andere nicht geht oder nicht sicher ist. Kreise werden abgelehnt.
+- **Stufe ist nicht „leichter“:** `leichtere_stufen` im Protokoll heißt für Menschen „Leichter“ und meint einen schweren Tag, nicht das Können.
+
+```bash
+python3 kdb/katalog/stufen.py
+```
+
+Der Befehl zeigt je Bereich und Stufe, was da ist und was fehlt.

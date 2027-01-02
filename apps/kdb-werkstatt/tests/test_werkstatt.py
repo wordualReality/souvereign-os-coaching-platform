@@ -43,6 +43,8 @@ class Basis(unittest.TestCase):
         return self.a.protokoll(pid)["stand"]
 
     def frei(self, pid, name="Testperson"):
+        if not self.a.protokoll(pid)["stufe"]:
+            self.a.stufe(pid, "einstieg")
         return self.a.freigabe(pid, self.stand(pid), name, TAG)
 
     def abgelehnt(self, text, aktion, *args, **kwargs):
@@ -156,9 +158,38 @@ class AblageTest(Basis):
         self.assertEqual([r["nr"] for r in self.a.protokoll("beispiel-schreibtisch")["verlauf"]], ["v1", "offen"])
         self.assertEqual(self.a.exportiere(True)["anzahl"], 3)
 
+    # Stufen und Grundpfeiler
+    def test_ohne_stufe_keine_freigabe(self):
+        pid = self.neu("Erfunden ohne Stufe")
+        vorher = self.dateien()
+        self.assertIn("Stufe fehlt", "".join(self.a.protokoll(pid)["freigabe_fehler"]))
+        self.abgelehnt("Stufe fehlt", self.a.freigabe, pid, self.stand(pid), "Testperson", TAG)
+        self.abgelehnt("drei Stufen", self.a.stufe, pid, "profi")
+        self.abgelehnt("gibt es nicht", self.a.stufe, "fehlt", "mittel")
+        self.assertEqual(vorher, self.dateien())
+        self.a.stufe(pid, "mittel")
+        self.a.stufe(pid, "einstieg")
+        self.assertEqual((self.a.protokoll(pid)["stufe"], self.a.protokoll(pid)["freigabe_fehler"]), ("einstieg", []))
+
+    def test_grundpfeiler_stufe_laesst_sich_nicht_anheben(self):
+        (self.quelle / "entwuerfe/pause-ohne-handy.json").write_bytes((KDB / "quelle/entwuerfe/pause-ohne-handy.json").read_bytes())
+        self.abgelehnt("muss die Stufe einstieg haben", self.a.stufe, "pause-ohne-handy", "mittel")
+
+    def test_grundpfeiler_freigeben(self):
+        shutil.copytree(KDB / "quelle/entwuerfe", self.quelle / "entwuerfe", dirs_exist_ok=True)
+        b = next(b for b in self.a.stand()["stufen"]["bereiche"] if b["area"] == "MIND")
+        self.abgelehnt("Nur ein Mensch", self.a.grundpfeiler_freigabe, "MIND", b["stand"], "Claude", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.grundpfeiler_freigabe, "MIND", "alt", "Testperson", TAG)
+        self.a.grundpfeiler_freigabe("MIND", b["stand"], "Testperson", TAG)
+        self.a.exportiere()
+        self.assertEqual([x["area"] for x in kdb.lade(self.a.ausgabe / "stufen.json")["bereiche"]], ["MIND"])
+        self.abgelehnt("nichts freizugeben", self.a.grundpfeiler_freigabe, "MIND", b["stand"], "Testperson", TAG)
+
     # Sammelfreigabe
     def test_sammelfreigabe_erst_nach_gelesener_stichprobe(self):
         ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(6)]
+        for i in ids:
+            self.a.stufe(i, "einstieg")
         s = self.a.stichprobe_ziehen(ids)
         self.assertEqual(len(s["gezogen"]), 2)  # 7 Einträge, mindestens jeder fünfte
         self.assertEqual(self.a.stichprobe_ziehen(ids)["id"], s["id"])  # kein neues Los für dieselbe Menge
@@ -185,6 +216,8 @@ class AblageTest(Basis):
 
     def test_veraltete_stichprobe_laesst_sich_verwerfen(self):
         ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(5)]
+        for i in ids:
+            self.a.stufe(i, "einstieg")
         s = self.a.stichprobe_ziehen(ids)
         self.assertEqual(self.a.stand()["stichproben"][0]["veraltet"], [])
         self.abgelehnt("gilt noch", self.a.stichprobe_verwerfen, s["id"])  # sonst ließe sich eine bequemere ziehen

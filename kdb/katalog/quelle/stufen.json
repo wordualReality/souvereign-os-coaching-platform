@@ -1,0 +1,854 @@
+{
+  "schema": "stufen.v1",
+  "version": "0.1.0",
+  "bereiche": [
+    {
+      "area": "BODY",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:abendroutine",
+          "kurz": "Dein Schlaf",
+          "test": "An wie vielen der letzten 14 Abende hast du dir eine ruhige Zeit vor dem Schlafen genommen?",
+          "rang": 1,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        },
+        {
+          "auf": "protokoll:essen-ohne-bildschirm",
+          "kurz": "Regelmäßiges Essen",
+          "test": "An wie vielen der letzten 14 Tage hast du mindestens eine Mahlzeit in Ruhe gegessen?",
+          "rang": 2,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        },
+        {
+          "auf": "protokoll:bewegung-kurz",
+          "kurz": "Deine Bewegung",
+          "test": "An wie vielen der letzten 14 Tage hast du dich zwischendurch bewegt?",
+          "rang": 2,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        }
+      ]
+    },
+    {
+      "area": "MIND",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:pause-ohne-handy",
+          "kurz": "Deine Erholung",
+          "test": "An wie vielen der letzten 14 Tage hast du eine Pause ohne Handy gemacht?",
+          "rang": 1,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        },
+        {
+          "auf": "protokoll:gedanken-sortieren",
+          "kurz": "Ein freier Kopf",
+          "test": "An wie vielen der letzten 14 Tage hast du deine Gedanken aufgeschrieben?",
+          "rang": 2,
+          "massstab": {
+            "tage": 4,
+            "von": 14
+          }
+        }
+      ]
+    },
+    {
+      "area": "SPIRIT",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:sammlung-stille",
+          "kurz": "Deine Zeit der Stille",
+          "test": "An wie vielen der letzten 14 Tage hattest du einen Moment der Stille?",
+          "rang": 3,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        }
+      ]
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:kurz-anrufen",
+          "kurz": "Dein Kontakt zu anderen",
+          "test": "An wie vielen der letzten 14 Tage hast du mit jemandem gesprochen, der dir wichtig ist?",
+          "rang": 2,
+          "massstab": {
+            "tage": 4,
+            "von": 14
+          }
+        }
+      ]
+    },
+    {
+      "area": "WORK",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:fokusblock",
+          "kurz": "Deine ungestörte Arbeitszeit",
+          "test": "An wie vielen der letzten 14 Tage hattest du einen Block ohne Störung?",
+          "rang": 2,
+          "massstab": {
+            "tage": 6,
+            "von": 14
+          }
+        }
+      ]
+    },
+    {
+      "area": "HOME",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:spuele-glaenzen",
+          "kurz": "Ordnung an einer Stelle",
+          "test": "An wie vielen der letzten 14 Tage war abends eine Stelle aufgeräumt?",
+          "rang": 2,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        }
+      ]
+    },
+    {
+      "area": "FINANCE",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:budget-woche-eintragen",
+          "kurz": "Dein Überblick über das Geld",
+          "test": "In wie vielen der letzten 4 Wochen hast du deine Ausgaben eingetragen? Zähl je Woche einen Tag.",
+          "rang": 2,
+          "massstab": {
+            "tage": 3,
+            "von": 28
+          }
+        }
+      ]
+    },
+    {
+      "area": "ADMIN",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:unterlagen-abheften",
+          "kurz": "Deine Ablage",
+          "test": "In wie vielen der letzten 4 Wochen hast du offene Post abgelegt? Zähl je Woche einen Tag.",
+          "rang": 2,
+          "massstab": {
+            "tage": 2,
+            "von": 28
+          }
+        }
+      ]
+    },
+    {
+      "area": "RHYTHM",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "summe": null,
+      "grundpfeiler": [
+        {
+          "auf": "protokoll:morgen-check-in",
+          "kurz": "Dein Morgen",
+          "test": "An wie vielen der letzten 14 Tage hast du den Tag mit einem kurzen Check-in begonnen?",
+          "rang": 2,
+          "massstab": {
+            "tage": 10,
+            "von": 14
+          }
+        }
+      ]
+    }
+  ],
+  "eintraege": [
+    {
+      "auf": "methode:budget/haushaltsbuch",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:budget/umschlaege",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:budget-woche-eintragen",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:geige/rolland",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:geige/suzuki",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:gewohnheit/andocken",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:gewohnheit/wenn-dann",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:handstand/handgelenk-steuern",
+      "stufe": "fortgeschritten",
+      "baut_auf": [
+        {
+          "auf": "methode:handstand/wand-zuerst",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:handstand/wand-zuerst",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:bewegung-kurz",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:jonglieren/gleich-ganz",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:jonglieren/schritt-fuer-schritt",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:journaling/ausdrucksschreiben",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "methode:journaling/dankbarkeit",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:journaling/dankbarkeit",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:mantra/japa",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:sammlung-stille",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:mantra/sammlung",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:ordnung-halten/flylady",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:ordnung-halten/konmari",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:spuele-glaenzen",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:schwierige-gespraeche/gewaltfrei",
+      "stufe": "fortgeschritten",
+      "baut_auf": [
+        {
+          "auf": "methode:schwierige-gespraeche/sprecher-zuhoerer",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:schwierige-gespraeche/sprecher-zuhoerer",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:unterlagen-ordnen/digital",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:unterlagen-gliederung",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:unterlagen-ordnen/papierordner",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:vortragen/eigenes-video",
+      "stufe": "fortgeschritten",
+      "baut_auf": [
+        {
+          "auf": "methode:vortragen/freundliches-publikum",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "methode:vortragen/freundliches-publikum",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:abendroutine",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:anker-finden",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:atem-ruhig",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:beispiel-koerper",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:beispiel-schreibtisch",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:beispiel-tagesfokus",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:bewegung-kurz",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:bewusst-geniessen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:blick-ins-gruene",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:budget-ueberblick",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:budget-umschlaege",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:budget-woche-eintragen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:danke-sagen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:direkt-danach",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:drei-geraeusche",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:ein-lied-hoeren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:essen-ohne-bildschirm",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:fokusblock",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:fuenf-sinne",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:fussbad-warm",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gedanken-sortieren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gehen-ruecken",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:geige-bogen-kreise",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:geige-lied-locker",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:geige-locker-halten",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:geige-nach-gehoer",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:geige-repertoire",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:geige-stueck-hoeren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gespraech-regeln",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gespraech-sprecher-zuhoerer",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gfk-gespraech",
+      "stufe": "fortgeschritten",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gfk-vorbereiten",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:glas-wasser",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:haende-und-kueche",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:handstand-aufschwingen",
+      "stufe": "fortgeschritten",
+      "baut_auf": [
+        {
+          "auf": "protokoll:handstand-aussteigen",
+          "art": "muss"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:handstand-aufwaermen",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:handstand-aussteigen",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:handstand-bauch-zur-wand",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:handstand-finger-bremsen",
+      "stufe": "fortgeschritten",
+      "baut_auf": [
+        {
+          "auf": "protokoll:handstand-aussteigen",
+          "art": "muss"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:handstand-schere",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:handstand-bauch-zur-wand",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:handstand-video-versuche",
+      "stufe": "fortgeschritten",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:jonglieren-drei-baelle",
+      "stufe": "fortgeschritten",
+      "baut_auf": [
+        {
+          "auf": "protokoll:jonglieren-zwei-baelle",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:jonglieren-ein-ball",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:jonglieren-muster-ansehen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:jonglieren-sofort-drei",
+      "stufe": "fortgeschritten",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:jonglieren-zwei-baelle",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:jonglieren-ein-ball",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:journal-ausdruck",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:journal-dankbarkeit",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:journal-rueckblick",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:journal-wochenblick",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:kleinigkeit-essen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:konmari-bild",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:konmari-gruppe",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:kurz-anrufen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:kurz-hinlegen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:mantra-auswaehlen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:mantra-japa-runde",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:morgen-check-in",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:nachricht-senden",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:parasiten-abklaeren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:pause-ohne-handy",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:qigong-kurz",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:reize-aufschreiben",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:ruecken-aktiv-bleiben",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:ruecken-kraeftigen",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:sammlung-stille",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:sammlung-wort-waehlen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:spuele-glaenzen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:unterlagen-abheften",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:unterlagen-gliederung",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:unterlagen-scannen",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:unterlagen-sichern",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:versuchung-wegraeumen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:vortrag-aufnehmen",
+      "stufe": "fortgeschritten",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:vortrag-auswerten",
+      "stufe": "fortgeschritten",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:vortrag-laut-allein",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:vortrag-vor-freunden",
+      "stufe": "mittel",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:wenn-dann-pruefen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:wenn-dann-satz",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:zehn-minuten-freude",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:zone-15-minuten",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:erst-abklaeren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:fokus-ueben",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:frisch-aktiv-bleiben",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:gehen-wenig-zeit",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:kopf-leeren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:kraeftigen-matte",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "weg:gehen-wenig-zeit",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "weg:ruhiger-abend",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:sanft-bewegen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:vorbeugen-und-essen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:warm-essen-und-abend",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "weg:yin-auffuellen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import export  # noqa: E402
 import regeln  # noqa: E402
 import ressourcen  # noqa: E402
 import sperren as gegenanzeigen  # noqa: E402
+import stufen  # noqa: E402
 
 ANLEITUNG = REPO / "docs" / "kdb" / "RECHERCHE.md"
 LEER = {"status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None,
@@ -119,9 +120,10 @@ class Ablage:
             raise Abgelehnt("Der Entwurf wurde inzwischen geändert. Bitte neu laden und noch einmal prüfen", konflikt=True)
         return p
 
-    @staticmethod
-    def _pruefe(bestand, p):
+    def _pruefe(self, bestand, p):
         fehler = kdb.pruefe_protokolle(bestand.katalog, kdb.huelle(p), "protokoll")
+        if p.get("status") == "geprueft" and self._stufe(p["id"]) is None:
+            fehler.append("Stufe fehlt. Bitte oben beim Eintrag wählen: Grundlage, Vertiefung oder Fortgeschritten")
         if fehler:
             raise Abgelehnt(*_kurz(fehler))
 
@@ -170,7 +172,7 @@ class Ablage:
             fertig = set(bestand.ids())
             quellen = {q["id"]: q for q in bestand.quellen["quellen"]}
             luecken, luecken_fehler = self._luecken(bestand)
-            return {"luecken": luecken, "luecken_fehler": luecken_fehler, "katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
+            return {"luecken": luecken, "luecken_fehler": luecken_fehler, "stufen": self._stufenliste(bestand), "katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
                     "themen": [{**t, "offen": t["id"] not in fertig} for t in bestand.themen["themen"]],
                     "stichproben": [{**s, "veraltet": self._geaendert(bestand, s)} for s in bestand.stichproben.values()
                                     if s["freigegeben_am"] is None and not s.get("verworfen_am")],
@@ -179,6 +181,57 @@ class Ablage:
                     "sperren": {k: name for k, (name, _) in gegenanzeigen.SPERREN.items()},
                     "schluessel": gegenanzeigen.SCHLUESSEL,
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
+
+    # Stufen und Grundpfeiler je Lebensbereich
+    def _stufen(self):
+        return stufen.lies(self.quelle / "stufen.json") or {"schema": stufen.SCHEMA_STUFEN, "version": "0.1.0", "bereiche": [], "eintraege": []}
+
+    def _stufe(self, pid):
+        return next((e["stufe"] for e in self._stufen()["eintraege"] if e["auf"] == f"protokoll:{pid}"), None)
+
+    def _schreibe_stufen(self, daten, fehler):
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix("stufen.json: ") for f in fehler))
+        gross, mittel, klein = daten["version"].split(".")
+        self._schreibe("stufen.json", {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}"})
+
+    def _stufenliste(self, bestand):
+        """Je Bereich und Stufe, was da ist und was fehlt, dazu die Grundpfeiler."""
+        try:
+            daten, alle = self._stufen(), export.alles_mit_stufe(self.quelle, bestand)
+            return {"tabelle": stufen.uebersicht(daten, alle), "fehler": [],
+                    "bereiche": [{**b, "stand": kdb.pruefsumme(b), "grundpfeiler": [{**g, "titel": alle.get(g["auf"], {}).get("titel", g["auf"])} for g in b["grundpfeiler"]]}
+                                 for b in daten["bereiche"]]}
+        except (kdb.Pruefung, KeyError, IndexError, TypeError, AttributeError):
+            return {"tabelle": [], "bereiche": [], "fehler": ["Stufen sind erst sichtbar, wenn alle Einträge lesbar sind"]}
+
+    def stufe(self, pid, stufe):
+        with self.sperre:
+            if pid not in self._bestand().ids():
+                raise Abgelehnt("Diesen Eintrag gibt es nicht")
+            if stufe not in stufen.STUFEN:
+                raise Abgelehnt("Bitte eine der drei Stufen wählen")
+            daten, auf = self._stufen(), f"protokoll:{pid}"
+            alt = next((e for e in daten["eintraege"] if e["auf"] == auf), None)
+            if alt:
+                alt["stufe"] = stufe
+            else:
+                daten["eintraege"].append({"auf": auf, "stufe": stufe, "baut_auf": []})
+            self._schreibe_stufen(daten, stufen.pruefe_stufen(daten, {}))
+            return {"id": pid}
+
+    def grundpfeiler_freigabe(self, area, stand, name, datum):
+        with self.sperre:
+            bestand, daten = self._bestand(), self._stufen()
+            b = next((b for b in daten["bereiche"] if b["area"] == area), None)
+            if b is None or b["status"] != "entwurf":
+                raise Abgelehnt("Hier ist nichts freizugeben")
+            if kdb.pruefsumme(b) != stand:
+                raise Abgelehnt("Die Grundpfeiler wurden inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+            name, datum = _name_und_datum(name, datum)
+            b.update(status="geprueft", geprueft_von=name, geprueft_am=datum, summe=stufen.inhalt(b))
+            self._schreibe_stufen(daten, stufen.pruefe_stufen(daten, export.alles_mit_stufe(self.quelle, bestand)))
+            return {"area": area}
 
     def _luecken(self, bestand):
         """Fragen ohne Antwort aus Arcava, nur lesend. In der Datei stehen auch Klienten, deshalb geht nur Text und Tag dieser Liste weiter."""
@@ -288,7 +341,7 @@ class Ablage:
             if pid in bestand.entwuerfe:
                 verlauf.append({"nr": "offen", "protokoll": p})
             return {"protokoll": p, "stand": kdb.pruefsumme(p), "entwurf": entwurf, "verlauf": verlauf,
-                    "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
+                    "stufe": self._stufe(pid), "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
                         {**g, "vorschlag": gegenanzeigen.vorschlag(g["text"]), "sov_sperrt": gegenanzeigen.sov_sperrt(g)} for g in gegenanzeigen.zuordnung(p, sperren)],
                     "sperren_offen": gegenanzeigen.offene_punkte(p, sperren) if sperren else [],
                     "sov_gruende": gegenanzeigen.sov_gruende(p, sperren),

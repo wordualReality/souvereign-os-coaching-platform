@@ -21,6 +21,7 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum.
    Unter Bearbeiten lassen sich leichtere Stufen für Tage mit wenig Kraft anlegen. Ohne Quelle und Fundstelle bleibt eine Stufe offen und fehlt im Export.
    Unter „Als Alternative und für Coaches“ steht, wann ein Eintrag statt eines Reizes passt und wie ein Coach ihn begleitet.
+   Jeder Eintrag braucht vor der Freigabe eine Stufe. Unter „Stufen und Lücken“ auf der Übersicht steht je Bereich, was fehlt, und dort gibst du die Grundpfeiler frei.
 3. **Ziele**: Fähigkeitsbäume mit ihren Verbindungen in andere Bereiche ansehen und freigeben. Entwürfe kommen als Datei nach `kdb/katalog/quelle/baeume/entwuerfe/`, bearbeiten kann die Oberfläche sie nicht.
 4. **Gegenanzeigen**: Auf der Seite des Eintrags festhalten, bei welchen Beschwerden die App sperrt. Ohne diese Prüfung bleibt der Eintrag in SOV gesperrt, auch wenn er freigegeben ist.
 5. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.

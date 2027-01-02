@@ -23,3 +23,16 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 ## Alternativen
 
 `alternativen.ts` liest `einsatz` aus `protokolle.v1_1.json` und gibt zu Bedürfnis, Energie und Minuten höchstens drei Kennungen zurück. Eine leere Liste heißt: nichts Passendes, die App sagt das und merkt die Lücke vor. In `gesperrt` gehört alles, was die App für diesen Menschen sperrt. `betreuung` ist nur für Coaches. `alternativen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_alternativen.py`.
+
+## Stufen
+
+`stufen.ts` liest `ausgabe/stufen.json`. `naechster` nimmt die Lage eines Menschen (Bereiche in seiner Reihenfolge, Stand, Phase, was trägt, läuft, geschafft, abgelehnt und gesperrt ist) und gibt höchstens einen Vorschlag mit Grund zurück oder den Satz, dass nichts Passendes da ist. `empfohlenWenn` sagt, was vorher tragen sollte. Das ist ein Hinweis mit „Trotzdem starten“, nie eine Sperre.
+
+| Die App muss selbst dafür sorgen | Grund |
+|---|---|
+| Höchstens ein Vorschlag je Woche, über alle Bereiche, im Wochenrückblick | Die Auskunft kennt keine Zeit |
+| Phase `stabilisieren` setzen, wenn der Bereich im Alarm ist | Dann kommt nur ein offener Grundpfeiler, nichts Höheres |
+| Alles Gesperrte in `gesperrt` übergeben | Die Auskunft prüft keine Gegenanzeigen |
+| Den Stand eines Bereichs speichern und nie senken, Mensch und Coach dürfen ihn setzen | Erreichtes bleibt |
+
+Wer Wege nur aus `wege.json`, `skills.json` oder `anliegen.json` liest, merkt von alldem nichts. `stufen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_stufen.py`.

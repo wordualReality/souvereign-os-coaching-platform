@@ -20,7 +20,7 @@ STATISCH = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javasc
             "/symbole.svg": ("symbole.svg", "image/svg+xml"), "/bezeichnungen.json": ("bezeichnungen.json", "application/json")}
 SCHREIBEN = {"speichern", "fachfreigabe", "freigabe", "rueckzug", "stichprobe_ziehen", "stichprobe_gelesen", "stichprobe_verwerfen", "sammelfreigabe",
              "thema", "neue_quelle", "exportiere", "baum_fachfreigabe", "baum_freigabe", "baum_rueckzug",
-             "sperren_pruefen", "videos", "anfrage", "anliegen_freigabe", "anliegen_rueckzug"}
+             "sperren_pruefen", "videos", "anfrage", "anliegen_freigabe", "anliegen_rueckzug", "stufe", "grundpfeiler_freigabe"}
 GRENZE = 1_000_000
 
 

@@ -25,6 +25,9 @@ async function main() {
     const p = { ...beispiel.protokolle[0], id: `erfunden-${i}`, titel: `Erfundener Eintrag ${i}` };
     fs.writeFileSync(path.join(quelle, `entwuerfe/erfunden-${i}.json`), JSON.stringify({ ...beispiel, protokolle: [p] }));
   }
+  const stufen = JSON.parse(fs.readFileSync(path.join(quelle, "stufen.json"), "utf8"));
+  for (const f of fs.readdirSync(path.join(quelle, "entwuerfe"))) if (f !== "beispiel-tagesfokus.json") stufen.eintraege.push({ auf: `protokoll:${f.replace(".json", "")}`, stufe: "einstieg", baut_auf: [] });
+  fs.writeFileSync(path.join(quelle, "stufen.json"), JSON.stringify(stufen));
   fs.copyFileSync(path.join(REPO, "kdb/katalog/quelle/entwuerfe/pause-ohne-handy.json"), path.join(quelle, "entwuerfe/pause-ohne-handy.json"));
   const baum = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel-baum.json"), "utf8"));
   baum.baeume[0].cross[1].area = "FINANCE"; // erfunden, damit die Fachfreigabe nötig wird
@@ -183,6 +186,24 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "mindestens eine Quelle" }).waitFor();
     pruefe("Freigabe ohne Quelle wird abgelehnt", true);
     await bild("09_freigabe_ohne_quelle");
+    pruefe("Fehlende Stufe steht vor der Freigabe", await seite.locator(".hinweis").getByText("Stufe fehlt").isVisible());
+    await seite.getByRole("combobox", { name: /^Stufe/ }).selectOption("mittel");
+    await seite.getByText("Stufe gespeichert").waitFor();
+    pruefe("Gewählte Stufe bleibt stehen", (await seite.getByRole("combobox", { name: /^Stufe/ }).inputValue()) === "mittel" && !(await seite.getByText("Stufe fehlt").count()));
+
+    // Stufen je Bereich: Lücken sichtbar, Grundpfeiler mit Namen freigeben
+    await seite.goto(`${seite.url().split("#")[0]}#/`);
+    await seite.getByRole("link", { name: "Stufen und Lücken" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Stufen" }).waitFor();
+    pruefe("Alle neun Bereiche mit höchstens drei Grundpfeilern", (await seite.locator("section[id^=stufen-]").count()) === 9);
+    pruefe("Lücken sind benannt", await seite.locator("#stufen-RHYTHM").getByText("Hier fehlt noch ein Weg").count() === 2);
+    const geist = seite.locator("#stufen-MIND");
+    await geist.getByText("Grundpfeiler freigeben").first().click();
+    await geist.getByLabel("Name").fill("Testperson");
+    await geist.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await geist.getByRole("alert").filter({ hasText: "gibt es nicht" }).waitFor();
+    pruefe("Grundpfeiler ohne Eintrag lassen sich nicht freigeben", true);
+    await bild("09b_stufen");
 
     // Körper ohne Hinweis
     await geh("neu", "Neues Protokoll");

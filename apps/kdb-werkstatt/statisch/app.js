@@ -17,7 +17,7 @@ const LEICHTER = { leichter: "Leichter", kleinste: "Kleinste Stufe" };
 const MITTEL = { geraet: "Geräte und Hilfsmittel", vorrat: "Essen und Vorräte", mobilitaet: "Mobilität", draussen: "Umgebung draußen", mensch: "Menschen und Gemeinschaften", technik: "Technik", geld: "Geld und Rücklagen", zeit: "Zeitfenster", wissen: "Können und Wissen", unterlagen: "Unterlagen und Zugänge", fachperson: "Fachleute und Dienste", abo: "Abos und Software", raum: "Räume und Orte", kraft: "Kraft und Gesundheit", gewohnheit: "Laufende Gewohnheiten", werk: "Eigene Werke" };
 const mittelText = (m) => `${m.titel}${m.pflicht ? m.ersatz ? ` (${m.ersatz} geht auch)` : "" : " (hilft, geht auch ohne)"}`;
 const STATUS = { entwurf: "Entwurf", geprueft: "Freigegeben", zurueckgezogen: "Zurückgezogen" };
-const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichtere Stufen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", einsatz: "Als Alternative", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
+const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichter an schweren Tagen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", einsatz: "Als Alternative", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
 
 // Bausteine. Text kommt immer als Textknoten in die Seite, nie als HTML.
 function h(tag, eig = {}, ...kinder) {
@@ -111,7 +111,7 @@ const kopf = (titel, text, ...rechts) => h("div", { class: "reihe" }, h("div", {
 function uebersicht() {
   const module = new Set(S.eintraege.map((e) => e.modul).filter(Boolean));
   return [
-    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
+    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf", href: "#/stufen" }, sym("list-checks"), "Stufen und Lücken"), h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
     S.defekt.length > 0 && fehlerbox(S.defekt.map((d) => `${d.id}: ${d.fehler.join(", ")}`), "Diese Dateien sind nicht lesbar"),
     h("div", { class: "areas" }, S.katalog.areas.map(({ key }) => {
       const eigene = S.eintraege.filter((e) => e.area === key);
@@ -370,7 +370,7 @@ async function bearbeiten(id, themaId) {
   } },
   h("section", { class: "karte" }, h("h2", {}, "Grundlagen"), feld("Titel", text("titel")), h("div", { class: "zwei" }, ort.felder), h("div", { class: "zwei" }, feld("Dauer in Minuten", an(h("input", { type: "number", min: 1, inputmode: "numeric", value: p.dauer_min }), (w) => (p.dauer_min = Math.trunc(+w)))), feld("Häufigkeit", text("haeufigkeit", "input", { placeholder: "jeden Morgen" })))),
   h("section", { class: "karte" }, h("h2", {}, "Schritte"), schritte),
-  h("section", { class: "karte", id: "leichter" }, h("h2", {}, "Leichtere Stufen"), h("p", { class: "leise" }, "Für Tage mit wenig Kraft. Eine Stufe lässt Schritte weg, Pflichtschritte bleiben immer."), leichter),
+  h("section", { class: "karte", id: "leichter" }, h("h2", {}, "Leichter an schweren Tagen"), h("p", { class: "leise" }, "Für Tage mit wenig Kraft. Eine Stufe lässt Schritte weg, Pflichtschritte bleiben immer."), leichter),
   h("section", { class: "karte", id: "mittel" }, h("h2", {}, "Was man braucht"), h("p", { class: "leise" }, "Dinge, Orte, Menschen, Wissen oder Geld. Die Apps schlagen zuerst vor, wofür jemand alles hat. Hake an, wofür sie hier gebraucht wird, nicht alles, wozu sie sonst noch taugt."), mittel),
   h("section", { class: "karte" }, h("h2", {}, "Sicherheit"), feld("Voraussetzung", text("voraussetzung")), feld("Gegenanzeige", text("gegenanzeige"), "Für wen passt das nicht? Pflicht im Bereich Körper."), h("div", { class: "felder" }, feld("Hinweis", hinweis), hinweisHilfe), h("label", { class: "haken" }, heil, "Berührt Heilkunde: Krankheit, Medikamente, Schwangerschaft, Wirkdosis")),
   h("section", { class: "karte" }, h("h2", {}, "Evidenz"), stufen),
@@ -417,6 +417,30 @@ const nachher = async (r, text) => { if (r) { await neuLaden(); melde(text); } }
 function aktion(titel, erklaerung, felder, knopftext, symbol, fehlertitel, tue) {
   const fehler = h("div");
   return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(fehler, fehlertitel, tue); } }, h("h2", {}, titel), erklaerung && h("p", { class: "leise" }, erklaerung), felder, fehler, h("div", {}, h("button", { class: "haupt" }, sym(symbol), knopftext)));
+}
+
+// Stufe je Eintrag, Grundpfeiler je Bereich. Eine Stufe empfiehlt nur, sie sperrt nichts.
+const LERNSTUFE = { einstieg: "Grundlage", mittel: "Vertiefung", fortgeschritten: "Fortgeschritten" };
+function stufenwahl(id, stufe) {
+  const fehler = h("div"), wahl = auswahl(LERNSTUFE, stufe || "", "Bitte wählen");
+  wahl.addEventListener("change", () => wahl.value && versuche(fehler, "Die Stufe wurde nicht gespeichert", async () => nachher(await api("stufe", { pid: id, stufe: wahl.value }), "Stufe gespeichert")));
+  return h("section", { class: "karte", id: "stufe" }, feld("Stufe", wahl, "Was sollte man können, bevor das passt? Eine Empfehlung, nie eine Sperre."), fehler);
+}
+function stufen() {
+  const { tabelle, bereiche, fehler } = S.stufen;
+  return [
+    kopf("Stufen", "Was es je Bereich und Stufe schon gibt und was fehlt. Die Apps schlagen davon höchstens einen nächsten Schritt vor."),
+    fehler.length > 0 && fehlerbox(fehler, "Die Stufen sind nicht lesbar"),
+    bereiche.map((b) => {
+      const u = unterschrift(), zeilen = tabelle.filter((z) => z.area === b.area);
+      return h("section", { class: "karte", id: `stufen-${b.area}` }, h("h2", {}, sym(AREA_SYMBOL[b.area]), " ", N.areas[b.area]),
+        h("h3", {}, "Grundpfeiler"), h("ul", { class: "liste" }, b.grundpfeiler.map((g) => h("li", {}, h("div", { class: "weit" }, h("strong", {}, g.kurz), ": ", h("a", { href: `#/eintrag/${g.auf.split(":")[1]}` }, g.titel), h("p", { class: "leise" }, g.test)), marker(`trägt ab ${g.massstab.tage} von ${g.massstab.von}`)))),
+        zeilen.map((z) => h("div", {}, h("h3", {}, LERNSTUFE[z.stufe]), z.wege.length ? h("ul", { class: "liste" }, z.wege.map((w) => h("li", {}, h("div", { class: "weit" }, w.titel), w.heilkunde_bezug ? marker("Heilkunde, gesperrt", "shield-alert", "warn") : marker(STATUS[w.status], w.status === "geprueft" ? "check" : "file-text", w.status === "geprueft" ? "gut" : "offen"))))
+          : h("p", {}, marker("Hier fehlt noch ein Weg", "triangle-alert", "warn")))),
+        b.status === "geprueft" ? h("p", {}, marker(`Grundpfeiler freigegeben von ${b.geprueft_von}, ${datum(b.geprueft_am)}`, "check", "gut"))
+          : h("details", {}, h("summary", {}, "Grundpfeiler freigeben"), aktion("Grundpfeiler freigeben", "Gilt für genau diese Auswahl. Die Zahlen sind Startwerte zum Ausprobieren, keine belegten Grenzen.", u.felder, "Freigeben", "check", "Die Freigabe wurde abgelehnt", async () => nachher(await api("grundpfeiler_freigabe", { area: b.area, stand: b.stand, ...u.werte() }), "Grundpfeiler freigegeben"))));
+    }),
+  ];
 }
 
 // Gegenanzeigen als Sperren. Nichts ist vorausgewählt: Ungeprüft darf nie wie "keine Gegenanzeige" aussehen.
@@ -508,6 +532,7 @@ async function eintrag(id, stichprobe) {
       h("section", { class: "karte" }, h("h2", {}, "Quellen und Fundstellen"),
         p.quellen.length ? h("ul", { class: "liste" }, p.quellen.map((q) => h("li", {}, h("div", { class: "weit felder" }, quellKopf(q), p.aussagen.filter((a) => a.quelle_id === q.id).map(zitat))))) : h("p", { class: "leise" }, p.quelle ? `Nur als Text: ${p.quelle}` : "Noch keine Quelle."),
         ohneQuelle.length > 0 && h("div", { class: "felder" }, h("h3", {}, "Aussagen ohne Quelle"), ohneQuelle.map(zitat)))),
+    !stichprobe && stufenwahl(id, d.stufe),
     handeln,
     !stichprobe && sperren(d),
     !stichprobe && d.verlauf.length > 1 && vergleich(d.verlauf),
@@ -719,9 +744,9 @@ function suche() {
 }
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, anfragen, suche, neu: (thema) => bearbeiten(null, thema) };
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
 const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["anfragen", "Fragen", "quote"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
-const ELTERN = { bereich: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
+const ELTERN = { bereich: "", stufen: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;
 
 async function zeige() {
