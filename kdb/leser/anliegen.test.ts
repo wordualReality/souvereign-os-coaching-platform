@@ -114,3 +114,9 @@ test('Notfallworte der App bleiben, der Export ergänzt', () => {
   const r = A.mitNotfall([{ id: 'a', stichworte: ['x'], muster: [['eins', 'zwei']], text: 'App' }], [{ id: 'a', stichworte: ['y'], text: 'Export' }, { id: 'b', stichworte: [], text: 'B' }]);
   assert.deepEqual(r, [{ id: 'a', stichworte: ['x', 'y'], muster: [['eins', 'zwei']], text: 'Export' }, { id: 'b', stichworte: [], text: 'B' }]);
 });
+test('Spanne, Reihenfolge und Ausnahme der Wortgruppen, Ausnahmen zählen nur aus der App', () => {
+  const n = { id: 'a', stichworte: [], muster: [['eins', 'zwei', '~2>']], ausnahmen: ['eins zwei drei'], text: 'App' };
+  for (const [s, soll] of [['eins zwei', true], ['zwei eins', false], ['eins und zwei', false], ['eins zwei drei', false], ['eins zwei drei eins zwei', true]] as const) assert.equal(A.istNotfall(s, n), soll, s);
+  assert.deepEqual(A.mitNotfall([{ ...n, ausnahmen: undefined }], [n]), [{ id: 'a', stichworte: [], muster: n.muster, text: 'App' }]);
+  assert.deepEqual(A.mitNotfall([n], [{ ...n, ausnahmen: ['anders'] }])[0].ausnahmen, n.ausnahmen);
+});

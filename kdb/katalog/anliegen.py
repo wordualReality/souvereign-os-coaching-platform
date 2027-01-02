@@ -33,17 +33,37 @@ def _treffer(text, stichworte):
     return [w for w in worte if w and f" {w}{' ' if len(w) < KURZ else ''}" in f" {text} "]
 
 
-FENSTER = 10  # So viele Wörter darf eine Wortgruppe höchstens umspannen.
+FENSTER = 10  # So viele Wörter darf eine Wortgruppe höchstens umspannen. „~4“ setzt vier, „~4>“ verlangt dazu die Reihenfolge.
 
 
 def ist_notfall(text, n):
     """Stichwort oder Wortgruppe. Reihenfolge und Beugung sind egal, lieber einmal zu oft."""
     def passt(wort, stelle):
         return any(wort.startswith(s[:-1]) if s.endswith("*") else wort == s for s in stelle.split("|"))
-    worte = text.split(" ")
-    return bool(_treffer(text, n["stichworte"])) or any(
-        all(any(passt(w, stelle) for w in worte[i:i + FENSTER]) for stelle in m)
-        for m in n.get("muster", []) for i in range(len(worte)))
+    # Ausnahmen sind feste Redewendungen wie „tot müde“. Sie werden vorher durch einen Platzhalter ersetzt.
+    rest = f" {text} "
+    for a in filter(None, map(normal, n.get("ausnahmen", []))):
+        rest = rest.replace(f" {a} ", " - ")
+    rest = rest.strip()
+    if _treffer(rest, n["stichworte"]):
+        return True
+    worte = rest.split(" ")
+
+    def gruppe(m):
+        regel = next((s for s in m if s.startswith("~")), "")
+        stellen, fenster = [s for s in m if not s.startswith("~")], int(regel.strip("~>") or FENSTER)
+
+        def ab(i):
+            j, teil = 0, worte[i:i + fenster]
+            for stelle in stellen:
+                wo = next((k for k in range(j, len(teil)) if passt(teil[k], stelle)), None)
+                if wo is None:
+                    return False
+                if regel.endswith(">"):
+                    j = wo + 1
+            return True
+        return any(ab(i) for i in range(len(worte)))
+    return any(gruppe(m) for m in n.get("muster", []))
 
 
 def suche(daten, anfrage, protokolle=()):
