@@ -15,7 +15,7 @@ Architektur: [ARCHITEKTUR.md](../../docs/arcava/ARCHITEKTUR.md)
     npm run build && npm start      # http://localhost:3100, nur auf diesem Rechner
     npm run start:wlan              # im WLAN, für den Test am Handy, nur mit Testdaten
 
-Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in `apps/studio/data/store.json`, Konten und Anmeldungen in `data/store.json.zugang.json` (beide nicht im Git).
+Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in `apps/studio/data/store.json`, Konten und Anmeldungen in `data/store.zugang.json` (beide nicht im Git).
 
 ## Bildschirme
 

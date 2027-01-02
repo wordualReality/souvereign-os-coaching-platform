@@ -164,6 +164,16 @@ Gebaut und im E2E geprüft (apps/studio/e2e/flow.mjs, 56 von 56 grün):
 OFFEN: LLM-Vorschlag für das Personenprofil (braucht API-Schlüssel), Inhalte der KDB-Familien, Admin-Dashboard, Notion-Anbindung,
 Klienten-Web-Dashboard, tägliche Kurzabfrage und 7-Tage-Mustervorschlag (75A §3), Bestätigung des Guna-Vorschlags durch den Klienten.
 
+## 11a Stand Einstieg (01.01.2027)
+
+Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
+| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
+| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
+
 ## 12 Stand Anfrage bis Kalender (01.01.2027)
 
 Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prüfungen). Die Zeilen oben bleiben unverändert, hier steht der Zuwachs.
@@ -176,17 +186,6 @@ Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prü
 | ARC-C57, ARC-C68 | Auswirkungen auf alle neun Bereiche mit vorher, nachher, Grund und Quelle. Der Coach streicht, der Klient wählt | TEIL |
 | neu | Essensplan je Tag und Mahlzeit, Einkaufsliste folgt dem Plan. Beenden holt das frühere Essen zurück | GEBAUT |
 | neu | Liste "Fehlt in der KDB" ohne Person | GEBAUT (Anzeige in der KDB-Werkstatt OFFEN) |
-
-## 13 Stand Einstieg (01.01.2027)
-
-Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
-
-| ID | Zuwachs | Ist |
-|---|---|---|
-| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
-| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
-| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
-
 | CAP-BL-025 | Ressourcen: Je Weg stehen Minuten pro Woche und nötige Dinge beim Coach, passende Wege zuerst. Der Klient sagt freiwillig, was er hat, gefragt wird nur nach Nötigem aus dem Vorschlag | TEIL (Kosten in Euro und eine eigene Liste des Klienten OFFEN) |
 | ARC-C04, CAP-BL-025 | Bestätigte Ziele stehen neben dem Vorschlag. Der Klient kann sie für die Dauer des Wegs auf später stellen, Beenden holt sie zurück, die Entscheidung des Coaches geht vor | GEBAUT (Journey-Schritte pausieren OFFEN) |
 | CAP-BL-025 | Die 27 Domains stehen als Auswahl am Ziel, drei je Bereich. Frühere freie Einträge bleiben erhalten | GEBAUT |
@@ -204,7 +203,7 @@ Kennungen nach der Liste aller Capabilities vom 01.01.2027. Geprüft mit erfunde
 
 ## 15 Stand Zugang und Übernahme aus SOV (02.01.2027)
 
-Etappe 2 aus PB-ARCAVA-20270101-02. Geprüft lokal mit erfundenen Daten, `e2e/zugang.mjs` (37 Prüfungen), `e2e/bereiche.mjs` (38) und `npm test`. Die Abschnitte oben bleiben unverändert, hier steht der Zuwachs. Die unabhängige Abnahme steht aus.
+Etappe 2 aus PB-ARCAVA-20270101-02. Geprüft lokal mit erfundenen Daten, `e2e/zugang.mjs` (37 Prüfungen), `e2e/bereiche.mjs` (55) und `npm test`. Die Abschnitte oben bleiben unverändert, hier steht der Zuwachs. Die unabhängige Abnahme steht aus.
 
 | ID | Zuwachs | Ist |
 |---|---|---|
@@ -217,3 +216,7 @@ Etappe 2 aus PB-ARCAVA-20270101-02. Geprüft lokal mit erfundenen Daten, `e2e/zu
 | ARC-C26 | Verlauf je Bereich über acht Wochen für Klient und Coach | GEBAUT |
 | ARC-C44 | Fehlerseite, unbekannte Adresse, Ladehinweis, kein Zugriff | GEBAUT |
 | ARC-NEU-11 | Zurückgezogene KDB-Quelle: Hinweis am Schritt, am laufenden Weg und beim Coach | GEBAUT |
+| ARC-NEU-21 | Coach wählt Vertiefungsfragen an und ab und ergänzt eigene | GEBAUT |
+| ARC-NEU-23 | Geführte Aufnahme: Vereinbarung, Einladung, erste Anmeldung, jederzeit unterbrechbar | GEBAUT (Vereinbarung ist eine Angabe des Coaches, kein Vertrag in der App) |
+| ARC-NEU-31, ARC-NEU-38 | Schritt mit Gegenanzeige oder zurückgezogener Quelle mit einem Klick ersetzen. Eine zurückgezogene Quelle sperrt die Veröffentlichung | GEBAUT (Ersatz kommt aus demselben Bereich, die KDB nennt noch keinen festen Ersatz je Protokoll) |
+| ARC-NEU-37 | Einwilligung widerrufen: nichts Neues wird gespeichert, auch nicht aus alten Fenstern, der Coach sieht weder Antworten noch Fortschritt | GEBAUT |

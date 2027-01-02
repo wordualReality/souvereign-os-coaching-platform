@@ -7,6 +7,8 @@ import { DATEN, schreibe } from "./kdb-testdaten.mjs";
 import { SOV } from "./sov-testdatei.mjs";
 const out = process.argv[2] ?? "e2e-bilder", base = "http://localhost:3121", ablage = process.env.ARCAVA_STUDIO_DATA, kdb = process.env.ARCAVA_KDB;
 if (!ablage || !kdb) { console.error("FAIL: ARCAVA_STUDIO_DATA oder ARCAVA_KDB fehlt"); process.exit(1); }
+const ruhe = DATEN["protokolle.v1_1.json"].protokolle.find(p => p.id === "test-abendruhe");
+DATEN["protokolle.v1_1.json"].protokolle.push({ ...ruhe, id: "test-sanft", titel: "Sanfter Abend", gegenanzeige: null });
 mkdirSync(out, { recursive: true }); schreibe(kdb);
 const t = "2026-12-01T08:00:00.000Z", heute = new Date().toISOString(), T = x => `[data-testid=${x}]`, lies = () => JSON.parse(readFileSync(ablage, "utf8"));
 const AREAS = ["finance", "admin", "body", "mind", "relationships", "rhythm", "spirit", "home", "work"], je = x => Object.fromEntries(AREAS.map(k => [k, structuredClone(x)]));
@@ -67,6 +69,7 @@ await coach.selectOption(T("aus-kdb") + " select", "test-abendruhe"); await coac
 ok((await coach.textContent(T("kdb-kennzeichen"))).includes("Testfieber"), "Der Schritt trägt Kennzeichen und Gegenanzeige");
 await coach.click(T("veroeffentlichen")); await coach.waitForSelector(T("geprueft"));
 ok(lies().programs[0].version === 1 && await coach.isVisible(T("abgleich") + "[data-art=treffer]"), "Bei einem Treffer wird noch nichts veröffentlicht");
+ok(await coach.isVisible(T("ersatz-test-sanft")), "Beim Treffer steht ein Ersatz aus demselben Bereich bereit");
 await bild(coach, "4-gegenanzeige-1280");
 await coach.click(T("geprueft")); await coach.waitForSelector(T("veroeffentlicht")); ok(lies().programs[0].version === 2, "Nach der Bestätigung schon");
 await coach.click("button:has-text('Auf Version 2 umstellen')"); await coach.waitForURL(/gegen=p/);
@@ -94,7 +97,42 @@ await beimCoach("journey"); ok(await coach.isVisible(T("quelle-zurueckgezogen"))
 await coach.goto(base + "/coach"); ok((await coach.textContent(T("quelle-zurueckgezogen"))).includes("Lena"), "Und auf der Startseite mit Namen");
 await bild(coach, "8-quelle-weg-1280");
 
-// 6 Zustände
+await coach.goto(base + "/coach/programs/p"); await coach.click("button:has-text('Bearbeiten')"); await coach.waitForSelector(T("aus-kdb"));
+await coach.click(T("veroeffentlichen")); await coach.waitForSelector(T("pruefung"));
+ok((await coach.textContent(T("pruefung"))).includes("KDB") && lies().programs[0].version === 2, "Mit zurückgezogener Quelle lässt sich nicht veröffentlichen");
+await bild(coach, "9-ersatz-1280");
+await coach.click(T("ersatz-test-sanft")); await coach.waitForSelector(T("ersatz"), { state: "detached" });
+const neuer = lies().journey_drafts[0].steps.at(-1); ok(neuer.kdb.id === "test-sanft" && neuer.cadence === "taeglich" && neuer.phase_id === "ph", "Ein Klick ersetzt den Schritt am selben Platz");
+await coach.click(T("veroeffentlichen")); await coach.waitForSelector(T("veroeffentlicht")); ok(lies().programs[0].version === 3, "Danach geht die Veröffentlichung");
+
+// 6 Fragenbank
+await coach.goto(base + "/coach/profil"); const erste = coach.locator(T("fragenbank") + " input[name=frage]").first(), weg = await erste.getAttribute("value");
+await erste.uncheck(); await coach.fill("input[name=eigene]", "Was hat dir früher gutgetan?"); await coach.click("button:has-text('Fragen speichern')"); await coach.waitForSelector("text=Fragen gespeichert");
+ok(lies().coach_profile.fragen_aus[0] === weg && await coach.locator(T("fragenbank") + " .pill:has-text('Eigene')").count() === 1, "Coach wählt eine Frage ab und ergänzt eine eigene");
+await bild(coach, "10-fragen-1280");
+
+// 7 Aufnahme
+await coach.goto(base + "/coach"); await coach.fill("input[name=name]", "Tom Neu"); await coach.click("button:has-text('Klient anlegen')"); await coach.waitForSelector(T("aufnahme") + "[data-dran=vereinbarung]");
+ok(true, "Neuer Klient beginnt bei der Vereinbarung"); await coach.click("button:has-text('Liegt vor')"); await coach.waitForSelector(T("aufnahme") + "[data-dran=einladung]");
+await coach.click("button:has-text('Anmeldelink erstellen')"); await coach.waitForSelector("text=/anmelden\\/klient/").catch(() => {}); await coach.reload(); await coach.waitForSelector(T("aufnahme") + "[data-dran=login]");
+ok(true, "Nach Vereinbarung und Link fehlt nur die erste Anmeldung, auch nach Neuladen"); await bild(coach, "11-aufnahme-1280");
+const tom = lies().clients.find(x => x.name === "Tom Neu");
+await k.goto(base + "/k/" + tom.access_token + "/assessment"); await k.check("input[name=einwilligung]"); await k.click("button:has-text('Weiter')"); await k.goto(base + "/k/" + tom.access_token + "/assessment?schritt=fach");
+await coach.goto(base + "/coach/clients/" + tom.id); ok(await coach.getAttribute(T("aufnahme"), "data-dran") === "fertig", "Mit dem ersten Eintrag ist die Aufnahme fertig");
+
+// 8 Einwilligung widerrufen: nichts Neues, auch nicht aus einem offenen Fenster
+await k.goto(base + "/k/tok-lena"); const alt = await k.context().newPage(); await alt.goto(base + "/k/tok-lena");
+await k.goto(base + "/k/tok-lena/teilen"); await k.click(T("einwilligung-knopf")); await k.waitForSelector(T("einwilligung") + "[data-stand=widerrufen]"); await bild(k, "12-widerrufen-390");
+const davor = JSON.stringify([lies().messages, lies().step_completions]);
+await alt.fill("textarea[name=body] >> nth=-1", "Kommt das an?"); await alt.click("button:text-is('Senden') >> nth=-1"); await alt.waitForSelector(T("nicht-gespeichert"));
+ok(JSON.stringify([lies().messages, lies().step_completions]) === davor, "Ein altes Fenster speichert danach keine Nachricht mehr und sagt es");
+await k.goto(base + "/k/tok-lena/akut"); await k.click("button:has-text('Los')"); await k.waitForSelector(T("akut-ohne-speichern")); ok(!lies().acute_uses.length, "Akut hilft weiter, ohne zu speichern");
+html = await beimCoach("journey"); ok(await coach.isVisible(T("einwilligung-widerrufen")) && !html.includes("Passend"), "Der Coach sieht den Widerruf und keinen Fortschritt");
+await coach.goto(base + "/coach"); ok(!(await coach.textContent(T("braucht-heute"))).includes("Lena"), "Aus fehlenden Daten wird kein Hinweis");
+await k.goto(base + "/k/tok-lena/teilen"); await k.click(T("einwilligung-knopf")); await k.waitForSelector(T("einwilligung") + "[data-stand=erteilt]");
+ok((await beimCoach("journey")).includes("Gehen") && !await coach.isVisible(T("einwilligung-widerrufen")) && lies().step_completions.length === 1, "Wieder eingewilligt ist alles wie vorher");
+
+// 9 Zustände
 ok((await coach.goto(base + "/coach/clients/gibt-es-nicht")).status() === 404 && await coach.isVisible(T("nicht-gefunden")), "Unbekannte Adresse erklärt sich");
 await coach.goto(base + "/coach"); await coach.route("**/coach/programs*", async r => { await new Promise(f => setTimeout(f, 1500)); await r.continue(); });
 await coach.click("nav >> text=Journeys"); await coach.waitForSelector(T("laedt"), { timeout: 1400 }); await coach.waitForURL(/programs/); await coach.waitForSelector(T("laedt"), { state: "detached" }); ok(true, "Langsame Wechsel zeigen Lädt und räumen es weg");

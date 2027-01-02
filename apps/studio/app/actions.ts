@@ -19,8 +19,9 @@ import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
 import { doppelteFuer } from "@/lib/doppelt";
+import { hatEinwilligung } from "@/lib/sicht";
 import { abgleichFuer, hatTreffer } from "@/lib/gegenanzeige";
-import { kdbLesen } from "@/lib/kdb/lesen";
+import { kdbLesen, type KdbProtokoll } from "@/lib/kdb/lesen";
 import { gueltigeZone } from "@/lib/rhythmus";
 import { liesSov, uebernimmSov, type SovStand } from "@/lib/sovimport";
 import { emptyAssessment, schritteFuer, SCHRITTE, type Assessment, type Ziel } from "@/lib/store";
@@ -189,14 +190,28 @@ export async function saveStep(form: FormData) {
   });
 }
 
+const kdbSchritt = (p: KdbProtokoll) => ({ title: p.titel, body: p.schritte.join("\n"), video_url: null, minutes: p.dauer_min || null,
+  area: K.AREAS.find(a => a.key === p.area.toLowerCase())?.key ?? ("" as const), kdb: { id: p.id, titel: p.titel, gegenanzeige: p.gegenanzeige, hinweis: p.hinweis, belegt: !p.gegenanzeige_offen } });
+
+/** Tauscht einen KDB-Schritt gegen einen anderen (ARC-NEU-31). Platz und Kadenz bleiben, die Kennung ist neu, damit der Fortschritt des alten nicht beim neuen zählt. */
+export async function ersetzeKdbStep(form: FormData) {
+  const programId = text(form, "program_id"), stepId = text(form, "step_id"), neu = newId();
+  const p = (await kdbLesen(P.darfHeilkunde((await coachLies()).coach_profile?.fachrichtungen ?? []))).protokolle.find(x => x.id === text(form, "protokoll") && !x.gesperrt);
+  if (p) await aendereEntwurf(form, d => {
+    const i = d.steps.findIndex(x => x.id === stepId);
+    if (i < 0 || !d.steps[i].kdb) return false;
+    d.steps[i] = { id: neu, phase_id: d.steps[i].phase_id, cadence: d.steps[i].cadence, aufgabe: "", ...kdbSchritt(p) };
+  });
+  redirect(journeyPfad(programId) + "#schritt-" + (p ? neu : stepId));
+}
+
 /** Fügt ein freigegebenes KDB-Protokoll als Schritt ein (ARC-C55). Gesperrtes lässt sich auch mit einer selbst gebauten Anfrage nicht wählen. */
 export async function addKdbStep(form: FormData) {
   const phaseId = text(form, "phase_id"), programId = text(form, "program_id");
   const p = (await kdbLesen(P.darfHeilkunde((await coachLies()).coach_profile?.fachrichtungen ?? []))).protokolle.find(x => x.id === text(form, "protokoll") && !x.gesperrt);
   if (p) await aendereEntwurf(form, d => {
     if (!d.phases.some(x => x.id === phaseId)) return false;
-    d.steps.push({ id: newId(), title: p.titel, body: p.schritte.join("\n"), video_url: null, minutes: p.dauer_min || null, phase_id: phaseId, cadence: "taeglich",
-      aufgabe: "", area: K.AREAS.find(a => a.key === p.area.toLowerCase())?.key ?? "", kdb: { id: p.id, titel: p.titel, gegenanzeige: p.gegenanzeige, hinweis: p.hinweis, belegt: !p.gegenanzeige_offen } });
+    d.steps.push({ id: newId(), phase_id: phaseId, ...kdbSchritt(p), cadence: "taeglich", aufgabe: "" });
   });
   redirect(journeyPfad(programId) + "#phase-" + phaseId);
 }
@@ -243,10 +258,11 @@ function legeVersionAn(s: Store, id: string, version: number, inhalt: JourneyInh
 export async function publishDraft(form: FormData) {
   const id = text(form, "program_id"), sicht = await coachLies(), entwurf = sicht.journey_drafts.find(x => x.journey_id === id);
   const treffer = entwurf && sicht.assignments.some(a => a.program_id === id && hatTreffer(abgleichFuer(sicht, a.client_id, entwurf.steps)));
+  const quelleWeg = new Set(entwurf?.steps.some(st => st.kdb) ? (await kdbLesen(true)).zurueckgezogen : []);
   const ergebnis = await coachSchreibt(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
     if (!d) return "ohne_entwurf";
-    if (pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url))).length) return "befunde";
+    if (pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url)), id => quelleWeg.has(id)).length) return "befunde";
     if (treffer && form.get("geprueft") !== "1") return "gegenanzeigen";
     const kopf = s.programs.find(p => p.id === id);
     const version = (kopf?.version ?? 0) + 1;
@@ -373,7 +389,7 @@ export async function setStepSharing(form: FormData) {
     const a = s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
     const bekannt = (a && programInVersion(s, programId, a.version)?.steps.some(x => x.id === stepId)) || abschluesseFuer(s.step_completions, c.id, programId, stepId).length > 0;
     if (bekannt) setzeTeilen(s, c.id, programId, stepId, teilen === "1", now());
-  });
+  }, true);
   revalidatePath("/k/" + token, "layout");
 }
 
@@ -388,7 +404,7 @@ export async function setzeFreigabe(form: FormData) {
     if (was === "alles") a.freigabe_widerrufen = an ? null : now();
     else if (was === "gesundheit") a.e0.gesundheitsdaten = an;
     else if (Object.hasOwn(a.areas, was)) a.areas[was as K.AreaKey].teilen = an;
-  });
+  }, true);
   revalidatePath("/k/" + token + "/teilen");
 }
 
@@ -426,7 +442,7 @@ export async function setzeSovTeilen(form: FormData) {
     if (was === "loeschen") s.sov_importe = [];
     else if (was === "allgemein") x.allgemein = an;
     else if (Object.hasOwn(x.bereiche, was)) x.geteilt = an ? [...new Set([...x.geteilt, was as K.AreaKey])] : x.geteilt.filter(k => k !== was);
-  });
+  }, true);
   revalidatePath("/k/" + token + "/teilen");
 }
 
@@ -465,7 +481,7 @@ async function aendereReflexion(form: FormData, change: (s: Store, i: number) =>
     const c = s.clients.find(x => x.access_token === token);
     const i = c ? s.step_reflections.findIndex(r => r.id === text(form, "reflection_id") && r.client_id === c.id) : -1;
     if (i >= 0) change(s, i);
-  });
+  }, true);
   revalidatePath("/k/" + token + "/reflexionen");
 }
 
@@ -572,6 +588,8 @@ export async function gibMaterialWiederFrei(form: FormData) {
 export async function startAcute(form: FormData) {
   const token = text(form, "token");
   const protocolId = text(form, "protocol_id");
+  // Hilfe gibt es immer. Ohne Einwilligung zeigt die Seite die Schritte, ohne etwas zu speichern.
+  if (!hatEinwilligung((await klientLies(token)).assessments[0])) redirect("/k/" + token + "/akut?zeig=" + encodeURIComponent(protocolId));
   const id = newId();
   const ok = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
@@ -661,7 +679,7 @@ export async function saveAssessmentStep(form: FormData) {
       if (!pp.life_phase.length && !ohneHinweis) { fehler = "profil"; return true; }
       if (!zurueck && pp.life_phase.length) pp.confirmed_at = now();
     } else if (key === "fach") {
-      for (const q of P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? [])) {
+      for (const q of P.fragenVon(s.coach_profile)) {
         const v = q.art === "mehr" ? form.getAll("f_" + q.id).map(String).join(", ") : text(form, "f_" + q.id);
         if (v) a.fach[q.id] = v; else delete a.fach[q.id];
       }
@@ -757,7 +775,7 @@ export async function saveAssessmentStep(form: FormData) {
       a.muster = Object.fromEntries(K.MUSTER.map(m => [m.id, text(form, "m_" + m.id)]).filter(([, v]) => v));
     }
     if (richtung === "spaeter") { a.schritt_key = key; a.updated_at = now(); return true; }
-    const liste = schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0);
+    const liste = schritteFuer(a, P.fragenVon(s.coach_profile).length > 0);
     if (richtung === "abschicken" && key === "fertig") {
       a.status = "abgeschlossen"; a.completed_at = now();
       zieleAusZweig(a);
@@ -771,7 +789,7 @@ export async function saveAssessmentStep(form: FormData) {
     }
     a.updated_at = now();
     return true;
-  });
+  }, true);
   if (!ok) return;
   revalidatePath("/k/" + token);
   // Die Auswahl der ersten Seite geht mit zurück, damit ein abgewähltes Teilen nicht still wieder an ist.
@@ -812,8 +830,8 @@ export async function gotoAssessmentStep(form: FormData) {
   await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assessments.find(x => x.client_id === c.id);
-    if (a && a.status === "in_arbeit" && schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0).includes(key) && (key === "e0" || a.e0.einwilligung)) a.schritt_key = key;
-  });
+    if (a && a.status === "in_arbeit" && schritteFuer(a, P.fragenVon(s.coach_profile).length > 0).includes(key) && (key === "e0" || a.e0.einwilligung)) a.schritt_key = key;
+  }, true);
   redirect("/k/" + token + "/assessment");
 }
 
@@ -935,12 +953,50 @@ export async function addCoachNote(form: FormData) {
   redirect("/coach/clients/" + clientId + "?tab=notizen");
 }
 
+/** Fragenbank: an- und abwählen, eigene ergänzen (ARC-NEU-21). Wirkt bei allen, die den Fragebogen noch ausfüllen. */
+export async function speichereFragen(form: FormData) {
+  const an = new Set(form.getAll("frage").map(String)), neu = text(form, "eigene").slice(0, 300);
+  await coachSchreibt(s => {
+    const p = s.coach_profile;
+    if (!p) return;
+    p.fragen_aus = P.fachFragenFuer(p.fachrichtungen).map(q => q.id).filter(id => !an.has(id));
+    p.eigene_fragen = (p.eigene_fragen ?? []).map(q => ({ ...q, weg: !an.has(q.id) }));
+    if (neu) p.eigene_fragen.push({ id: "eigen-" + newId(), frage: neu });
+    p.updated_at = now();
+  });
+  redirect("/coach/profil?fragen=1#fragen");
+}
+
+/** Vereinbarung bei der Aufnahme (ARC-NEU-23). Arcava hält nur fest, was der Coach angibt, und prüft keinen Vertrag. */
+export async function setzeVereinbarung(form: FormData) {
+  const id = text(form, "client_id"), stand = text(form, "stand");
+  await coachSchreibt(s => {
+    const c = s.clients.find(x => x.id === id);
+    if (c && (stand === "liegt_vor" || stand === "nicht_noetig")) c.vereinbarung = { stand, am: now(), notiz: text(form, "notiz").slice(0, 200) };
+    else if (c && stand === "offen") delete c.vereinbarung;
+  });
+  revalidatePath("/coach/clients/" + id);
+}
+
+/** Einwilligung widerrufen oder wieder geben (ARC-NEU-37). */
+export async function setzeEinwilligung(form: FormData) {
+  const token = text(form, "token"), an = form.get("an") === "1";
+  await klientSchreibt(token, s => {
+    const a = s.assessments[0];
+    if (!a || a.e0.einwilligung === an) return;
+    a.e0.einwilligung = an;
+    a.e0.widerrufen_am = an ? null : now();
+  }, true);
+  revalidatePath("/k/" + token, "layout");
+  redirect("/k/" + token + "/teilen");
+}
+
 /** P1 Coach-Profil speichern (Doc 75A v1.2). */
 export async function saveCoachProfil(form: FormData) {
   const fr = form.getAll("fachrichtung").map(String).filter(x => P.FACHRICHTUNGEN.some(f => f.v === x)) as P.Fachrichtung[];
   if (!fr.length) redirect("/coach/profil?fehler=fach");
   await coachSchreibt(s => {
-    s.coach_profile = { name: text(form, "name"), praxis: text(form, "praxis"), fachrichtungen: fr,
+    s.coach_profile = { ...s.coach_profile, name: text(form, "name"), praxis: text(form, "praxis"), fachrichtungen: fr,
       zielgruppen: form.getAll("zielgruppe").map(String), zielgruppe_text: text(form, "zielgruppe_text"),
       methoden: text(form, "methoden"), tabellen_version: P.PROFIL_VERSION, updated_at: now() };
   });

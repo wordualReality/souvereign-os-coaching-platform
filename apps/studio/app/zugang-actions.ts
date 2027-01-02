@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { emailForm, erzeugeLink, KENNWORT_MIN, letzteVerwaltung, loeseLinkEin, meldeAn, oeffneSitzung, pruefwert, schreibZugang, setzeKennwort, type Rolle } from "@/lib/zugang";
-import { aendereBetreuung, COACH_COOKIE, coachLies, klientCookie, klientLies, klientZuId, kontoNoetig, setzeCookie, verwaltungNoetig } from "@/lib/zugriff";
+import { aendereBetreuung, COACH_COOKIE, coachLies, coachSchreibt, klientCookie, klientLies, klientZuId, kontoNoetig, merkeErstenLogin, setzeCookie, verwaltungNoetig } from "@/lib/zugriff";
 
 const text = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 /** Das Kennwort wird nicht gekürzt und nicht beschnitten, nur begrenzt. */
@@ -143,6 +143,7 @@ const klientLink = async (clientId: string) => adresse("/anmelden/klient/" + awa
 /** Der Coach erstellt den Link und verschickt ihn selbst. Er gilt einmal und sieben Tage. */
 export async function erstelleKlientLink(_v: Meldung, form: FormData): Promise<Meldung> {
   const id = text(form, "client_id"), c = (await coachLies()).clients.find(x => x.id === id);
+  if (c) await coachSchreibt(s => { const x = s.clients.find(y => y.id === id); if (x) x.einladung_am = new Date().toISOString(); });
   return c ? { link: await klientLink(c.id), name: c.name } : { fehler: "Diesen Klienten betreust du nicht." };
 }
 
@@ -155,6 +156,7 @@ export async function klientMeldetAn(form: FormData) {
   });
   const c = r && await klientZuId(r.id);
   if (!r || !c) redirect("/anmelden/klient?alt=1");
+  await merkeErstenLogin(c.id, new Date().toISOString());
   await setzeCookie(klientCookie(c.access_token), r.geheim, "klient");
   redirect("/k/" + c.access_token);
 }

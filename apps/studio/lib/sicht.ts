@@ -33,6 +33,9 @@ export function profilVon(s: Pick<Store, "coach_profile" | "coach_profile_weiter
 type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt auch ein Assessment, dessen Freigabe der Klient zurückgezogen hat. */ schreiben?: boolean };
 
 export const ohneFreigabe = (a: Assessment) => Boolean(a.freigabe_widerrufen) || a.e0?.einwilligung === false;
+export const hatEinwilligung = (a: Assessment | undefined) => Boolean(a) && a!.e0?.einwilligung !== false;
+/** Nach einem Widerruf der Einwilligung bekommt der Coach davon nichts mehr. Nachrichten und vereinbarte Ziele bleiben. */
+const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe"]);
 export type Sicht = { daten: Store; fremdeJourneys: Set<string> };
 
 /** Zeilen eines betreuten Klienten, die der Coach trotzdem nicht bekommt: private Reflexionen und nicht übergebene Gesprächsseiten. */
@@ -44,8 +47,9 @@ export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Si
   const clients = s.clients.filter(c => (coach ? betreut(betreuungVon(s, c.id, erstes), wer.id, tag) : c.id === wer.id));
   const ids = new Set(clients.map(c => c.id));
   const daten: Store = { ...s, clients };
+  const widerrufen = new Set(s.assessments.filter(a => a.e0?.widerrufen_am).map(a => a.client_id));
   for (const k of JE_KLIENT) {
-    const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? privat(k, z, schreiben) : k === "coach_notes"));
+    const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? privat(k, z, schreiben) || (AUSWERTUNG.has(k) && widerrufen.has(z.client_id)) : k === "coach_notes"));
     (daten as unknown as Record<string, unknown>)[k] = zeilen;
   }
   const journeys = new Set<string>([...daten.assignments.map(a => a.program_id), ...daten.step_completions.map(c => c.program_id)]);
@@ -122,6 +126,7 @@ export function aendereInSicht<T>(s: Store, r: Rahmen, change: (daten: Store) =>
 export function assessmentFuerCoach(a: Assessment, leer: (clientId: string) => Assessment): Assessment {
   if (ohneFreigabe(a)) return { ...leer(a.client_id), status: a.status, started_at: a.started_at, updated_at: a.updated_at,
     completed_at: a.completed_at, freigegeben_at: a.freigegeben_at, journey_program_id: a.journey_program_id, freigabe_widerrufen: a.freigabe_widerrufen,
+    e0: { ...leer(a.client_id).e0, widerrufen_am: a.e0?.widerrufen_am },
     e1: { ...leer(a.client_id).e1, zeitzone: a.e1?.zeitzone ?? "Europe/Berlin" } };
   const areas = { ...a.areas };
   for (const [k, v] of Object.entries(areas)) if (!v.teilen) areas[k as keyof typeof areas] = { ...v, g1: "", g2: "", g3: "", g4: "", g5: "", selbstphase: "", last: null, impulse: {} };

@@ -71,3 +71,12 @@ type Sicht = { assessments: Assessment[]; sov_importe: SovImport[]; coach_profil
 /** s ist die Sicht des Coaches aus coachLies, damit nichts Ungeteiltes in einen Hinweis gerät. */
 export const abgleichFuer = (s: Sicht, clientId: string, steps: Step[]) =>
   gleicheAb(steps, s.assessments.find(a => a.client_id === clientId), s.sov_importe.find(x => x.client_id === clientId), darfHeilkunde(s.coach_profile?.fachrichtungen ?? []));
+
+type Protokoll = { id: string; titel: string; area: string; dauer_min: number; gesperrt: string | null; gegenanzeige: string | null };
+
+/** Bis zu drei freigegebene Protokolle aus demselben Bereich, die zu keinem betroffenen Klienten einen Treffer haben, ähnliche Dauer zuerst (ARC-NEU-31, ARC-NEU-38). */
+export function ersatzFuer<P extends Protokoll>(st: Step, steps: Step[], protokolle: P[], trifft: (probe: Step) => boolean): P[] {
+  const da = new Set(steps.map(x => x.kdb?.id)), dauer = st.minutes ?? 0;
+  return protokolle.filter(p => !p.gesperrt && !da.has(p.id) && p.area.toLowerCase() === st.area && !trifft({ ...st, kdb: { id: p.id, titel: p.titel, gegenanzeige: p.gegenanzeige, belegt: true } }))
+    .sort((a, b) => Math.abs(a.dauer_min - dauer) - Math.abs(b.dauer_min - dauer)).slice(0, 3);
+}

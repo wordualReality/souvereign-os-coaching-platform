@@ -1,4 +1,4 @@
-import { saveCoachProfil } from "../../actions";
+import { saveCoachProfil, speichereFragen } from "../../actions";
 import * as P from "@/lib/profile";
 import { coachLies } from "@/lib/zugriff";
 import { AREAS } from "@/lib/katalog";
@@ -6,7 +6,7 @@ import { AREAS } from "@/lib/katalog";
 export const dynamic = "force-dynamic";
 
 // P1 Coach-Profil, Doc 75A v1.2. Die Fachrichtung legt fest, was der Coach aus der KDB vergeben kann.
-export default async function CoachProfil({ searchParams }: { searchParams: Promise<{ fehler?: string; gespeichert?: string }> }) {
+export default async function CoachProfil({ searchParams }: { searchParams: Promise<{ fehler?: string; gespeichert?: string; fragen?: string }> }) {
   const sp = await searchParams;
   const s = await coachLies();
   const p = s.coach_profile;
@@ -49,8 +49,14 @@ export default async function CoachProfil({ searchParams }: { searchParams: Prom
               <div className="chips">{P.familienFuer(fr).map(f => <span key={f} className="pill">{f}</span>)}</div>
               <h3 style={{ marginTop: "1rem" }}>Schwerpunkt-Bereiche</h3>
               <p>{AREAS.filter(a => P.fachDefs(fr).some(f => f.areas.includes(a.key))).map(a => a.label).join(", ") || "alle"}</p>
-              <h3 style={{ marginTop: "1rem" }}>Vertiefungsfragen an Klienten ({fragen.length})</h3>
-              <ul className="list">{fragen.map(q => <li key={q.id}><span>{q.frage}</span><span className="pill">{q.fach}</span></li>)}</ul>
+              <h3 id="fragen" style={{ marginTop: "1rem" }}>Vertiefungsfragen an Klienten ({P.fragenVon(p).length} gewählt)</h3>
+              {sp.fragen && <p className="pill" role="status">Fragen gespeichert</p>}
+              <form action={speichereFragen} className="stack" data-testid="fragenbank">
+                {[...fragen, ...(p?.eigene_fragen ?? []).filter(q => !q.weg).map(q => ({ ...q, fach: "Eigene" }))].map(q => <label key={q.id} className="choice"><input type="checkbox" name="frage" value={q.id} defaultChecked={!p?.fragen_aus?.includes(q.id)} /><span>{q.frage} <span className="pill">{q.fach}</span></span></label>)}
+                <label>Eigene Frage ergänzen<input name="eigene" maxLength={300} placeholder="z. B. Was hat dir früher gutgetan?" /></label>
+                <button type="submit" className="ghost">Fragen speichern</button>
+              </form>
+              <p className="muted">Nimmst du bei einer eigenen Frage den Haken weg, verschwindet sie. Schon gegebene Antworten bleiben.</p>
               <p className="muted" style={{ marginTop: "1rem" }}>{P.darfHeilkunde(fr)
                 ? "Heilkunde: Fragen mit Heilkundebezug sind freigeschaltet (Fachrichtung mit Zulassung). Keine Diagnose in der App."
                 : "Heilkunde: Fragen mit Heilkundebezug bleiben gesperrt. Beschwerden siehst du nur als Hinweis, ärztlich abklären zu lassen."}</p>

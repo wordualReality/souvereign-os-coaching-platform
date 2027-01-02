@@ -72,6 +72,9 @@ export type Client = {
   goal: string;
   access_token: string;
   created_at: string;
+  /** Aufnahme (ARC-NEU-23). Die Schritte ergeben sich aus diesen Angaben, deshalb geht es nach jeder Pause dort weiter. */
+  einladung_am?: string; erster_login_am?: string;
+  vereinbarung?: { stand: "liegt_vor" | "nicht_noetig"; am: string; notiz: string };
 };
 
 export type Assignment = {
@@ -202,6 +205,8 @@ export type Store = {
 export type CoachProfil = {
   name: string; praxis: string; fachrichtungen: Fachrichtung[]; zielgruppen: string[]; zielgruppe_text: string;
   methoden: string; tabellen_version: string; updated_at: string;
+  /** Abgewählte Fragen aus der Fragenbank und eigene Fragen (ARC-NEU-21). Entfernte eigene bleiben mit weg stehen, damit alte Antworten ihren Text behalten. */
+  fragen_aus?: string[]; eigene_fragen?: { id: string; frage: string; weg?: boolean }[];
 };
 
 /** Assessment nach Methode 05 und Doc 75 v2.0 (ARC-C01 bis C06, C54, C65). */
@@ -229,7 +234,7 @@ export type Assessment = {
   journey_program_id: string | null;
   /** Zeitpunkt, zu dem der Klient die ganze Freigabe zurückgezogen hat. */
   freigabe_widerrufen?: string | null;
-  e0: { rolle: string; einwilligung: boolean; gesundheitsdaten: boolean; teilen_standard: boolean };
+  e0: { rolle: string; einwilligung: boolean; gesundheitsdaten: boolean; teilen_standard: boolean; /** Einwilligung nach dem Einstieg widerrufen (ARC-NEU-37). */ widerrufen_am?: string | null };
   e1: { wohnort: string; zeitzone: string; kaelte: string; hitze: string };
   e2: {
     zustand: Record<string, number>; zustand_satz: string; ausgangslage: string; ueberleben: string;

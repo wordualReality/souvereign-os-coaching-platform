@@ -22,9 +22,12 @@ Arcava zeigt dir die ersten Schritte: Profil, erster Klient, Link schicken. Das 
 - Unter **Team** lädst du weitere Coaches ein, setzt den Haupt-Coach und siehst mögliche doppelte Klienten.
 - Du siehst nur deine eigenen Klienten und die, die du vertrittst. Eine Vertretung trägst du beim Klienten im Überblick ein, auf Wunsch mit letztem Tag.
 
+### Fragen an deine Klienten
+Unter **Mein Profil** wählst du Vertiefungsfragen an und ab und ergänzt eigene.
+
 ### Klienten
 Die Liste zeigt Fortschritt, neue Nachrichten und wer dich heute braucht. Filter grenzen sie ein.
-Im Überblick erstellst du einen Anmeldelink und schickst ihn dem Klienten. Er gilt einmal und sieben Tage. Öffne ihn nicht selbst.
+Der Überblick führt dich durch die Aufnahme: Vereinbarung, Einladung, erste Anmeldung. Du kannst jederzeit aufhören und später weitermachen. Im Überblick erstellst du einen Anmeldelink und schickst ihn dem Klienten. Er gilt einmal und sieben Tage. Öffne ihn nicht selbst.
 
 | Reiter | Was du dort tust |
 |---|---|
@@ -41,6 +44,7 @@ Im Überblick erstellst du einen Anmeldelink und schickst ihn dem Klienten. Er g
 - Die Anleitung schreibst du mit einer Zeile je Punkt, darunter eine Aufgabe zum Schluss. Der Lebensbereich ordnet den Schritt im Verlauf ein.
 - **Aus der KDB einfügen** legt ein freigegebenes Protokoll als Schritt an. Er trägt "KDB-Protokoll" und entweder die Gegenanzeige, "keine Gegenanzeige" oder "Gegenanzeigen noch nicht geprüft".
 - **Gegenanzeigen:** Passt eine zu Angaben eines Klienten, hält Arcava vor dem Veröffentlichen, Zuweisen oder Umstellen an. Klär es, ändere den Schritt oder bestätige, dass du geprüft hast. "Nachfragen" heißt: Der App fehlen Angaben. Selbst geschriebene Schritte prüft sie nicht.
+- **Ersetzen:** Bei einem Treffer oder einer zurückgezogenen Quelle steht am Schritt ein Ersatz aus demselben Bereich. Ein Klick tauscht ihn aus. Solange eine zurückgezogene Quelle drinsteht, lässt sich die Journey nicht veröffentlichen.
 - Zieht die KDB eine Quelle zurück, steht das auf deiner Startseite und beim Klienten.
 - Du arbeitest immer im Entwurf. Klienten sehen erst die veröffentlichte Version.
 - Änderungen speichern sich selbst. Fällt das Netz aus, bleibt deine Eingabe im Browser und steht nach dem Neuladen wieder da. Ist derselbe Entwurf in zwei Fenstern offen, überschreibt keines das andere. Bei einem Widerspruch fragt die App dich.
@@ -77,6 +81,7 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 
 - **Dein Anmeldelink** kommt von deinem Coach und gilt einmal. Danach bleibt dein Gerät angemeldet. Unter "Deine Geräte" siehst du alle und meldest sie ab.
 - **Was dein Coach sieht** zeigt alles Geteilte auf einer Seite. Du schaltest Antworten je Bereich ab oder ziehst alle zurück.
+- **Einwilligung widerrufen** steht auf derselben Seite unten. Danach speichert Arcava nichts Neues, und dein Coach sieht weder Antworten noch Fortschritt. Du kannst sie jederzeit wieder geben.
 - **Stand aus SOV:** Speichere in SOV "Stand an Coach geben" als Datei und lade sie auf dieser Seite. Du siehst erst eine Vorschau und hakst an, was dein Coach sehen darf. Arcava übernimmt nur, was du in SOV freigegeben hast.
 - **Material und Profil** sammelt Videos und Unterlagen aus deiner Journey. E-Mail, Wohnort und Zeitzone änderst du dort selbst.
 - **Beim ersten Mal** beantwortest du ein paar Fragen. Du entscheidest je Lebensbereich, ob dein Coach die Antworten sieht. Voreingestellt ist Teilen.

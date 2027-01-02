@@ -58,7 +58,7 @@ Die Namen folgen `database/migrations/001`, damit ein späterer Umzug auf Postgr
 
 - `clients` mit `access_token` (Klientenlink), `coach_profile`, `coach_notes`
 - `programs` ist die neueste veröffentlichte Fassung, `journey_versions` jede veröffentlichte Fassung (wird nie geändert), `journey_drafts` höchstens ein Entwurf je Journey
-- Konten, Sitzungen und Einmallinks liegen getrennt in `<ablage>.zugang.json`
+- Konten, Sitzungen und Einmallinks liegen getrennt in `<ablage ohne .json>.zugang.json`
 - `betreuung` hält je Klient Haupt-Coach und Vertretung, `journey_besitzer` den Coach je Journey, `coach_profile_weitere` die Profile weiterer Coaches
 - `sov_importe` je Klient höchstens ein Stand aus SOV mit Auswahl, was geteilt ist
 - Ein Schritt kann `aufgabe`, `area` und `kdb` tragen. `kdb` ist eine Kopie von Kennung, Gegenanzeige, Hinweis und Prüfstand
@@ -110,6 +110,8 @@ Diese Punkte standen in keiner Quelle. Sie sind Lesarten von PRODUKTBAU und leic
 - Passt eine Gegenanzeige zu einer Angabe, halten Veröffentlichen, Zuweisen und Umstellen an, bis der Coach "Geprüft" bestätigt. Die App sperrt nicht und gibt nie Entwarnung: Fehlen Angaben, steht dort "nachfragen".
 - Ohne Heilkunde-Fachrichtung nennt ein Treffer die Beschwerde nicht.
 - Zieht die KDB eine Quelle zurück, bleibt der Schritt mit Hinweis stehen. Ist die KDB nicht erreichbar, sagt die App dazu nichts.
+- Nach einem Widerruf der Einwilligung bleiben bisherige Nachrichten, vereinbarte Ziele und Journeys beim Coach sichtbar. Gelöscht wird nichts. `klientSchreibt()` lehnt jede Speicherung ab, außer sie gibt die Einwilligung oder nimmt dem Coach etwas weg. Akut zeigt die Hilfe weiter, ohne zu speichern.
+- Ein Ersatz für einen KDB-Schritt kommt aus demselben Lebensbereich und bekommt eine neue Kennung, der Fortschritt des alten zählt nicht mit.
 - Der Coach erfährt nicht, dass es private Reflexionen gibt.
 - Das Stichwort "Darüber möchte ich noch nicht sprechen" geht mit der Gesprächsseite an den Coach. Ein Hinweis am Feld sagt das.
 - Der Klient sieht seine Stufe (Alarm, Stabil, Wachstum) an den Zielen nicht.
@@ -135,7 +137,6 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 
 ## Bekannte Lücken
 
-- Nachrichten und andere Aktionen prüfen die Einwilligung nicht selbst, nur die Seiten tun es
 - Hosting, Verschlüsselung, Löschen von Klienten
 - Gegenanzeigen prüft die App nur bei Schritten aus der KDB. Selbst geschriebene Schritte kennt sie nicht. In der echten KDB ist bisher nur ein Protokoll und kein Anliegen freigegeben
 - Termine aus dem eigenen Kalender des Klienten kennt Arcava nicht

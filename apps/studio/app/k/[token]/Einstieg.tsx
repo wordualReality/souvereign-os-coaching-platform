@@ -5,7 +5,7 @@ import styles from "./klient.module.css";
 
 /** Angefangene Fragen: liegen neben der Tagesansicht und lassen sich jederzeit fortsetzen (75 v2.0 §10.5). */
 export function Weitermachen({ s, a, token }: { s: Store; a: Assessment; token: string }) {
-  const liste = schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0);
+  const liste = schritteFuer(a, P.fragenVon(s.coach_profile).length > 0);
   const i = Math.max(0, liste.indexOf(a.schritt_key));
   return (
     <section className={"card " + styles.naechstes} data-testid="weitermachen">

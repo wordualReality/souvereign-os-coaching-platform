@@ -52,6 +52,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
   return (
     <>
       <NeuerTag tag={tagVon(zeit.jetzt, zeit.zone)} zone={zeit.zone} />
+      {assessment.e0.widerrufen_am && <p className="warn" role="status" data-testid="ohne-einwilligung">Du hast deine Einwilligung widerrufen. Arcava speichert gerade nichts. <a href={"/k/" + token + "/teilen#einwilligung"}>Ändern</a></p>}
       <nav className={"top " + styles.top}>
         <span className="brand">Arcava</span>
         <span>Hallo {vorname}</span>

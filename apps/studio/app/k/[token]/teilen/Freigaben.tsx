@@ -1,4 +1,4 @@
-import { setzeFreigabe, setzeSovTeilen } from "@/app/actions";
+import { setzeEinwilligung, setzeFreigabe, setzeSovTeilen } from "@/app/actions";
 import { SovBereichInhalt } from "@/app/SovStand";
 import { AREAS } from "@/lib/katalog";
 import type { Store } from "@/lib/store";
@@ -16,6 +16,16 @@ export function Freigaben({ s, token }: { s: Store; token: string }) {
         <button type="submit" className={"ghost " + styles.knopf} aria-label={name + (an ? " nicht mehr teilen" : " teilen")}>{an ? "Nicht mehr teilen" : "Teilen"}</button></form></div>
     </li>
   );
+  const ohne = Boolean(a?.e0.widerrufen_am);
+  const einwilligung = a && (
+    <section className="card" id="einwilligung" data-testid="einwilligung" data-stand={ohne ? "widerrufen" : "erteilt"} style={{ marginTop: "1.25rem" }}>
+      <h2>Deine Einwilligung</h2>
+      {ohne ? <p>Du hast deine Einwilligung widerrufen. Arcava speichert nichts Neues von dir. Dein Coach sieht weder Antworten noch Fortschritt, nur eure bisherigen Nachrichten und vereinbarten Ziele. Gelöscht ist nichts. Der Akut-Knopf hilft weiter.</p>
+        : <p>Du hast zugestimmt, dass Arcava deine Angaben speichert und dein Coach damit arbeitet. Widerrufst du, speichert Arcava nichts Neues, und dein Coach sieht weder Antworten noch Fortschritt.</p>}
+      <form action={setzeEinwilligung}><input type="hidden" name="token" value={token} /><input type="hidden" name="an" value={ohne ? "1" : "0"} /><button type="submit" className={(ohne ? "" : "ghost ") + styles.knopf} data-testid="einwilligung-knopf">{ohne ? "Wieder einwilligen" : "Einwilligung widerrufen"}</button></form>
+    </section>
+  );
+  if (ohne) return einwilligung;
   return (
     <>
       {a && <section className="card" data-testid="freigaben-fragen">
@@ -39,6 +49,7 @@ export function Freigaben({ s, token }: { s: Store; token: string }) {
         </> : <p>Nutzt du die App SOV? Dann musst du nicht alles noch einmal erzählen. Öffne in SOV die Seite Coach, wähle deine Bereiche und tippe auf „Stand an Coach geben“.</p>}
         <SovHochladen key={sov?.importiert_am ?? "neu"} token={token} ersetzt={Boolean(sov)} />
       </section>
+      {einwilligung}
     </>
   );
 }

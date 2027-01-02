@@ -21,20 +21,29 @@ function Scale({ name, label }: { name: string; label: string }) {
 }
 
 export default async function Acute({ params, searchParams }: {
-  params: Promise<{ token: string }>; searchParams: Promise<{ use?: string; fertig?: string }>;
+  params: Promise<{ token: string }>; searchParams: Promise<{ use?: string; fertig?: string; zeig?: string }>;
 }) {
   const { token } = await params;
-  const { use, fertig } = await searchParams;
+  const { use, fertig, zeig } = await searchParams;
   const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const u = use ? s.acute_uses.find(x => x.id === use && x.client_id === c.id) : undefined;
   const p = u && s.acute_protocols.find(x => x.id === u.protocol_id);
+  const nurZeigen = zeig ? s.acute_protocols.find(x => x.id === zeig) : undefined;
   return (
     <>
       <nav className="top"><span className="brand">Arcava</span><Link href={"/k/" + token}>Zurück zum Programm</Link></nav>
       <main className="shell" style={{ maxWidth: "40rem" }}>
-        {!u || !p ? (
+        {nurZeigen ? (
+          <div className="card stack" data-testid="akut-ohne-speichern">
+            <h1>{nurZeigen.title}</h1>
+            <p className="muted">Hier wird nichts gespeichert, dein Coach sieht es nicht.</p>
+            <Material s={s} url={nurZeigen.video_url} title={nurZeigen.title} />
+            <ol className="acute-steps">{nurZeigen.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>
+            <Link className="btn" href={"/k/" + token + "/akut"}>Anderes Protokoll wählen</Link>
+          </div>
+        ) : !u || !p ? (
           <form action={startAcute} className="card stack">
             <input type="hidden" name="token" value={token} />
             <h1>Was ist gerade los?</h1>

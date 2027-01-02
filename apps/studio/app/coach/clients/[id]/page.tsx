@@ -16,6 +16,7 @@ import { abschluesseFuer } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer } from "@/lib/rhythmus";
 import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
 import { Zugang } from "./Zugang";
+import { Aufnahme } from "./Aufnahme";
 import { Sov } from "./Sov";
 import { Gegenanzeigen } from "../../Gegenanzeigen";
 import { VerlaufJeBereich } from "@/app/Verlauf";
@@ -116,7 +117,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const prak = a ? KDB.prakritiAuswerten(a.prakriti) : null;
   const vik = a && Object.keys(a.vikriti).length ? KDB.vikritiAuswerten(a.vikriti) : null;
   const guna = a ? K.gunaVorschlag(a.feld, a.koerper_signal) : "";
-  const fachFragenAlle = P.FACHRICHTUNGEN.flatMap(f => f.fragen);
+  const fachFragenAlle = [...P.FACHRICHTUNGEN.flatMap(f => f.fragen), ...(s.coach_profile?.eigene_fragen ?? [])];
 
   return (
     <>
@@ -133,13 +134,14 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {sp.fehler && Object.hasOwn(FEHLER, sp.fehler) && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
 
       {weg.length > 0 && <p className="warn" role="status" data-testid="quelle-zurueckgezogen">Die KDB hat eine Quelle zurückgezogen: {weg.map(x => "„" + x.wo + "“").join(", ")}. {vor} sieht einen Hinweis. Ersetz den Schritt oder beende den Weg.</p>}
+      {a?.e0.widerrufen_am && <p className="warn" role="status" data-testid="einwilligung-widerrufen">{vor} hat die Einwilligung am {new Date(a.e0.widerrufen_am).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })} widerrufen. Antworten und Fortschritt siehst du nicht mehr, und Neues kommt nicht an. Nachrichten und vereinbarte Ziele bleiben.</p>}
       {tab === "assessment" && sov && <Sov sov={sov} vorname={vor} />}
       {tab === "ueberblick" && (
         <div className="grid">
           <section className="card">
             {c.email && <p className="muted">{c.email}</p>}
             {c.goal && <p><strong>Anliegen:</strong> {c.goal}</p>}
-            <Zugang client={c} betreuung={s.betreuung.find(b => b.client_id === c.id)!} />
+            <Aufnahme client={c} assessment={a}><Zugang client={c} betreuung={s.betreuung.find(b => b.client_id === c.id)!} /></Aufnahme>
             <h2 style={{ marginTop: "1.25rem" }}>Nächster Schritt</h2>
             <p>{!a || a.status === "in_arbeit" ? vor + " füllt das Assessment aus" + (a ? " (zuletzt " + fmt(a.updated_at) + ")." : ". Schick den Link.")
               : a.status === "abgeschlossen" ? (a.ausgangslage === "alarm" ? "Drei Akutprobleme prüfen und Woche 1 im Reiter Ziele freigeben." : "Assessment auswerten: Ziele prüfen, bei ausführlicher Fassung Phase je Bereich setzen, freigeben.")
@@ -186,7 +188,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       )}
 
       {tab === "assessment" && (
-        !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : a.freigabe_widerrufen ? <p className="empty" data-testid="widerrufen">{vor} teilt die Antworten gerade nicht mit dir. Sprich es an, wenn du sie brauchst.</p> : (
+        !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : a.freigabe_widerrufen || a.e0.widerrufen_am ? <p className="empty" data-testid="widerrufen">{vor} teilt die Antworten gerade nicht mit dir. Sprich es an, wenn du sie brauchst.</p> : (
           <>
             {a.status === "in_arbeit" && <p className="warn">Noch in Arbeit. Du siehst den Zwischenstand.</p>}
             <section className="card" data-testid="einstieg" style={{ marginBottom: "1.25rem" }}>
@@ -212,7 +214,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                   {a.ausgangslage === "halten" && <QA q="Halten" a={["läuft gut: " + a.zweig_halten.gut.join(", "), "nicht wegbrechen: " + a.zweig_halten.non_negotiables, "Frühwarnzeichen: " + a.zweig_halten.fruehwarn.join(", ")].join("\n")} />}
                   {Object.entries(a.fach).map(([id, v]) => {
                     const q = fachFragenAlle.find(x => x.id === id);
-                    return <QA key={id} q={"Fachfrage: " + (q?.frage ?? id)} a={q?.heilkunde && !heilkunde ? "beantwortet, nur mit Heilkunde-Zulassung sichtbar" : v} />;
+                    return <QA key={id} q={"Fachfrage: " + (q?.frage ?? id)} a={q && "heilkunde" in q && q.heilkunde && !heilkunde ? "beantwortet, nur mit Heilkunde-Zulassung sichtbar" : v} />;
                   })}
                   {Object.keys(a.muster).length > 0 && K.MUSTER.filter(m => a.muster[m.id]).map(m => <QA key={m.id} q={"Muster: " + m.frage} a={a.muster[m.id]} />)}
                 </dl>

@@ -46,7 +46,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
   if (a.status !== "in_arbeit") redirect("/k/" + token);
   // Ohne Einwilligung ist nichts gespeichert. Die Auswahl der ersten Seite kommt deshalb über die Adresse zurück.
   if (fehler === "einwilligung" && !a.e0.einwilligung) { a.e0.rolle = sp.rolle ?? ""; a.e0.teilen_standard = sp.teilen !== "0"; a.e0.gesundheitsdaten = sp.gesund === "1"; }
-  const fachFragen = P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []);
+  const fachFragen = P.fragenVon(s.coach_profile);
   const liste = schritteFuer(a, fachFragen.length > 0);
   const pp = a.person_profile;
   const zuerst = P.problemeZuerst(pp);

@@ -47,7 +47,7 @@ Solange `start:wlan` läuft, ist die Anmeldeseite für jeden in diesem WLAN erre
 | Was | Ort |
 |---|---|
 | Daten | `apps/studio/data/store.json` |
-| Konten und Anmeldungen | `apps/studio/data/store.json.zugang.json`, immer neben der Datendatei |
+| Konten und Anmeldungen | `apps/studio/data/store.zugang.json`, immer neben der Datendatei |
 | Anderer Ort | `ARCAVA_STUDIO_DATA=/pfad/store.json npm start` |
 | Fertig gebaute App | `apps/studio/.next`, jederzeit neu baubar |
 
@@ -71,14 +71,14 @@ Sichern, auch bei laufender App möglich:
     mkdir -p data/sicherung
     Z=$(date +%Y%m%d-%H%M)
     cp data/store.json "data/sicherung/store-$Z.json"
-    cp data/store.json.zugang.json "data/sicherung/store-$Z.zugang.json"
+    cp data/store.zugang.json "data/sicherung/store-$Z.zugang.json"
 
 Zurückspielen:
 
     cp data/store.json data/store-vor-ruecksicherung.json   # jetzigen Stand behalten
     cp data/sicherung/store-JJJJMMTT-HHMM.json data/store.json
 
-Die Konten nur mit zurückspielen, wenn sie verloren sind: `cp data/sicherung/store-JJJJMMTT-HHMM.zugang.json data/store.json.zugang.json`. Damit gelten auch alte Anmeldungen wieder.
+Die Konten nur mit zurückspielen, wenn sie verloren sind: `cp data/sicherung/store-JJJJMMTT-HHMM.zugang.json data/store.zugang.json`. Damit gelten auch alte Anmeldungen wieder.
 
 Danach die Seite neu laden. Ein Neustart ist nicht nötig. Während des Zurückspielens darf niemand in der App speichern.
 
@@ -106,7 +106,7 @@ Die Sicherung ist lesbarer Klartext, auch private Reflexionen stehen darin. Sie 
 | Jede Seite zeigt "Das hat nicht geklappt" | `store.json` ist beschädigt, meist nach Bearbeitung von Hand | Beschädigte Datei beiseitelegen, letzte Sicherung zurückspielen |
 | App ist plötzlich leer und öffnet "Mein Profil" | `store.json` fehlt, oder die App startete mit anderem `ARCAVA_STUDIO_DATA` | **Nichts speichern.** Pfad prüfen, Sicherung zurückspielen |
 | Klient landet auf der Anmeldeseite | Link schon benutzt, älter als sieben Tage oder Gerät abgemeldet | Im Überblick einen neuen Anmeldelink erstellen |
-| App will das Studio neu einrichten, obwohl es Konten gab | `store.json.zugang.json` fehlt | **Kein Konto anlegen.** Datei aus der Sicherung zurückspielen |
+| App will das Studio neu einrichten, obwohl es Konten gab | `store.zugang.json` fehlt | **Kein Konto anlegen.** Datei aus der Sicherung zurückspielen |
 | Klientenlink öffnet auf dem Handy nicht | Start mit `npm start`, oder Link enthält `localhost` | Abschnitt "Test auf dem Handy" |
 | Video bleibt leer | Kein Internet, YouTube gesperrt oder Einbetten vom Anbieter verboten | Video direkt bei YouTube öffnen, sonst anderes Video wählen |
 | Änderungen verschwinden | Zwei Server auf derselben Datei | Einen stoppen |

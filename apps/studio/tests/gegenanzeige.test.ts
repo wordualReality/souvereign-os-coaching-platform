@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gleicheAb, hatTreffer, themenIn } from "../lib/gegenanzeige.ts";
+import { fragenVon } from "../lib/profile.ts";
+import { ersatzFuer, gleicheAb, hatTreffer, themenIn } from "../lib/gegenanzeige.ts";
 import { verlaufJeBereich } from "../lib/verlauf.ts";
 import type { Step } from "../lib/store.ts";
 
@@ -39,4 +40,19 @@ test("Verlauf: zählt Tage je Woche und Bereich, auch für Schritte früherer Ve
   assert.deepEqual(z.map(x => x.area).sort(), ["body", "mind"]);
   const body = z.find(x => x.area === "body")!;
   assert.deepEqual([body.wochen.length, body.wochen[7], body.wochen[6].tage, body.leicht], [8, { montag: "2026-12-28", tage: 2 }, 1, 1]);
+});
+
+test("Ersatz: gleicher Bereich, freigegeben, ohne Treffer, ähnliche Dauer zuerst", () => {
+  const p = (id: string, area: string, dauer_min: number, mehr = {}) => ({ id, titel: id, area, dauer_min, gesperrt: null, gegenanzeige: null, ...mehr });
+  const alt = { ...st("x"), area: "body", minutes: 10 } as Step;
+  const r = ersatzFuer(alt, [alt], [p("p", "BODY", 10), p("lang", "BODY", 40), p("nah", "BODY", 12), p("zu", "BODY", 10, { gesperrt: "Nein" }), p("gegen", "BODY", 10, { gegenanzeige: "Herz" }), p("fremd", "MIND", 10)], x => x.kdb!.gegenanzeige === "Herz");
+  assert.deepEqual(r.map(x => x.id), ["nah", "lang"]);
+});
+
+test("Fragenbank: Abgewähltes und entfernte eigene Fragen kommen nicht beim Klienten an", () => {
+  const alle = fragenVon({ fachrichtungen: ["personal_trainer"] });
+  assert.ok(alle.length > 1);
+  const r = fragenVon({ fachrichtungen: ["personal_trainer"], fragen_aus: [alle[0].id], eigene_fragen: [{ id: "e1", frage: "Neu?" }, { id: "e2", frage: "Alt?", weg: true }] });
+  assert.deepEqual([r.length, r.at(-1)!.frage, r.some(q => q.id === alle[0].id)], [alle.length, "Neu?", false]);
+  assert.deepEqual(fragenVon(null), []);
 });

@@ -57,6 +57,7 @@ export type RisikoAssessment = {
   client_id: string;
   status: string;
   coach?: Record<string, { phase?: string }>;
+  e0?: { widerrufen_am?: string | null };
 };
 
 export type RisikoDaten = {
@@ -168,6 +169,8 @@ export function risikoSaetze(daten: RisikoDaten, clientId: string, jetzt: Date):
 /** Gründe in der Reihenfolge: ungesehene Akut-Nutzung, abgeschicktes Assessment, neue Anfrage, letzte Nachricht vom Klienten, Risikohinweis. */
 export function gruendeHeute(daten: RisikoDaten, clientId: string, jetzt: Date): Grund[] {
   const gruende: Grund[] = [];
+  // Nach einem Widerruf fehlen dem Coach die Daten. Daraus darf kein Hinweis „keine Aktivität“ werden.
+  if (daten.assessments.find(a => a.client_id === clientId)?.e0?.widerrufen_am) return gruende;
   if (daten.acute_uses.some(u => u.client_id === clientId && !u.seen_by_coach)) {
     gruende.push({ art: "akut", text: "Akut genutzt, noch nicht gesehen" });
   }

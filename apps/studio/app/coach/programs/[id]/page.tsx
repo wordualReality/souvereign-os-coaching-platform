@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  addKdbStep, addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
+  addKdbStep, ersetzeKdbStep, addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
   saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
 } from "../../../actions";
 import { KADENZEN, kadenzText, progressFor, programInVersion, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
@@ -10,7 +10,7 @@ import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import { rueckzugFuer } from "@/lib/material";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { AREAS } from "@/lib/katalog";
-import { abgleichFuer } from "@/lib/gegenanzeige";
+import { abgleichFuer, ersatzFuer, hatTreffer } from "@/lib/gegenanzeige";
 import { kdbLesen, type KdbProtokoll } from "@/lib/kdb/lesen";
 import { darfHeilkunde } from "@/lib/profile";
 import { Gegenanzeigen, KdbKennzeichen } from "../../Gegenanzeigen";
@@ -89,10 +89,22 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
   );
 }
 
+/** Ersatz mit einem Klick (ARC-NEU-31, ARC-NEU-38). Die KDB nennt keinen festen Ersatz je Protokoll, deshalb kommt der Vorschlag aus demselben Bereich. */
+function Ersatz({ id, st, grund, liste }: { id: string; st: Step; grund: string; liste: KdbProtokoll[] }) {
+  return (
+    <div className="warn" data-testid="ersatz">
+      <p style={{ margin: 0 }}>{grund} {liste.length ? "Aus demselben Bereich, ohne Treffer bei deinen Klienten:" : "In der KDB ist im selben Bereich gerade nichts Passendes freigegeben. Entferne den Schritt oder schreib einen eigenen."}</p>
+      {liste.map(p => <form key={p.id} action={ersetzeKdbStep} style={{ marginTop: ".5rem" }}><Id id={id} /><input type="hidden" name="step_id" value={st.id} /><input type="hidden" name="protokoll" value={p.id} /><button type="submit" className="ghost" data-testid={"ersatz-" + p.id}>Durch „{p.titel}“ ersetzen, {p.dauer_min} Min</button></form>)}
+    </div>
+  );
+}
+
 /** Bearbeitbarer Entwurf. Änderungen speichern sich selbst, neue Phasen und Schritte merkt sich der Browser bis zum Hinzufügen. */
-function Entwurf({ s, d, zeigeFehler, protokolle }: { s: Store; d: JourneyDraft; zeigeFehler: boolean; protokolle: KdbProtokoll[] }) {
+function Entwurf({ s, d, zeigeFehler, protokolle, quelleWeg }: { s: Store; d: JourneyDraft; zeigeFehler: boolean; protokolle: KdbProtokoll[]; quelleWeg: Set<string> }) {
   const id = d.journey_id;
-  const befunde = pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url)));
+  const befunde = pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url)), x => quelleWeg.has(x));
+  const betroffen = s.assignments.filter(a => a.program_id === id).map(a => a.client_id);
+  const trifft = (probe: Step) => betroffen.some(c => hatTreffer(abgleichFuer(s, c, [probe])));
   const an = (ort: Befund["ort"], bid: string) => (zeigeFehler ? befunde.filter(b => b.ort === ort && b.id === bid) : []);
   return (
     <div className={styles.spalte}>
@@ -145,6 +157,7 @@ function Entwurf({ s, d, zeigeFehler, protokolle }: { s: Store; d: JourneyDraft;
                     <Pfeile action={moveStep} id={id} feld="step_id" wert={st.id} name={st.title || "Schritt"} erster={j === 0} letzter={j === steps.length - 1} />
                   </SchrittKopf>
                   <SchrittInhalt s={s} st={st} />
+                  {st.kdb && (quelleWeg.has(st.kdb.id) || trifft(st)) && <Ersatz id={id} st={st} grund={quelleWeg.has(st.kdb.id) ? "Die KDB hat diese Quelle zurückgezogen." : "Passt zu einer Gegenanzeige bei einem Klienten."} liste={ersatzFuer(st, d.steps, protokolle, trifft)} />}
                   <Fehler befunde={an("schritt", st.id)} />
                   <details className={styles.auf}>
                     <summary>Schritt bearbeiten</summary>
@@ -256,7 +269,7 @@ export default async function JourneyPage({ params, searchParams }: {
   const zeigt = gewaehlt ?? d;
   if (!zeigt) notFound();
   const { konto } = await coachNoetig(), meine = s.journey_besitzer[id] === konto.id;
-  const protokolle = gewaehlt ? [] : (await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? []))).protokolle.filter(p => !p.gesperrt);
+  const kdb = gewaehlt ? null : await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? [])), protokolle = kdb?.protokolle.filter(p => !p.gesperrt) ?? [], quelleWeg = new Set(kdb?.zurueckgezogen ?? []);
   const abgleiche = s.assignments.filter(a => a.program_id === id).map(a => ({ client: s.clients.find(c => c.id === a.client_id)!, zeilen: abgleichFuer(s, a.client_id, zeigt.steps) })).filter(x => x.zeilen.length);
   const naechste = (kopf?.version ?? 0) + 1;
   return (
@@ -299,7 +312,7 @@ export default async function JourneyPage({ params, searchParams }: {
         </section>
       )}
       <div className={styles.layout}>
-        {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} protokolle={protokolle} />}
+        {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} protokolle={protokolle} quelleWeg={quelleWeg} />}
         <aside className={styles.spalte}>
           <Zeitbudget id={id} j={zeigt} bearbeitbar={!gewaehlt} />
           {versionen.length > 0 && (

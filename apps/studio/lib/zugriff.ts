@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { heute } from "./anfrage";
-import { aendereInSicht, assessmentFuerCoach, betreuungVon, sichtFuer, type Betreuung } from "./sicht";
+import { aendereInSicht, assessmentFuerCoach, betreuungVon, sichtFuer, type Betreuung, hatEinwilligung } from "./sicht";
 import { sovFuerCoach } from "./sovimport";
 import { emptyAssessment, read, write, type Store } from "./store";
 import { findeSitzung, liesZugang, TAGE, type Konto } from "./zugang";
@@ -66,8 +66,13 @@ export async function klientLies(token: string): Promise<Store> {
   const { id, erstes } = await klientNoetig(token);
   return sichtFuer(await read(), { wer: { art: "klient", id }, erstes, tag: heute() }).daten;
 }
-export async function klientSchreibt<T>(token: string, change: (s: Store) => T): Promise<T> {
+/** Ohne Einwilligung wird nichts gespeichert. Ausgenommen sind nur Aktionen, die sie geben oder dem Coach etwas wegnehmen (ARC-NEU-37). */
+export async function klientSchreibt<T>(token: string, change: (s: Store) => T, auchOhneEinwilligung = false): Promise<T> {
   const { id, erstes } = await klientNoetig(token);
+  if (!auchOhneEinwilligung) {
+    const a = (await read()).assessments.find(x => x.client_id === id);
+    if (!hatEinwilligung(a)) redirect("/k/" + token + (a?.e0?.widerrufen_am ? "/teilen?einwilligung=fehlt" : "/assessment"));
+  }
   return write(s => aendereInSicht(s, { wer: { art: "klient", id }, erstes, tag: heute() }, change));
 }
 
@@ -101,4 +106,6 @@ export async function aendereBetreuung(clientId: string, change: (b: Betreuung, 
 }
 
 /** Adresse des Klientenbereichs zu einer Kennung. Nur für das Einlösen eines gültigen Links. */
+/** Hält die erste Anmeldung fest, damit der Coach sieht, dass die Einladung angekommen ist. */
+export const merkeErstenLogin = (id: string, zeit: string) => write(s => { const c = s.clients.find(x => x.id === id); if (c) c.erster_login_am ??= zeit; });
 export const klientZuId = async (id: string) => (await read()).clients.find(c => c.id === id);
