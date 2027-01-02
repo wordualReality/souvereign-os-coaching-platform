@@ -1,0 +1,98 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "\"can help reduce symptoms of anxiety and stress when they feel overwhelming\"",
+          "quelle_id": "nhs-erdung",
+          "text": "Der schottische Gesundheitsdienst beschreibt die Übung für Momente, in denen Angst oder Stress zu viel werden."
+        },
+        {
+          "fundstelle": "Ganze Seite, Übung 1, dort stehen keine Quellen.",
+          "quelle_id": "nhs-erdung",
+          "text": "Die Seite nennt keine Studie. Ein eigener Beleg für die Wirkung wurde hier nicht gefunden."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "beruhigung",
+          "ablenkung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei Panik, die wiederkommt, oder Erinnerungen an schlimme Erlebnisse, die überrollen: an eine psychotherapeutische Praxis abgeben.",
+          "erster_schritt": "Die Übung einmal zusammen machen, wenn es ruhig ist.",
+          "fragen": [
+            "Woran merkst du im Körper, dass es zu viel wird?",
+            "Welcher Sinn holt dich am schnellsten zurück?",
+            "Wo könntest du das unbemerkt machen?"
+          ],
+          "fundstelle": "Übung 1 auf der Seite des Gesundheitsdienstes. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "nhs-erdung",
+          "woran": "Die Person nutzt sie von selbst und beschreibt danach den Raum statt der Gedanken.",
+          "worum": "Jemand ist in Gedanken oder Anspannung gefangen und will kurz zurück in den Raum."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "erdend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "fuenf-sinne",
+      "modul": "AUTONOMIC_REGULATION_OS",
+      "quelle": "NHS inform: Grounding exercises (https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/grounding-exercises)",
+      "quellen": [
+        {
+          "id": "nhs-erdung",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/grounding-exercises"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "NHS inform: Grounding exercises",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Setz dich bequem hin und atme einmal ruhig durch.",
+        "Nenn fünf Dinge, die du siehst.",
+        "Nenn vier Dinge, die du spürst.",
+        "Nenn drei Dinge, die du hörst.",
+        "Nenn zwei Dinge, die du riechst, und eines, das du schmeckst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Fünf Sinne durchgehen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

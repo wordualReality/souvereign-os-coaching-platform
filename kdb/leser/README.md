@@ -19,3 +19,7 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 ## Skills
 
 `skills.ts` liest `ausgabe/skills.json`: Skill suchen, Weg nach Methode, Startniveau und freien Minuten wählen, Angebot des Coaches mit seinen eigenen Methoden zusammenführen. `skills-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_skills.py`. Kopien in SOV und Arcava gibt es noch nicht. Beide Dateien gehören dort neben `anliegen.ts`.
+
+## Alternativen
+
+`alternativen.ts` liest `einsatz` aus `protokolle.v1_1.json` und gibt zu Bedürfnis, Energie und Minuten höchstens drei Kennungen zurück. Eine leere Liste heißt: nichts Passendes, die App sagt das und merkt die Lücke vor. In `gesperrt` gehört alles, was die App für diesen Menschen sperrt. `betreuung` ist nur für Coaches. `alternativen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_alternativen.py`.

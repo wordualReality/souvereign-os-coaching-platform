@@ -25,6 +25,7 @@ async function main() {
     const p = { ...beispiel.protokolle[0], id: `erfunden-${i}`, titel: `Erfundener Eintrag ${i}` };
     fs.writeFileSync(path.join(quelle, `entwuerfe/erfunden-${i}.json`), JSON.stringify({ ...beispiel, protokolle: [p] }));
   }
+  fs.copyFileSync(path.join(REPO, "kdb/katalog/quelle/entwuerfe/pause-ohne-handy.json"), path.join(quelle, "entwuerfe/pause-ohne-handy.json"));
   const baum = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel-baum.json"), "utf8"));
   baum.baeume[0].cross[1].area = "FINANCE"; // erfunden, damit die Fachfreigabe nötig wird
   baum.baeume[0].hinweis = "Ersetzt keine Beratung durch eine Fachperson.";
@@ -58,6 +59,9 @@ async function main() {
     await geh("", "Übersicht");
     pruefe("Neun Bereiche", (await seite.locator("a.area").count()) === 9);
     await bild("01_uebersicht");
+    await geh("eintrag/pause-ohne-handy", "Pause ohne Handy");
+    await seite.locator("summary", { hasText: "Als Alternative" }).click();
+    pruefe("Einsatz und Betreuungshinweis sind lesbar", await seite.getByText("ab 1 von 5").isVisible() && await seite.getByText("Abgeben:").isVisible());
     await geh("bereich/RHYTHM", "Rhythmus");
     await bild("02_fuellstand_je_modul");
     await geh("themen", "Offene Themen");

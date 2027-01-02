@@ -1,0 +1,98 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil: 0,39 sofort und 0,76 später.",
+          "quelle_id": "robinson-2013",
+          "text": "Abgelenkt aßen Menschen in Versuchen mehr, in derselben Mahlzeit und noch deutlicher bei der nächsten."
+        },
+        {
+          "fundstelle": "Diskussion: \"we found no studies that had tried to apply attentive-eating strategies to free-living populations\"",
+          "quelle_id": "robinson-2013",
+          "text": "Versuche im normalen Alltag fanden die Autoren nicht."
+        }
+      ],
+      "dauer_min": 15,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "naehrung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Bei Hinweisen auf eine Essstörung, bei Diabetes oder ungewolltem Gewichtsverlust: an eine ärztliche Praxis abgeben.",
+          "erster_schritt": "Eine Mahlzeit in der Woche ohne Bildschirm festlegen.",
+          "fragen": [
+            "Bei welcher Mahlzeit läuft immer etwas mit?",
+            "Was würde dir ohne Bildschirm fehlen?",
+            "Mit wem könntest du essen?"
+          ],
+          "fundstelle": "Übersicht mit 24 Studien, vor allem im Labor. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "robinson-2013",
+          "woran": "Die Person merkt, wann sie satt ist, und genießt die Mahlzeit.",
+          "worum": "Essen und Bildschirm laufen zusammen, und keines von beiden macht satt."
+        },
+        "nur_im_weg": false,
+        "ort": "drinnen",
+        "sozial": [
+          "allein",
+          "zu_zweit",
+          "gruppe"
+        ],
+        "wirkung": [
+          "naehrend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei einer Essstörung ohne Begleitung durch eine Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Programm zum Abnehmen. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "essen-ohne-bildschirm",
+      "modul": "HOMEOSTASIS_OS",
+      "quelle": "Robinson u. a.: Eating attentively, a systematic review and meta-analysis. American Journal of Clinical Nutrition (2013, doi 10.3945/ajcn.112.045245)",
+      "quellen": [
+        {
+          "id": "robinson-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3945/ajcn.112.045245"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Robinson u. a.: Eating attentively, a systematic review and meta-analysis. American Journal of Clinical Nutrition",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Leg das Handy weg und schalt den Fernseher aus.",
+        "Setz dich an einen Tisch.",
+        "Iss langsamer als sonst und merk dir, was auf dem Teller ist.",
+        "Hör auf, wenn du satt bist."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Mahlzeit ohne Bildschirm",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

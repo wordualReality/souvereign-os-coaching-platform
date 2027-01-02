@@ -1,0 +1,97 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: d = .545 für gefühlten Stress, d = .380 für körperliche Werte.",
+          "quelle_id": "dewitte-2020",
+          "text": "In 104 Studien mit 9.617 Personen hingen Angebote mit Musik mit weniger Stress zusammen, gefühlt und im Körper."
+        },
+        {
+          "fundstelle": "Einschränkung aus dem Abstract abgeleitet, der Volltext ist nicht gelesen.",
+          "quelle_id": "dewitte-2020",
+          "text": "Diese Studien untersuchten sehr verschiedene Angebote, auch in Kliniken. Ein einzelnes Lied im Alltag ist damit nicht geprüft."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "beruhigung",
+          "ablenkung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Zusammen drei ruhige Lieder in eine Liste legen.",
+          "fragen": [
+            "Was ist kurz vorher passiert?",
+            "Welche Musik macht dich ruhiger, welche aufgedrehter?",
+            "Was ist nach dem Lied anders?"
+          ],
+          "fundstelle": "Abstract der Übersicht, ein einzelnes Lied ist dort nicht geprüft. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "dewitte-2020",
+          "woran": "Die Person hört auf, wenn das Lied vorbei ist, und die Anspannung ist etwas kleiner.",
+          "worum": "Jemand ist angespannt und sucht schnell etwas anderes im Kopf. Ein Lied hat ein Ende, ein Feed nicht."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "beruhigend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Ruhige Musik nehmen, die du selbst magst. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "ein-lied-hoeren",
+      "modul": "AUTONOMIC_REGULATION_OS",
+      "quelle": "de Witte u. a.: Effects of music interventions on stress-related outcomes, a systematic review and two meta-analyses. Health Psychology Review (2020, doi 10.1080/17437199.2019.1627897)",
+      "quellen": [
+        {
+          "id": "dewitte-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1080/17437199.2019.1627897"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "de Witte u. a.: Effects of music interventions on stress-related outcomes, a systematic review and two meta-analyses. Health Psychology Review",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Such ein ruhiges Lied aus, das du magst.",
+        "Dreh das Handy danach mit dem Bildschirm nach unten.",
+        "Hör es von Anfang bis Ende und tu nichts anderes.",
+        "Schweifst du ab, hör wieder auf ein einzelnes Instrument."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ein Lied ganz hören",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -27,6 +27,19 @@
   },
   "$defs": {
     "mittel": {"type": "object", "additionalProperties": false, "required": ["id", "titel", "art", "domains", "pflicht", "ersatz"], "properties": {"id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Gleiche Sache, gleiche Kennung in jedem Protokoll, zum Beispiel matte"}, "titel": {"type": "string", "pattern": "\\S"}, "art": {"enum": ["geraet", "vorrat", "mobilitaet", "draussen", "mensch", "technik", "geld", "zeit", "wissen", "unterlagen", "fachperson", "abo", "raum", "kraft", "gewohnheit", "werk"], "description": "Vorschlag vom 01.01.2027, noch nicht bestätigt"}, "domains": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["AUTHORITIES_TAX_ENTITLEMENTS", "CONTRACTS_INSURANCE_LEGAL_AFFAIRS", "RECORDS_IDENTITY_SERVICE_ADMINISTRATION", "MOVEMENT_PHYSICAL_CAPACITY", "NUTRITION_METABOLISM", "PHYSIOLOGICAL_REGULATION_RECOVERY", "PREVENTIVE_CLINICAL_CARE", "CASH_FLOW_LIQUIDITY", "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE", "SAVING_INVESTING_WEALTH", "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES", "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE", "MOBILITY_ACCESS_MATERIAL_LOGISTICS", "COGNITION_LEARNING", "CREATIVE_EXPRESSION_PLAY", "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION", "NERVOUS_SYSTEM_SELF_REGULATION", "FAMILY_PARENTING", "FRIENDSHIP_COMMUNITY", "ROMANTIC_PARTNERSHIP_INTIMACY", "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION", "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES", "IDENTITY_VALUES_MEANING", "WORLDVIEW_TRANSCENDENCE", "PROFESSIONAL_CAPABILITY_PRACTICE", "PROFESSIONAL_PRESENCE_OFFERINGS", "WORK_DIRECTION_ENGAGEMENT"]}, "description": "Wofür der Weg die Ressource braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus"}, "pflicht": {"type": "boolean", "description": "false heißt: hilft, geht aber auch ohne"}, "ersatz": {"type": ["string", "null"], "pattern": "\\S", "description": "Was es auch tut. null heißt: nichts genannt"}}},
+    "einsatz": {"type": "object", "additionalProperties": false, "required": ["beduerfnis", "bereitschaft_min", "wirkung", "akut_tauglich", "sozial", "ort", "nur_im_weg", "betreuung"], "description": "Freiwillig (P18, Doc 105). Wann das Protokoll als Alternative zu einem Reiz passt. Ohne Bedürfnis oder Wirkung schlägt es keine App vor", "properties": {
+      "beduerfnis": {"type": "array", "uniqueItems": true, "items": {"enum": ["anregung", "ablenkung", "beruhigung", "belohnung", "verbindung", "ausruhen", "naehrung"]}, "description": "Was jemand gerade sucht. beruhigung steht auch für Erdung"},
+      "bereitschaft_min": {"type": "integer", "minimum": 1, "maximum": 5, "description": "Nötige Energie, gleiche Skala wie der Check-in in SOV (KDB-C28)"},
+      "wirkung": {"type": "array", "uniqueItems": true, "items": {"enum": ["aktivierend", "beruhigend", "erdend", "naehrend", "verbindend", "klaerend"]}, "description": "Was es sein soll, keine belegte Wirkung. Belege stehen in aussagen"},
+      "akut_tauglich": {"type": "boolean", "description": "Im Moment nutzbar, ohne Vorbereitung (KDB-C28)"},
+      "sozial": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["allein", "zu_zweit", "gruppe"]}},
+      "ort": {"enum": ["drinnen", "draussen", "ueberall"]},
+      "nur_im_weg": {"type": "boolean", "description": "true heißt: nie von selbst, nur im gewählten Weg, bei Anregung und nach den Sicherheitsfragen. Pflicht bei schnellem Atmen und Luftanhalten"},
+      "betreuung": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["worum", "fragen", "erster_schritt", "woran", "abgeben", "quelle_id", "fundstelle"], "description": "Nur für Coaches: wie man jemanden damit begleitet", "properties": {
+        "worum": {"type": "string", "pattern": "\\S"}, "fragen": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "pattern": "\\S"}}, "erster_schritt": {"type": "string", "pattern": "\\S"}, "woran": {"type": "string", "pattern": "\\S"},
+        "abgeben": {"type": "string", "pattern": "\\S", "description": "Wann der Coach abgibt und an wen"},
+        "quelle_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}, "fundstelle": {"type": "string", "pattern": "\\S"}}}]}
+    }},
     "protokoll": {
       "type": "object",
       "additionalProperties": false,
@@ -271,6 +284,7 @@
         },
         "leichtere_stufen": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/stufe" }, "description": "Freiwillig (KDB-C22). Der volle Ablauf steht in schritte. Ohne Beleg geht eine Stufe nicht in den Export" },
         "mittel": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mittel" }, "description": "Freiwillig (KDB-C28). Dinge, Orte, Menschen, Wissen oder Geld, die das Protokoll braucht" },
+        "einsatz": { "$ref": "#/$defs/einsatz" },
         "rueckzug_grund": {
           "type": [
             "string",

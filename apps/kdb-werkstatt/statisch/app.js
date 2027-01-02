@@ -17,7 +17,7 @@ const LEICHTER = { leichter: "Leichter", kleinste: "Kleinste Stufe" };
 const MITTEL = { geraet: "Geräte und Hilfsmittel", vorrat: "Essen und Vorräte", mobilitaet: "Mobilität", draussen: "Umgebung draußen", mensch: "Menschen und Gemeinschaften", technik: "Technik", geld: "Geld und Rücklagen", zeit: "Zeitfenster", wissen: "Können und Wissen", unterlagen: "Unterlagen und Zugänge", fachperson: "Fachleute und Dienste", abo: "Abos und Software", raum: "Räume und Orte", kraft: "Kraft und Gesundheit", gewohnheit: "Laufende Gewohnheiten", werk: "Eigene Werke" };
 const mittelText = (m) => `${m.titel}${m.pflicht ? m.ersatz ? ` (${m.ersatz} geht auch)` : "" : " (hilft, geht auch ohne)"}`;
 const STATUS = { entwurf: "Entwurf", geprueft: "Freigegeben", zurueckgezogen: "Zurückgezogen" };
-const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichtere Stufen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
+const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichtere Stufen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", einsatz: "Als Alternative", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
 
 // Bausteine. Text kommt immer als Textknoten in die Seite, nie als HTML.
 function h(tag, eig = {}, ...kinder) {
@@ -230,8 +230,17 @@ const vorschau = (p) => h("article", { class: "app", "aria-label": "Vorschau wie
     !stufeBelegt(s) && h("p", { class: "leise" }, "Ohne Beleg. Diese Stufe bleibt offen und geht nicht in den Export."),
     h("ol", {}, s.schritte.map((nr) => h("li", {}, p.schritte[nr - 1], s.pflicht.includes(nr) && h("strong", {}, " Pflicht")))))),
   p.gegenanzeige && h("p", {}, h("strong", {}, "Nicht geeignet: "), p.gegenanzeige),
+  p.einsatz && h("details", {}, h("summary", {}, "Als Alternative und für Coaches"), einsatzText(p.einsatz).map(([name, wert]) => h("p", {}, h("strong", {}, `${name}: `), wert))),
   p.hinweis && h("p", { class: "fuss" }, p.hinweis));
 
+// Wann der Eintrag statt eines Reizes passt (P18) und was ein Coach dazu wissen soll.
+const EINSATZ = { anregung: "Anregung", ablenkung: "Ablenkung", beruhigung: "Beruhigung", belohnung: "Belohnung", verbindung: "Verbindung", ausruhen: "Ausruhen", naehrung: "Nährung", aktivierend: "aktivierend", beruhigend: "beruhigend", erdend: "erdend", naehrend: "nährend", verbindend: "verbindend", klaerend: "klärend", allein: "allein", zu_zweit: "zu zweit", gruppe: "in der Gruppe", drinnen: "drinnen", draussen: "draußen", ueberall: "überall" };
+function einsatzText(e) {
+  const liste = (w) => w.map((x) => EINSATZ[x]).join(", ") || "offen", b = e.betreuung;
+  return [["Passt, wenn man sucht", liste(e.beduerfnis)], ["Energie", `ab ${e.bereitschaft_min} von 5`], ["Soll sein", liste(e.wirkung)], ["Im Moment nutzbar", e.akut_tauglich ? "Ja" : "Nein"], ["Mit wem", liste(e.sozial)], ["Ort", EINSATZ[e.ort]],
+    ...(e.nur_im_weg ? [["Nie von selbst", "nur im gewählten Weg und nach den Sicherheitsfragen"]] : []),
+    ...(b ? [["Für Coaches", b.worum], ["Fragen", b.fragen.join(" ")], ["Erster Schritt", b.erster_schritt], ["Woran man es merkt", b.woran], ["Abgeben", b.abgeben], ["Quelle dazu", `${b.quelle_id}, ${b.fundstelle}`]] : [["Für Coaches", "noch kein Betreuungshinweis"]])];
+}
 // Nimmt einen Schritt heraus und zieht die Nummern in den leichteren Stufen nach.
 function ohneSchritt(p, nr) {
   p.schritte.splice(nr - 1, 1);
@@ -374,6 +383,7 @@ function alsText(feldname, w) {
   if (feldname === "schritte") return w.map((s, i) => `${i + 1}. ${s}`).join("\n");
   if (feldname === "leichtere_stufen") return w.map((s) => `${LEICHTER[s.stufe]}, ${mehr(s.dauer_min, "Minute", "Minuten")}: Schritte ${s.schritte.join(", ")}, Pflicht ${s.pflicht.join(", ")}\n${stufeBelegt(s) ? `Fundstelle: ${s.fundstelle}\nQuelle: ${s.quelle_id}` : "Ohne Beleg"}`).join("\n\n");
   if (feldname === "mittel") return w.map((m) => `${mittelText(m)}: ${m.domains.map((d) => S.katalog.domains.find((x) => x.key === d).name).join(", ")}`).join("\n");
+  if (feldname === "einsatz") return einsatzText(w).map(([name, wert]) => `${name}: ${wert}`).join("\n");
   if (feldname === "evidenz") return [HERKUNFT[w.herkunft], w.stufe_cebm && `Stufe ${w.stufe_cebm}`, w.note && `Note ${w.note}`].filter(Boolean).join(", ");
   if (feldname === "quellen") return w.map((q) => `${q.titel}\n${q.kennung.wert}, ${LIZENZ[q.lizenz]}, ${NUTZUNG[q.nutzung]}`).join("\n\n") || "leer";
   if (feldname === "aussagen") return w.map((a) => `${a.text}\nFundstelle: ${a.fundstelle}\nQuelle: ${a.quelle_id}${a.claim_kennung ? `\nClaim: ${a.claim_kennung}` : ""}`).join("\n\n") || "leer";

@@ -1,0 +1,96 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil, 9.142 Antworten.",
+          "quelle_id": "swami-2022",
+          "text": "64 Erwachsene notierten drei Wochen lang fünfmal am Tag Hunger und Stimmung. Mehr Hunger ging mit mehr Ärger, mehr Gereiztheit und weniger Freude einher."
+        },
+        {
+          "fundstelle": "Eigener Schluss aus der Anlage der Studie, es gab keinen Versuch mit Vergleichsgruppe.",
+          "quelle_id": "swami-2022",
+          "text": "Die Studie zeigt einen Zusammenhang und nicht, dass Hunger die Ursache ist."
+        }
+      ],
+      "dauer_min": 10,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "naehrung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei Hinweisen auf eine Essstörung, bei Diabetes oder ungewolltem Gewichtsverlust: an eine ärztliche Praxis abgeben.",
+          "erster_schritt": "Eine einfache Kleinigkeit für die schwierige Stunde bereitlegen.",
+          "fragen": [
+            "Wann hast du heute gegessen?",
+            "Wie ist deine Stimmung vor und nach dem Essen?",
+            "Was hast du da, wenn es schnell gehen muss?"
+          ],
+          "fundstelle": "Tagebuchstudie mit 64 Personen, überwiegend Frauen. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "swami-2022",
+          "woran": "Die Person erkennt Hunger früher und entscheidet danach ruhiger.",
+          "worum": "Jemand ist gereizt und sucht einen schnellen Reiz, hat aber seit Stunden nichts gegessen."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "naehrend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei einer Essstörung oder Diabetes gilt, was mit deiner ärztlichen Praxis besprochen ist.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Keine Empfehlung für bestimmte Lebensmittel oder Mengen. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "kleinigkeit-essen",
+      "modul": "HOMEOSTASIS_OS",
+      "quelle": "Swami u. a.: Hangry in the field, an experience sampling study on the impact of hunger on anger, irritability, and affect. PLOS ONE (2022, doi 10.1371/journal.pone.0269629)",
+      "quellen": [
+        {
+          "id": "swami-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0269629"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Swami u. a.: Hangry in the field, an experience sampling study on the impact of hunger on anger, irritability, and affect. PLOS ONE",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Frag dich, wann du zuletzt gegessen hast.",
+        "Ist es lange her, nimm etwas, das du verträgst und das satt macht.",
+        "Setz dich hin und iss in Ruhe.",
+        "Entscheide erst danach über den Reiz."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Erst etwas essen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

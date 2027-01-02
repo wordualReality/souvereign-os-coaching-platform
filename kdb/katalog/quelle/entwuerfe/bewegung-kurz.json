@@ -35,6 +35,34 @@
         }
       ],
       "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "anregung"
+        ],
+        "bereitschaft_min": 3,
+        "betreuung": {
+          "abgeben": "Bei Schmerzen in der Brust, Atemnot oder Schwindel bei leichter Bewegung: an eine Arztpraxis abgeben, im Notfall 112.",
+          "erster_schritt": "Einen Weg von fünf Minuten festlegen.",
+          "fragen": [
+            "Wie lange sitzt du meistens am Stück?",
+            "Wann wirst du unruhig?",
+            "Welcher kurze Weg passt in deinen Tag?"
+          ],
+          "fundstelle": "Empfehlung, langes Sitzen regelmäßig zu unterbrechen. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "bmg-2024",
+          "woran": "Die Person steht auf, bevor sie zum Handy greift.",
+          "worum": "Jemand ist vom Sitzen träge und sucht Anregung."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "aktivierend"
+        ]
+      },
       "evidenz": {
         "herkunft": "forschung",
         "note": "C",

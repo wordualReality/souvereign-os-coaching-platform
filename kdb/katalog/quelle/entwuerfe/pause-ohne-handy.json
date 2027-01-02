@@ -1,0 +1,108 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil: gelöste Aufgaben 6,38 mit Handy, 8,13 mit anderen Medien, 5,32 ohne Pause.",
+          "quelle_id": "kang-2019",
+          "text": "414 Studierende machten mitten in Denkaufgaben eine Pause. Wer dabei ein Handy nutzte, löste danach weniger Aufgaben als mit Papier oder Computer, aber mehr als ganz ohne Pause."
+        },
+        {
+          "fundstelle": "Abstract: Energie d = .36, Müdigkeit d = .35.",
+          "quelle_id": "albulescu-2022",
+          "text": "Pausen von höchstens zehn Minuten hingen in 22 Stichproben mit etwas mehr Energie und weniger Müdigkeit zusammen. Die Leistung stieg im Schnitt nicht sicher."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "ausruhen"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Hält die Erschöpfung trotz Schlaf und Pausen über Wochen an: an eine Arztpraxis abgeben.",
+          "erster_schritt": "Die erste Pause des Tages ohne Handy machen.",
+          "fragen": [
+            "Woran merkst du, dass du eine Pause brauchst?",
+            "Was machst du dann als Erstes?",
+            "Wie wach bist du danach, von 1 bis 5?"
+          ],
+          "fundstelle": "Versuch zu Pausen, dort wurde am Handy eingekauft und nicht gescrollt. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "kang-2019",
+          "woran": "Die Pause bringt öfter Erholung als neue Müdigkeit.",
+          "worum": "Jemand ist müde und sucht Ruhe, bekommt am Handy aber neue Reize."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "beruhigend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Im Versuch ging es um eine Einkaufsaufgabe am Handy, nicht um Scrollen.",
+      "id": "pause-ohne-handy",
+      "modul": "ATTENTION_OS",
+      "quelle": "Kang, Kurtzberg: Reach for your cell phone at your own risk, the cognitive costs of media choice for breaks. Journal of Behavioral Addictions (2019, doi 10.1556/2006.8.2019.21); Albulescu u. a.: Give me a break! A systematic review and meta-analysis on micro-breaks. PLOS ONE (2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/)",
+      "quellen": [
+        {
+          "id": "kang-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1556/2006.8.2019.21"
+          },
+          "lizenz": "cc-by-nc",
+          "nutzung": "zusammenfassen",
+          "titel": "Kang, Kurtzberg: Reach for your cell phone at your own risk, the cognitive costs of media choice for breaks. Journal of Behavioral Addictions",
+          "typ": "rct"
+        },
+        {
+          "id": "albulescu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Albulescu u. a.: Give me a break! A systematic review and meta-analysis on micro-breaks. PLOS ONE",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Leg das Handy in einen anderen Raum oder in die Tasche.",
+        "Setz dich hin, wo du nicht arbeitest.",
+        "Tu fünf Minuten lang nichts Bestimmtes.",
+        "Frag dich am Ende: wacher oder müder?"
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Pause ohne Handy",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

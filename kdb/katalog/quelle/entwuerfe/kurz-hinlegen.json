@@ -1,0 +1,96 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil: Gesamteffekt 0,18, Wachheit 0,29.",
+          "quelle_id": "dutheil-2021",
+          "text": "Ein Schlaf am Tag, im Schnitt 55 Minuten lang, verbesserte in elf kleinen Studien mit 381 Personen vor allem die Wachheit etwas."
+        },
+        {
+          "fundstelle": "Abschnitt 4.2 zur Dauer und 3.11 zur Uhrzeit, sinngemäß wiedergegeben.",
+          "quelle_id": "dutheil-2021",
+          "text": "Die Autoren raten zu 20 bis 30 Minuten, damit man danach nicht benommen ist. Vor 13 Uhr half der Schlaf mehr."
+        }
+      ],
+      "dauer_min": 20,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "ausruhen"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei anhaltender Müdigkeit, lauten Atemaussetzern im Schlaf oder Einschlafen am Steuer: an eine Arztpraxis abgeben.",
+          "erster_schritt": "An einem Tag dieser Woche gegen Mittag ausprobieren.",
+          "fragen": [
+            "Wie viele Stunden hast du die letzten drei Nächte geschlafen?",
+            "Wann am Tag fällst du in ein Loch?",
+            "Wo könntest du dich kurz hinlegen?"
+          ],
+          "fundstelle": "Übersicht zu kurzem Schlaf am Tag, fast nur Versuche im Labor. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "dutheil-2021",
+          "woran": "Die Person greift in der müden Stunde seltener zu Kaffee oder Handy und schläft nachts weiter gut.",
+          "worum": "Jemand ist wirklich müde, und kein Reiz ersetzt Schlaf."
+        },
+        "nur_im_weg": false,
+        "ort": "drinnen",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "beruhigend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht, wenn du abends schlecht einschläfst.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "kurz-hinlegen",
+      "modul": "SLEEP_WAKE_RHYTHM_OS",
+      "quelle": "Dutheil u. a.: Effects of a Short Daytime Nap on the Cognitive Performance. International Journal of Environmental Research and Public Health (2021, doi 10.3390/ijerph181910212)",
+      "quellen": [
+        {
+          "id": "dutheil-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/ijerph181910212"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Dutheil u. a.: Effects of a Short Daytime Nap on the Cognitive Performance. International Journal of Environmental Research and Public Health",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell einen Wecker auf 20 Minuten.",
+        "Leg dich hin und schließ die Augen.",
+        "Ob du schläfst oder nur liegst, ist egal.",
+        "Steh beim Wecker auf und lass dir ein paar Minuten, bis du wieder ganz da bist."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Zwanzig Minuten hinlegen",
+      "version": "0.1.0",
+      "voraussetzung": "Ein Platz zum Liegen.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

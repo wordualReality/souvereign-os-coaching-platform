@@ -156,6 +156,30 @@ def stufen_fehler(p):
     return fehler
 
 
+# Schnelles Atmen mit Luftanhalten, etwa Wim Hof, darf keine App von sich aus vorschlagen (Doc 105, Abschnitt 5).
+_ATEM_RISKANT = re.compile(r"wim[\s-]*hof|hyperventil|(?:luft|atem) an(?:zu)?halten|halt\w*\b[^.]{0,30}\b(?:luft|atem) an\b|schnell\w*(?: und tief\w*)? atm|atm\w*\b[^.]{0,20}\bschnell", re.IGNORECASE)
+
+
+def einsatz_fehler(p):
+    """Wann ein Protokoll als Alternative zu einem Reiz passt (P18). Entwürfe dürfen unvollständig sein, dann schlägt sie niemand vor."""
+    e, fehler = p.get("einsatz"), []
+    text = sichtbar(" ".join([p["titel"], *p["schritte"]]))
+    if e is None:
+        return []
+    if "aktivierend" in e["wirkung"] and e["bereitschaft_min"] < 3:
+        fehler.append("einsatz: Aktivierendes braucht mindestens Energie 3")
+    if _ATEM_RISKANT.search(text) and not e["nur_im_weg"]:
+        fehler.append("einsatz: Schnelles Atmen und Luftanhalten brauchen nur_im_weg")
+    if b := e["betreuung"]:
+        if b["quelle_id"] not in {q["id"] for q in p["quellen"]}:
+            fehler.append("einsatz: Betreuungshinweis ohne gültige Quelle")
+        if anzahl_saetze(b["fundstelle"]) > 2:
+            fehler.append("einsatz: Fundstelle hat mehr als zwei Sätze")
+    if p["status"] == "geprueft":
+        fehler += [f"einsatz: Status geprueft braucht {f}" for f in ("beduerfnis", "wirkung", "betreuung") if not e[f]]
+    return fehler
+
+
 def nur_belegte_stufen(p):
     """Für den Export: Stufen ohne Quelle und Fundstelle bleiben in der Werkstatt."""
     if "leichtere_stufen" not in p:
@@ -234,7 +258,7 @@ def protokoll_fehler(katalog, p, v1_1):
     for q in p["quellen"]:
         fehler += quellen_fehler(q)
     fehler += aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
-    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", []))
+    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", [])) + einsatz_fehler(p)
     if geprueft:
         fehler += _freigabe_fehler(p, heikel)
     return fehler

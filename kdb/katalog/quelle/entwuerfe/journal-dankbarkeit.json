@@ -10,6 +10,34 @@
         }
       ],
       "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "belohnung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Einen Zettel dorthin legen, wo abends das Handy liegt.",
+          "fragen": [
+            "Was war heute gut, auch wenn es klein war?",
+            "Was davon hast du selbst bewirkt?",
+            "Was möchtest du morgen wieder erleben?"
+          ],
+          "fundstelle": "Kleiner Versuch über eine Woche, die Effekte waren klein. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "fekete-2022",
+          "woran": "Die Person findet leichter etwas Gutes und braucht weniger obendrauf.",
+          "worum": "Jemand sucht am Abend eine Belohnung und übersieht, was schon gut war."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "klaerend"
+        ]
+      },
       "evidenz": {
         "herkunft": "forschung",
         "note": null,

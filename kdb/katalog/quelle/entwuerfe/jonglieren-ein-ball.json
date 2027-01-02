@@ -10,6 +10,35 @@
         }
       ],
       "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "anregung",
+          "ablenkung"
+        ],
+        "bereitschaft_min": 3,
+        "betreuung": {
+          "abgeben": "Kann jemand trotz fester Absicht nicht aufhören, leidet der Alltag darunter oder geht es um Alkohol, Medikamente oder andere Drogen: an eine Suchtberatungsstelle oder eine Arztpraxis abgeben.",
+          "erster_schritt": "Einen Ball neben das Handy legen.",
+          "fragen": [
+            "Was reizt dich am Neuen?",
+            "Wie lange hältst du es aus, etwas noch nicht zu können?",
+            "Wo kann der Ball liegen, damit du ihn siehst?"
+          ],
+          "fundstelle": "Quelle für den Wurf und nicht für eine Wirkung gegen Reize. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "geller-2023",
+          "woran": "Die Person greift ab und zu zum Ball und lacht über Fehlwürfe.",
+          "worum": "Jemand will etwas Neues spüren und greift aus Gewohnheit zum Bildschirm."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "aktivierend"
+        ]
+      },
       "evidenz": {
         "herkunft": "forschung",
         "note": null,

@@ -1,0 +1,97 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Studien 2 und 3: 3,39 gegen 2,86 und 3,56 gegen 3,06 Punkte.",
+          "quelle_id": "duckworth-2016",
+          "text": "126 Jugendliche und 159 Studierende übten eine Woche lang. Wer seine Umgebung änderte, erreichte sein Lernziel nach eigener Angabe eher als Menschen, die im Moment widerstehen wollten."
+        },
+        {
+          "fundstelle": "Studien 2 und 3, Vergleich mit der Gruppe ohne Anleitung.",
+          "quelle_id": "duckworth-2016",
+          "text": "Nur im Moment zu widerstehen half nicht besser als gar keine Anleitung."
+        }
+      ],
+      "dauer_min": 10,
+      "einsatz": {
+        "akut_tauglich": false,
+        "beduerfnis": [
+          "ablenkung",
+          "belohnung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Kann jemand trotz fester Absicht nicht aufhören, leidet der Alltag darunter oder geht es um Alkohol, Medikamente oder andere Drogen: an eine Suchtberatungsstelle oder eine Arztpraxis abgeben.",
+          "erster_schritt": "Einen einzigen Reiz für eine Woche in einen anderen Raum legen.",
+          "fragen": [
+            "Wo liegt das Ding, wenn du danach greifst?",
+            "Was wäre ein Ort, der dich zehn Schritte kostet?",
+            "Was soll stattdessen dort liegen?"
+          ],
+          "fundstelle": "Zwei Versuche mit Lernzielen, die Ergebnisse sind selbst berichtet. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "duckworth-2016",
+          "woran": "Der Griff passiert seltener, ohne dass die Person kämpfen muss.",
+          "worum": "Jemand verlässt sich auf Willenskraft und verliert jeden Abend dagegen."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "klaerend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei einer Sucht reicht das nicht, dann bitte Fachhilfe holen.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "einmal einrichten, nach einer Woche prüfen",
+      "heilkunde_bezug": false,
+      "hinweis": "In den Versuchen ging es um Lernziele bei jungen Menschen, nicht um Verzicht auf Genussmittel. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "versuchung-wegraeumen",
+      "modul": "BEHAVIORAL_REGULATION_OS",
+      "quelle": "Duckworth, White, Matteucci, Shearer, Gross: A stitch in time, strategic self-control in high school and college students. Journal of Educational Psychology (2016, doi 10.1037/edu0000062)",
+      "quellen": [
+        {
+          "id": "duckworth-2016",
+          "jahr": 2016,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/edu0000062"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Duckworth, White, Matteucci, Shearer, Gross: A stitch in time, strategic self-control in high school and college students. Journal of Educational Psychology",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nenn den einen Reiz, der dich diese Woche am meisten Zeit kostet.",
+        "Bring ihn aus dem Raum, nicht nur aus dem Blick.",
+        "Geht das nicht, wechsle deinen Platz.",
+        "Leg an die alte Stelle etwas, das du stattdessen tun willst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Die Versuchung wegräumen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

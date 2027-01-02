@@ -174,3 +174,15 @@ python3 kdb/katalog/ressourcen.py 15 --ohne-geraete
 Der Katalog enthält 9 Areas, 27 Domains und 69 Module. Die Namen stammen aus der Notion-Datenbank Tags, Stand 21.12.2026. Die Schlüssel sind daraus abgeleitet, `MovementOS` wird zu `MOVEMENT_OS`. `vollstaendig: true` wird nur angenommen, wenn die Zahlen im Feld `soll` stimmen.
 
 Die beiden Protokolle in `quelle/protokolle.json` sind erfundene Beispiele. `beispiel-tagesfokus` ist ein Beispiel mit echter, frei lizenzierter Quelle. Alle drei sind Entwürfe und fehlen in der Ausgabe.
+
+## Alternativen: etwas Passendes statt des Reizes
+
+Jedes Protokoll kann im Feld `einsatz` sagen, wann es statt eines Reizes passt: Bedürfnis, nötige Energie, Wirkung, im Moment nutzbar, mit wem, wo, und ein Betreuungshinweis für Coaches. Das Feld ist freiwillig, ältere Exporte laden weiter. Wer kein Bedürfnis oder keine Wirkung trägt, wird nie vorgeschlagen.
+
+```bash
+python3 kdb/katalog/alternativen.py ausruhen --energie 1 --minuten 10 --mit-entwuerfen
+```
+
+Heraus kommen höchstens drei Treffer oder „Nichts Passendes“. Gesperrte Einträge, Heilkunde und Gegenanzeigen fallen immer weg. Bei Energie 1 oder 2 kommt nichts Aktivierendes. Schnelles Atmen mit Luftanhalten erscheint nur im gewählten Weg, bei Anregung und nach den Sicherheitsfragen. `--mit-entwuerfen` ist eine Testansicht ohne geprüfte Gegenanzeigen.
+
+`wirkung` sagt, was die Übung sein soll, und ist kein Beleg. Was belegt ist, steht in `aussagen`. Ein Weg bekommt seine Bedürfnisse aus seinen Protokollen, `wege.v1` bleibt unverändert.

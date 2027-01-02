@@ -1,0 +1,97 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt Neuropsychology, dort wird eine Studie von 2021 beschrieben.",
+          "quelle_id": "bryant-2021",
+          "text": "Wer schöne Bilder bewusst auskosten sollte, bewertete sie als angenehmer als Menschen, die nur hinsahen."
+        },
+        {
+          "fundstelle": "Abschnitte Investigating Naturalistic Savoring und Regulating Attentional Focus.",
+          "quelle_id": "bryant-2021",
+          "text": "Zum Auskosten im Alltag gibt es laut der Übersicht erst wenig Forschung. Wer sich dabei ständig beobachtet, kann weniger Freude haben."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "belohnung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei Hinweisen auf eine Essstörung, bei Diabetes oder ungewolltem Gewichtsverlust: an eine ärztliche Praxis abgeben.",
+          "erster_schritt": "Eine kleine Sache aussuchen und sie einmal ohne Handy genießen.",
+          "fragen": [
+            "Wofür möchtest du dich gerade belohnen?",
+            "Was davon hast du beim letzten Mal wirklich gemerkt?",
+            "Was Kleines tut dir gut und ist schnell da?"
+          ],
+          "fundstelle": "Übersicht zum bewussten Genießen, geschrieben von einem einzelnen Autor. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "bryant-2021",
+          "woran": "Die Person ist mit weniger zufrieden und kann sagen, was daran gut war.",
+          "worum": "Jemand will sich belohnen und isst, kauft oder scrollt nebenbei, ohne es zu merken."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "naehrend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "bewusst-geniessen",
+      "modul": "EXPERIENCE_INTEGRATION_OS",
+      "quelle": "Bryant: Current Progress and Future Directions for Theory and Research on Savoring. Frontiers in Psychology (2021, doi 10.3389/fpsyg.2021.771698)",
+      "quellen": [
+        {
+          "id": "bryant-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2021.771698"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Bryant: Current Progress and Future Directions for Theory and Research on Savoring. Frontiers in Psychology",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm etwas Kleines, das du magst: einen Tee, ein Stück Obst, die Sonne im Gesicht.",
+        "Leg alles andere weg.",
+        "Achte eine Minute lang nur darauf, wie es riecht, schmeckt oder sich anfühlt.",
+        "Sag dir, was genau daran gut ist.",
+        "Hör auf, wenn es genug ist."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Sache bewusst genießen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}
