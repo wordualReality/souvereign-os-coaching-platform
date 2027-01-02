@@ -3,7 +3,7 @@ import * as A from "./anliegen.ts";
 import { MAX_AKTIVE_ZIELE_JE_AREA } from "./katalog.ts";
 import type { Mahlzeit, Plan, Quelle, Rezept, Serie, Weg } from "./anliegen.ts";
 
-/** Was der Coach freigibt, liegt als Kopie an der Anfrage. Spätere Änderungen in der KDB ändern keinen laufenden Weg. */
+/** Was der Coach freigibt, liegt als Kopie an der Anfrage. Neue Texte in der KDB ändern keinen laufenden Weg, eine Sperre dort schon (seitherZu). */
 export type VorschlagProtokoll = A.ProtokollInfo & { schritte: string[]; gegenanzeige: string | null; hinweis: string | null; quelle: string | null };
 export type Vorschlag = {
   titel: string; kurz: string; abklaeren: string; hinweis: string | null; tradition: string | null; quellen: Quelle[];
@@ -111,8 +111,17 @@ export const MELDUNG = {
   tage: "Dein Coach hat weniger Tage pro Woche vorgesehen. Wähle höchstens so viele wie vorgeschlagen.",
   vergangen: "Der Start liegt in der Vergangenheit.",
   stand: "Der Vorschlag oder dein Essensplan hat sich inzwischen geändert. Lade die Seite neu und sieh dir die Übersicht noch einmal an.",
+  seither: "Ein Teil dieses Vorschlags ist inzwischen gesperrt. Dein Coach prüft ihn neu.",
   nichts: "Wähle mindestens eine Änderung aus.",
 };
+
+/** Was die KDB nach der Freigabe gesperrt oder zurückgezogen hat, mit Grund je Protokoll. Ist die KDB nicht lesbar, bleibt es beim bisherigen Stand. */
+export function seitherZu(v: Vorschlag, kdb: { protokolle: A.ProtokollInfo[]; fehler: string[] }): Map<string, string> {
+  return new Map(v.protokolle.flatMap(p => {
+    const jetzt = kdb.protokolle.find(x => x.id === p.id), grund = jetzt ? jetzt.gesperrt : kdb.fehler.length ? null : "In der KDB nicht mehr freigegeben.";
+    return grund ? [[p.id, grund] as const] : [];
+  }));
+}
 
 export function gibFrei(a: KdbAnfrage | undefined, v: Omit<Vorschlag, "weggelassen" | "freigegeben_at">, behalten: string[], zeit: string, datum: string): string | null {
   if (!a || (a.status !== "neu" && a.status !== "freigegeben")) return MELDUNG.weg;

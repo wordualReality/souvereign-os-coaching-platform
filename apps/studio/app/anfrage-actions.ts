@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { planStart, suche, wegAusProtokoll, type Anliegen, type Weg } from "@/lib/anliegen";
-import { beende, bestandFuer, freieWochenzeit, gibFrei, hakeEinkauf, heute, lesePlan, MELDUNG, merkeMittel, setzeEigenes, setzeGericht, setzeHaken, uebernimm, waehleRolle, type KdbAnfrage, type VorschlagProtokoll } from "@/lib/anfrage";
+import { beende, bestandFuer, freieWochenzeit, gibFrei, hakeEinkauf, heute, lesePlan, MELDUNG, merkeMittel, seitherZu, setzeEigenes, setzeGericht, setzeHaken, uebernimm, waehleRolle, type KdbAnfrage, type VorschlagProtokoll } from "@/lib/anfrage";
 import { eintragId } from "@/lib/eingabe";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen, type Kdb } from "@/lib/kdb/lesen";
@@ -62,6 +62,9 @@ export async function zieheAnfrageZurueck(form: FormData) {
   });
 }
 export async function lehneVorschlagAb(form: FormData) {
+  // Auch eine Begründung kann ein Hilferuf sein. Dann steht Hilfe da, und nichts wird gespeichert.
+  const notfall = suche((await kdbLesen(false)).daten, text(form, "grund")).notfall;
+  if (notfall.length) redirect(klientPfad(form, "anfragen") + "?hilfe=" + notfall.join(","));
   await klientSchreibt(form, (_s, _c, a) => {
     if (a?.status !== "freigegeben") return;
     a.status = "abgelehnt";
@@ -71,7 +74,9 @@ export async function lehneVorschlagAb(form: FormData) {
   redirect(klientPfad(form, "anfragen"));
 }
 export async function uebernimmVorschlag(_vorher: Antwort, form: FormData): Promise<Antwort> {
+  const kdb = await kdbFuer(await klientLies(text(form, "token")));
   const fehler = await klientSchreibt(form, (s, c, a) => {
+    if (a?.vorschlag && seitherZu(a.vorschlag, kdb).size) return MELDUNG.seither;
     const assessment = s.assessments.find(x => x.client_id === c.id), datum = heute(), zeit = freieWochenzeit(assessment, KAPAZITAET_PUFFER);
     return uebernimm(s, a, a?.vorschlag ? lesePlan(String(form.get("plan") ?? ""), a.vorschlag.plan) : null, form.getAll("ids").map(String),
       String(form.get("stand") ?? ""), bestandFuer(s, c.id, datum, zeit), now(), datum, assessment?.status === "freigegeben" ? assessment.ziele : [], form.getAll("spaeter").map(String), text(form, "rolle")) ?? "";

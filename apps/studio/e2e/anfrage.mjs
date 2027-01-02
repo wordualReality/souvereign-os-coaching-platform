@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { angemeldet } from "./anmelden.mjs";
+import { DATEN, schreibe } from "./kdb-testdaten.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-anfrage-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3116";
@@ -51,10 +52,16 @@ await k.waitForSelector(T("hilfe"));
 ok(await k.locator(T("hilfe") + " a[href='tel:112']").count() === 1, "Notfall: Hilfe steht sofort da, 112 ist antippbar");
 ok(!(lies().kdb_anfragen ?? []).length, "Notfall: nichts gespeichert");
 await bild(k, "01-klient-notfall");
+for (const [satz, nummer] of [["Ich will mir das Leben nehmen", "112"], ["Ich kann den Urin nicht halten und mein Rücken tut weh", "112"], ["Mein Mann schlägt mich", "110"]]) {
+  await frage(satz);
+  await k.waitForURL("**hilfe=**");
+  ok(await k.locator(T("hilfe") + ` a[href='tel:${nummer}']`).count() === 1 && !(lies().kdb_anfragen ?? []).length, "Notfall, nichts gespeichert: " + satz);
+}
 
 // 2 Klientin fragt, ohne Heilkunde bleibt es für den Coach gesperrt
 await frage("Young Deficiency");
 await k.waitForSelector(T("wartet"));
+ok(await k.locator(T("angekommen") + " a[href='tel:112']").count() === 1 && await k.locator(T("angekommen") + " a[href='tel:08001110111']").count() === 1, "Angekommen nennt immer 112 und TelefonSeelsorge");
 ok(!(await k.content()).includes("Yin-Mangel"), "Klientin sieht noch keinen Vorschlag");
 await bild(k, "02-klient-anfrage-gesendet");
 await coach.goto(base + "/coach");
@@ -174,11 +181,30 @@ await coach.click("button:has-text('Auf die Liste setzen')");
 await coach.waitForSelector("text=ohne Namen auf der Liste");
 ok(Object.keys(lies().kdb_luecken[0]).sort().join() === "created_at,id,text", "Lücke enthält keine Person");
 ok(!(await (await k.goto(base + "/k/tok-lena/anfragen")).text()).includes("Schichtplan"), "Eigene Suche des Coaches bleibt beim Coach");
+await coach.fill("input[name=q]", "will sich das Leben nehmen, suizid");
+await coach.click("button:has-text('Suchen')");
+await coach.waitForSelector(T("hilfe"));
+ok(await coach.locator(T("kein-treffer")).count() === 0, "Coach sieht bei Notfallworten Hilfe statt „noch nichts“");
 await coach.fill("input[name=q]", "abschalten");
 await coach.click("button:has-text('Suchen')");
 await coach.click(T("weg-ruhige-abende"));
 await coach.click(T("wahl-absenden"));
 await coach.waitForSelector("text=Freigegeben. Lena sieht");
+
+// 8a Nach der Freigabe gesperrt: nicht mehr zu übernehmen, der Coach sieht es
+const kdbOrdner = process.env.ARCAVA_KDB || "/tmp/kdbt", sperre = an => {
+  const d = structuredClone(DATEN), p = d["protokolle.v1_1.json"].protokolle.find(x => x.id === "test-abendruhe");
+  if (an) p.status = "zurueckgezogen";
+  schreibe(kdbOrdner, d);
+};
+sperre(true);
+await k.goto(base + "/k/tok-lena/anfragen");
+ok(await k.locator(T("seither-zu")).count() === 1 && await k.locator(T("wahl-absenden")).count() === 0, "Gesperrter Vorschlag lässt sich nicht übernehmen");
+await bild(k, "08a-klient-gesperrt");
+await coach.goto(ANFRAGEN);
+ok((await coach.locator(T("seither-zu")).first().innerText()).includes("zurückgezogen"), "Coach sieht den Grund");
+await bild(coach, "08b-coach-gesperrt");
+sperre(false);
 
 // 8 Klientin lehnt ab, fremder Link ändert nichts
 await k.goto(base + "/k/tok-lena/anfragen");
@@ -189,6 +215,11 @@ await k.click(T("vorschlag-ablehnen"));
 await k.waitForURL("**/tok-tom/**");
 ok(lies().kdb_anfragen[1].status === "freigegeben", "Fremder Link ändert nichts");
 await k.goto(base + "/k/tok-lena/anfragen");
+await k.click("summary:has-text('Passt nicht für mich')");
+await k.fill("textarea[name=grund]", "Ich bin lebensmüde");
+await k.click(T("vorschlag-ablehnen"));
+await k.waitForSelector(T("hilfe"));
+ok(!JSON.stringify(lies()).includes("lebensmüde") && lies().kdb_anfragen[1].status === "freigegeben", "Hilferuf in der Begründung zeigt Hilfe und wird nicht gespeichert");
 await k.click("summary:has-text('Passt nicht für mich')");
 await k.fill("textarea[name=grund]", "Gerade zu viel");
 await k.click(T("vorschlag-ablehnen"));

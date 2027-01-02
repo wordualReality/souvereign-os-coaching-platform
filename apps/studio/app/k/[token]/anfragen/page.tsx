@@ -1,17 +1,18 @@
 import { notFound } from "next/navigation";
 import { antworteMittel, beendeWeg, hakeAufgabe, lehneVorschlagAb, stelleAnfrage, uebernimmVorschlag, wechsleRolle, zieheAnfrageZurueck } from "../../../anfrage-actions";
 import { Wahl } from "../../../Wahl";
-import { Hilfe, Quellen } from "../../../AnfrageTeile";
+import { Hilfe, HilfeZeile, Quellen } from "../../../AnfrageTeile";
 import { KartenInhalt } from "../../../Sprache";
 import { planEnde, tageText } from "@/lib/anliegen";
-import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient, heute, karteVon, noetig, standVon, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
+import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient, heute, karteVon, MELDUNG, noetig, seitherZu, standVon, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
-import { AREAS, newId } from "@/lib/store";
 import { rueckzuege } from "@/lib/kdb/rueckzug";
-import { QuelleWeg } from "../Anleitung";
+import { darfHeilkunde } from "@/lib/profile";
+import { AREAS, newId } from "@/lib/store";
 import { klientLies } from "@/lib/zugriff";
+import { QuelleWeg } from "../Anleitung";
 import styles from "../../../anfrage.module.css";
 import klient from "../klient.module.css";
 
@@ -25,7 +26,7 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
   const { token } = await params, sp = await searchParams, s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
-  const weg = await rueckzuege(s);
+  const kdb = await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? [])), weg = await rueckzuege(s);
   const datum = heute(), meine = fuerKlient(s.kdb_anfragen, c.id);
   const assessment = s.assessments.find(x => x.client_id === c.id), bestand = bestandFuer(s, c.id, datum, freieWochenzeit(assessment, KAPAZITAET_PUFFER));
   const ziele = bestaetigteZiele(assessment), hat = vorratFuer(s.kdb_anfragen, c.id, null).hat;
@@ -37,8 +38,8 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
     <>
       <nav className={"top " + klient.top}><span className="brand">Arcava</span><a href={"/k/" + token}>Start</a><a href={"/k/" + token + "/essen"}>Essen</a><a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a></nav>
       <main className={"shell " + styles.seite} style={{ maxWidth: "46rem" }}>
-        {sp.hilfe && <Hilfe ids={sp.hilfe} texte={(await kdbLesen(false)).daten.notfall} coach={false} />}
-        {sp.gesendet && wartet.length > 0 && <p className="pill" role="status">Angekommen. Dein Coach sieht es beim nächsten Öffnen.</p>}
+        {sp.hilfe && <Hilfe ids={sp.hilfe} texte={kdb.daten.notfall} coach={false} />}
+        {sp.gesendet && wartet.length > 0 && <div className="card" role="status" data-testid="angekommen"><p>Angekommen. Dein Coach sieht es beim nächsten Öffnen.</p><HilfeZeile /></div>}
         {sp.uebernommen && laeuft.length > 0 && <p className="card" role="status" data-testid="uebernommen-ok">Übernommen. Deine Termine stehen auf der <a href={"/k/" + token}>Startseite</a>, das Essen unter <a href={"/k/" + token + "/essen"}>Essen</a>.</p>}
         {sp.beendet && <p className="pill" role="status">Der Weg ist beendet.</p>}
 
@@ -67,8 +68,8 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
                   {noetig(v).filter(m => hat[m.id] === false).map(m => <p key={m.id} className={styles.folge} data-testid="mittel-fehlt">{m.ersatz ? `Statt „${m.titel}“ geht auch: ${m.ersatz}.` : `Ohne „${m.titel}“ passt dieser Weg gerade nicht. Dein Coach sieht deine Antwort und kann etwas anderes vorschlagen.`}</p>)}
                   <p className="muted">Freiwillig. Dein Coach sieht die Antwort.</p></div>
               )}
-              <Wahl key={standVon(v, bestand)} modus="klient" ziele={ziele} weg={v.weg} start={v.plan.start < datum ? { ...v.plan, start: datum } : v.plan} protokolle={v.protokolle} bestand={bestand} gerichte={gerichte} bereiche={BEREICHE} quellen={quellen}
-                versteckt={{ token, anfrage_id: a.id, stand: standVon(v, bestand) }} knopf="Ausgewähltes übernehmen" action={uebernimmVorschlag} />
+              {seitherZu(v, kdb).size > 0 ? <p className="warn" role="status" data-testid="seither-zu">{MELDUNG.seither}</p> : <Wahl key={standVon(v, bestand)} modus="klient" ziele={ziele} weg={v.weg} start={v.plan.start < datum ? { ...v.plan, start: datum } : v.plan} protokolle={v.protokolle} bestand={bestand} gerichte={gerichte} bereiche={BEREICHE} quellen={quellen}
+                versteckt={{ token, anfrage_id: a.id, stand: standVon(v, bestand) }} knopf="Ausgewähltes übernehmen" action={uebernimmVorschlag} />}
               <p className="muted">Deine Termine außerhalb von Arcava kennt diese Übersicht nicht.</p>
               {v.hinweis && <p className="muted">{v.hinweis}</p>}
               <Quellen quellen={v.quellen} />
@@ -80,13 +81,13 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
         })}
 
         {laeuft.map(a => {
-          const v = a.vorschlag!, u = a.uebernommen!, b = bilanz(u, datum), vorbei = abgelaufen(a, datum);
+          const v = a.vorschlag!, u = a.uebernommen!, b = bilanz(u, datum), vorbei = abgelaufen(a, datum), zu = seitherZu(v, kdb);
           return (
             <section key={a.id} className="card" data-testid="laeuft">
               <h2>{v.titel}</h2>
-              {weg.some(x => x.anfrage === a.id) && <QuelleWeg />}
+              {!zu.size && weg.some(x => x.anfrage === a.id) && <QuelleWeg />}
               <p>{vorbei ? "Der Zeitraum ist seit dem " + tag(planEnde(u.plan)) + " vorbei. Wie war es?" : "Vom " + tag(u.plan.start) + " bis " + tag(planEnde(u.plan)) + "."} {b.dran > 0 && b.erledigt + " von " + b.dran + " Terminen abgehakt."}</p>
-              <ul className={styles.liste}>{u.serien.map(x => <li key={x.protokoll}><strong>{x.titel}</strong><br /><span className="muted">{tageText(x.tage)}, {x.uhrzeit} Uhr, {x.minuten} Minuten</span></li>)}</ul>
+              <ul className={styles.liste}>{u.serien.map(x => <li key={x.protokoll}><strong>{x.titel}</strong><br /><span className="muted">{tageText(x.tage)}, {x.uhrzeit} Uhr, {x.minuten} Minuten</span>{zu.has(x.protokoll) && <><br /><span className={styles.warnung} data-testid="weg-pausiert">Pausiert. Diese Übung ist gerade nicht freigegeben. Dein Coach sieht das.</span></>}</li>)}</ul>
               {u.pausiert && <p className={styles.folge} data-testid="pausiert">Auf später, solange der Weg läuft: {u.pausiert.map(z => z.ziel).join(", ")}.</p>}
               {v.weg.sprache && !vorbei && (
                 <details className={styles.neben} data-testid="rolle"><summary>{karteVon(a) ? "Deine Rolle: " + karteVon(a)!.rolle : "Ohne Rolle"}</summary>
@@ -104,7 +105,7 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
                   ))}
                 </ul>
               )}
-              {!vorbei && u.serien.length > 0 && <div className={styles.knoepfe}><a className="btn" href={"/k/" + token + "/kalender/" + a.id} download data-testid="kalender">In meinen Kalender</a></div>}
+              {!vorbei && u.serien.some(x => !zu.has(x.protokoll)) && <div className={styles.knoepfe}><a className="btn" href={"/k/" + token + "/kalender/" + a.id} download data-testid="kalender">In meinen Kalender</a></div>}
               <details className={styles.neben} open={vorbei}><summary>Weg beenden</summary>
                 <form action={beendeWeg} className="stack" data-testid="beenden">{versteckt(a)}
                   <p className="muted">Die Termine fallen weg, auch künftige. Abgehaktes bleibt sichtbar. Einträge in deinem eigenen Kalender löschst du dort selbst.</p>

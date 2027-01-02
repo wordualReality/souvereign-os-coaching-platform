@@ -16,6 +16,8 @@
 .hilfe { border: 2px solid var(--warn); }
 .hilfe p { font-size: 1.1rem; }
 .hilfe a { color: var(--warn); font-weight: 700; }
+.hilfezeile { margin: .6rem 0 0; }
+.hilfezeile a { color: var(--warn); font-weight: 700; display: inline-block; padding: .35rem 0; }
 .absatz { white-space: pre-wrap; overflow-wrap: anywhere; }
 .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .posten { display: flex; gap: .7rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: .5rem; }

@@ -3,7 +3,7 @@ import { gibAnfrageFrei, lehneAnfrageAb, merkeLuecke, stelleAnfrageFuerKlient } 
 import { Hilfe, Quellen } from "../../../AnfrageTeile";
 import { Wahl } from "../../../Wahl";
 import { mittelVon, nachPassung, planEnde, planStart, suche, tageText, tagNach, wegAusProtokoll } from "@/lib/anliegen";
-import { bestandFuer, bilanz, freieWochenzeit, fuerKlient, heute, karteVon, noetig, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
+import { bestandFuer, bilanz, freieWochenzeit, fuerKlient, heute, karteVon, noetig, seitherZu, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
@@ -51,6 +51,7 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
           <p className="muted">{offen.von === "client" ? vorname + " fragt an, " : "Deine Anfrage für " + vorname + ", "}{tag(offen.created_at)}{offen.status === "freigegeben" && ". Ein Vorschlag ist schon freigegeben, eine neue Freigabe ersetzt ihn."}</p>
           <h2 className={styles.absatz}>„{offen.body}“</h2>
           {offen.vorsicht && <p className="warn">Nennt Medikamente, eine Schwangerschaft oder eine Behandlung. Bitte ärztlich klären lassen, bevor du etwas vorschlägst.</p>}
+          {fund.notfall.length > 0 && <Hilfe ids={fund.notfall.join(",")} texte={kdb.daten.notfall} coach gespeichert />}
           {!weg && (
             <>
               {fund.treffer.length > 1 && <p><strong>Was davon ist gemeint?</strong> Mehreres passt. Frag im Zweifel nach.</p>}
@@ -69,7 +70,7 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
                 );
               })}
               {fund.gesperrt.map(id => { const u = kdb.daten.ungeprueft!.find(x => x.id === id)!; return <p key={id} className={styles.fest} data-testid={"gesperrt-" + id}><strong>{u.titel}</strong>{u.tradition && " (" + u.tradition + ")"}: gibt es in der KDB, ist aber gesperrt. Grund: {u.grund}</p>; })}
-              {fund.treffer.length + fund.gesperrt.length === 0 && <p className="empty" data-testid="kein-treffer">Dazu kennt die KDB noch nichts.</p>}
+              {fund.treffer.length + fund.gesperrt.length + fund.notfall.length === 0 && <p className="empty" data-testid="kein-treffer">Dazu kennt die KDB noch nichts.</p>}
               <form className="row"><input type="hidden" name="tab" value="anfragen" /><input type="hidden" name="anfrage" value={offen.id} /><label>Mit anderen Worten suchen<input name="q" defaultValue={sp.q} placeholder="z. B. Fokus" /></label><button type="submit" className={"ghost " + styles.hoch} style={{ flex: "0 0 auto" }}>Suchen</button></form>
               <details className={styles.neben}><summary>Ohne Weg antworten</summary><form action={lehneAnfrageAb} className="stack">{versteckt}<label>Nachricht an {vorname}<textarea name="nachricht" required /></label><button type="submit" className={"ghost " + styles.hoch}>Antworten und schließen</button></form></details>
               <details className={styles.neben}><summary>Fehlt in der KDB</summary><form action={merkeLuecke} className="stack"><input type="hidden" name="client_id" value={clientId} /><label>Thema, ohne Namen und ohne Persönliches<input name="thema" required maxLength={120} placeholder="z. B. Schichtarbeit und Schlaf" /></label><button type="submit" className={"ghost " + styles.hoch}>Auf die Liste setzen</button></form></details>
@@ -123,6 +124,7 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
                   {u && <><br />{u.serien.map(x => x.titel + ": " + tageText(x.tage) + ", " + x.uhrzeit + " Uhr").join("; ")}<br /><span className="muted">{tag(u.plan.start)} bis {tag(planEnde(u.plan))}, {b!.erledigt} von {b!.dran} Terminen abgehakt{a.bewertung && ", Rückmeldung: " + GEFUEHL[a.bewertung]}</span></>}
                   {u?.pausiert && <><br /><span className="muted">{a.status === "uebernommen" ? "Auf später gestellt, solange der Weg läuft: " : "War solange auf später: "}{u.pausiert.map(z => z.ziel).join(", ")}</span></>}
                   {karteVon(a) && <><br /><span className="muted" data-testid="gewaehlte-rolle">Rolle: {karteVon(a)!.rolle}. Wörter, die passen: {karteVon(a)!.benutzen.join(", ")}</span></>}
+                  {(a.status === "uebernommen" || a.status === "freigegeben") && a.vorschlag && [...seitherZu(a.vorschlag, kdb)].map(([id, grund]) => <span key={id} className={styles.warnung} data-testid="seither-zu"><br />{a.vorschlag!.protokolle.find(p => p.id === id)!.titel}: {grund} {a.status === "uebernommen" ? "Bei " + vorname + " pausiert es." : vorname + " kann den Vorschlag nicht übernehmen. Gib einen neuen frei."}</span>)}
                   {fehltIn(a).length > 0 && <><br /><span className={styles.warnung} data-testid="fehlt-mittel">{vorname} hat nicht: {fehltIn(a).join(", ")}</span></>}
                   {u && u.nicht_gewaehlt.length > 0 && <><br /><span className="muted">Nicht gewählt: {u.nicht_gewaehlt.join(", ")}</span></>}
                   {a.vorschlag && a.vorschlag.weggelassen.length > 0 && <><br /><span className="muted">Von dir gestrichen: {a.vorschlag.weggelassen.join(", ")}</span></>}

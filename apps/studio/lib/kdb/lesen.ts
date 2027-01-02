@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { Anliegen, AnliegenDatei, Mittel, ProtokollInfo, Quelle } from "../anliegen.ts";
+import { mitNotfall, type Anliegen, type AnliegenDatei, type Mittel, type ProtokollInfo, type Quelle } from "../anliegen.ts";
 import type { Einsatz } from "../alternativen.ts";
 import type { SkillDatei } from "../skills.ts";
 import type { StufenDatei } from "../stufen.ts";
@@ -76,10 +76,7 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
   if (export_) {
     const grund = (a: Anliegen) => sperrgrund(a, heikel(katalog, a) || a.wege.some(w => w.auswirkungen.some(c => heikel(katalog, c))), darfHeilkunde);
     daten.version = export_.version;
-    daten.notfall = [...daten.notfall, ...export_.notfall.filter(n => !daten.notfall.some(x => x.id === n.id))].map(n => {
-      const neu = export_.notfall.find(x => x.id === n.id);
-      return neu ? { ...neu, stichworte: [...new Set([...n.stichworte, ...neu.stichworte])] } : n;
-    });
+    daten.notfall = mitNotfall(daten.notfall, export_.notfall);
     daten.vorsicht = { text: export_.vorsicht.text, stichworte: [...new Set([...daten.vorsicht.stichworte, ...export_.vorsicht.stichworte])] };
     const aktiv = export_.anliegen.filter(a => a.status !== "zurueckgezogen");
     daten.anliegen = aktiv.filter(a => !grund(a));
