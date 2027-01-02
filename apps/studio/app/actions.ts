@@ -1,5 +1,6 @@
 "use server";
 
+import { akutAuswahl } from "@/lib/akut";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, zeitFuer,
@@ -625,7 +626,7 @@ export async function startAcute(form: FormData) {
   const id = newId();
   const ok = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
-    if (!c || !s.acute_protocols.some(p => p.id === protocolId)) return false;
+    if (!c || !akutAuswahl(s.acute_protocols).some(p => p.id === protocolId)) return false;
     s.acute_uses.push({ id, client_id: c.id, protocol_id: protocolId, started_at: now(),
       before: clamp(form.get("before"), 0, 10), after: null, note: "", seen_by_coach: false });
     return true;

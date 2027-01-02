@@ -1,3 +1,4 @@
+import { AKUT_ATEM, ersetzeAltenAtemschritt } from "./akut.ts";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -355,7 +356,7 @@ export type AcuteUse = {
 export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
   { id: "akut-atem", title: "Wenn alles zu viel wird", when: "Druck, Unruhe, Gedankenkreisen",
     steps: ["Stell beide Füße auf den Boden und spür den Kontakt.",
-      "Atme 4 Sekunden ein, halte 4, atme 6 Sekunden aus. Fünfmal.",
+      AKUT_ATEM,
       "Nenne leise 5 Dinge, die du siehst, 4 die du hörst, 3 die du spürst.",
       "Schreib einen Satz: Was ist jetzt der nächste kleine Schritt?"],
     video_url: null, kdb_ref: null },
@@ -404,6 +405,7 @@ export async function read(): Promise<Store> {
     const st = { ...structuredClone(empty), ...(JSON.parse(raw) as Partial<Store>) };
     st.assessments.forEach(normalisiere);
     normalisiereJourneys(st);
+    ersetzeAltenAtemschritt(st.acute_protocols);
     // Vorversion hieß coach_profile, wird übernommen statt verworfen
     const alt = st as Store & { coach_profile?: CoachProfil | null };
     if (!st.coach_profile && alt.coach_profile) st.coach_profile = alt.coach_profile;

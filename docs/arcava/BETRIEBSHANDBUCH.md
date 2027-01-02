@@ -125,6 +125,7 @@ Nicht erprobt: Mac und echtes Handy, Rückkehr auf eine ältere Fassung, YouTube
 - **Der Anmeldelink** gilt einmal. Wer ihn zuerst öffnet, ist als dieser Klient angemeldet. Der Klient sieht jedes Gerät und kann es abmelden.
 - **"Privat" gilt in der App.** Der Coach-Bereich zeigt private Reflexionen und Entwürfe nicht. In `store.json` stehen sie unverschlüsselt. Wer die Datei öffnen kann, liest sie.
 - **Klienten löschen** geht in der App noch nicht.
+- **Atemanhalten** erkennt `lib/akut.ts` am Text der Schritte. Ungewöhnliche Formulierungen kann es übersehen, deshalb eigene Akut-Protokolle vor dem Einsatz lesen.
 - **Akut ist kein Notdienst.** Eine Akut-Nutzung erscheint im Coach-Bereich, sobald ihn jemand öffnet. Es geht keine Mail und kein Alarm raus. Die Klientenseite nennt den Notruf 112 und die TelefonSeelsorge 0800 111 0 111.
 - **Gegenanzeigen** gleicht die App nur bei Schritten aus der KDB ab, über Stichwörter. Sie kann Treffer übersehen. Die Entscheidung bleibt beim Coach.
 

@@ -78,7 +78,7 @@ Private Reflexionen und nicht übergebene Gesprächsseiten zeigt dir dein Bereic
 Zieht ein Klient seine Antworten zurück, sind sie beim nächsten Laden weg. Vereinbarte Ziele bleiben.
 
 ### Akut-Protokolle
-Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, siehst du es beim nächsten Öffnen. Eine Benachrichtigung gibt es nicht.
+Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, siehst du es beim nächsten Öffnen. Eine Benachrichtigung gibt es nicht. Übungen, bei denen die Luft angehalten wird, blendet Arcava hier für Klienten aus, weil der Akut-Knopf vorher keine Sicherheitsfragen stellt. Du siehst dann einen Hinweis mit einem Vorschlag.
 
 ## Teil B: Klient
 

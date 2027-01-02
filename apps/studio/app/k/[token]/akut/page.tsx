@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { finishAcute, startAcute } from "../../../actions";
+import { akutAuswahl } from "@/lib/akut";
 import { klientLies } from "@/lib/zugriff";
 import { Material } from "../Material";
 
@@ -28,9 +29,10 @@ export default async function Acute({ params, searchParams }: {
   const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
+  const auswahl = akutAuswahl(s.acute_protocols);
   const u = use ? s.acute_uses.find(x => x.id === use && x.client_id === c.id) : undefined;
-  const p = u && s.acute_protocols.find(x => x.id === u.protocol_id);
-  const nurZeigen = zeig ? s.acute_protocols.find(x => x.id === zeig) : undefined;
+  const p = u && auswahl.find(x => x.id === u.protocol_id);
+  const nurZeigen = zeig ? auswahl.find(x => x.id === zeig) : undefined;
   return (
     <>
       <nav className="top"><span className="brand">Arcava</span><Link href={"/k/" + token}>Zurück zum Programm</Link></nav>
@@ -43,13 +45,15 @@ export default async function Acute({ params, searchParams }: {
             <ol className="acute-steps">{nurZeigen.steps.map((st, i) => <li key={i}>{st}</li>)}</ol>
             <Link className="btn" href={"/k/" + token + "/akut"}>Anderes Protokoll wählen</Link>
           </div>
+        ) : !auswahl.length ? (
+          <div className="card"><h1>Was ist gerade los?</h1><p>Hier ist noch nichts hinterlegt. Ruf jemanden an, dem du vertraust, oder nutze die Nummern unten.</p></div>
         ) : !u || !p ? (
           <form action={startAcute} className="card stack">
             <input type="hidden" name="token" value={token} />
             <h1>Was ist gerade los?</h1>
             <p>Wähle, was am ehesten passt. Wir gehen es Schritt für Schritt durch.</p>
             <div className="stack">
-              {s.acute_protocols.map((x, i) => (
+              {auswahl.map((x, i) => (
                 <label key={x.id} className="choice">
                   <input type="radio" name="protocol_id" value={x.id} required defaultChecked={i === 0} />
                   <span><strong>{x.title}</strong><br /><span className="muted">{x.when}</span></span>
