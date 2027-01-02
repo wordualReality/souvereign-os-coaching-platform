@@ -151,3 +151,14 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Lesarten ohne Vorgabe: Der Tag der Zuweisung und der erste Tag einer Phase zählen nur als geplant, wenn der Schritt an dem Tag gemacht wurde. Ein einmaliger Schritt steht jede Woche an, bis er gemacht ist. Mehr als geplant füllt keine Lücke bei einem anderen Schritt. Ohne Zahl des Coaches gilt „mehrmals pro Woche“ als zwei Tage, wie bei der Erinnerung. Das Zeitbudget rechnet ohne Zahl weiter mit drei.
 - Teilt der Klient einen Schritt nicht, rechnet der Coach nur mit den geteilten, und das Bild sagt „unvollständig“. Hängt eine Phase an einem nicht geteilten Schritt, kann auch die Zahl der geplanten Schritte abweichen. Das ist Absicht: Sonst verriete die Zahl, wann der verborgene Schritt gemacht wurde.
 - Unter drei Wochen stehen Sätze statt Säulen.
+
+## Stufen (P26)
+
+`lib/stufen.ts` ist eine bytegleiche Kopie aus `kdb/leser`, geändert wird nur dort. `lib/stand.ts` enthält die Regeln für Arcava.
+
+- Die Stufe steht an der Journey und nicht an einer Version. Einordnen ändert keine Schritte und braucht deshalb keine neue Version.
+- `einstufungen[]` wächst nur. Der neueste Eintrag des Coaches gilt, sonst die Antwort im Assessment (`assessments[].stand`), sonst ist der Stand offen.
+- Der Klient bekommt `einstufungen` nicht, auch nicht den Grund. Teilt er einen Bereich nicht, fehlt dem Coach die Antwort dazu.
+- Offene Grundpfeiler kommen aus `stufen.json`, nur freigegebene. Ein Grundpfeiler trägt, wenn der Klient es sagt, wenn er an genug Tagen gemacht wurde oder wenn der Stand schon bei Vertiefung liegt. Ohne Grundpfeiler in der KDB vergleicht der Hinweis nur die Stufen.
+- Der Lebensbereich einer Journey ergibt sich aus ihren Schritten.
+- Fehlt `stufen.json` im Export, läuft alles ohne diese Angaben weiter.

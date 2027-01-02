@@ -13,7 +13,7 @@ export type Betreuung = { client_id: string; coach: string; vertretung: { coach:
 
 /** Alles, was an einem Klienten hängt. Eine neue Liste mit client_id gehört hierher, der Test prüft das. */
 export const JE_KLIENT = ["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages",
-  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe"] as const;
+  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen"] as const;
 type Zeile = { client_id: string };
 
 /** Ohne Eintrag gehört ein Klient dem ersten Konto. So bleiben Ablagen von vor der Anmeldung lesbar. */
@@ -29,6 +29,9 @@ export const besitzerVon = (s: Pick<Store, "journey_besitzer">, journeyId: strin
 export function profilVon(s: Pick<Store, "coach_profile" | "coach_profile_weitere">, coachId: string, erstes: string): CoachProfil | null {
   return coachId === erstes ? s.coach_profile : s.coach_profile_weitere[coachId] ?? null;
 }
+
+/** Gehört dem Coach. Der Klient sieht davon nichts, auch nicht den Grund einer Einstufung. */
+const NUR_COACH = new Set<string>(["coach_notes", "einstufungen"]);
 
 type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt auch ein Assessment, dessen Freigabe der Klient zurückgezogen hat. */ schreiben?: boolean };
 
@@ -49,7 +52,7 @@ export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Si
   const daten: Store = { ...s, clients };
   const widerrufen = new Set(s.assessments.filter(a => a.e0?.widerrufen_am).map(a => a.client_id));
   for (const k of JE_KLIENT) {
-    const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? privat(k, z, schreiben) || (AUSWERTUNG.has(k) && widerrufen.has(z.client_id)) : k === "coach_notes"));
+    const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? privat(k, z, schreiben) || (AUSWERTUNG.has(k) && widerrufen.has(z.client_id)) : NUR_COACH.has(k)));
     (daten as unknown as Record<string, unknown>)[k] = zeilen;
   }
   const journeys = new Set<string>([...daten.assignments.map(a => a.program_id), ...daten.step_completions.map(c => c.program_id)]);
@@ -129,6 +132,7 @@ export function assessmentFuerCoach(a: Assessment, leer: (clientId: string) => A
     e0: { ...leer(a.client_id).e0, widerrufen_am: a.e0?.widerrufen_am },
     e1: { ...leer(a.client_id).e1, zeitzone: a.e1?.zeitzone ?? "Europe/Berlin" } };
   const areas = { ...a.areas };
+  const stand = Object.fromEntries(Object.entries(a.stand ?? {}).filter(([k]) => areas[k as keyof typeof areas]?.teilen !== false));
   for (const [k, v] of Object.entries(areas)) if (!v.teilen) areas[k as keyof typeof areas] = { ...v, g1: "", g2: "", g3: "", g4: "", g5: "", selbstphase: "", last: null, impulse: {} };
   const frei = (area: string) => areas[area as keyof typeof areas]?.teilen !== false;
   const sichtbar = (id: string) => frei([...PROBLEME, ...PROFIL_PROBLEME].find(p => p.id === id)?.area ?? "");
@@ -136,5 +140,5 @@ export function assessmentFuerCoach(a: Assessment, leer: (clientId: string) => A
     erleichterung: Object.fromEntries(Object.entries(a.zweig_alarm.erleichterung).filter(([id]) => sichtbar(id))) };
   const ziel = a.zweig_ziel && !frei(a.zweig_ziel.area) ? { ...leer(a.client_id).zweig_ziel } : a.zweig_ziel;
   const e2 = a.e2 && !a.e0?.gesundheitsdaten ? { ...a.e2, beschwerden: "", warnzeichen: "", behandlung: "" } : a.e2;
-  return { ...a, areas, e2, zweig_alarm: alarm, zweig_ziel: ziel };
+  return { ...a, areas, stand, e2, zweig_alarm: alarm, zweig_ziel: ziel };
 }

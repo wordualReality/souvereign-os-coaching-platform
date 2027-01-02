@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, zeitFuer,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
-import { coachLies, coachSchreibt, klientLies, klientSchreibt } from "@/lib/zugriff";
+import { coachLies, coachNoetig, coachSchreibt, klientLies, klientSchreibt } from "@/lib/zugriff";
 import { pruefeJourney } from "@/lib/journey";
 import { eintragId } from "@/lib/eingabe";
 import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
 import { leseBudget } from "@/lib/zeitbudget";
+import { antwortAus, gefragteBereiche, leseStufe, pfeilerFuer } from "@/lib/stand";
 import { leseSichtbarkeit } from "@/lib/reflexion";
 import { setzeTeilen } from "@/lib/teilen";
 import { gibMaterialFrei, rueckzugFuer, zieheMaterialZurueck } from "@/lib/material";
@@ -255,6 +256,30 @@ function legeVersionAn(s: Store, id: string, version: number, inhalt: JourneyInh
   s.journey_versions.push({ journey_id: id, version, published_at: now(), ...inhaltKopie(inhalt) });
 }
 
+/** Ordnet eine eigene Journey ein. Das ändert keine Schritte, deshalb braucht es keine neue Version. */
+export async function setzeJourneyStufe(form: FormData) {
+  const id = text(form, "program_id"), stufe = leseStufe(text(form, "stufe"));
+  await coachSchreibt(s => {
+    const ziel = s.programs.find(p => p.id === id) ?? s.journey_drafts.find(d => d.journey_id === id);
+    if (ziel) ziel.stufe = stufe;
+  });
+  revalidatePath(journeyPfad(id));
+}
+
+/** Stand je Bereich mit einem Tipp (P26 Punkt 2). Jede Änderung ist ein neuer Eintrag mit Datum und Namen. */
+export async function setzeStand(form: FormData) {
+  const clientId = text(form, "client_id"), stufe = leseStufe(text(form, "stufe")), area = K.AREAS.find(a => a.key === text(form, "area"))?.key, grund = text(form, "grund").slice(0, 500);
+  const { konto } = await coachNoetig();
+  if (!stufe || !area) return;
+  await coachSchreibt(s => {
+    if (!s.clients.some(c => c.id === clientId)) return;
+    const letzte = s.einstufungen.filter(x => x.client_id === clientId && x.area === area).at(-1);
+    if (letzte?.stufe === stufe && (!grund || letzte.grund === grund)) return;
+    s.einstufungen.push({ id: newId(), client_id: clientId, area, stufe, am: now(), von: konto.name, grund });
+  });
+  revalidatePath("/coach/clients/" + clientId);
+}
+
 /** Prüft den Entwurf und legt daraus die nächste Version an. Bei Befunden bleibt alles, wie es ist. */
 export async function publishDraft(form: FormData) {
   const id = text(form, "program_id"), sicht = await coachLies(), entwurf = sicht.journey_drafts.find(x => x.journey_id === id);
@@ -269,7 +294,7 @@ export async function publishDraft(form: FormData) {
     const version = (kopf?.version ?? 0) + 1;
     legeVersionAn(s, id, version, d);
     if (kopf) Object.assign(kopf, inhaltKopie(d), { version });
-    else s.programs.push({ id, created_at: d.created_at, version, ...inhaltKopie(d) });
+    else s.programs.push({ id, created_at: d.created_at, version, stufe: d.stufe ?? null, ...inhaltKopie(d) });
     s.journey_drafts = s.journey_drafts.filter(x => x.journey_id !== id);
     return "ok";
   });
@@ -285,6 +310,7 @@ export async function cloneProgram(form: FormData) {
     if (!v) return false;
     const phasen = new Map(v.phases.map(ph => [ph.id, newId()]));
     s.journey_drafts.push({ journey_id: id, base_version: null, cloned_from: { journey_id: quelle, version: v.version, title: v.title },
+      stufe: s.programs.find(p => p.id === quelle)?.stufe ?? null,
       title: "Kopie von " + v.title, description: v.description, budget_min_woche: v.budget_min_woche ?? null,
       phases: v.phases.map(ph => ({ ...ph, id: phasen.get(ph.id)! })),
       steps: v.steps.map(st => ({ ...st, id: newId(), phase_id: phasen.get(st.phase_id)! })),
@@ -648,6 +674,7 @@ export async function saveAssessmentStep(form: FormData) {
   const key = text(form, "schritt_key");
   const richtung = text(form, "richtung"); // weiter | zurueck | ueberspringen | spaeter | abschicken | vollversion | kurz
   let fehler = "";
+  const stufen = key === "stufen" || key.startsWith("area:") ? (await kdbLesen(false)).stufen : null;
   const ok = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c) return false;
@@ -658,6 +685,11 @@ export async function saveAssessmentStep(form: FormData) {
     const zurueck = richtung === "zurueck";
     // Nur "Weiter" weist auf Fehlendes hin. Überspringen und Später gehen immer durch.
     const ohneHinweis = zurueck || richtung === "ueberspringen" || richtung === "spaeter";
+    const liesStand = (area: K.AreaKey) => {
+      const antwort = antwortAus(leseStufe(text(form, "stufe_" + area)), form.getAll("laeuft_" + area).map(String), pfeilerFuer(stufen, area));
+      a.stand = { ...a.stand };
+      if (antwort) a.stand[area] = antwort; else delete a.stand[area];
+    };
     if (key === "e0") {
       a.e0 = { rolle: text(form, "rolle"), einwilligung: form.get("einwilligung") === "on",
         gesundheitsdaten: form.get("gesundheitsdaten") === "on", teilen_standard: form.get("teilen_standard") === "on" };
@@ -739,6 +771,8 @@ export async function saveAssessmentStep(form: FormData) {
     } else if (key === "zweig_halten") {
       a.zweig_halten = { gut: alle(form, "gut", K.HALTEN_GUT), non_negotiables: text(form, "non_negotiables"), fruehwarn: alle(form, "fruehwarn", K.FRUEHWARN) };
       if (a.zweig_halten.non_negotiables && !a.e4.non_negotiables) a.e4.non_negotiables = a.zweig_halten.non_negotiables;
+    } else if (key === "stufen") {
+      if (richtung !== "ueberspringen") gefragteBereiche(a).forEach(liesStand);
     } else if (key === "vertiefen") {
       if (richtung === "vollversion") a.vollversion = true;
       if (richtung === "kurz") a.vollversion = false;
@@ -771,6 +805,7 @@ export async function saveAssessmentStep(form: FormData) {
       const sp = text(form, "selbstphase");
       t.selbstphase = sp === "alarm" || sp === "stabil" || sp === "wachstum" ? sp : "";
       t.impulse = Object.fromEntries(def.impulse.map(i => [i.id, text(form, "i_" + i.id)]).filter(([, v]) => v));
+      liesStand(ak);
       t.teilen = form.get("teilen") === "on";
       t.beantwortet = Boolean(t.g1 || t.g2 || t.g3 || t.g4 || t.g5 || t.selbstphase);
     } else if (key === "e4") {

@@ -4,6 +4,9 @@ import { schrittLabel } from "@/lib/einstieg";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
+import { gefragteBereiche, pfeilerFuer, STAND_FRAGE, type StandAntwort } from "@/lib/stand";
+import type { Grundpfeiler } from "@/lib/stufen";
+import { kdbLesen } from "@/lib/kdb/lesen";
 import { emptyAssessment, schritteFuer } from "@/lib/store";
 import { klientLies } from "@/lib/zugriff";
 
@@ -36,6 +39,19 @@ function Chips({ name, options, value, multi }: { name: string; options: readonl
   );
 }
 
+function StandFrage({ area, antwort, pfeiler, frage }: { area: K.AreaKey; antwort: StandAntwort | null | undefined; pfeiler: Grundpfeiler[]; frage?: string }) {
+  const ar = K.AREAS.find(x => x.key === area)!;
+  return (
+    <fieldset className="scale" data-testid={"stand-" + area}><legend>{frage ?? ar.icon + " " + ar.label}</legend>
+      <div style={{ display: "grid", gap: ".9rem", marginTop: ".3rem" }}>
+        {pfeiler.length > 0 && <Chips name={"laeuft_" + area} multi value={antwort?.laeuft ?? []} options={pfeiler.map(p => ({ v: p.auf, l: p.kurz }))} />}
+        {pfeiler.length > 0 && <span className="muted">Und insgesamt?</span>}
+        <Chips name={"stufe_" + area} value={antwort?.stufe ?? ""} options={STAND_FRAGE} />
+      </div>
+    </fieldset>
+  );
+}
+
 export default async function AssessmentPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ fehler?: string; rolle?: string; teilen?: string; gesund?: string }> }) {
   const { token } = await params;
   const sp = await searchParams, fehler = sp.fehler;
@@ -62,6 +78,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
   const t = areaKey ? a.areas[areaKey] : null;
   const zweig = K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage);
   const label = schrittLabel;
+  const stufen = key === "stufen" || areaKey ? (await kdbLesen(false)).stufen : null;
   const topProbleme = a.zweig_alarm.top.map(id => probleme.find(p => p.id === id)!).filter(Boolean);
 
   return (
@@ -305,6 +322,14 @@ export default async function AssessmentPage({ params, searchParams }: { params:
             </>
           )}
 
+          {key === "stufen" && (
+            <>
+              <h1>Was läuft schon von selbst?</h1>
+              <p className="muted">Damit dein Coach nicht bei null anfängt. Es gibt kein Richtig und Falsch.</p>
+              {gefragteBereiche(a).map(k => <StandFrage key={k} area={k} antwort={a.stand?.[k]} pfeiler={pfeilerFuer(stufen, k)} />)}
+            </>
+          )}
+
           {key === "vertiefen" && (
             <>
               <h1>Das reicht für den Start</h1>
@@ -385,6 +410,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
               <fieldset className="scale"><legend>Wo stehst du in diesem Bereich gerade?</legend>
                 <Chips name="selbstphase" value={t.selbstphase} options={K.SELBSTPHASE} />
               </fieldset>
+              <StandFrage area={area.key} antwort={t && a.stand?.[area.key]} pfeiler={pfeilerFuer(stufen, area.key)} frage="Was läuft hier schon von selbst?" />
               <details className="impulse" open={Object.keys(t.impulse).length > 0}>
                 <summary>Vertiefen (freiwillig)</summary>
                 <div className="stack">

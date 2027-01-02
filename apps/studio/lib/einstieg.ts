@@ -1,19 +1,21 @@
 // Einstieg bis zur ersten Tagesansicht (Doc 75 v2.0 §10.5, 75A v1.2): reine Leseregeln, keine eigenen Empfehlungen.
 import * as K from "./katalog.ts";
 import * as P from "./profile.ts";
+import { gefragteBereiche } from "./stand.ts";
 import type { Assessment } from "./store.ts";
 
-const LABEL: Record<string, string> = { e0: "Start", profil: "Profil", fach: "Fachfragen", start: "Ausgangslage", lage: "Zustand", ort: "Ort", dosha_kurz: "Konstitution", zweig_ziel: "Ziel", zweig_baseline: "Baseline", probleme: "Probleme", top3: "Drei wichtigste", erleichterung: "Erleichterung", zweig_halten: "Halten", vertiefen: "Vertiefen", e2a: "Zustand ausführlich", e2b: "Last und Schlaf", e4: "Zeit", e5: "Muster", dosha_voll: "Konstitution komplett", fertig: "Abschluss" };
+const LABEL: Record<string, string> = { e0: "Start", profil: "Profil", fach: "Fachfragen", start: "Ausgangslage", lage: "Zustand", ort: "Ort", dosha_kurz: "Konstitution", zweig_ziel: "Ziel", zweig_baseline: "Baseline", probleme: "Probleme", top3: "Drei wichtigste", erleichterung: "Erleichterung", zweig_halten: "Halten", stufen: "Was schon läuft", vertiefen: "Vertiefen", e2a: "Zustand ausführlich", e2b: "Last und Schlaf", e4: "Zeit", e5: "Muster", dosha_voll: "Konstitution komplett", fertig: "Abschluss" };
 export const schrittLabel = (k: string): string => LABEL[k] ?? K.AREAS.find(x => "area:" + x.key === k)?.label ?? k;
 
 /** Schrittfolge nach Doc 75A v1.1: gemeinsamer Einstieg, Zweig, Vollversion nur auf Wunsch und nie im Alarm. */
-export function schritteFuer(a: Pick<Assessment, "ausgangslage" | "zweig_alarm" | "vollversion">, fachFragen = false): string[] {
+export function schritteFuer(a: Pick<Assessment, "ausgangslage" | "zweig_alarm" | "zweig_ziel" | "zweig_baseline" | "zweig_halten" | "vollversion">, fachFragen = false): string[] {
   const s = ["e0", "profil", "start", "lage", "ort", "dosha_kurz"];
   if (a.ausgangslage === "ziel") s.push("zweig_ziel");
   if (a.ausgangslage === "baseline") s.push("zweig_baseline");
   // Übersprungen heißt offen: ohne Problem keine Rangfolge, ohne Rangfolge keine Erleichterung.
   if (a.ausgangslage === "alarm") s.push("probleme", ...(a.zweig_alarm.probleme.length ? ["top3"] : []), ...(a.zweig_alarm.top.length ? ["erleichterung"] : []));
   if (a.ausgangslage === "halten") s.push("zweig_halten");
+  if (gefragteBereiche(a).length) s.push("stufen");
   if (a.ausgangslage && a.ausgangslage !== "alarm" && fachFragen) s.push("fach");
   if (a.ausgangslage && a.ausgangslage !== "alarm") {
     s.push("vertiefen");

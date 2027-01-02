@@ -231,3 +231,17 @@ Auftrag P22 aus Doc 106, Punkte 1 bis 4 und 6, dazu das gemeinsame Bild aus P23.
 | ARC-C26 | „Jeden Schritt einmal gemacht“ und „diese Woche 5 von 7“ stehen getrennt | GEBAUT |
 | ARC-C26, ARC-C10 | Seite Fortschritt als Bild: Satz, Weg, Getanes je Woche (7 Tage, 4 Wochen, ganze Journey), nächster Schritt. Dasselbe Bild beim Coach im Überblick | TEIL (Befinden, Messwerte und was hilft folgen mit P14 und P20) |
 | ARC-C13 | Coach setzt bei „mehrmals pro Woche“, an wie vielen Tagen | GEBAUT |
+
+## 17 Stand Stufen (02.01.2027)
+
+Auftrag P26 aus Doc 107, Punkte 1 bis 3. Geprüft lokal mit erfundenen Daten, `tests/stand.test.ts`, `tests/stufen.test.ts` und `e2e/stufen.mjs` (23 Prüfungen). Die unabhängige Abnahme steht aus.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-NEU-06 | Stufe je Journey mit Filter. Ältere Journeys stehen unter „Noch nicht eingeordnet“ | GEBAUT |
+| ARC-NEU-06 | Coach setzt den Stand je Bereich mit einem Tipp, auf Wunsch mit Grund. Datum und Name stehen im Verlauf | GEBAUT |
+| ARC-NEU-06 | Startwert aus dem Assessment: „Was läuft schon von selbst?“, höchstens drei Bereiche, im Alarm keine Frage | GEBAUT |
+| ARC-NEU-06 | Hinweis beim Zuweisen, wenn Grundpfeiler offen sind. Der Knopf bleibt derselbe | GEBAUT |
+| ARC-NEU-06 | Vorschlag aus der KDB, Stand für den Klienten, „Das sehe ich anders“, Stand im Dashboard | FOLGT mit P20 und P23 |
+
+App-Zeit: Der Klient beantwortet einmal im Assessment bis zu drei Fragen mit je einem Tipp, geschätzt 20 Sekunden. Im Alltag fragt die App nicht danach. Fehlt die Antwort, steht beim Coach „offen“.

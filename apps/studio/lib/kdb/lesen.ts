@@ -4,10 +4,11 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Anliegen, AnliegenDatei, Mittel, ProtokollInfo, Quelle } from "../anliegen.ts";
+import type { StufenDatei } from "../stufen.ts";
 import notfall from "./notfall.json" with { type: "json" };
 
 export type KdbProtokoll = ProtokollInfo & { schritte: string[]; gegenanzeige: string | null; hinweis: string | null; quelle: string | null; gegenanzeige_offen: boolean };
-export type Kdb = { daten: AnliegenDatei; protokolle: KdbProtokoll[]; fehler: string[]; /** Kennungen zurückgezogener Protokolle und Anliegen (ARC-NEU-11). */ zurueckgezogen: string[] };
+export type Kdb = { daten: AnliegenDatei; protokolle: KdbProtokoll[]; fehler: string[]; /** Kennungen zurückgezogener Protokolle und Anliegen (ARC-NEU-11). */ zurueckgezogen: string[]; /** Stufen und Grundpfeiler (P24). null bei Exporten ohne diese Datei. */ stufen: StufenDatei | null };
 
 type Freigabe = { status: string; geprueft_von?: string | null; fachfreigabe_von?: string | null; fachfreigabe_am?: string | null; hinweis?: string | null; heilkunde_bezug?: boolean };
 type RohProtokoll = Freigabe & { id: string; titel: string; area: string; modul: string | null; dauer_min: number; schritte: string[]; gegenanzeige: string | null; quelle: string | null; quellen?: Quelle[]; mittel?: Mittel[] };
@@ -48,7 +49,7 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
     const m = JSON.parse((await hole("manifest.json")) ?? "");
     if (m.schema === "manifest.v1") dateien = m.dateien;
   } catch { /* gleicher Hinweis wie ohne Datei */ }
-  if (!Object.keys(dateien).length) return { daten, protokolle: [], zurueckgezogen: [], fehler: ["Die KDB ist gerade nicht erreichbar."] };
+  if (!Object.keys(dateien).length) return { daten, protokolle: [], zurueckgezogen: [], stufen: null, fehler: ["Die KDB ist gerade nicht erreichbar."] };
   const lade = async <T>(name: string, schema: string): Promise<T | null> => {
     const text = await hole(name);
     if (!dateien[name] || text === null) { fehler.push(name + " fehlt in der KDB."); return null; }
@@ -81,6 +82,10 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
     daten.anliegen = aktiv.filter(a => !grund(a));
     daten.ungeprueft = [...(export_.ungeprueft ?? []), ...aktiv.filter(grund).map(a => ({ id: a.id, titel: a.titel, stichworte: a.stichworte, tradition: a.tradition, grund: grund(a)! }))];
   }
+  const roheStufen = dateien["stufen.json"] ? await lade<StufenDatei>("stufen.json", "stufen.v1") : null;
+  // Nur freigegebene Einträge. Ein Grundpfeiler, dessen Eintrag noch Entwurf ist, erscheint nirgends.
+  const eintraege = roheStufen?.eintraege.filter(e => e.status === "geprueft" && (darfHeilkunde || !e.heilkunde_bezug)) ?? [];
+  const stufen = roheStufen && { eintraege, bereiche: roheStufen.bereiche.map(b => ({ ...b, grundpfeiler: b.grundpfeiler.filter(g => eintraege.some(e => e.auf === g.auf)) })) };
   const weg = (l: { id: string; status: string }[] | undefined) => (l ?? []).filter(x => x.status === "zurueckgezogen").map(x => x.id);
-  return { daten, protokolle, fehler, zurueckgezogen: [...weg(roh?.protokolle), ...weg(export_?.anliegen)] };
+  return { daten, protokolle, fehler, stufen, zurueckgezogen: [...weg(roh?.protokolle), ...weg(export_?.anliegen)] };
 }

@@ -2,12 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   addKdbStep, ersetzeKdbStep, addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
-  saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
+  saveJourneyDraft, savePhase, saveStep, setzeJourneyStufe, startDraft, upgradeAssignment,
 } from "../../../actions";
 import { KADENZEN, kadenzText, progressFor, programInVersion, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
 import { coachLies, coachNoetig } from "@/lib/zugriff";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import { rueckzugFuer } from "@/lib/material";
+import { STUFEN, STUFEN_NAMEN } from "@/lib/stand";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
 import { AREAS } from "@/lib/katalog";
 import { abgleichFuer, ersatzFuer, hatTreffer } from "@/lib/gegenanzeige";
@@ -272,6 +273,7 @@ export default async function JourneyPage({ params, searchParams }: {
   const { konto } = await coachNoetig(), meine = s.journey_besitzer[id] === konto.id;
   const kdb = gewaehlt ? null : await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? [])), protokolle = kdb?.protokolle.filter(p => !p.gesperrt) ?? [], quelleWeg = new Set(kdb?.zurueckgezogen ?? []);
   const abgleiche = s.assignments.filter(a => a.program_id === id).map(a => ({ client: s.clients.find(c => c.id === a.client_id)!, zeilen: abgleichFuer(s, a.client_id, zeigt.steps) })).filter(x => x.zeilen.length);
+  const stufe = (kopf ?? d)?.stufe ?? null;
   const naechste = (kopf?.version ?? 0) + 1;
   return (
     <>
@@ -285,6 +287,14 @@ export default async function JourneyPage({ params, searchParams }: {
             : <span className={"pill " + styles.entwurf} data-testid="zustand">Entwurf für Version {naechste}</span>}
         </div>
         {zeigt.description && <p className="muted">{zeigt.description}</p>}
+        {meine ? (
+          <form action={setzeJourneyStufe} className="chips" data-testid="journey-stufe" aria-label="Stufe der Journey">
+            <Id id={id} />
+            <span className="muted">Stufe</span>
+            {STUFEN.map(x => <button key={x} type="submit" name="stufe" value={x} className={"chip" + (stufe === x ? " on" : "")} aria-pressed={stufe === x}>{STUFEN_NAMEN[x]}</button>)}
+            {stufe ? <button type="submit" name="stufe" value="" className="chip">Einordnung entfernen</button> : <span className="muted">noch nicht eingeordnet</span>}
+          </form>
+        ) : stufe && <p><span className="pill">{STUFEN_NAMEN[stufe]}</span></p>}
         {!gewaehlt && d?.cloned_from && <p className="muted" data-testid="herkunft">Geklont aus „{d.cloned_from.title}“, Version {d.cloned_from.version}.</p>}
         <div className={styles.aktionen}>
           {gewaehlt ? (

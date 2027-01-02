@@ -18,6 +18,10 @@ import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
 import { Zugang } from "./Zugang";
 import { Aufnahme } from "./Aufnahme";
 import { Sov } from "./Sov";
+import { StandJeBereich } from "./StandJeBereich";
+import { Zuweisen } from "./Zuweisen";
+import { hinweisFuer, offenePfeiler, standFuer, STUFEN_NAMEN } from "@/lib/stand";
+import { kdbLesen } from "@/lib/kdb/lesen";
 import { Gegenanzeigen } from "../../Gegenanzeigen";
 import { VerlaufJeBereich } from "@/app/Verlauf";
 import { JourneyBild } from "@/app/JourneyBild";
@@ -113,6 +117,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const aktivMin = a ? a.ziele.filter(z => z.entscheidung === "aktiv").reduce((n, z) => n + z.zeit_pro_woche_min, 0) : 0;
   const offeneAkut = uses.filter(u => !u.seen_by_coach).length;
   const fr = s.coach_profile?.fachrichtungen ?? [];
+  const stufen = tab === "journey" ? (await kdbLesen(P.darfHeilkunde(fr))).stufen : null;
   const heilkunde = P.darfHeilkunde(fr);
   const alleProbleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME];
   const zweig = a ? K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage) : undefined;
@@ -149,6 +154,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           </section>
         );
       })}
+      {tab === "ueberblick" && <StandJeBereich s={s} clientId={c.id} vorname={vor} wichtig={[...(a?.ziele ?? []).filter(z => z.entscheidung === "aktiv").map(z => z.area), ...ap.flatMap(x => x.program.steps.map(st => st.area ?? ""))]} />}
       {tab === "ueberblick" && (
         <div className="grid">
           <section className="card">
@@ -210,6 +216,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 <dl>
                   <QA q={"Profil (" + (a.person_profile.suggested_by === "rule" ? "aus Satz vorgeschlagen, bestätigt" : "von Hand") + ")"} a={[...a.person_profile.life_phase.map(id => P.LEBENSPHASEN.find(x => x.id === id)?.label), P.WORK_MODEL.find(x => x.v === a.person_profile.work_model)?.l, P.DAY_PLACE.find(x => x.v === a.person_profile.day_place)?.l, P.HOUSEHOLD.find(x => x.v === a.person_profile.household)?.l, P.AGE_RANGE.find(x => x.v === a.person_profile.age_range)?.l, a.person_profile.life_event && a.person_profile.life_event !== "none" ? P.LIFE_EVENT.find(x => x.v === a.person_profile.life_event)?.l : ""].filter(Boolean).join(", ")} />
                   <QA q="In eigenen Worten" a={a.person_profile.self_description} />
+                  {Object.keys(a.stand ?? {}).length > 0 && <QA q="Was schon läuft" a={K.AREAS.filter(x => a.stand?.[x.key]).map(x => x.label + ": " + STUFEN_NAMEN[a.stand![x.key]!.stufe]).join("\n")} />}
                   <QA q="Ausgangslage" a={zweig ? zweig.buchstabe + " " + zweig.titel : ""} />
                   <QA q="Belastung" a={a.belastung !== null ? a.belastung + " von 10" : ""} />
                   <QA q="Zustand (Energie, angenehm)" a={a.feld ? "Energie " + a.feld.energie + " von 4, angenehm " + a.feld.angenehm + " von 4" + (guna ? ". Vorschlag " + guna + " (Regel " + K.GUNA_REGEL_VERSION + ", vom Klienten noch nicht bestätigt)" : ". Kein eindeutiger Guna, im Gespräch klären.") : ""} />
@@ -284,6 +291,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                     <h3>{ar.icon} {ar.label} <span className="muted">· {ar.gruppe}</span></h3>
                     <span className="pill">Last {t.last ?? "?"}</span>
                     {sichtbar(ar.key) && t.selbstphase && <span className="pill">selbst: {K.SELBSTPHASE.find(x => x.v === t.selbstphase)?.l}</span>}
+                    {standFuer(s, c.id, ar.key) && <span className="pill">{STUFEN_NAMEN[standFuer(s, c.id, ar.key)!.stufe]}</span>}
                     {co.phase && <span className={"pill " + co.phase}>{co.phase} {PHASE_TEXT[co.phase]}</span>}
                   </div>
                   {!sichtbar(ar.key) ? <p className="empty" data-testid={"nicht-geteilt-" + ar.key}>{vor} hat diesen Bereich nicht geteilt.</p> : (
@@ -410,15 +418,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
               </div>
             );
           })}
-          {open.length > 0 && (
-            <form action={assignProgram} className="row">
-              <input type="hidden" name="client_id" value={c.id} />
-              <label>Weiteres Programm zuweisen
-                <select name="program_id" required defaultValue=""><option value="" disabled>Programm wählen</option>{open.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
-              </label>
-              <button type="submit" style={{ flex: "0 0 auto" }}>Zuweisen</button>
-            </form>
-          )}
+          {open.length > 0 && <Zuweisen clientId={c.id} journeys={open.map(p => ({ id: p.id, title: p.title, stufe: p.stufe ?? null, hinweis: hinweisFuer(p, vor, k => standFuer(s, c.id, k), k => offenePfeiler(s, stufen, c.id, k, ap.map(x => x.program), s.step_completions, zeitFuer(s, c.id))) }))} />}
         </section>
       )}
 

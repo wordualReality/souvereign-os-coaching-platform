@@ -71,6 +71,8 @@ async function assessmentKurz(page, link, vorname) {
   await page.waitForSelector("h1:has-text('Dein Ziel')");
   await page.fill("input[name=ziel_text]", "Abends früher zur Ruhe kommen");
   await page.click("button:has-text('Weiter')");
+  await page.waitForSelector("h1:has-text('Was läuft schon von selbst?')");
+  await page.click("button:has-text('Weiter')");
   await Promise.race([
     page.waitForSelector("h1:has-text('Fragen deines Coaches')"),
     page.waitForSelector("h1:has-text('Das reicht für den Start')"),

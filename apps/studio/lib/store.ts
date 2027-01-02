@@ -8,6 +8,7 @@ import { ersterStand } from "./wochen";
 import type { NichtGeteilt } from "./teilen";
 import type { ZurueckgezogenesMaterial } from "./material";
 import type { Betreuung } from "./sicht";
+import type { Einstufung, StandAntwort, Stufe } from "./stand";
 import type { SovImport } from "./sovimport";
 import type { KdbBezug } from "./gegenanzeige";
 import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
@@ -54,7 +55,7 @@ export type JourneyInhalt = {
 };
 
 /** Journey in ihrer neuesten veröffentlichten Version. Entwürfe stehen nie hier, deshalb ist alles in programs zuweisbar. */
-export type Program = JourneyInhalt & { id: string; created_at: string; version: number };
+export type Program = JourneyInhalt & { id: string; created_at: string; version: number; /** Ordnet die Journey ein (ARC-NEU-06) und gilt für alle Versionen. Ohne Angabe „noch nicht eingeordnet“. */ stufe?: Stufe | null };
 
 /** Veröffentlichte Version. Wird angelegt und danach nie geändert. */
 export type JourneyVersion = JourneyInhalt & { journey_id: string; version: number; published_at: string };
@@ -63,6 +64,8 @@ export type JourneyVersion = JourneyInhalt & { journey_id: string; version: numb
 export type JourneyDraft = JourneyInhalt & {
   journey_id: string;
   base_version: number | null;
+  /** Nur vor der ersten Veröffentlichung, danach steht sie an der Journey. */
+  stufe?: Stufe | null;
   cloned_from: { journey_id: string; version: number; title: string } | null;
   created_at: string;
   updated_at: string;
@@ -202,6 +205,8 @@ export type Store = {
   kdb_anfragen: KdbAnfrage[];
   essen: Essen[];
   kdb_luecken: KdbLuecke[];
+  /** Stand je Lebensbereich, gesetzt vom Coach (Doc 107). Fehlt in Ablagen vor dem 02.01.2027. */
+  einstufungen: Einstufung[];
   /** Stand aus der SOV-App, höchstens einer je Klient. */
   sov_importe: SovImport[];
 };
@@ -239,6 +244,8 @@ export type Assessment = {
   journey_program_id: string | null;
   /** Zeitpunkt, zu dem der Klient die ganze Freigabe zurückgezogen hat. */
   freigabe_widerrufen?: string | null;
+  /** Was schon von selbst läuft, je gefragtem Bereich (Doc 107). */
+  stand?: Partial<Record<K.AreaKey, StandAntwort>>;
   e0: { rolle: string; einwilligung: boolean; gesundheitsdaten: boolean; teilen_standard: boolean; /** Einwilligung nach dem Einstieg widerrufen (ARC-NEU-37). */ widerrufen_am?: string | null };
   e1: { wohnort: string; zeitzone: string; kaelte: string; hitze: string };
   e2: {
@@ -351,7 +358,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {
@@ -438,7 +445,7 @@ export function progressFor(store: Store, clientId: string, program: Program) {
 export function programInVersion(store: Store, programId: string, version: number): Program | undefined {
   const kopf = store.programs.find(p => p.id === programId);
   const v = store.journey_versions.find(x => x.journey_id === programId && x.version === version);
-  return kopf && v ? { id: kopf.id, created_at: kopf.created_at, version: v.version, title: v.title, description: v.description, phases: v.phases, steps: v.steps } : kopf;
+  return kopf && v ? { id: kopf.id, created_at: kopf.created_at, version: v.version, title: v.title, description: v.description, phases: v.phases, steps: v.steps, stufe: kopf.stufe } : kopf;
 }
 
 /** Zugewiesene Journeys in der Version des Klienten, nicht in der neuesten. */
