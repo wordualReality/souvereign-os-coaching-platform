@@ -111,7 +111,7 @@ const kopf = (titel, text, ...rechts) => h("div", { class: "reihe" }, h("div", {
 function uebersicht() {
   const module = new Set(S.eintraege.map((e) => e.modul).filter(Boolean));
   return [
-    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf", href: "#/stufen" }, sym("list-checks"), "Stufen und Lücken"), h("a", { class: "knopf", href: "#/artikel" }, sym("library"), "Artikel"), h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
+    kopf("Übersicht", `${module.size} von ${S.katalog.module.length} Modulen ${module.size === 1 ? "hat" : "haben"} einen Eintrag.`, h("a", { class: "knopf", href: "#/stufen" }, sym("list-checks"), "Stufen und Lücken"), h("a", { class: "knopf", href: "#/artikel" }, sym("library"), "Artikel"), h("a", { class: "knopf", href: "#/pflanzen" }, sym("clock"), "Pflanzen"), h("a", { class: "knopf haupt", href: "#/neu" }, sym("plus"), "Neues Protokoll")),
     S.defekt.length > 0 && fehlerbox(S.defekt.map((d) => `${d.id}: ${d.fehler.join(", ")}`), "Diese Dateien sind nicht lesbar"),
     h("div", { class: "areas" }, S.katalog.areas.map(({ key }) => {
       const eigene = S.eintraege.filter((e) => e.area === key);
@@ -872,6 +872,37 @@ async function artikel() {
     Object.keys(N.areas).filter((x) => alle.some((d) => d.eintrag.area === x)).map((x) => h("section", { class: "felder", id: `artikel-${x}` }, h("h2", {}, N.areas[x]), alle.filter((d) => d.eintrag.area === x).map(artikelKarte))),
     ohne.length > 0 && h("details", { class: "karte" }, h("summary", {}, `${mehr(ohne.length, "Modul", "Module")} ohne Artikel`), h("ul", {}, ohne.map((m) => h("li", {}, N.module[m]))))];
 }
+// Pflanzen nach Saison und Region, dazu Lehren (KDB-C30): lesen, freigeben, zurückziehen. Geschrieben werden sie in quelle/pflanzen.json.
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+function pflanzenKarte(d, lehren) {
+  const e = d.eintrag, quelle = (id) => e.quellen.find((q) => q.id === id);
+  const beleg = (x, ...text) => h("li", {}, h("div", { class: "weit" }, text), h("p", { class: "leise unter" }, `${HERKUNFT[x.herkunft]}: `, h("a", { href: quellLink(quelle(x.quelle_id)), target: "_blank", rel: "noreferrer noopener" }, quelle(x.quelle_id).titel), ` ${x.fundstelle}`));
+  const teil = (titel, liste, zeile = (x) => [x.text]) => liste.length > 0 && h("section", {}, h("h3", {}, titel), h("ul", { class: "liste" }, liste.map((x) => beleg(x, ...zeile(x)))));
+  const monate = (m) => m.length === 12 ? "das ganze Jahr" : m.map((n) => MONATE[n - 1]).join(", ");
+  const inhalt = e.aussagen ? [h("p", {}, e.kurz), teil("Was die Lehre sagt", e.aussagen), teil("Wo sie endet", [e.grenze])] : [
+    h("p", { class: "leise" }, `${e.botanisch}. Gegessen wird: ${e.teile.join(", ")}.`),
+    teil("Nicht verwechseln", e.verwechslung, (v) => [h("strong", {}, `${v.mit}${v.giftig ? ", giftig" : ""}: `), v.unterschied]), teil("Vorsicht", e.vorsicht),
+    teil("Saison", e.saison, (s) => [h("strong", {}, `${s.region}, ${s.art === "lager" ? "aus dem Lager" : "Saison"}${s.teil ? `, ${s.teil}` : ""}: `), monate(s.monate)]),
+    teil("Fundort", e.fundort ? [e.fundort] : []), teil("Zubereitung", e.zubereitung),
+    teil("Aus der Tradition, nicht belegt", e.tradition, (x) => [h("strong", {}, `${lehren[x.lehre]}: `), x.text]), h("p", {}, h("strong", {}, "Was offen ist: "), e.offen)];
+  return h("details", { class: "karte" }, h("summary", {}, e.titel, " ", marker(STATUS[e.status], e.status === "geprueft" ? "check" : "file-text", e.status === "geprueft" ? "gut" : "offen")),
+    inhalt, h("p", { class: "leise" }, e.hinweis), freigabeTeil(d, "pflanze", "eid", "Die Apps zeigen den Eintrag danach.", "Die Apps zeigen den Eintrag danach nicht mehr."));
+}
+async function pflanzen() {
+  const monat = auswahl(Object.fromEntries(MONATE.map((m, i) => [i + 1, m])), String(new Date().getMonth() + 1)), erste = await api("pflanzen", { monat: Number(monat.value) });
+  const region = auswahl(Object.fromEntries(erste.regionen.map((r) => [r, { DE: "Deutschland", AT: "Österreich" }[r] ?? r])), "DE"), jetzt = h("div", { id: "saison", class: "felder", "aria-live": "polite" });
+  const titel = Object.fromEntries(erste.pflanzen.map((d) => [d.eintrag.id, d.eintrag.titel])), lehren = Object.fromEntries(erste.lehren.map((d) => [d.eintrag.id, d.eintrag.titel]));
+  const zeile = (name, liste) => h("p", {}, h("strong", {}, `${name}: `), liste.map((x) => titel[x.id] + (x.teile.length ? ` (${x.teile.join(", ")})` : "")).join(", ") || "nichts eingetragen");
+  const fuelle = (r) => jetzt.replaceChildren(zeile("Saison", r.jetzt.saison), zeile("Aus dem Lager", r.jetzt.lager), zeile("Wild, nur wer sie sicher erkennt", r.jetzt.sammeln));
+  let nr = 0;
+  const lade = async () => { const meine = ++nr, r = await api("pflanzen", { monat: Number(monat.value), region: region.value }); if (meine === nr) fuelle(r); };
+  for (const x of [monat, region]) x.addEventListener("change", lade);
+  fuelle(erste);
+  const wild = (d) => d.eintrag.art === "wildpflanze", gruppe = (id, name, liste) => liste.length > 0 && h("section", { class: "felder", id }, h("h2", {}, name), liste.map((d) => pflanzenKarte(d, lehren)));
+  return [kopf("Pflanzen", "Was wann wo Saison hat, mit Quelle je Angabe. Keine Wirkungen, keine Mengen, kein Rat für einen Menschen."),
+    h("section", { class: "karte" }, h("div", { class: "zwei" }, feld("Monat", monat), feld("Region", region)), jetzt),
+    gruppe("pflanzen-wild", "Wildpflanzen", erste.pflanzen.filter(wild)), gruppe("pflanzen-anbau", "Gemüse, Obst und Gewürze", erste.pflanzen.filter((d) => !wild(d))), gruppe("lehren", "Lehren aus der Tradition", erste.lehren)];
+}
 // Sucht in Protokollen, Entwürfen, Themen und Quellen. Jedes Wort muss vorkommen.
 function suche() {
   const wort = h("input", { type: "search", placeholder: "zum Beispiel Kalender" }), area = auswahl(N.areas, "", "Alle Bereiche"), status = auswahl(STATUS, "", "Jeder Status");
@@ -897,7 +928,7 @@ function suche() {
 }
 const nichtGefunden = () => [kopf("Nicht gefunden", "Diese Seite gibt es nicht."), h("div", {}, h("a", { class: "knopf", href: "#/" }, "Zur Übersicht"))];
 
-const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, programme, artikel, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
+const SEITEN = { "": uebersicht, bereich, themen, quellen, pruefen, export: exportieren, eintrag, bearbeiten, ziele, ziel, programme, artikel, pflanzen, videos, anfragen, suche, stufen, neu: (thema) => bearbeiten(null, thema) };
 const MENUE = [["", "Übersicht", "layout-grid"], ["themen", "Themen", "lightbulb"], ["quellen", "Quellen", "library"], ["pruefen", "Prüfen", "clipboard-check"], ["ziele", "Ziele", "git-compare"], ["programme", "Programme", "list-checks"], ["anfragen", "Fragen", "quote"], ["videos", "Videos", "clock"], ["suche", "Suche", "search"], ["export", "Export", "download"]];
 const ELTERN = { bereich: "", stufen: "", ziel: "ziele", eintrag: "pruefen", bearbeiten: "pruefen", neu: "" };
 let aktuell = location.hash, lauf = 0;

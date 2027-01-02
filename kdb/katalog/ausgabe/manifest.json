@@ -20,6 +20,10 @@
       "sha256": "82cb6dc25e9cec95ffa9245271ea963d2fd2230bc060554f3cf0f695ac3dd1f2",
       "version": "1.2.0"
     },
+    "pflanzen.json": {
+      "sha256": "76a4be81e404eaa03822d0d9712ded7234f137a7bf17beac593a3df31524882b",
+      "version": "1.0.0"
+    },
     "programme.json": {
       "sha256": "1640fbdbaf80bb1faa9c4e310cb27b87eefe99cffe455460b6aede5dfbe2ba84",
       "version": "1.0.0"

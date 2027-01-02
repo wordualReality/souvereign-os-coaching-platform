@@ -1,0 +1,213 @@
+{
+  "lehren": [],
+  "pflanzen": [],
+  "schema": "pflanzen.v1",
+  "ungeprueft": [
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "apfel",
+      "stichworte": [
+        "Äpfel"
+      ],
+      "titel": "Apfel"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "baerlauch",
+      "stichworte": [
+        "Waldknoblauch",
+        "wilder Knoblauch"
+      ],
+      "titel": "Bärlauch"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "brennnessel",
+      "stichworte": [
+        "Nessel",
+        "Brennessel"
+      ],
+      "titel": "Große Brennnessel"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "erdbeere",
+      "stichworte": [
+        "Erdbeeren"
+      ],
+      "titel": "Erdbeere"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "feldsalat",
+      "stichworte": [
+        "Ackersalat",
+        "Rapunzel",
+        "Vogerlsalat"
+      ],
+      "titel": "Feldsalat"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "gartenbohne",
+      "stichworte": [
+        "grüne Bohne",
+        "Buschbohne",
+        "Stangenbohne"
+      ],
+      "titel": "Gartenbohne"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "gruenkohl",
+      "stichworte": [
+        "Kohl",
+        "Wintergemüse"
+      ],
+      "titel": "Grünkohl"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "holunder",
+      "stichworte": [
+        "Holunderbeere",
+        "Holunderblüte",
+        "Holler",
+        "Fliederbeere"
+      ],
+      "titel": "Schwarzer Holunder"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "ingwer",
+      "stichworte": [
+        "Ingwerwurzel"
+      ],
+      "titel": "Ingwer"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "kartoffel",
+      "stichworte": [
+        "Erdapfel",
+        "Kartoffeln"
+      ],
+      "titel": "Kartoffel"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "knoblauch",
+      "stichworte": [
+        "Knofi"
+      ],
+      "titel": "Knoblauch"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "kuerbis",
+      "stichworte": [
+        "Speisekürbis"
+      ],
+      "titel": "Kürbis"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "moehre",
+      "stichworte": [
+        "Karotte",
+        "Mohrrübe"
+      ],
+      "titel": "Möhre"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "porree",
+      "stichworte": [
+        "Lauch"
+      ],
+      "titel": "Porree"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "rhabarber",
+      "stichworte": [
+        "Rhabarberkuchen"
+      ],
+      "titel": "Rhabarber"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "rosenkohl",
+      "stichworte": [
+        "Sprossenkohl"
+      ],
+      "titel": "Rosenkohl"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "rote-bete",
+      "stichworte": [
+        "Rote Rübe",
+        "Randen"
+      ],
+      "titel": "Rote Bete"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "spinat",
+      "stichworte": [
+        "Blattspinat"
+      ],
+      "titel": "Spinat"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "topinambur",
+      "stichworte": [
+        "Erdbirne"
+      ],
+      "titel": "Topinambur"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "ayurveda-jahreszeiten",
+      "stichworte": [
+        "Ritucharya",
+        "Ayurveda"
+      ],
+      "titel": "Ayurveda: Essen nach Jahreszeit"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "tcm-warm-kalt",
+      "stichworte": [
+        "TCM",
+        "Chinesische Medizin",
+        "thermische Wirkung"
+      ],
+      "titel": "Chinesische Lehre: warm und kalt"
+    }
+  ],
+  "version": "1.0.0"
+}

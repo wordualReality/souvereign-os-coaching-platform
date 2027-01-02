@@ -18,6 +18,7 @@ import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
 import artikel  # noqa: E402
+import pflanzen  # noqa: E402
 import programme  # noqa: E402
 import regeln  # noqa: E402
 import ressourcen  # noqa: E402
@@ -427,6 +428,50 @@ class Ablage:
             if a["status"] != "geprueft":
                 raise Abgelehnt("Nur ein freigegebener Artikel lässt sich zurückziehen")
             return self._schreibe_artikel(katalog, daten, ziele, {**a, "status": "zurueckgezogen"})
+
+    def _pflanzen(self, eid=None, stand=None):
+        katalog, daten = self._bestand().katalog, pflanzen.lies(self.quelle / "pflanzen.json")
+        e = next((e for e in pflanzen.alle(daten) if e["id"] == eid), None)
+        if eid is not None and e is None:
+            raise Abgelehnt("Diesen Eintrag gibt es nicht")
+        if eid is not None and stand != kdb.pruefsumme(e):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return katalog, daten, e
+
+    def pflanzen(self, monat, region="DE"):
+        """Was im Monat Saison hat, gerechnet wie in den Apps, hier auch mit Entwürfen. Dazu alle Pflanzen und Lehren."""
+        if monat not in range(1, 13):
+            raise Abgelehnt("Monat bitte als Zahl von 1 bis 12")
+        with self.sperre:
+            katalog, daten, _ = self._pflanzen()
+        karte = lambda e: {"eintrag": e, "stand": kdb.pruefsumme(e), "heikel": pflanzen.ist_heikel(katalog, e)}  # noqa: E731
+        return {"jetzt": pflanzen.saisonal(daten["pflanzen"], monat, region), "regionen": sorted({s["region"] for p in daten["pflanzen"] for s in p["saison"]}),
+                **{liste: [karte(e) for e in daten[liste]] for liste in pflanzen.LISTEN}}
+
+    def _schreibe_pflanzen(self, katalog, daten, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", **{liste: [neu if e["id"] == neu["id"] else e for e in daten[liste]] for liste in pflanzen.LISTEN}}
+        if fehler := pflanzen.pruefe_pflanzen(katalog, daten):
+            raise Abgelehnt(*(f.removeprefix(f"pflanzen.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("pflanzen.json", daten)
+        return {"version": neu["version"]}
+
+    def pflanze_freigabe(self, eid, stand, name, datum, fach_name=None, fach_datum=None):
+        with self.sperre:
+            katalog, daten, e = self._pflanzen(eid, stand)
+            if e["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if pflanzen.ist_heikel(katalog, e) else (None, None)
+            return self._schreibe_pflanzen(katalog, daten, {**e, "status": "geprueft", "version": f"{int(e['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                                                            "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def pflanze_rueckzug(self, eid, stand):
+        with self.sperre:
+            katalog, daten, e = self._pflanzen(eid, stand)
+            if e["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebener Eintrag lässt sich zurückziehen")
+            return self._schreibe_pflanzen(katalog, daten, {**e, "status": "zurueckgezogen"})
 
     def protokoll(self, pid):
         with self.sperre:

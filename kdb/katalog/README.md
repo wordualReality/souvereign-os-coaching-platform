@@ -16,6 +16,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `stufen.json` | Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich, Form `stufen.v1` |
 | `programme.json` | Programme über Wochen aus vorhandenen Protokollen und Wegen, Vorlage für eine Journey, Form `programme.v1` (KDB-C05) |
 | `artikel.json` | Wissensartikel je Modul, mit Quelle je Aussage, Form `artikel.v1` (KDB-C06) |
+| `pflanzen.json` | Pflanzen mit Saison je Region, Verwechslung, Fundort und Zubereitung, dazu Lehren aus Ayurveda und TCM, Form `pflanzen.v1` (KDB-C30) |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -297,3 +298,19 @@ Ein Artikel erklärt ein Thema in etwa einer Minute. Anleitungen stehen an den P
 - Heikle Artikel brauchen Fachperson und zweite Person. Artikel mit `heilkunde_bezug` nennt die Auskunft nie.
 
 Geschrieben werden Artikel in `quelle/artikel.json`, gelesen und freigegeben in der Werkstatt unter Übersicht, Knopf „Artikel“. `--luecken` nennt die Module ohne Artikel.
+
+## Pflanzen und Saison
+
+```bash
+python3 kdb/katalog/pflanzen.py --monat 4 --region DE --mit-entwuerfen
+python3 kdb/katalog/pflanzen.py baerlauch --mit-entwuerfen
+```
+
+`quelle/pflanzen.json` enthält Pflanzen und Lehren. Das Register beschreibt, es empfiehlt niemandem etwas.
+
+- Jede Angabe nennt Evidenzklasse (`herkunft`), Quelle und Fundstelle, auch jeder Monat. `offen` ist Pflicht.
+- `saison` heißt: wird geerntet, auch unter Folie. `lager` heißt: kommt aus dem Lager. Die Region ist ein Land oder Landesteil, zum Beispiel `DE` oder `DE-BY`. Ohne eigene Angabe gilt für den Landesteil das Land.
+- Eine Wildpflanze braucht Verwechslung, Fundort, Vorsicht und den Giftnotruf im Hinweis.
+- Ayurveda und TCM stehen immer als Tradition da und brauchen eine `grenze`. Ist die Lehre nicht freigegeben, fehlt ihre Zeile auch an der Pflanze.
+- Wirkungen, Mengen zum Einnehmen und Rat an einzelne Menschen lehnt die Prüfung ab. Sie erkennt nur deutliche Worte, den Rest liest die Fachperson.
+- Alles ist heikel: Freigabe nur mit Fachperson und zweiter Person, in der Werkstatt unter Übersicht, Knopf „Pflanzen“.

@@ -47,7 +47,7 @@ auskunft({ anliegen, skills, protokolle, stufen, programme, artikel }, satz, { g
 Die App sorgt selbst für:
 
 - **Sperren:** `gesperrt` ist Pflicht. Je Protokoll der Grund, auch für ungeprüfte aus `belege.json`. Die Auskunft prüft Gegenanzeigen nicht selbst, nur Heilkunde hält sie immer zu. Was `nur_im_weg` trägt (Luftanhalten, schnelles Atmen), kommt nie einzeln und in einem Weg, Skill oder Programm erst, wenn seine Kennung in `sicher` steht.
-- **Warnungen:** `warnungen` und der `hinweis` je Protokoll gehören immer auf den Bildschirm: wann erst abklären, für wen nicht, welche späteren Übungen gesperrt sind. Steht an einem Querbezug `gesperrt`, biete ihn nicht an. Übungen aus einem gesperrten Weg, Skill oder Programm schlägt die Auskunft auch einzeln nicht vor.
+- **Warnungen:** `warnungen` und der `hinweis` je Protokoll gehören immer auf den Bildschirm: wann erst abklären, für wen nicht, welche späteren Übungen gesperrt sind. Steht an einem Querbezug `gesperrt`, biete ihn nicht an. Übungen aus einem gesperrten Weg, Skill oder Programm schlägt die Auskunft auch einzeln nicht vor. Ausnahme: Nennt der Satz nur ein Bedürfnis, etwa „Mir ist langweilig“, kann eine Übung daraus als Alternative kommen, wenn sie selbst nicht gesperrt ist.
 - **Eigene Stichworte:** Protokolle mit `einsatz.stichworte`, etwa für einen Streit, findet die Auskunft direkt. Im Titel zählen häufige Worte nicht.
 - **Art des Satzes:** Einkauf, Aufgabe, Begegnung und Tagebuch sortiert die App vorher aus. Die Auskunft hält jeden Satz für ein Anliegen oder eine Idee.
 - **Kalender:** Überschneidungen, laufende Ziele und das Einfügen in eine Journey rechnet die App.
@@ -79,6 +79,15 @@ So wird daraus eine Journey: je Etappe eine Phase, je Eintrag in `protokolle` ei
 
 Die App zeigt zu jeder Aussage die Quelle, kennzeichnet Tradition und Erfahrung und zeigt `offen` und `hinweis` immer mit. Ob etwas unter `ausprobieren` für diesen Menschen gesperrt ist, prüft sie wie bei jedem Protokoll.
 
+## Pflanzen und Saison
+
+`pflanzen.ts` beschreibt `pflanzen.json`. `saisonal(pflanzen, monat, region, gesperrt)` nennt, was Saison hat, was aus dem Lager kommt und was wild wächst. Die Auskunft sucht darin nicht.
+
+- Wildes steht in `sammeln`. Zeige es nie als Einkauf und immer mit `verwechslung`, `vorsicht` und `hinweis`.
+- Zeige zu jeder Angabe die Quelle. `tradition` steht nie ohne das Wort Tradition und die `grenze` der Lehre da.
+- Allergien und Unverträglichkeiten kennt nur die App. Was dieser Mensch nicht essen darf, gehört in `gesperrt`.
+- Eine leere Liste heißt: nichts eingetragen. Sie heißt nicht, dass dort nichts wächst.
+
 ## App-Zeit
 
 Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woher eine Angabe kommt und wie viel Zeit sie kosten darf. Die Sekunden sind Schätzungen, gemessen wird in den Apps.
@@ -92,4 +101,5 @@ Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woh
 | Stufen | Haken und Kalender. Die Testfrage eines Grundpfeilers nur, wenn es keine Haken gibt | ein Vorschlag im Wochenrückblick | 10 Sekunden je Woche | „trägt noch nicht“ heißt dann „keine Daten“, kein Vorwurf |
 | Vorbereitung | steht am Protokoll, niemand gibt sie ein | abends, auf einer gemeinsamen Karte | 5 Sekunden zum Abhaken, das Vorbereiten selbst zählt nicht | ohne Vorhaben oder ohne Angabe keine Karte |
 | Programme | Haken im Plan, `weiter_wenn` einmal am Ende einer Etappe | im Wochenrückblick, statt einer anderen Frage | 10 Sekunden je Etappe | Etappe läuft weiter, keine Erinnerung |
+| Pflanzen | Monat vom Gerät, Region einmal aus dem Profil | nur wenn der Mensch nachsieht | 0 Sekunden | ohne Region gilt Deutschland |
 | Artikel | keine Angabe nötig | nur wenn der Mensch lesen will | etwa 1 Minute Lesen | keine Nachfrage |

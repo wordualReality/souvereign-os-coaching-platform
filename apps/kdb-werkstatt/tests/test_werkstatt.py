@@ -597,6 +597,33 @@ class ArtikelTest(Basis):
         self.a.artikel_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)
 
 
+class PflanzenTest(Basis):
+    def lege_an(self):
+        q = {"id": "erfunden-2026", "titel": "Erfundene Quelle", "typ": "webseite", "kennung": {"art": "url", "wert": "https://example.org/a"}, "jahr": 2026, "lizenz": "alle-rechte-vorbehalten", "nutzung": "zusammenfassen"}
+        beleg = {"herkunft": "erfahrung", "quelle_id": q["id"], "fundstelle": "Erfunden."}
+        p = {"id": "erfunden", "titel": "Erfundene Rübe", "botanisch": "Inventa", "art": "gemuese", "stichworte": ["erfunden"], "area": "BODY", "modul": "NUTRITION_OS", "teile": ["Rübe"],
+             "saison": [{"region": "DE", "art": "saison", "teil": None, "monate": [6], **beleg}], "fundort": None, "verwechslung": [], "zubereitung": [], "vorsicht": [], "tradition": [], "offen": "Alles erfunden.",
+             "quellen": [q], "heilkunde_bezug": False, "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.", "version": "0.1.0", "status": "entwurf",
+             "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None}
+        (self.quelle / "pflanzen.json").write_bytes(kdb.als_bytes({"schema": "pflanzen.v1", "version": "1.0.0", "pflanzen": [p], "lehren": []}))
+
+    def stand_jetzt(self):
+        return self.a.pflanzen(6)["pflanzen"][0]["stand"]
+
+    def test_saison_freigabe_und_rueckzug(self):
+        self.lege_an()
+        self.assertEqual([len(self.a.pflanzen(m)["jetzt"]["saison"]) for m in (6, 7)], [1, 0])
+        self.abgelehnt("1 bis 12", self.a.pflanzen, 13)
+        self.abgelehnt("Name fehlt", self.a.pflanze_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.pflanze_freigabe, "erfunden", "alt", "Testperson", TAG, "Fachperson", TAG)
+        self.abgelehnt("zwei verschiedene", self.a.pflanze_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG, "Testperson", TAG)
+        self.assertEqual(self.a.pflanze_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)["version"], "1.0.0")
+        self.a.exportiere()
+        self.assertEqual([p["status"] for p in kdb.lade(self.a.ausgabe / "pflanzen.json")["pflanzen"]], ["geprueft"])
+        self.a.pflanze_rueckzug("erfunden", self.stand_jetzt())
+        self.assertEqual(self.a.pflanzen(6)["jetzt"]["saison"], [])
+
+
 class VideoTest(Basis):
     VIDEO = {"id": "v", "titel": "Erfunden", "art": "video", "url": "https://example.org/v", "anbieter": "Erfunden", "start_sekunden": 0,
              "dauer_min": 12, "niveau": None, "ausruestung": None, "area": "MIND", "modul": "ATTENTION_OS", "weitere_module": [],

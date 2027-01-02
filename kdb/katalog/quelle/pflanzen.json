@@ -1,0 +1,1956 @@
+{
+  "lehren": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt Shishira.",
+          "herkunft": "tradition",
+          "quelle_id": "thakkar-2011",
+          "text": "Shishira, die kalte Zeit: Getreide, Hülsenfrüchte, Ingwer, Knoblauch und Milchprodukte. Scharfes, Bitteres und Herbes meidet die Lehre."
+        },
+        {
+          "fundstelle": "Abschnitt Vasanta: \"old barley, wheat, rice, and others are preferred\".",
+          "herkunft": "tradition",
+          "quelle_id": "thakkar-2011",
+          "text": "Vasanta, der Frühling: leicht Verdauliches wie alte Gerste, Weizen, Reis und Linsen, dazu Honig. Schweres, Saures und Süßes meidet die Lehre."
+        },
+        {
+          "fundstelle": "Abschnitt Grishma.",
+          "herkunft": "tradition",
+          "quelle_id": "thakkar-2011",
+          "text": "Grishma, der Sommer: Leichtes, Süßes und Kühles mit viel Flüssigkeit, etwa Reis, Linsen, Buttermilch und Fruchtsaft."
+        },
+        {
+          "fundstelle": "Abschnitt Varsha.",
+          "herkunft": "tradition",
+          "quelle_id": "thakkar-2011",
+          "text": "Varsha, die Regenzeit: Saures, Salziges und Fettes, dazu alte Gerste, Reis, Weizen und abgekochtes Wasser."
+        },
+        {
+          "fundstelle": "Abschnitt Sharat.",
+          "herkunft": "tradition",
+          "quelle_id": "thakkar-2011",
+          "text": "Sharat, der Herbst: Leichtes, Kühles, Süßes oder Bitteres, etwa Weizen und Mungbohnen. Fettes und Quark meidet die Lehre."
+        },
+        {
+          "fundstelle": "Abschnitt Hemanta.",
+          "herkunft": "tradition",
+          "quelle_id": "thakkar-2011",
+          "text": "Hemanta, der späte Herbst: Nahrhaftes, Süßes, Saures und Salziges, etwa neuer Reis, Milchprodukte und Sesam."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "grenze": {
+        "fundstelle": "Abschnitt zu den Jahreszeiten: \"observed predominantly in Indian subcontinent\".",
+        "herkunft": "forschung",
+        "quelle_id": "thakkar-2011",
+        "text": "Die Zeiten beschreiben vor allem den indischen Subkontinent, auf Mitteleuropa passen sie nicht ohne Weiteres. Die Übersicht stützt sich auf alte Texte und nennt keinen kontrollierten Versuch zu diesen Speiseplänen."
+      },
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "ayurveda-jahreszeiten",
+      "kurz": "Die Lehre teilt das Jahr in sechs Zeiten und ordnet jeder Speisen zu. Das ist Überlieferung, kein geprüfter Ernährungsplan.",
+      "lehre": "ayurveda",
+      "modul": "NUTRITION_OS",
+      "quellen": [
+        {
+          "id": "thakkar-2011",
+          "jahr": 2011,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3361919"
+          },
+          "lizenz": "cc-by-nc-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Thakkar, Chaudhari, Sarkar: Ritucharya: Answer to the lifestyle disorders. Ayu",
+          "typ": "review"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Ritucharya",
+        "Ayurveda"
+      ],
+      "titel": "Ayurveda: Essen nach Jahreszeit",
+      "version": "0.1.0"
+    },
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Einleitung: \"masticating mint leaves will produce a cold feeling\".",
+          "herkunft": "tradition",
+          "quelle_id": "liu-2021",
+          "text": "Die Zuordnung folgt vor allem dem, was ein gesunder Mensch beim Kauen spürt: Minze kühlt, Ingwer wärmt."
+        },
+        {
+          "fundstelle": "Einleitung zur Einteilung.",
+          "herkunft": "tradition",
+          "quelle_id": "liu-2021",
+          "text": "Was weder kühlt noch wärmt, heißt neutral."
+        }
+      ],
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "grenze": {
+        "fundstelle": "Einleitung: \"mainly depends on human's sensory response and lacks scientific evidence\".",
+        "herkunft": "forschung",
+        "quelle_id": "liu-2021",
+        "text": "Die Zuordnung beruht laut der Übersicht auf dem Empfinden, ein wissenschaftlicher Beleg fehlt. Die Übersicht behandelt Arzneipflanzen. Welche Speisen zu welcher Jahreszeit gehören, steht dort nicht."
+      },
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "tcm-warm-kalt",
+      "kurz": "Die Lehre ordnet Pflanzen nach heiß, warm, kühl und kalt, dazu neutral. Gemeint ist ein Empfinden, keine gemessene Temperatur.",
+      "lehre": "tcm",
+      "modul": "NUTRITION_OS",
+      "quellen": [
+        {
+          "id": "liu-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fphar.2020.598744"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Liu, Feng, Peng: A Song of Ice and Fire: Cold and Hot Properties of Traditional Chinese Medicines. Frontiers in Pharmacology",
+          "typ": "review"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "TCM",
+        "Chinesische Medizin",
+        "thermische Wirkung"
+      ],
+      "titel": "Chinesische Lehre: warm und kalt",
+      "version": "0.1.0"
+    }
+  ],
+  "pflanzen": [
+    {
+      "area": "BODY",
+      "art": "obst",
+      "botanisch": "Malus domestica",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "apfel",
+      "modul": "NUTRITION_OS",
+      "offen": "Im Juni und Juli nennt der deutsche Kalender keine Äpfel. Für Österreich schreibt das Gesundheitsportal von einer Lücke im Mai und Juni.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-apfel",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesundheit.gv.at/leben/ernaehrung/saisonkalender/dezember/apfel"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Apfel",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            8,
+            9,
+            10
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "lager",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Äpfel"
+      ],
+      "teile": [
+        "Frucht"
+      ],
+      "titel": "Apfel",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Lagerung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-apfel",
+          "text": "Kühl, luftig und getrennt von anderem Obst und Gemüse lagern. Äpfel reifen nach und lassen anderes schneller verderben."
+        },
+        {
+          "fundstelle": "Abschnitt zur Zubereitung: \"verhindert das Braunwerden aufgeschnittener Äpfel\".",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-apfel",
+          "text": "Etwas Zitronensaft hält aufgeschnittene Äpfel hell."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "wildpflanze",
+      "botanisch": "Allium ursinum",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": {
+        "fundstelle": "Mitteilung: \"Laub- und Mischwäldern, Parkanlagen und Auwäldern\".",
+        "herkunft": "erfahrung",
+        "quelle_id": "bfr-baerlauch-2025",
+        "text": "Schattige, nährstoffreiche Laub- und Mischwälder, Parks und Auwälder."
+      },
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Iss nur, was du sicher bestimmen kannst. Beschwerden nach dem Essen: sofort den Giftnotruf oder eine Ärztin anrufen, im Zweifel 112. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "baerlauch",
+      "modul": "NUTRITION_OS",
+      "offen": "Der Geruchstest allein ist nicht sicher. Ein Merkmal, das für sich allein genügt, nennt keine der Quellen.",
+      "quellen": [
+        {
+          "id": "apotheken-umschau-baerlauch-2026",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apotheken-umschau.de/gesund-bleiben/ernaehrung/baerlauch-achtung-verwechslungsgefahr-mit-giftigen-doppelgaengern-779343.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Apotheken Umschau: Bärlauch, Verwechslungsgefahr mit giftigen Doppelgängern",
+          "typ": "webseite"
+        },
+        {
+          "id": "ages-baerlauch-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.ages.at/themen/lebensmittelsicherheit/pflanzliche-lebensmittel/baerlauch/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "AGES Österreich: Bärlauch",
+          "typ": "webseite"
+        },
+        {
+          "id": "bfr-baerlauch-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bfr.bund.de/presseinformation/geruchstest-mit-tuecken-worauf-beim-baerlauch-sammeln-geachtet-werden-sollte/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesinstitut für Risikobewertung: Geruchstest mit Tücken, Mitteilung 9/2025",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zum Sammeln: \"Erntezeit von März bis Mai\".",
+          "herkunft": "erfahrung",
+          "monate": [
+            3,
+            4,
+            5
+          ],
+          "quelle_id": "apotheken-umschau-baerlauch-2026",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zur Ernte, je nach Höhenlage.",
+          "herkunft": "erfahrung",
+          "monate": [
+            3,
+            4
+          ],
+          "quelle_id": "ages-baerlauch-2025",
+          "region": "AT",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Waldknoblauch",
+        "wilder Knoblauch"
+      ],
+      "teile": [
+        "junge Blätter vor der Blüte"
+      ],
+      "titel": "Bärlauch",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [
+        {
+          "botanisch": "Convallaria majalis",
+          "fundstelle": "Abschnitt zu den Doppelgängern.",
+          "giftig": true,
+          "herkunft": "erfahrung",
+          "mit": "Maiglöckchen",
+          "quelle_id": "apotheken-umschau-baerlauch-2026",
+          "unterschied": "Meist zwei Blätter umfassen unten gemeinsam den Stängel, die Unterseite glänzt. Beim Bärlauch hat jedes Blatt einen eigenen Stiel, die Unterseite ist matt."
+        },
+        {
+          "botanisch": "Colchicum autumnale",
+          "fundstelle": "Abschnitt zur Unterscheidung und zur Giftigkeit.",
+          "giftig": true,
+          "herkunft": "erfahrung",
+          "mit": "Herbstzeitlose",
+          "quelle_id": "ages-baerlauch-2025",
+          "unterschied": "Die Blätter sitzen ohne Stiel am Stängel, ältere umschließen jüngere. Sie riechen nicht nach Knoblauch. Schon wenige Blätter können tödlich sein."
+        },
+        {
+          "botanisch": "Arum maculatum",
+          "fundstelle": "Abschnitt zu den Doppelgängern.",
+          "giftig": true,
+          "herkunft": "erfahrung",
+          "mit": "Aronstab",
+          "quelle_id": "apotheken-umschau-baerlauch-2026",
+          "unterschied": "Die Blätter sind pfeilförmig, oft dunkler und glänzend. Er wächst mitten im Bärlauch."
+        }
+      ],
+      "vorsicht": [
+        {
+          "fundstelle": "Mitteilung: \"im Zweifelsfall auf den Verzehr zu verzichten\".",
+          "herkunft": "erfahrung",
+          "quelle_id": "bfr-baerlauch-2025",
+          "text": "Im Zweifel nicht essen. Gekaufter Bärlauch aus Anbau ist der sicherste Weg."
+        },
+        {
+          "fundstelle": "Mitteilung: \"Aber auch der Geruchstest hat seine Tücken\".",
+          "herkunft": "erfahrung",
+          "quelle_id": "bfr-baerlauch-2025",
+          "text": "Der Knoblauchgeruch kann täuschen, wenn er noch von der letzten Probe an den Händen haftet."
+        }
+      ],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitte zur Aufbewahrung und zum Waschen.",
+          "herkunft": "erfahrung",
+          "quelle_id": "apotheken-umschau-baerlauch-2026",
+          "text": "Blätter möglichst frisch verwenden und sehr gründlich waschen, am besten heiß."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "wildpflanze",
+      "botanisch": "Urtica dioica",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": {
+        "fundstelle": "Abschnitt zum Vorkommen.",
+        "herkunft": "erfahrung",
+        "quelle_id": "gv-brennnessel",
+        "text": "Nährstoffreiche Böden, Waldränder, Auen und feuchte Wiesen."
+      },
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Iss nur, was du sicher bestimmen kannst. Beschwerden nach dem Essen: sofort den Giftnotruf oder eine Ärztin anrufen, im Zweifel 112. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "brennnessel",
+      "modul": "NUTRITION_OS",
+      "offen": "Die Samen sind im frühen Herbst reif, einen genauen Monat nennt die Quelle nicht. Zu Wirkungen ist laut Gesundheitsportal vieles überliefert und wenig belegt.",
+      "quellen": [
+        {
+          "id": "aelf-brennnessel",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.aelf-au.bayern.de/mam/cms10/aelf-au/forstwirtschaft/bilder/wildpflanzen_brennnessel.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Amt für Ernährung, Landwirtschaft und Forsten Augsburg: Wildpflanzen, Brennnessel",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-brennnessel",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheit.gv.at/leben/ernaehrung/kraeuter-gewuerze/wildkraeuter/brennnessel.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Brennnessel",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Angabe zur Ernte: \"März bis August.\"",
+          "herkunft": "erfahrung",
+          "monate": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "quelle_id": "aelf-brennnessel",
+          "region": "DE",
+          "teil": "Blätter"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Nessel",
+        "Brennessel"
+      ],
+      "teile": [
+        "junge Triebspitzen",
+        "Blätter",
+        "Samen"
+      ],
+      "titel": "Große Brennnessel",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [
+        {
+          "botanisch": "Lamium",
+          "fundstelle": "Abschnitt zur Verwechslung.",
+          "giftig": false,
+          "herkunft": "erfahrung",
+          "mit": "Taubnessel",
+          "quelle_id": "aelf-brennnessel",
+          "unterschied": "Sie hat keine Brennhaare und auffällige Blüten."
+        },
+        {
+          "botanisch": "Campanula trachelium",
+          "fundstelle": "Abschnitt zur Verwechslung.",
+          "giftig": false,
+          "herkunft": "erfahrung",
+          "mit": "Nesselblättrige Glockenblume",
+          "quelle_id": "aelf-brennnessel",
+          "unterschied": "Sie hat keine Brennhaare und auffällige Blüten."
+        }
+      ],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zur Ernte.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-brennnessel",
+          "text": "Beim Ernten Handschuhe tragen. Von unten nach oben gestrichen brennt sie weniger."
+        }
+      ],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-brennnessel",
+          "text": "Junge Triebe kurz blanchieren oder mit dem Nudelholz rollen, dann brennen sie nicht mehr. Danach wie Spinat verwenden."
+        },
+        {
+          "fundstelle": "Abschnitt zur Verwendung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-brennnessel",
+          "text": "Samen trocknen oder rösten und über Salat oder Suppe streuen."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "obst",
+      "botanisch": "Fragaria × ananassa",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "erdbeere",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Zubereitung ist noch keine Quelle gelesen. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Erdbeeren"
+      ],
+      "teile": [
+        "Frucht"
+      ],
+      "titel": "Erdbeere",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Valerianella locusta",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "feldsalat",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Zubereitung ist noch keine Quelle gelesen. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Ackersalat",
+        "Rapunzel",
+        "Vogerlsalat"
+      ],
+      "teile": [
+        "Blätter"
+      ],
+      "titel": "Feldsalat",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "huelsenfrucht",
+      "botanisch": "Phaseolus vulgaris",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gartenbohne",
+      "modul": "NUTRITION_OS",
+      "offen": "Die Quellen nennen keine Kochzeit je Sorte. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "vz-natuerliche-schadstoffe",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/lebensmittel/kennzeichnung-und-inhaltsstoffe/bei-natuerlichen-schadstoffen-in-pflanzlichen-lebensmitteln-aufpassen-53263"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Natürliche Schadstoffe in Lebensmitteln",
+          "typ": "webseite"
+        },
+        {
+          "id": "bfr-bohnen-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bfr.bund.de/presseinformation/bohnen-nur-gegart-geniessen/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesinstitut für Risikobewertung: Bohnen nur gegart genießen, Mitteilung 32/2021",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "grüne Bohne",
+        "Buschbohne",
+        "Stangenbohne"
+      ],
+      "teile": [
+        "Hülse mit Samen, nur gegart"
+      ],
+      "titel": "Gartenbohne",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Mitteilung: \"Rohe Bohnen enthalten Phasin.\"",
+          "herkunft": "forschung",
+          "quelle_id": "bfr-bohnen-2021",
+          "text": "Nie roh essen. Rohe Bohnen enthalten das giftige Eiweiß Phasin."
+        },
+        {
+          "fundstelle": "Mitteilung: \"sanftes Dünsten oder Dämpfen\" wird als ungeeignet genannt.",
+          "herkunft": "forschung",
+          "quelle_id": "bfr-bohnen-2021",
+          "text": "Sanftes Dünsten oder Dämpfen reicht nicht."
+        }
+      ],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zu Bohnen, Stand 31. August 2026.",
+          "herkunft": "forschung",
+          "quelle_id": "vz-natuerliche-schadstoffe",
+          "text": "Frische Bohnen mindestens 30 Minuten kochen."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Brassica oleracea var. sabellica",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gruenkohl",
+      "modul": "NUTRITION_OS",
+      "offen": "Die Techniker Krankenkasse nennt als Saison nur Oktober bis Februar, der Kalender auch den März. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "tk-gruenkohl",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.tk.de/techniker/gesundheit-foerdern/gesunde-ernaehrung/essen-und-wissen/gruenkohl-2005126"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Techniker Krankenkasse: Grünkohl",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            10,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Kohl",
+        "Wintergemüse"
+      ],
+      "teile": [
+        "Blätter ohne den festen Strunk"
+      ],
+      "titel": "Grünkohl",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "tk-gruenkohl",
+          "text": "Blätter vom Strunk lösen, holzige Teile und welke Stellen entfernen."
+        },
+        {
+          "fundstelle": "Abschnitt zur Lagerung: \"acht bis zehn Monate haltbar\".",
+          "herkunft": "erfahrung",
+          "quelle_id": "tk-gruenkohl",
+          "text": "Auf Vorrat: Blätter zwei Minuten blanchieren und einfrieren, sie halten acht bis zehn Monate."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "wildpflanze",
+      "botanisch": "Sambucus nigra",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": {
+        "fundstelle": "Abschnitt zur Herkunft.",
+        "herkunft": "erfahrung",
+        "quelle_id": "apotheken-umschau-holunder",
+        "text": "Hecken, Gärten und Wälder, gern im Halbschatten."
+      },
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Iss nur, was du sicher bestimmen kannst. Beschwerden nach dem Essen: sofort den Giftnotruf oder eine Ärztin anrufen, im Zweifel 112. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "holunder",
+      "modul": "NUTRITION_OS",
+      "offen": "Wie lange die Blüten zu ernten sind, sagen die Quellen nicht. Deshalb steht dort nur der Juni, in Österreich beginnt es laut Gesundheitsportal Mitte Mai.",
+      "quellen": [
+        {
+          "id": "apotheken-umschau-holunder",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apotheken-umschau.de/gesund-bleiben/ernaehrung/holunder-inhaltsstoffe-herkunft-und-zubereitung-712641.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Apotheken Umschau: Holunder, Inhaltsstoffe, Herkunft und Zubereitung",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-holunder",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheit.gv.at/leben/ernaehrung/saisonkalender/september/holunder"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Holunder",
+          "typ": "webseite"
+        },
+        {
+          "id": "univie-holunder-2012",
+          "jahr": 2012,
+          "kennung": {
+            "art": "url",
+            "wert": "https://botanischergarten.univie.ac.at/fileadmin/user_upload/p_botanischergarten/Infoblaetter/Ausstellungen/ib_holunder_gesundheitstag_2012.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Botanischer Garten der Universität Wien: Infoblatt Holunder",
+          "typ": "webseite"
+        },
+        {
+          "id": "utopia-holunder-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://utopia.de/ratgeber/holunderbeeren-achtung-bei-diesen-beeren-besteht-verwechslungsgefahr_578146"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Utopia: Holunderbeeren, bei diesen Beeren besteht Verwechslungsgefahr",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zur Saison, September und Oktober.",
+          "herkunft": "erfahrung",
+          "monate": [
+            9,
+            10
+          ],
+          "quelle_id": "apotheken-umschau-holunder",
+          "region": "DE",
+          "teil": "Beeren"
+        },
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zur Blüte: \"ab Juni\".",
+          "herkunft": "erfahrung",
+          "monate": [
+            6
+          ],
+          "quelle_id": "apotheken-umschau-holunder",
+          "region": "DE",
+          "teil": "Blüten"
+        },
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zur Saison. Je nach Sorte reifen Früchte schon ab Mitte August.",
+          "herkunft": "erfahrung",
+          "monate": [
+            9,
+            10
+          ],
+          "quelle_id": "gv-holunder",
+          "region": "AT",
+          "teil": "Beeren"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Holunderbeere",
+        "Holunderblüte",
+        "Holler",
+        "Fliederbeere"
+      ],
+      "teile": [
+        "reife Beeren, nur gekocht",
+        "Blüten"
+      ],
+      "titel": "Schwarzer Holunder",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [
+        {
+          "botanisch": "Sambucus ebulus",
+          "fundstelle": "Infoblatt: \"der Zwerg-Holunder ist eine Staude, der Schwarze Holunder ist ein Strauch\".",
+          "giftig": true,
+          "herkunft": "erfahrung",
+          "mit": "Zwerg-Holunder oder Attich",
+          "quelle_id": "univie-holunder-2012",
+          "unterschied": "Er ist eine Staude, der Schwarze Holunder ein Strauch. Beide tragen schwarze Beeren. Die Samen des Attichs sind giftig, Todesfälle sind bekannt."
+        },
+        {
+          "botanisch": "Sambucus racemosa",
+          "fundstelle": "Abschnitt zum Traubenholunder.",
+          "giftig": false,
+          "herkunft": "erfahrung",
+          "mit": "Roter Holunder oder Traubenholunder",
+          "quelle_id": "utopia-holunder-2025",
+          "unterschied": "Ein Strauch von zwei bis vier Metern, ein abgebrochener Zweig riecht unangenehm. Die Beeren sind nur gekocht und ohne Kerne essbar."
+        }
+      ],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zur Giftigkeit.",
+          "herkunft": "erfahrung",
+          "quelle_id": "apotheken-umschau-holunder",
+          "text": "Nie roh essen. Unreife Beeren und die Kerne enthalten Sambunigrin, das Erbrechen und Durchfall auslösen kann. Hitze zerstört es."
+        },
+        {
+          "fundstelle": "Abschnitt zu den Beeren.",
+          "herkunft": "erfahrung",
+          "quelle_id": "utopia-holunder-2025",
+          "text": "Stehen die Beeren aufrecht statt zu hängen, kann es der giftige Attich sein. Dann stehen lassen."
+        }
+      ],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-holunder",
+          "text": "Beeren nach dem Waschen mit einer Gabel von den Stielen lösen und gut durchkochen, über 80 Grad."
+        },
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-holunder",
+          "text": "Blüten eignen sich für Sirup oder in Teig gebacken."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "gewuerz",
+      "botanisch": "Zingiber officinale",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "ingwer",
+      "modul": "NUTRITION_OS",
+      "offen": "Im deutschen Saisonkalender kommt Ingwer nicht vor. Zu Anbau, Saison und Zubereitung ist noch keine Quelle gelesen.",
+      "quellen": [
+        {
+          "id": "thakkar-2011",
+          "jahr": 2011,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3361919"
+          },
+          "lizenz": "cc-by-nc-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Thakkar, Chaudhari, Sarkar: Ritucharya: Answer to the lifestyle disorders. Ayu",
+          "typ": "review"
+        },
+        {
+          "id": "liu-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fphar.2020.598744"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Liu, Feng, Peng: A Song of Ice and Fire: Cold and Hot Properties of Traditional Chinese Medicines. Frontiers in Pharmacology",
+          "typ": "review"
+        }
+      ],
+      "saison": [],
+      "status": "entwurf",
+      "stichworte": [
+        "Ingwerwurzel"
+      ],
+      "teile": [
+        "Wurzelstock"
+      ],
+      "titel": "Ingwer",
+      "tradition": [
+        {
+          "fundstelle": "Abschnitt Shishira: \"Ginger, garlic, Haritaki\".",
+          "herkunft": "tradition",
+          "lehre": "ayurveda-jahreszeiten",
+          "quelle_id": "thakkar-2011",
+          "text": "Steht in der Lehre auf der Liste für die kalte Zeit, Shishira."
+        },
+        {
+          "fundstelle": "Einleitung: \"chewing a piece of ginger will cause a hot feeling\".",
+          "herkunft": "tradition",
+          "lehre": "tcm-warm-kalt",
+          "quelle_id": "liu-2021",
+          "text": "Gilt in der Lehre als heiß, weil sich beim Kauen Wärme zeigt."
+        }
+      ],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Solanum tuberosum",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "kartoffel",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Lagerware von Juni bis Oktober nennt der Kalender keine Sorten.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "vz-natuerliche-schadstoffe",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/lebensmittel/kennzeichnung-und-inhaltsstoffe/bei-natuerlichen-schadstoffen-in-pflanzlichen-lebensmitteln-aufpassen-53263"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Natürliche Schadstoffe in Lebensmitteln",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": "Frühkartoffeln"
+        },
+        {
+          "art": "lager",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Erdapfel",
+        "Kartoffeln"
+      ],
+      "teile": [
+        "Knolle, nur gegart"
+      ],
+      "titel": "Kartoffel",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zu Kartoffeln.",
+          "herkunft": "forschung",
+          "quelle_id": "vz-natuerliche-schadstoffe",
+          "text": "Schmeckt ein Kartoffelgericht bitter, nicht essen. Grüne Stellen und Keime entfernen, das Kochwasser nicht weiterverwenden."
+        }
+      ],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gewuerz",
+      "botanisch": "Allium sativum",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "knoblauch",
+      "modul": "NUTRITION_OS",
+      "offen": "Lagerware nennt der Kalender bei Knoblauch nicht. Zur Zubereitung ist noch keine Quelle gelesen.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "thakkar-2011",
+          "jahr": 2011,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3361919"
+          },
+          "lizenz": "cc-by-nc-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Thakkar, Chaudhari, Sarkar: Ritucharya: Answer to the lifestyle disorders. Ayu",
+          "typ": "review"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Knofi"
+      ],
+      "teile": [
+        "Zehe"
+      ],
+      "titel": "Knoblauch",
+      "tradition": [
+        {
+          "fundstelle": "Abschnitt Shishira: \"Ginger, garlic, Haritaki\".",
+          "herkunft": "tradition",
+          "lehre": "ayurveda-jahreszeiten",
+          "quelle_id": "thakkar-2011",
+          "text": "Steht in der Lehre auf der Liste für die kalte Zeit, Shishira."
+        }
+      ],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Cucurbita",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "kuerbis",
+      "modul": "NUTRITION_OS",
+      "offen": "Welche Sorte wann reif ist, sagt der Kalender nicht. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "lgl-zucchini-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.lgl.bayern.de/lebensmittel/warengruppen/wc_25_frischgemuese/et_zucchini_vergiftungsfaelle.htm"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bayerisches Landesamt für Gesundheit und Lebensmittelsicherheit: Vergiftungsfälle durch bittere Zucchini",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            7,
+            8,
+            9,
+            10
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "lager",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Speisekürbis"
+      ],
+      "teile": [
+        "Fruchtfleisch"
+      ],
+      "titel": "Kürbis",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Meldung vom 01.09.2015: \"unabhängig davon, ob roh oder gekocht\".",
+          "herkunft": "forschung",
+          "quelle_id": "lgl-zucchini-2015",
+          "text": "Schmeckt ein Kürbis bitter, nicht essen, weder roh noch gekocht. Bitterstoffe können den Darm schwer schädigen, vor allem bei selbst gezogenen Früchten aus eigenem Saatgut."
+        }
+      ],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Daucus carota subsp. sativus",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "moehre",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Lagerware von Juni bis Oktober nennt der Kalender keine Sorten. Für Österreich nennt die Quelle heimische Ware das ganze Jahr, aber nicht, ab wann sie aus dem Lager kommt.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-karotten",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesundheit.gv.at/leben/ernaehrung/saisonkalender/karotten"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Karotten",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "lager",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zur Saison: \"bereits ab Mai\", dazu Frühling und Sommer für junge Karotten.",
+          "herkunft": "erfahrung",
+          "monate": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "quelle_id": "gv-karotten",
+          "region": "AT",
+          "teil": "junge Karotten"
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Karotte",
+        "Mohrrübe"
+      ],
+      "teile": [
+        "Wurzel",
+        "Blätter"
+      ],
+      "titel": "Möhre",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-karotten",
+          "text": "Waschen und bürsten, die Schale kann dranbleiben. Nur späte Möhren schälen."
+        },
+        {
+          "fundstelle": "Abschnitt zur Lagerung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-karotten",
+          "text": "Ungewaschen und ohne Grün kühl lagern. Im Kühlschrank halten sie etwa 30 Tage."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Allium porrum",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "porree",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Zubereitung ist noch keine Quelle gelesen. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Lauch"
+      ],
+      "teile": [
+        "Schaft"
+      ],
+      "titel": "Porree",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Rheum rhabarbarum",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "rhabarber",
+      "modul": "NUTRITION_OS",
+      "offen": "Ob und warum die Blätter zu meiden sind, ist hier noch nicht mit einer Quelle belegt. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "vz-natuerliche-schadstoffe",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/lebensmittel/kennzeichnung-und-inhaltsstoffe/bei-natuerlichen-schadstoffen-in-pflanzlichen-lebensmitteln-aufpassen-53263"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Natürliche Schadstoffe in Lebensmitteln",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Rhabarberkuchen"
+      ],
+      "teile": [
+        "Stiel"
+      ],
+      "titel": "Rhabarber",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zur Oxalsäure.",
+          "herkunft": "forschung",
+          "quelle_id": "vz-natuerliche-schadstoffe",
+          "text": "Enthält Oxalsäure. Schälen, Blanchieren und Kochen senken den Gehalt."
+        }
+      ],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Brassica oleracea var. gemmifera",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "rosenkohl",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Zubereitung ist noch keine Quelle gelesen. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            9,
+            10,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Sprossenkohl"
+      ],
+      "teile": [
+        "Röschen"
+      ],
+      "titel": "Rosenkohl",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Beta vulgaris subsp. vulgaris",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "rote-bete",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Lagerware von Juni bis Oktober nennt der Kalender keine Sorten. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-rote-rueben",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesundheit.gv.at/leben/ernaehrung/saisonkalender/dezember/rote-rueben"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Rote Rüben",
+          "typ": "webseite"
+        },
+        {
+          "id": "vz-natuerliche-schadstoffe",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/lebensmittel/kennzeichnung-und-inhaltsstoffe/bei-natuerlichen-schadstoffen-in-pflanzlichen-lebensmitteln-aufpassen-53263"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Natürliche Schadstoffe in Lebensmitteln",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "lager",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Rote Rübe",
+        "Randen"
+      ],
+      "teile": [
+        "Rübe",
+        "Blätter und Stiele"
+      ],
+      "titel": "Rote Bete",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zur Oxalsäure.",
+          "herkunft": "forschung",
+          "quelle_id": "vz-natuerliche-schadstoffe",
+          "text": "Enthält Oxalsäure. Schälen, Blanchieren und Kochen senken den Gehalt."
+        }
+      ],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-rote-rueben",
+          "text": "Ungeschält in Salzwasser kochen, danach schälen. Eine Rübe mit etwa 200 Gramm braucht 50 bis 60 Minuten."
+        },
+        {
+          "fundstelle": "Abschnitt zur Lagerung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-rote-rueben",
+          "text": "Roh hält sie etwa eine Woche im Gemüsefach, gekocht nur einen Tag."
+        }
+      ]
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Spinacia oleracea",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "spinat",
+      "modul": "NUTRITION_OS",
+      "offen": "Zur Zubereitung ist noch keine Quelle gelesen. Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "vz-natuerliche-schadstoffe",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/lebensmittel/kennzeichnung-und-inhaltsstoffe/bei-natuerlichen-schadstoffen-in-pflanzlichen-lebensmitteln-aufpassen-53263"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Natürliche Schadstoffe in Lebensmitteln",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Blattspinat"
+      ],
+      "teile": [
+        "Blätter"
+      ],
+      "titel": "Spinat",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zur Oxalsäure.",
+          "herkunft": "forschung",
+          "quelle_id": "vz-natuerliche-schadstoffe",
+          "text": "Enthält Oxalsäure. Schälen, Blanchieren und Kochen senken den Gehalt."
+        }
+      ],
+      "zubereitung": []
+    },
+    {
+      "area": "BODY",
+      "art": "gemuese",
+      "botanisch": "Helianthus tuberosus",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "fundort": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "heilkunde_bezug": false,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "topinambur",
+      "modul": "NUTRITION_OS",
+      "offen": "Der Kalender trennt Freiland, Folie und Gewächshaus nicht.",
+      "quellen": [
+        {
+          "id": "vz-saison",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/saisonkalender"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Saisonkalender, mit je einer Seite für jeden Monat",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-topinambur",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesundheit.gv.at/leben/ernaehrung/saisonkalender/dezember/topinambur"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Topinambur",
+          "typ": "webseite"
+        }
+      ],
+      "saison": [
+        {
+          "art": "saison",
+          "fundstelle": "Die Seiten der genannten Monate.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            10,
+            11,
+            12
+          ],
+          "quelle_id": "vz-saison",
+          "region": "DE",
+          "teil": null
+        },
+        {
+          "art": "saison",
+          "fundstelle": "Abschnitt zur Saison, Oktober bis März.",
+          "herkunft": "erfahrung",
+          "monate": [
+            1,
+            2,
+            3,
+            10,
+            11,
+            12
+          ],
+          "quelle_id": "gv-topinambur",
+          "region": "AT",
+          "teil": null
+        }
+      ],
+      "status": "entwurf",
+      "stichworte": [
+        "Erdbirne"
+      ],
+      "teile": [
+        "Knolle"
+      ],
+      "titel": "Topinambur",
+      "tradition": [],
+      "version": "0.1.0",
+      "verwechslung": [],
+      "vorsicht": [
+        {
+          "fundstelle": "Abschnitt zur Verträglichkeit.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-topinambur",
+          "text": "Größere Mengen können blähen oder Durchfall auslösen, das liegt am Ballaststoff Inulin."
+        }
+      ],
+      "zubereitung": [
+        {
+          "fundstelle": "Abschnitt zur Zubereitung.",
+          "herkunft": "erfahrung",
+          "quelle_id": "gv-topinambur",
+          "text": "Roh geraspelt im Salat oder gegart: gewürfelt etwa 10 Minuten in wenig Wasser, im Ganzen 30 bis 45 Minuten im Ofen."
+        }
+      ]
+    }
+  ],
+  "schema": "pflanzen.v1",
+  "version": "1.0.0"
+}

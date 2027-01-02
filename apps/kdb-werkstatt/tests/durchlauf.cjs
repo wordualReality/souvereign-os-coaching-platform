@@ -244,6 +244,21 @@ async function main() {
     pruefe("Module ohne Artikel sind genannt", await seite.getByText("Module ohne Artikel").count() === 1);
     await bild("09d_artikel");
 
+    // Pflanzen: Saison je Monat, Verwechslung zuerst, Tradition mit Grenze
+    await seite.goto(`${seite.url().split("#")[0]}#/pflanzen`);
+    await seite.getByRole("heading", { level: 1, name: "Pflanzen" }).waitFor();
+    await seite.getByLabel("Monat").selectOption({ label: "April" });
+    await seite.locator("#saison").getByText(/Bärlauch/).waitFor();
+    const april = await seite.locator("#saison").innerText();
+    pruefe("Im April stehen Wildpflanzen getrennt", /Saison: [^\n]*Porree/.test(april) && /Wild[^\n]*Bärlauch/.test(april) && !/Saison: [^\n]*Bärlauch/.test(april));
+    const wild = seite.locator("#pflanzen-wild details.karte").first();
+    await wild.locator("summary").first().click();
+    pruefe("Giftige Doppelgänger stehen vor der Saison", /Herbstzeitlose, giftig/.test(await wild.innerText()) && (await wild.locator("h3").first().innerText()) === "Nicht verwechseln");
+    const lehre = seite.locator("#lehren details.karte").first();
+    await lehre.locator("summary").first().click();
+    pruefe("Eine Lehre nennt ihre Grenze", /Wo sie endet/.test(await lehre.innerText()) && /Tradition/.test(await lehre.innerText()));
+    await bild("09e_pflanzen");
+
     // Körper ohne Hinweis
     await geh("neu", "Neues Protokoll");
     await seite.getByLabel("Titel").fill("Erfundene Bewegung");
