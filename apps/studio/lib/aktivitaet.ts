@@ -1,4 +1,5 @@
 import type { AcuteUse, Assessment, Assignment, JourneyVersion, Message, Program, SessionPrep, StepCompletion, StepReflection } from "./store";
+import { areaName, STUFEN_NAMEN, verlaufFuer, type Einstufung } from "./stand.ts";
 import { uebergebeneSeiten } from "./gespraech.ts";
 import { geteilteReflexionen } from "./reflexion.ts";
 
@@ -19,7 +20,7 @@ export type Eintrag = { art: AktivitaetArt; zeit: string; titel: string; text: s
 export type AktivitaetDaten = {
   programs: Program[]; journey_versions: JourneyVersion[]; assignments: Assignment[]; step_completions: StepCompletion[];
   messages: Message[]; acute_uses: AcuteUse[]; acute_protocols: { id: string; title: string }[];
-  assessments: Assessment[]; step_reflections: StepReflection[]; session_preps: SessionPrep[];
+  assessments: Assessment[]; step_reflections: StepReflection[]; session_preps: SessionPrep[]; einstufungen?: Einstufung[];
 };
 
 const BEWERTUNG: Record<string, string> = { leicht: "leicht", passend: "passend", zu_viel: "zu viel" };
@@ -63,6 +64,9 @@ export function aktivitaetFuer(daten: AktivitaetDaten, clientId: string, art: Ak
   for (const z of meine(daten.assignments)) {
     const p = daten.programs.find(x => x.id === z.program_id);
     e.push({ art: "rahmen", zeit: z.assigned_at, titel: "Journey zugewiesen: " + (p?.title ?? "nicht mehr vorhanden"), text: "", ton: "normal" });
+  }
+  for (const x of verlaufFuer({ einstufungen: daten.einstufungen ?? [] }, clientId)) {
+    e.push({ art: "rahmen", zeit: x.am, titel: "Stand " + areaName(x.area) + ": " + STUFEN_NAMEN[x.stufe], text: "Gesetzt von " + x.von + (x.grund ? "\n" + x.grund : ""), ton: "normal" });
   }
   for (const a of meine(daten.assessments)) {
     if (a.completed_at) e.push({ art: "rahmen", zeit: a.completed_at, titel: "Assessment abgeschickt", text: "", ton: "normal" });

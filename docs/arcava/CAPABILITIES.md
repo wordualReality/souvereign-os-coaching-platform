@@ -30,7 +30,7 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 | ARC-C10 (B-024) | Klientenliste mit Filter nach Status, Phase, Risiko; Klient-Detail mit Reitern Überblick, Assessment (alle Antworten je Area), Ziele, Journey, Aktivität, Nachrichten, Notizen, Zeitleiste | CS-005, CS-006 | K1 | TEIL (Reiter Überblick, Assessment, Ziele, Journey, Nachrichten, Notizen gebaut 19.12.; Aktivität als Zeitleiste mit Filter gebaut 30.12.; Listenfilter „braucht dich“, Assessment und Stabilisierung im Dashboard gebaut) | GILT |
 | ARC-C11 | Aktivitätsdaten des Klienten im Coach-Dashboard (erledigt, wann, Bewertung, Akut, Reflexionen), daraus einen Ablauf starten; nur im Umfang der Freigabe aus ARC-C54 | Aydin „coach auf die aktivitätsdaten zugreifen“ | K1 | TEIL (Fortschritt je Schritt; Reiter Aktivität mit Schritten, Bewertung, Akut, geteilten Reflexionen und Nachrichten gebaut 30.12.; daraus einen Ablauf starten OFFEN) | GILT |
 | ARC-C12 | Coach-Notizen und Sitzungsprotokolle je Klient, privat für den Coach | Practice Better, CoachAccountable | K1 | TEIL (private Notizen 19.12.; Sitzungsprotokolle OFFEN) | GILT |
-| ARC-C13 (B-010) | Journey-Bibliothek und Builder: Phasen, Schritte, Kadenz, Entwurf, Veröffentlicht, Version, Vorlage klonen, Prüfung vor Veröffentlichen (inkl. ARC-C55) | CS-007 bis CS-009, JH-US-005 | K1 | TEIL (Phasen, Kadenz, Entwurf, Version, Klonen, Prüfung gebaut 21.12.; Zeitbudget pro Woche mit Warnung gebaut 30.12.; ARC-C55 OFFEN) | GILT |
+| ARC-C13 (B-010) | Journey-Bibliothek und Builder: Phasen, Schritte, Kadenz, Entwurf, Veröffentlicht, Version, Vorlage klonen, Prüfung vor Veröffentlichen (inkl. ARC-C55) | CS-007 bis CS-009, JH-US-005 | K1 | TEIL (Phasen, Kadenz, Entwurf, Version, Klonen, Prüfung gebaut 21.12.; Entwurf speichert sich selbst, Merkzettel im Browser 22.12.; Zeitbudget pro Woche mit Warnung gebaut 30.12.; ARC-C55 OFFEN) | GILT |
 | ARC-C14 | Verzweigte Journeys | JH-US-008 bis 010 | K2 | OFFEN | GILT |
 | ARC-C15 | KI stellt Journey-Entwürfe aus Katalog und KDB zusammen, Coach gibt frei | DB Architekt; E5 | K2 | OFFEN | GILT |
 | ARC-C16 (B-012) | Zuweisung 1:1 und an Kohorten mit Startdatum; Belegungsmonitor | CS-012, CS-013, JH-US-006/007 | K1 1:1, K2 Kohorten | TEIL (1:1 GEBAUT, VERIFIED) | GILT |
@@ -38,7 +38,7 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 | ARC-C18 (B-015) | Nachrichten: Postfach, Chat je Klient, strukturierte Intervention | CS-014, CS-015, CL-010 | K1 Chat, K2 Postfach | TEIL (Chat GEBAUT, VERIFIED) | GILT |
 | ARC-C19 | Sprach- und Videonachricht im Chat | Aydin 18.12. | K2 | OFFEN | GILT |
 | ARC-C20 | Telefon, FaceTime, WhatsApp aus dem Klient-Detail starten (Link) | Projekt B (5) | K2 | OFFEN | GILT |
-| ARC-C21 (B-028) | Risikosignal: Abbruch erkennen (keine Aktivität, viel „zu viel“, häufig Akut) | CS-018; 75 v2.0 NEU-A6 [D0354] | K1 einfach, K2 Muster | TEIL (Akut-Hinweis) | GILT_MIT_ÄNDERUNG (übernimmt Rolle aus ARC-C67) |
+| ARC-C21 (B-028) | Risikosignal: Abbruch erkennen (keine Aktivität, viel „zu viel“, häufig Akut) | CS-018; 75 v2.0 NEU-A6 [D0354] | K1 einfach, K2 Muster | GEBAUT (Abschnitte 23 und 24) | GILT_MIT_ÄNDERUNG (übernimmt Rolle aus ARC-C67) |
 | ARC-C22 | Akut-Bereich: Akut-Protokolle, Stärke vorher und nachher, Notiz, Krisennummern | Coordinator-Auftrag 18.12. | K1 | GEBAUT (VERIFIED, KDB nur Kennung) | GILT |
 | ARC-C23 (B-018) | Coach mobil | B-018 | K2 | OFFEN | GILT |
 
@@ -47,7 +47,7 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 | ID | Fähigkeit | Quelle | Release | Ist | Gültigkeit |
 |---|---|---|---|---|---|
 | ARC-C24 (B-009) | Mitgliederbereich: nächste Aktion oben, aktive Journey, Ressourcen, Profil | CL-004, CL-005, CL-009, CL-015 | K1 | TEIL (nächste Aktion, aktive Journey nach Phasen gebaut 21.12.; bestätigte Ziele und Seite „Zum Mitbringen“ gebaut 30.12.; Ressourcen, Profil OFFEN) | GILT |
-| ARC-C25 (B-013) | Schritt ausführen: Inhalt, Aufgabe, Bewertung leicht/passend/zu viel, Reflexion mit Sichtbarkeit (Standard privat, ARC-C54) | CL-006 bis CL-008 | K1 | TEIL (abhaken, Bewertung VERIFIED; Kadenz als Anzeige 21.12.; Reflexion je Schritt, Standard privat, gebaut 30.12.) | GILT |
+| ARC-C25 (B-013) | Schritt ausführen: Inhalt, Aufgabe, Bewertung leicht/passend/zu viel, Reflexion mit Sichtbarkeit (Standard privat, ARC-C54) | CL-006 bis CL-008 | K1 | TEIL (abhaken, Bewertung VERIFIED; Kadenz als Anzeige 21.12.; tägliche und wöchentliche Schritte je Zeitraum neu abhaken 22.12., E2E alltag.mjs; Reflexion je Schritt, Standard privat, gebaut 30.12.) | GILT |
 | ARC-C26 | Fortschrittsansicht: Meilensteine, erledigte Schritte, Verlauf je Area | CL-012 | K1 | TEIL (Meilensteine, erledigte Schritte, Stand je Phase gebaut 21.12.; Verlauf je Area OFFEN) | GILT |
 | ARC-C27 | Tracking-Module aus dem Katalog (Fitness, Gewohnheiten, Spiritual Practice, Self-Inquiry, Stimmung) | Projekt B (5) | K2 | OFFEN | GILT |
 | ARC-C28 | KI-Begleiter für den Klienten, nie entscheidend | Aydin 18.12. | K2 | OFFEN | GILT |
@@ -164,6 +164,16 @@ Gebaut und im E2E geprüft (apps/studio/e2e/flow.mjs, 56 von 56 grün):
 OFFEN: LLM-Vorschlag für das Personenprofil (braucht API-Schlüssel), Inhalte der KDB-Familien, Admin-Dashboard, Notion-Anbindung,
 Klienten-Web-Dashboard, tägliche Kurzabfrage und 7-Tage-Mustervorschlag (75A §3), Bestätigung des Guna-Vorschlags durch den Klienten.
 
+## 11a Stand Einstieg (01.01.2027)
+
+Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
+| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
+| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
+
 ## 12 Stand Anfrage bis Kalender (01.01.2027)
 
 Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prüfungen). Die Zeilen oben bleiben unverändert, hier steht der Zuwachs.
@@ -180,3 +190,142 @@ Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prü
 | ARC-C04, CAP-BL-025 | Bestätigte Ziele stehen neben dem Vorschlag. Der Klient kann sie für die Dauer des Wegs auf später stellen, Beenden holt sie zurück, die Entscheidung des Coaches geht vor | GEBAUT (Journey-Schritte pausieren OFFEN) |
 | CAP-BL-025 | Die 27 Domains stehen als Auswahl am Ziel, drei je Bereich. Frühere freie Einträge bleiben erhalten | GEBAUT |
 | CAP-BL-026 | Sprachkarte je Weg: Der Coach streicht Rollen, der Klient wählt, wechselt oder schaltet ab, die Startseite zeigt Satz und Wort des Tages | GEBAUT (Form ist ein Vorschlag, in der echten KDB gibt es noch keine Karte) |
+
+## 14 Stand Zurückgeholtes und Teilen je Schritt (01.01.2027)
+
+Kennungen nach der Liste aller Capabilities vom 01.01.2027. Geprüft mit erfundenen Daten.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-NEU-01 | Pull Request 32 vom 22.12.2026 übernommen: tägliche und wöchentliche Schritte kommen wieder, der Entwurf speichert sich selbst, zwei Fenster überschreiben sich nicht. Neu dabei: Auch das Zeitbudget ist so gesichert | GEBAUT (`e2e/alltag.mjs`, `e2e/rhythmus.mjs`) |
+| ARC-NEU-02, ARC-C54 | Klient widerruft den Fortschritt je Schritt, rückwirkend und auch für frühere Schritte. Der Coach sieht danach weder Zeitpunkt noch Bewertung noch Reflexion, in keiner Ansicht und in keinem Hinweis | TEIL (`e2e/teilen.mjs`; Schutz durch Anmeldung OFFEN) |
+| ARC-NEU-02 | Der Coach zieht Material zurück, mit Grund und wieder aufhebbar. Der Klient bekommt den Link sofort nicht mehr, auch in alten Versionen und im Akut-Protokoll | GEBAUT (`e2e/material.mjs`) |
+
+## 15 Stand Zugang und Übernahme aus SOV (02.01.2027)
+
+Etappe 2 aus PB-ARCAVA-20270101-02. Geprüft lokal mit erfundenen Daten, `e2e/zugang.mjs` (37 Prüfungen), `e2e/bereiche.mjs` (55) und `npm test`. Die Abschnitte oben bleiben unverändert, hier steht der Zuwachs. Die unabhängige Abnahme steht aus.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C43, ARC-C54 | Anmeldung für Coach, Verwaltung und Klient mit Einmallink, Geräte abmeldbar | GEBAUT (Mailversand OFFEN) |
+| ARC-C56, ARC-NEU-15 | Coach sieht nur eigene Klienten und Journeys, Haupt-Coach, Vertretung mit Enddatum, mögliche doppelte Klienten | GEBAUT |
+| ARC-C07, ARC-C65, SOV-C29, PK-8 | Klient lädt seinen Stand aus SOV, Vorschau, Auswahl je Bereich, nur Zusammenfassung. Widerruf je Bereich und für alle Antworten wirkt sofort | TEIL (Import per Datei, der Fragebogen in Arcava bleibt daneben; Coach-Bild zurück nach SOV OFFEN) |
+| ARC-C13, ARC-C55 | Schritt aus der KDB mit Kennzeichen, Abgleich mit Assessment und SOV, Halt vor Veröffentlichen, Zuweisen und Umstellen | GEBAUT (nur KDB-Schritte, Abgleich über Stichwörter) |
+| ARC-C24 | Material und Profil beim Klienten, eigene Angaben änderbar | GEBAUT |
+| ARC-C25 | Anleitung als Liste und eigene Aufgabe je Schritt | GEBAUT |
+| ARC-C26 | Verlauf je Bereich über acht Wochen für Klient und Coach | GEBAUT |
+| ARC-C44 | Fehlerseite, unbekannte Adresse, Ladehinweis, kein Zugriff | GEBAUT |
+| ARC-NEU-11 | Zurückgezogene KDB-Quelle: Hinweis am Schritt, am laufenden Weg und beim Coach | GEBAUT |
+| ARC-NEU-21 | Coach wählt Vertiefungsfragen an und ab und ergänzt eigene | GEBAUT |
+| ARC-NEU-23 | Geführte Aufnahme: Vereinbarung, Einladung, erste Anmeldung, jederzeit unterbrechbar | GEBAUT (Vereinbarung ist eine Angabe des Coaches, kein Vertrag in der App) |
+| ARC-NEU-31, ARC-NEU-38 | Schritt mit Gegenanzeige oder zurückgezogener Quelle mit einem Klick ersetzen. Eine zurückgezogene Quelle sperrt die Veröffentlichung | GEBAUT (Ersatz kommt aus demselben Bereich, die KDB nennt noch keinen festen Ersatz je Protokoll) |
+| ARC-NEU-37 | Einwilligung widerrufen: nichts Neues wird gespeichert, auch nicht aus alten Fenstern, der Coach sieht weder Antworten noch Fortschritt | GEBAUT |
+
+## 16 Stand Bild je Journey (02.01.2027)
+
+Auftrag P22 aus Doc 106, Punkte 1 bis 4 und 6, dazu das gemeinsame Bild aus P23. Geprüft lokal mit erfundenen Daten, `tests/wochen.test.ts` und `e2e/bild.mjs` (23 Prüfungen). Die unabhängige Abnahme steht aus.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C26 | Geplant und gemacht je Woche, nach der Version und Phase, die damals galt. Umstellen speichert den Tag | GEBAUT |
+| ARC-C26 | „Jeden Schritt einmal gemacht“ und „diese Woche 5 von 7“ stehen getrennt | GEBAUT |
+| ARC-C26, ARC-C10 | Seite Fortschritt als Bild: Satz, Weg, Getanes je Woche (7 Tage, 4 Wochen, ganze Journey), nächster Schritt. Dasselbe Bild beim Coach im Überblick | TEIL (Befinden, Messwerte und was hilft folgen mit P14 und P20) |
+| ARC-C13 | Coach setzt bei „mehrmals pro Woche“, an wie vielen Tagen | GEBAUT |
+
+## 17 Stand Stufen (02.01.2027)
+
+Auftrag P26 aus Doc 107, Punkte 1 bis 3. Geprüft lokal mit erfundenen Daten, `tests/stand.test.ts`, `tests/stufen.test.ts` und `e2e/stufen.mjs` (23 Prüfungen). Die unabhängige Abnahme steht aus.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-NEU-06 | Stufe je Journey mit Filter. Ältere Journeys stehen unter „Noch nicht eingeordnet“ | GEBAUT |
+| ARC-NEU-06 | Coach setzt den Stand je Bereich mit einem Tipp, auf Wunsch mit Grund. Datum und Name stehen im Verlauf | GEBAUT |
+| ARC-NEU-06 | Startwert aus dem Assessment: „Was läuft schon von selbst?“, höchstens drei Bereiche, im Alarm keine Frage | GEBAUT |
+| ARC-NEU-06 | Hinweis beim Zuweisen, wenn Grundpfeiler offen sind. Der Knopf bleibt derselbe | GEBAUT |
+| ARC-NEU-06 | Vorschlag aus der KDB, Stand für den Klienten, „Das sehe ich anders“, Stand im Dashboard | FOLGT mit P20 und P23 |
+
+App-Zeit: Der Klient beantwortet einmal im Assessment bis zu drei Fragen mit je einem Tipp, geschätzt 20 Sekunden. Im Alltag fragt die App nicht danach. Fehlt die Antwort, steht beim Coach „offen“.
+
+## 18 Stand Messwerte, Rückblick, Wetter (02.01.2027)
+
+Auftrag P14 aus Doc 103. Geprüft lokal mit erfundenen Daten, `tests/messwerte.test.ts` und `e2e/messwerte.mjs` (31 Prüfungen, Wetter aus einem Ersatzdienst). Der echte Wetterdienst war aus der Bauumgebung nicht erreichbar und ist ungeprüft. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Messwerte je Ziel oder Journey, vom Klienten, je Messgröße freizugeben | GEBAUT | Aus eigenem Antrieb, geschätzt 10 Sekunden je Wert. Keine Erinnerung, Lücken bleiben Lücken |
+| Bestwert mit Datum und dem davor, aus den Werten berechnet | GEBAUT | Keine, nur Anzeige |
+| Wochenrückblick und Rückblick am Meilenstein für Klient und Coach | GEBAUT | Keine, nur Anzeige |
+| Wetter am Ort, Tageslicht, Mond, nur nach einem Ja | GEBAUT | Keine, die Erlaubnis steht im Einstieg |
+| Schritt für draußen oder drinnen, freie Zeit von Hand | GEBAUT | Ein Tipp, wenn der Klient will, geschätzt 3 Sekunden |
+
+## 19 Stand Methodenangebot (02.01.2027)
+
+Auftrag P17 aus Doc 104 und P29 Punkt 2. Geprüft lokal mit erfundenen Daten, `tests/lernen.test.ts`, `tests/skills.test.ts` und `e2e/lernen.mjs` (37 Prüfungen). In der echten KDB ist noch kein Skill freigegeben. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Coach schaltet Methoden je Skill an und ergänzt eigene | GEBAUT | Keine für Klienten |
+| Klient sieht nur Angebotenes, eine ist festgelegt, mehrere zur Wahl | GEBAUT | Einmal je Skill, geschätzt 60 Sekunden, nicht im Tagesfenster. Ohne Wahl passiert nichts, keine Mahnung |
+| Entwurf aus der Wahl, vor dem Zuweisen änderbar | GEBAUT | Keine für Klienten |
+| Methoden gegen Hürden, sobald die KDB den Skill dazu freigibt | GEBAUT, INHALT FEHLT | Wie oben |
+
+## 20 Stand kurze Fenster (02.01.2027)
+
+Auftrag P32 Punkt 1 aus Doc 109. Geprüft lokal mit erfundenen Daten, `tests/fenster.test.ts` und `e2e/fenster.mjs` (30 Prüfungen). Die Zeit ist geschätzt, nicht mit einer Person gestoppt. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Morgens und abends höchstens drei Fragen aus einer Stelle | GEBAUT | Geschätzt 30 bis 60 Sekunden je Fenster. Lücken bleiben Lücken |
+| Fenster wählen, „Reicht für heute“, einzelne Fragen abstellen | GEBAUT | Einmalig |
+| Coach schlägt Fragen vor, höchstens drei gleichzeitig | GEBAUT | Zählt ins Budget, 5 bis 20 Sekunden. Ohne Antwort „keine Daten“ |
+| Eigene Frage zu einem festen Moment | GEBAUT in der App, Meldung fehlt | Ein Tipp |
+
+## 21 Stand Reize und Gewohnheiten (02.01.2027)
+
+Auftrag P20 aus Doc 105, dazu P26 Punkt 4. Geprüft lokal mit erfundenen Daten über vier Wochen, `tests/reize.test.ts`, `tests/alternativen.test.ts` und `e2e/reize.mjs` (46 Prüfungen). Der echte KDB-Export enthält noch keine Übung mit Bedürfnis-Angaben, deshalb bleiben Alternativen und Vorschläge bis dahin leer. Die Zeit ist geschätzt, nicht gestoppt. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Bedürfnis, Körpercheck, höchstens drei Alternativen, „Ich mache es trotzdem“ | GEBAUT, INHALT FEHLT | Geschätzt 15 Sekunden, nur wenn man es selbst öffnet |
+| Abends eine Rückfrage zum letzten offenen Eintrag | GEBAUT | Zählt ins Budget, ein Tipp |
+| Freigabe je Eintrag, Notizen getrennt | GEBAUT | Einmalig |
+| Bild beim Coach: was, wann, wird es besser, was hilft | GEBAUT | Keine für Klienten |
+| Vorschläge mit Betreuungshinweis, Übernahme in den Entwurf | GEBAUT, INHALT FEHLT | Keine für Klienten |
+| Nächster Schritt aus den Stufen nur für den Coach | GEBAUT, INHALT FEHLT | Keine für Klienten |
+
+## 22 Stand Überblick für Coaches (02.01.2027)
+
+Aufträge P23 und P26 Punkt 5 und 6. Geprüft lokal mit erfundenen Daten, `tests/lage.test.ts`, `tests/stand.test.ts` und `e2e/ueberblick.mjs` (35 Prüfungen). Ob ein Coach die Lage in einer Minute erfasst, ist nicht mit einer Person geprüft. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Vier Antworten je Klient, nur aus Geteiltem | GEBAUT | Keine für Klienten |
+| Tage einer Woche hinter jeder Säule, alle Messwerte aufklappbar | GEBAUT | Nur Anzeige |
+| Was hilft und was zu viel war, ab drei Bewertungen | GEBAUT | Nur Anzeige |
+| Druckseite für das Gespräch | GEBAUT | Keine für Klienten |
+| Laufende Journeys auf der Startseite des Coaches | GEBAUT | Keine für Klienten |
+| Stand in freundlichen Worten, „Das sehe ich anders“ | GEBAUT | Ein Satz, nur auf eigenen Wunsch |
+
+## 23 Stand Vorbereitung und Muster (02.01.2027)
+
+Auftrag P29 Punkte 1, 3 und 4 aus Doc 108. Geprüft lokal mit erfundenen Daten, `tests/vorbereitung.test.ts` und `e2e/vorbereitung.mjs` (30 Prüfungen). Die KDB hat noch keine freigegebene Vorbereitung, die Vorschläge dort sind Entwürfe. Die Zeit ist geschätzt. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Vorbereitung und Wenn-dann-Satz am Schritt, Vorschlag aus der KDB | GEBAUT, INHALT FEHLT | Keine für Klienten |
+| Am Vorabend abhaken, höchstens drei Punkte | GEBAUT | Zählt ins Budget, geschätzt 10 Sekunden |
+| Eigene Fassung des Klienten | GEBAUT | Nur auf eigenen Wunsch |
+| Muster mit beiden Zahlen, Freigabe für den Coach | GEBAUT | Ein Tipp, nur auf eigenen Wunsch |
+| „Was kam dir zuletzt dazwischen?“ in der Gesprächsvorbereitung | GEBAUT | Ein Satz vor dem Gespräch |
+
+## 24 Stand ruhige Meldungen und Wochenübersicht (02.01.2027)
+
+Auftrag P32 Punkte 2 bis 5 aus Doc 109. Geprüft lokal mit erfundenen Daten, `tests/meldung.test.ts`, `tests/auffaellig.test.ts` und `e2e/woche.mjs` (29 Prüfungen, zehn Testklienten mit drei Auffälligkeiten). Nicht geprüft ist, ob eine fremde Person dafür höchstens 20 Minuten braucht. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Höchstens eine gesammelte Meldung am Tag, Ton nach Wahl, abschaltbar | GEBAUT, VERSAND FEHLT | Ein Satz, ein Tipp |
+| Coach-Wochenübersicht mit Satz, Vorschlag und „Erledigt“ | GEBAUT | Keine für Klienten |
+| „Braucht dich heute“ nur mit Dringendem | GEBAUT | Keine für Klienten |
+| Hilfe und Krisenhinweis bei Notfallworten in Nachricht, Reflexion und Gesprächsseite | GEBAUT | Nur im Notfall, zählt nicht ins Budget |
+| Diktieren nur über die Handytastatur | GEBAUT | Verkürzt das Tippen |

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { leseFelder, offeneSeite, uebergebeneSeiten, type PrepFelder } from "@/lib/gespraech";
-import { read } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import styles from "../klient.module.css";
 import { GespraechFormular } from "./GespraechFormular";
 
@@ -11,7 +11,7 @@ const datum = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { dateS
 /** „Zum Mitbringen“, Feld für Feld wie im Workbook. Privat, bis der Klient sie übergibt. */
 export default async function GespraechSeite({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const p = offeneSeite(s.session_preps, c.id);
@@ -35,7 +35,7 @@ export default async function GespraechSeite({ params }: { params: Promise<{ tok
             {letzte.naechstes_am && <p><strong>Nächstes Gespräch:</strong> {datum(letzte.naechstes_am)}</p>}
           </section>
         )}
-        <GespraechFormular token={token} seite={p ? { id: p.id, stand: p.updated_at, geteilt, felder: leseFelder(k => p[k as keyof PrepFelder]) } : null} />
+        <GespraechFormular token={token} seite={p ? { id: p.id, stand: p.updated_at, geteilt, felder: leseFelder(k => p[k as keyof PrepFelder] ?? "") } : null} />
       </main>
     </>
   );

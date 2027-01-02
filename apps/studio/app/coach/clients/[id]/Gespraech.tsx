@@ -3,7 +3,7 @@ import type { SessionPrep } from "@/lib/store";
 
 const datum = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
 
-function Seite({ p }: { p: SessionPrep }) {
+export function Seite({ p }: { p: SessionPrep }) {
   const zeilen = [
     ...VOR_FELDER.map(f => [f.l, p[f.k]] as const),
     ["So geht es mit dem Programm", PROGRAMM_GEFUEHL.find(g => g.v === p.programm)?.l ?? ""] as const,

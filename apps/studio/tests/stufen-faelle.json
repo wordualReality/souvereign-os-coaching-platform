@@ -1,0 +1,600 @@
+{
+ "hinweis": "Erfundene Testdaten für Stufen und den nächsten Schritt. Python und TypeScript laufen gegen dieselben Fälle.",
+ "daten": {
+  "bereiche": [
+   {
+    "area": "MIND",
+    "grundpfeiler": [
+     {
+      "auf": "protokoll:ruhe",
+      "kurz": "Deine Ruhe",
+      "test": "Erfunden?",
+      "rang": 1,
+      "massstab": {
+       "tage": 10,
+       "von": 14
+      }
+     },
+     {
+      "auf": "protokoll:kopf",
+      "kurz": "Ein freier Kopf",
+      "test": "Erfunden?",
+      "rang": 2,
+      "massstab": {
+       "tage": 10,
+       "von": 14
+      }
+     }
+    ]
+   },
+   {
+    "area": "RHYTHM",
+    "grundpfeiler": [
+     {
+      "auf": "protokoll:morgen",
+      "kurz": "Dein Morgen",
+      "test": "Erfunden?",
+      "rang": 2,
+      "massstab": {
+       "tage": 10,
+       "von": 14
+      }
+     }
+    ]
+   },
+   {
+    "area": "BODY",
+    "grundpfeiler": [
+     {
+      "auf": "protokoll:schlaf",
+      "kurz": "Dein Schlaf",
+      "test": "Erfunden?",
+      "rang": 1,
+      "massstab": {
+       "tage": 10,
+       "von": 14
+      }
+     }
+    ]
+   }
+  ],
+  "eintraege": [
+   {
+    "auf": "protokoll:ruhe",
+    "stufe": "einstieg",
+    "baut_auf": [],
+    "titel": "ruhe",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "ruhe"
+    ]
+   },
+   {
+    "auf": "protokoll:kopf",
+    "stufe": "einstieg",
+    "baut_auf": [],
+    "titel": "kopf",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "kopf"
+    ]
+   },
+   {
+    "auf": "protokoll:morgen",
+    "stufe": "einstieg",
+    "baut_auf": [],
+    "titel": "morgen",
+    "area": "RHYTHM",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "morgen"
+    ]
+   },
+   {
+    "auf": "protokoll:schlaf",
+    "stufe": "einstieg",
+    "baut_auf": [],
+    "titel": "schlaf",
+    "area": "BODY",
+    "status": "geprueft",
+    "heilkunde_bezug": true,
+    "protokolle": [
+     "schlaf"
+    ]
+   },
+   {
+    "auf": "weg:anfang",
+    "stufe": "einstieg",
+    "baut_auf": [],
+    "titel": "anfang",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "anfang"
+    ]
+   },
+   {
+    "auf": "weg:tiefer",
+    "stufe": "mittel",
+    "baut_auf": [
+     {
+      "auf": "weg:anfang",
+      "art": "hilft",
+      "titel": "anfang"
+     }
+    ],
+    "titel": "tiefer",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "tiefer"
+    ]
+   },
+   {
+    "auf": "weg:auch-tiefer",
+    "stufe": "mittel",
+    "baut_auf": [],
+    "titel": "auch-tiefer",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "auch-tiefer"
+    ]
+   },
+   {
+    "auf": "methode:ball/drei",
+    "stufe": "fortgeschritten",
+    "baut_auf": [
+     {
+      "auf": "protokoll:fallen",
+      "art": "muss",
+      "titel": "fallen"
+     }
+    ],
+    "titel": "ball/drei",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "ball/drei"
+    ]
+   },
+   {
+    "auf": "protokoll:fallen",
+    "stufe": "mittel",
+    "baut_auf": [],
+    "titel": "fallen",
+    "area": "MIND",
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "fallen"
+    ]
+   },
+   {
+    "auf": "weg:heil",
+    "stufe": "einstieg",
+    "baut_auf": [],
+    "titel": "heil",
+    "area": "BODY",
+    "status": "geprueft",
+    "heilkunde_bezug": true,
+    "protokolle": [
+     "heil"
+    ]
+   },
+   {
+    "auf": "weg:alt",
+    "stufe": "mittel",
+    "baut_auf": [],
+    "titel": "alt",
+    "area": "MIND",
+    "status": "zurueckgezogen",
+    "heilkunde_bezug": false,
+    "protokolle": [
+     "alt"
+    ]
+   }
+  ]
+ },
+ "naechster": [
+  {
+   "name": "Grundpfeiler offen: zuerst der mit dem kleinsten Rang",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "RHYTHM",
+      "stand": "einstieg",
+      "phase": "wachsen"
+     },
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": "ordnen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "protokoll:ruhe",
+   "grund": "Deine Ruhe trägt im Bereich Geist noch nicht. Darauf baut vieles andere auf."
+  },
+  {
+   "name": "Grundpfeiler tragen: ein Weg der Vertiefung",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [
+     "protokoll:ruhe",
+     "protokoll:kopf"
+    ],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "weg:auch-tiefer",
+   "grund": "Dein Fundament im Bereich Geist trägt. Das ist ein Weg der Stufe Vertiefung."
+  },
+  {
+   "name": "Alarm mit offenem Pfeiler: nur das Fundament",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": "stabilisieren"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "protokoll:ruhe",
+   "grund": "Deine Ruhe trägt im Bereich Geist noch nicht. Darauf baut vieles andere auf."
+  },
+  {
+   "name": "Alarm mit tragenden Pfeilern: nichts Höheres",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": "stabilisieren"
+     }
+    ],
+    "traegt": [
+     "protokoll:ruhe",
+     "protokoll:kopf"
+    ],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": null,
+   "grund": "Gerade kommt nichts Neues dazu. Bleib bei dem, was läuft."
+  },
+  {
+   "name": "Alarm bei Fortgeschrittenen: nichts",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "fortgeschritten",
+      "phase": "stabilisieren"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": null,
+   "grund": "Gerade kommt nichts Neues dazu. Bleib bei dem, was läuft."
+  },
+  {
+   "name": "Alarm in einem Bereich lässt andere zu",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "mittel",
+      "phase": "stabilisieren"
+     },
+     {
+      "area": "RHYTHM",
+      "stand": "einstieg",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "protokoll:morgen",
+   "grund": "Dein Morgen trägt im Bereich Rhythmus noch nicht. Darauf baut vieles andere auf."
+  },
+  {
+   "name": "Selbst gesetzte Stufe braucht keine Pfeiler",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "mittel",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "weg:auch-tiefer",
+   "grund": "Dein Fundament im Bereich Geist trägt. Das ist ein Weg der Stufe Vertiefung."
+  },
+  {
+   "name": "Vertiefung geschafft: vor dem Fortgeschrittenen kommt, was es sicher macht",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "mittel",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [
+     "weg:tiefer"
+    ],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "protokoll:fallen",
+   "grund": "Das kommt vor „ball/drei“, damit es sicher gelingt."
+  },
+  {
+   "name": "Sicherheit steht: der fortgeschrittene Weg",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "fortgeschritten",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [
+     "protokoll:fallen"
+    ],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": "methode:ball/drei",
+   "grund": "Dein Fundament im Bereich Geist trägt. Das ist ein Weg der Stufe Fortgeschritten."
+  },
+  {
+   "name": "Gesperrtes Muss: der Weg darüber kommt auch nicht",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "fortgeschritten",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": [
+     "fallen"
+    ]
+   },
+   "auf": null,
+   "grund": "Dazu gibt es in der Wissensdatenbank noch nichts Freigegebenes."
+  },
+  {
+   "name": "Gesperrtes wird nie vorgeschlagen",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "mittel",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": [
+     "auch-tiefer"
+    ]
+   },
+   "auf": "weg:tiefer",
+   "grund": "Dein Fundament im Bereich Geist trägt. Das ist ein Weg der Stufe Vertiefung."
+  },
+  {
+   "name": "Laufender Pfeiler: erst der",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [
+     "protokoll:kopf"
+    ],
+    "laufend": [
+     "protokoll:ruhe"
+    ],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": null,
+   "grund": "Gerade kommt nichts Neues dazu. Bleib bei dem, was läuft."
+  },
+  {
+   "name": "Abgelehntes kommt nicht wieder",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [
+     "protokoll:ruhe"
+    ],
+    "gesperrt": []
+   },
+   "auf": "protokoll:kopf",
+   "grund": "Ein freier Kopf trägt im Bereich Geist noch nicht. Darauf baut vieles andere auf."
+  },
+  {
+   "name": "Heilkunde nie, dann ehrlich sagen",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "BODY",
+      "stand": "einstieg",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": null,
+   "grund": "Dazu gibt es in der Wissensdatenbank noch nichts Freigegebenes."
+  },
+  {
+   "name": "Heilkunde auch für Fortgeschrittene nicht",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "BODY",
+      "stand": "fortgeschritten",
+      "phase": "wachsen"
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "auf": null,
+   "grund": "Dazu gibt es in der Wissensdatenbank noch nichts Freigegebenes."
+  }
+ ],
+ "empfohlen": [
+  {
+   "auf": "weg:tiefer",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "einstieg",
+      "phase": null
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "ergebnis": [
+    "Deine Ruhe",
+    "Ein freier Kopf",
+    "anfang"
+   ]
+  },
+  {
+   "auf": "weg:auch-tiefer",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "mittel",
+      "phase": null
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "ergebnis": []
+  },
+  {
+   "auf": "methode:ball/drei",
+   "lage": {
+    "bereiche": [
+     {
+      "area": "MIND",
+      "stand": "mittel",
+      "phase": null
+     }
+    ],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "ergebnis": [
+    "Ein Weg der Stufe Vertiefung",
+    "fallen"
+   ]
+  },
+  {
+   "auf": "weg:anfang",
+   "lage": {
+    "bereiche": [],
+    "traegt": [],
+    "laufend": [],
+    "geschafft": [],
+    "abgelehnt": [],
+    "gesperrt": []
+   },
+   "ergebnis": []
+  }
+ ]
+}

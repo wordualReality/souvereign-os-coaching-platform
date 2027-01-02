@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { ergaenzeEinkauf, hakeEinkaufAb, speichereGericht } from "../../../anfrage-actions";
 import { einkauf, MAHLZEIT, normal, wochentag, type Mahlzeit } from "@/lib/anliegen";
 import { essenVon, heute, rezepte } from "@/lib/anfrage";
-import { newId, read } from "@/lib/store";
+import { newId } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import styles from "../../../anfrage.module.css";
 import klient from "../klient.module.css";
 
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 const LANG = ["", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
 export default async function EssenSeite({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params, s = await read();
+  const { token } = await params, s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const e = essenVon(s, c.id), jetzt = wochentag(heute());

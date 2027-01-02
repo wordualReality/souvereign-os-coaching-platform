@@ -1,5 +1,6 @@
 import { saveZeitbudget } from "../../../actions";
 import type { JourneyInhalt } from "@/lib/store";
+import { EntwurfFormular } from "./EntwurfFormular";
 import { zeitbedarf } from "@/lib/zeitbudget";
 import styles from "../journey.module.css";
 
@@ -19,11 +20,10 @@ export function Zeitbudget({ id, j, bearbeitbar }: { id: string; j: JourneyInhal
       {z.ohneDauer > 0 && <p className="muted">{z.ohneDauer === 1 ? "1 Schritt hat" : z.ohneDauer + " Schritte haben"} keine Dauer und {z.ohneDauer === 1 ? "zählt" : "zählen"} mit 0 Minuten.</p>}
       <p className="muted">Täglich zählt siebenmal, mehrmals pro Woche dreimal, alles andere einmal.</p>
       {bearbeitbar && (
-        <form key={z.budget ?? "leer"} action={saveZeitbudget} className="stack">
-          <input type="hidden" name="program_id" value={id} />
+        <EntwurfFormular action={saveZeitbudget} journeyId={id} name="zeitbudget" art="speichern" testId="budget-form">
           <label>Budget in Minuten pro Woche (freiwillig)<input name="budget_min_woche" type="number" min="1" max="10080" defaultValue={z.budget ?? ""} placeholder="z. B. 120" /></label>
           <button type="submit" className="ghost">Budget speichern</button>
-        </form>
+        </EntwurfFormular>
       )}
     </section>
   );

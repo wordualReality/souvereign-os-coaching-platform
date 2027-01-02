@@ -1,8 +1,10 @@
 // E2E: Coach-Profil und Einstieg nach Doc 75A v1.2, Vollversion nach Doc 75 v2.0 / Methode 05. Klient 390 px, Coach Desktop.
 // Aufruf: node e2e/flow.mjs <screenshot-ordner>   (Server auf Port 3100, leere Datenablage)
 import { chromium } from "playwright-core";
+import { angemeldet, klientAdresse } from "./anmelden.mjs";
 const out = process.argv[2], base = "http://localhost:3100";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const dataFile = process.env.ARCAVA_STUDIO_DATA;
+const b = angemeldet(await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] }), dataFile);
 const coach = await b.newPage({ viewport: { width: 1280, height: 900 } });
 // Kein Text läuft aus einer Kachel, einem Chip oder einer Taste, und keine Seite scrollt quer (Aydin 19.12.: "Text lief aus den Kacheln").
 const ueberlauf = [];
@@ -53,7 +55,7 @@ await coach.click("text=Klient anlegen >> nth=-1"); await coach.waitForURL(/\/co
 const coachUrl = coach.url().split("?")[0];
 ok(await coach.isVisible("h1:has-text('Lena Hoffmann')"), "Klientin angelegt");
 ok(await coach.isVisible("text=Assessment: nicht begonnen"), "Status nicht begonnen");
-const link = (await coach.textContent("[data-testid=client-link]")).trim();
+const link = klientAdresse(coach.url(), dataFile);
 
 // Klientin: Etappe 0
 const k = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
@@ -103,6 +105,9 @@ await k.click("fieldset:has-text('Wochen') label.chip:has-text('12 Wochen')");
 await k.click("fieldset:has-text('Tage pro Woche') label.chip >> text='3'");
 await shot(k, "35-klient-zweig-ziel");
 await weiter();
+ok(await k.isVisible("h1:has-text('Was läuft schon von selbst?')"), "Frage nach dem, was schon läuft");
+await k.click("label.chip:has-text('Die Grundlagen laufen')");
+await weiter();
 ok(await k.isVisible("h1:has-text('Fragen deines Coaches')") && await k.isVisible("text=Trainingserfahrung"), "Fachfragen aus dem Coach-Profil");
 await k.click("fieldset:has-text('Trainingserfahrung') label.chip:has-text('unter 1 Jahr')");
 await k.click("fieldset:has-text('zur Verfügung') label.chip:has-text('Klimmzugstange')");
@@ -142,7 +147,9 @@ await k.fill("textarea[name=i_abendstoerer]", "Serien und Grübeln.");
 await shot(k, "14-assessment-bereich-rhythmus");
 await weiter("Speichern und weiter");
 // Fortsetzbar: Seite neu laden landet auf Körper, Rhythmus ist gespeichert
-await k.goto(link); await k.waitForURL(/assessment/);
+await k.goto(link);
+ok((await k.textContent("[data-testid=weitermachen]")).includes("Körper"), "Mitten in den Fragen zeigt der Link die Tagesansicht mit dem offenen Schritt daneben");
+await k.click("a:has-text('Weitermachen')"); await k.waitForURL(/assessment/);
 ok(await k.isVisible("h1:has-text('Körper')"), "Fortsetzbar: nach Neuladen weiter bei Körper");
 await k.fill("textarea[name=g2]", "Kaum Bewegung im Alltag.");
 await k.click("fieldset:has-text('Wo stehst du') label.chip:has-text('Stabil')");
@@ -263,7 +270,7 @@ await coach.goto(base + "/coach");
 await coach.fill("input[name=name]", "Tom Weber");
 await coach.click("text=Klient anlegen >> nth=-1"); await coach.waitForURL(/\/coach\/clients\//);
 const tomUrl = coach.url().split("?")[0];
-const tomLink = (await coach.textContent("[data-testid=client-link]")).trim();
+const tomLink = klientAdresse(coach.url(), dataFile);
 await k.goto(tomLink); await k.waitForURL(/assessment/);
 await k.check("input[name=einwilligung]"); await weiter();
 await k.fill("textarea[name=satz]", "Ich bin Elektriker auf der Baustelle und arbeite Schicht.");

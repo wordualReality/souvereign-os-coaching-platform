@@ -14,6 +14,7 @@ h1 { font-size: 1.9rem; } h2 { font-size: 1.35rem; } h3 { font-size: 1.1rem; }
 .shell { max-width: 72rem; margin: 0 auto; padding: 1.25rem; }
 .top { display: flex; align-items: center; gap: 1.25rem; padding: .9rem 1.25rem; background: var(--ink); color: var(--mint); }
 .top a { color: var(--mint); text-decoration: none; }
+.top button.leise { color: var(--mint); padding: 0; min-height: 44px; }
 .top a:hover { text-decoration: underline; }
 .brand { font-family: var(--display); font-size: 1.25rem; margin-right: auto; }
 .grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); align-items: start; }
@@ -144,3 +145,11 @@ details.impulse summary { cursor: pointer; font-weight: 600; color: var(--soft);
 /* Bezug einer Nachricht zu einem Schritt (ARC-C62) */
 .bezug { display: block; font-size: .8rem; opacity: .85; overflow-wrap: anywhere; }
 a.chip { text-decoration: none; }
+/* Einstieg: leise Wege neben der Haupttaste */
+.neben { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; }
+.neben > * { min-height: 44px; display: inline-flex; align-items: center; }
+button.leise { background: none; color: var(--soft); text-decoration: underline; font-weight: 500; padding: 0 .4rem; }
+.choice > input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; }
+/* Hinweis bei langsamen Seitenwechseln */
+.laedt { position: fixed; top: .6rem; left: 50%; transform: translateX(-50%); z-index: 20; background: var(--mint); color: var(--ink); border: 1px solid var(--accent); border-radius: 99px; padding: .35rem 1rem; font-weight: 600; }
+@media print { nav.top { display: none; } html, body { background: #fff; } .shell { padding: 0; max-width: none; } }

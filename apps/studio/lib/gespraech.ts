@@ -5,6 +5,8 @@ import type { Assessment, SessionPrep, Ziel } from "./store";
 export const VOR_FELDER = [
   { k: "stolz", l: "Darauf bin ich stolz" },
   { k: "haengt", l: "Hier hänge ich fest" },
+  // Nicht aus dem Workbook, ergänzt mit Doc 108, P29 Punkt 4.
+  { k: "dazwischen", l: "Was kam dir zuletzt dazwischen?" },
   { k: "versucht", l: "Das habe ich schon versucht" },
   { k: "klaeren", l: "Das möchte ich im Gespräch klären" },
 ] as const;
@@ -17,12 +19,12 @@ export const PROGRAMM_GEFUEHL = [
   { v: "leicht", l: "zu leicht" }, { v: "passend", l: "passend" }, { v: "zu_viel", l: "zu viel" }, { v: "weiss_nicht", l: "weiß nicht" },
 ] as const;
 
-export type PrepFelder = Pick<SessionPrep, "stolz" | "haengt" | "versucht" | "klaeren" | "nicht_sprechen" | "programm" | "vereinbart" | "naechster_schritt" | "naechstes_am">;
+export type PrepFelder = Pick<SessionPrep, "stolz" | "haengt" | "dazwischen" | "versucht" | "klaeren" | "nicht_sprechen" | "programm" | "vereinbart" | "naechster_schritt" | "naechstes_am">;
 
 export function leseFelder(wert: (k: string) => string): PrepFelder {
   const programm = PROGRAMM_GEFUEHL.find(p => p.v === wert("programm"))?.v ?? "";
   const am = wert("naechstes_am");
-  return { stolz: wert("stolz"), haengt: wert("haengt"), versucht: wert("versucht"), klaeren: wert("klaeren"), nicht_sprechen: wert("nicht_sprechen"),
+  return { stolz: wert("stolz"), haengt: wert("haengt"), dazwischen: wert("dazwischen"), versucht: wert("versucht"), klaeren: wert("klaeren"), nicht_sprechen: wert("nicht_sprechen"),
     programm, vereinbart: wert("vereinbart"), naechster_schritt: wert("naechster_schritt"),
     naechstes_am: /^\d{4}-\d{2}-\d{2}$/.test(am) && !Number.isNaN(Date.parse(am)) ? am : "" };
 }
@@ -51,7 +53,7 @@ export type Aktion = (typeof AKTIONEN)[number];
 /** Text, der nicht gespeichert wurde. Die Seite zeigt ihn wieder an, damit nichts verloren geht. */
 export type Rest = { l: string; v: string };
 export type Meldung = "gespeichert" | "uebergeben" | "zurueckgenommen" | "abgeschlossen" | "konflikt_geteilt" | "konflikt_geaendert" | "konflikt_abgeschlossen";
-export type GespraechErgebnis = { meldung: Meldung; reste: Rest[] };
+export type GespraechErgebnis = { meldung: Meldung; reste: Rest[]; /** Notfallworte im neuen Text: Hilfe steht sofort da, gespeichert ist trotzdem. */ hilfe?: { id: string; text: string }[] };
 /** Was ein Formular mitschickt. id und stand sagen, welche Seite es zeigte, leer heißt: noch keine. wert gibt null für Felder, die es nicht zeigte. */
 export type Eingabe = { id: string | null; stand: string | null; aktion: string; wert: (k: string) => string | null };
 
@@ -76,7 +78,7 @@ export function wendeGespraechAn(alle: SessionPrep[], clientId: string, e: Einga
   if (e.id !== (offen?.id ?? "") || e.stand !== (offen?.updated_at ?? "")) {
     const gemeint = alle.find(p => p.id === e.id && p.client_id === clientId);
     const vergleich = gemeint ?? offen;
-    const reste = BESCHRIFTUNG.filter(({ k }) => gezeigt[k] && gezeigt[k] !== vergleich?.[k])
+    const reste = BESCHRIFTUNG.filter(({ k }) => gezeigt[k] && gezeigt[k] !== (vergleich?.[k] ?? ""))
       .map(({ k, l }) => ({ l, v: k === "programm" ? PROGRAMM_GEFUEHL.find(p => p.v === gezeigt[k])!.l : gezeigt[k]! }));
     if (aktion === "zuruecknehmen" && gemeint?.status === "geteilt") {
       Object.assign(gemeint, { status: "entwurf", shared_at: null, updated_at: neuerStand(gemeint.updated_at, zeit) });

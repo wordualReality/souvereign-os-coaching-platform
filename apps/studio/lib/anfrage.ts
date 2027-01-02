@@ -8,6 +8,8 @@ export type VorschlagProtokoll = A.ProtokollInfo & { schritte: string[]; gegenan
 export type Vorschlag = {
   titel: string; kurz: string; abklaeren: string; hinweis: string | null; tradition: string | null; quellen: Quelle[];
   weg: Weg; plan: Plan; protokolle: VorschlagProtokoll[]; weggelassen: string[]; nachricht: string; freigegeben_at: string;
+  /** Anliegen in der KDB. Fehlt bei Wegen aus einem einzelnen Protokoll und in Ablagen vor dem 02.01.2027. */
+  anliegen_id?: string;
 };
 /** herkunft ist die Anfrage, aus der das Gericht stammt. null heißt: selbst eingetragen. */
 export type Gericht = { tag: number; mahlzeit: Mahlzeit; titel: string; zutaten: string[]; herkunft: string | null };

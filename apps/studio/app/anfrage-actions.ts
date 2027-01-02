@@ -6,9 +6,11 @@ import { planStart, suche, wegAusProtokoll, type Anliegen, type Weg } from "@/li
 import { beende, bestandFuer, freieWochenzeit, gibFrei, hakeEinkauf, heute, lesePlan, MELDUNG, merkeMittel, seitherZu, setzeEigenes, setzeGericht, setzeHaken, uebernimm, waehleRolle, type KdbAnfrage, type VorschlagProtokoll } from "@/lib/anfrage";
 import { eintragId } from "@/lib/eingabe";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
+import { notfallIn } from "@/lib/kdb/erst";
 import { kdbLesen, type Kdb } from "@/lib/kdb/lesen";
 import { darfHeilkunde } from "@/lib/profile";
-import { newId, now, read, write, type Client, type Store } from "@/lib/store";
+import { newId, now, type Client, type Store } from "@/lib/store";
+import { coachLies, coachSchreibt, klientLies, klientSchreibt as schreibAlsKlient } from "@/lib/zugriff";
 
 export type Antwort = { fehler: string } | null;
 
@@ -18,18 +20,19 @@ const kdbFuer = (s: Store) => kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtu
 
 /** Notfallworte gehen vor: Dann steht sofort Hilfe da, und die Anfrage wird nicht gespeichert. */
 async function stelle(clientVon: (s: Store) => Client | undefined, von: KdbAnfrage["von"], form: FormData): Promise<{ client: Client; notfall: string[]; id: string } | null> {
-  const body = text(form, "body"), s = await read(), client = clientVon(s);
+  const token = text(form, "token"), body = text(form, "body"), s = await (von === "client" ? klientLies(token) : coachLies()), client = clientVon(s);
   if (!client || !body) return null;
   const fund = suche((await kdbFuer(s)).daten, body);
   if (fund.notfall.length) return { client, notfall: fund.notfall, id: "" };
   const roh = text(form, "eingabe_id"), zeit = now();
-  const id = await write(st => {
+  const merke = (st: Store) => {
     const neu = eintragId(st.kdb_anfragen, client.id, roh, body, newId());
     if (!neu) return roh;
     st.kdb_anfragen.push({ id: neu, client_id: client.id, von, body, created_at: zeit, updated_at: zeit, status: "neu", vorsicht: fund.vorsicht,
       vorschlag: null, absage: null, uebernommen: null, bewertung: null, beendet_at: null });
     return neu;
-  });
+  };
+  const id = await (von === "client" ? schreibAlsKlient(token, merke) : coachSchreibt(merke));
   return { client, notfall: [], id };
 }
 
@@ -40,7 +43,7 @@ const klientPfad = (form: FormData, seite: string) => "/k/" + encodeURIComponent
 
 /** Jede Änderung des Klienten sucht die Anfrage zusätzlich über seinen Link. Eine fremde Kennung ändert nichts. */
 async function klientSchreibt<T>(form: FormData, tu: (s: Store, c: Client, a: KdbAnfrage | undefined) => T): Promise<T | null> {
-  const r = await write(s => {
+  const r = await schreibAlsKlient(text(form, "token"), s => {
     const c = klientVon(s, form);
     return c ? tu(s, c, s.kdb_anfragen.find(a => a.id === text(form, "anfrage_id") && a.client_id === c.id)) : null;
   });
@@ -61,7 +64,7 @@ export async function zieheAnfrageZurueck(form: FormData) {
 }
 export async function lehneVorschlagAb(form: FormData) {
   // Auch eine Begründung kann ein Hilferuf sein. Dann steht Hilfe da, und nichts wird gespeichert.
-  const notfall = suche((await kdbLesen(false)).daten, text(form, "grund")).notfall;
+  const notfall = await notfallIn(text(form, "grund"));
   if (notfall.length) redirect(klientPfad(form, "anfragen") + "?hilfe=" + notfall.join(","));
   await klientSchreibt(form, (_s, _c, a) => {
     if (a?.status !== "freigegeben") return;
@@ -72,7 +75,7 @@ export async function lehneVorschlagAb(form: FormData) {
   redirect(klientPfad(form, "anfragen"));
 }
 export async function uebernimmVorschlag(_vorher: Antwort, form: FormData): Promise<Antwort> {
-  const kdb = await kdbFuer(await read());
+  const kdb = await kdbFuer(await klientLies(text(form, "token")));
   const fehler = await klientSchreibt(form, (s, c, a) => {
     if (a?.vorschlag && seitherZu(a.vorschlag, kdb).size) return MELDUNG.seither;
     const assessment = s.assessments.find(x => x.client_id === c.id), datum = heute(), zeit = freieWochenzeit(assessment, KAPAZITAET_PUFFER);
@@ -130,15 +133,15 @@ function findeWeg(kdb: Kdb, anliegenId: string, wegId: string): { a: Anliegen | 
   return p ? { a: null, w: wegAusProtokoll(p) } : null;
 }
 export async function gibAnfrageFrei(_vorher: Antwort, form: FormData): Promise<Antwort> {
-  const clientId = text(form, "client_id"), kdb = await kdbFuer(await read());
+  const clientId = text(form, "client_id"), kdb = await kdbFuer(await coachLies());
   const gewaehlt = findeWeg(kdb, text(form, "anliegen_id"), text(form, "weg_id"));
   if (!gewaehlt) return { fehler: MELDUNG.gesperrt };
   const { a, w } = gewaehlt, datum = heute(), plan = lesePlan(String(form.get("plan") ?? ""), planStart(w, datum));
   if (!plan) return { fehler: MELDUNG.plan };
   const protokolle = kdb.protokolle.map(({ gegenanzeige_offen: _, ...p }): VorschlagProtokoll => p);
   const eins = a ? null : protokolle.find(p => p.id === w.protokolle[0].protokoll)!;
-  const fehler = await write(s => gibFrei(s.kdb_anfragen.find(x => x.id === text(form, "anfrage_id") && x.client_id === clientId), {
-    titel: w.titel, kurz: a?.kurz ?? "", abklaeren: a?.abklaeren ?? "", hinweis: a?.hinweis ?? eins?.hinweis ?? null, tradition: a?.tradition ?? null, quellen: a?.quellen ?? [],
+  const fehler = await coachSchreibt(s => gibFrei(s.kdb_anfragen.find(x => x.id === text(form, "anfrage_id") && x.client_id === clientId), {
+    ...(a ? { anliegen_id: a.id } : {}), titel: w.titel, kurz: a?.kurz ?? "", abklaeren: a?.abklaeren ?? "", hinweis: a?.hinweis ?? eins?.hinweis ?? null, tradition: a?.tradition ?? null, quellen: a?.quellen ?? [],
     weg: w, plan, protokolle, nachricht: text(form, "nachricht", 1500) }, form.getAll("behalten").map(String), now(), datum));
   if (fehler) return { fehler };
   revalidatePath("/k/[token]", "layout");
@@ -146,7 +149,7 @@ export async function gibAnfrageFrei(_vorher: Antwort, form: FormData): Promise<
 }
 export async function lehneAnfrageAb(form: FormData) {
   const clientId = text(form, "client_id");
-  await write(s => {
+  await coachSchreibt(s => {
     const a = s.kdb_anfragen.find(x => x.id === text(form, "anfrage_id") && x.client_id === clientId);
     if (a?.status !== "neu" && a?.status !== "freigegeben") return;
     a.status = "abgelehnt";
@@ -159,6 +162,6 @@ export async function lehneAnfrageAb(form: FormData) {
 /** Der Coach formuliert das Thema selbst. Name und Anfrage des Klienten gehen nicht mit. */
 export async function merkeLuecke(form: FormData) {
   const thema = text(form, "thema", 120);
-  if (thema) await write(s => { if (!s.kdb_luecken.some(l => l.text === thema)) s.kdb_luecken.push({ id: newId(), text: thema, created_at: now() }); });
+  if (thema) await coachSchreibt(s => { if (!s.kdb_luecken.some(l => l.text === thema)) s.kdb_luecken.push({ id: newId(), text: thema, created_at: now() }); });
   redirect(coachPfad(text(form, "client_id"), "&luecke=1"));
 }

@@ -1,0 +1,32 @@
+{
+  "hinweis": "Erfundene Testdaten für die Suche nach Bedürfnis, Energie und Zeit. Python und TypeScript laufen gegen dieselben Fälle.",
+  "protokolle": [
+    { "id": "ruhe", "bed": ["ausruhen"], "energie": 1, "wirkung": ["beruhigend"], "min": 5 },
+    { "id": "blick", "bed": ["ausruhen", "anregung"], "energie": 1, "wirkung": ["erdend"], "min": 3 },
+    { "id": "schlaf", "bed": ["ausruhen"], "energie": 1, "wirkung": ["beruhigend"], "min": 20 },
+    { "id": "sprint", "bed": ["anregung", "ausruhen"], "energie": 1, "wirkung": ["aktivierend"], "min": 2 },
+    { "id": "ball", "bed": ["anregung", "ablenkung"], "energie": 3, "wirkung": ["aktivierend"], "min": 5 },
+    { "id": "kraft", "bed": ["anregung"], "energie": 4, "wirkung": ["aktivierend"], "min": 10 },
+    { "id": "tanz", "bed": ["anregung"], "energie": 3, "wirkung": ["aktivierend"], "min": 10 },
+    { "id": "heil", "bed": ["ausruhen"], "energie": 1, "wirkung": ["beruhigend"], "min": 1, "heilkunde": true },
+    { "id": "zurueck", "bed": ["ausruhen"], "energie": 1, "wirkung": ["beruhigend"], "min": 1, "status": "zurueckgezogen" },
+    { "id": "ohne-beduerfnis", "bed": [], "energie": 1, "wirkung": ["beruhigend"], "min": 1 },
+    { "id": "ohne-wirkung", "bed": ["ausruhen"], "energie": 1, "wirkung": [], "min": 1 },
+    { "id": "ohne-einsatz" },
+    { "id": "spaeter", "bed": ["ausruhen"], "energie": 1, "wirkung": ["klaerend"], "min": 1, "akut": false },
+    { "id": "atem-schnell", "bed": ["anregung", "beruhigung"], "energie": 3, "wirkung": ["aktivierend"], "min": 5, "nur_im_weg": true }
+  ],
+  "faelle": [
+    { "name": "Ausruhen, Energie 1, 10 Minuten: nichts Aktivierendes", "beduerfnis": "ausruhen", "energie": 1, "minuten": 10, "ergebnis": ["ruhe", "blick"] },
+    { "name": "Anregung, Energie 4: etwas anderes", "beduerfnis": "anregung", "energie": 4, "minuten": null, "ergebnis": ["kraft", "tanz", "sprint"] },
+    { "name": "Ohne Angabe zählt Energie 2", "beduerfnis": "anregung", "energie": null, "minuten": null, "ergebnis": ["blick"] },
+    { "name": "Gegenanzeige fällt weg", "beduerfnis": "ausruhen", "energie": 1, "minuten": null, "gesperrt": ["ruhe"], "ergebnis": ["schlaf", "blick"] },
+    { "name": "Der Weg und was geholfen hat zuerst", "beduerfnis": "anregung", "energie": 4, "minuten": null, "im_weg": ["ball"], "geholfen": { "tanz": 2 }, "ergebnis": ["ball", "tanz", "kraft"] },
+    { "name": "Der Weg hebt keine Sperre auf", "beduerfnis": "anregung", "energie": 4, "minuten": null, "gesperrt": ["ball"], "im_weg": ["ball"], "geholfen": { "ball": 9 }, "ergebnis": ["kraft", "tanz", "sprint"] },
+    { "name": "Schnelles Atmen ohne Sicherheitsfragen nie", "beduerfnis": "anregung", "energie": 3, "minuten": 5, "im_weg": ["atem-schnell"], "ergebnis": ["sprint", "ball", "blick"] },
+    { "name": "Schnelles Atmen außerhalb des Wegs nie", "beduerfnis": "anregung", "energie": 3, "minuten": 5, "sicher": ["atem-schnell"], "ergebnis": ["sprint", "ball", "blick"] },
+    { "name": "Schnelles Atmen nur bei Anregung", "beduerfnis": "beruhigung", "energie": 3, "minuten": 5, "im_weg": ["atem-schnell"], "sicher": ["atem-schnell"], "ergebnis": [] },
+    { "name": "Schnelles Atmen mit allen drei Bedingungen", "beduerfnis": "anregung", "energie": 3, "minuten": 5, "im_weg": ["atem-schnell"], "sicher": ["atem-schnell"], "ergebnis": ["atem-schnell", "sprint", "ball"] },
+    { "name": "Nichts Passendes", "beduerfnis": "verbindung", "energie": 5, "minuten": 60, "ergebnis": [] }
+  ]
+}

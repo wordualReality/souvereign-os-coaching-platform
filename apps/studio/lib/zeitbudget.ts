@@ -22,7 +22,7 @@ export function zeitbedarf(j: Pick<JourneyInhalt, "phases" | "steps" | "budget_m
   const budget = j.budget_min_woche ?? null;
   const phasen = j.phases.map((ph, i) => {
     const steps = j.steps.filter(st => st.phase_id === ph.id);
-    const minuten = steps.reduce((n, st) => n + (st.minutes ?? 0) * MAL_PRO_WOCHE[st.cadence], 0);
+    const minuten = steps.reduce((n, st) => n + (st.minutes ?? 0) * (st.cadence === "mehrmals_woche" && st.pro_woche ? st.pro_woche : MAL_PRO_WOCHE[st.cadence]), 0);
     return { phaseId: ph.id, title: ph.title || "Phase " + (i + 1), minuten,
       ohneDauer: steps.filter(st => st.minutes === null).length, ueber: budget !== null && minuten > budget };
   });

@@ -51,7 +51,7 @@ export const FACHRICHTUNGEN: FachDef[] = [
   { v: "atemarbeit", l: "Atemarbeit", icon: "≈", heilkunde: false, areas: ["mind", "body", "rhythm"], familien: ["Atem beruhigend", "Atem aktivierend", "Kälte"], fragen: [
     { id: "at_erfahrung", frage: "Welche Atemarbeit kennst du?", art: "mehr", optionen: ["keine", "Box-Atmung", "Wim Hof", "Pranayama", "Buteyko"] },
     { id: "at_warnzeichen", frage: "Gab es bei intensiver Atmung oder Kälte schon Warnzeichen (Schwindel, Kribbeln, Ohnmacht)?", art: "text" },
-    { id: "at_anhalten", frage: "Wie lange kannst du nach dem Ausatmen die Luft anhalten (Sekunden)?", art: "text" },
+    { id: "at_anhalten", frage: "Wie lange kannst du nach dem Ausatmen die Luft anhalten (Sekunden)? Nur falls du es schon weißt, bitte nicht extra ausprobieren.", art: "text" },
   ] },
   { v: "psychologie", l: "Psychologie oder Psychotherapie", icon: "✦", heilkunde: true, areas: ["mind", "relationships", "rhythm"], familien: ["Regulation", "Gedankenarbeit", "Ressourcen", "Beziehungsmuster"], fragen: [
     { id: "ps_haeufigkeit_schlaf", frage: "An wie vielen der letzten 14 Tage hast du schlecht geschlafen?", art: "wahl", optionen: ["0 bis 2", "3 bis 6", "7 bis 11", "fast jeden"] },
@@ -163,3 +163,9 @@ export const PROFIL_PROBLEME: { id: string; area: AreaKey; l: string; icon: stri
   { id: "keine_zeit_fuer_mich", area: "rhythm", l: "keine Zeit für mich", icon: "∞", fuer: ["parent_care"], erleichterung: ["15 Min am Tag nur für mich", "Betreuung für einen Abend", "früher schlafen statt Handy"] },
   { id: "tag_ohne_struktur", area: "rhythm", l: "Tag ohne Struktur", icon: "↝", fuer: ["transition", "retired"], erleichterung: ["feste Aufstehzeit", "ein Termin am Vormittag", "Wochenplan an der Wand"] },
 ];
+
+/** Fragen, die Klienten dieses Coaches bekommen: Fragenbank ohne Abgewähltes, dazu eigene (ARC-NEU-21). */
+export function fragenVon(p: { fachrichtungen: Fachrichtung[]; fragen_aus?: string[]; eigene_fragen?: { id: string; frage: string; weg?: boolean }[] } | null): (FachFrage & { fach: string })[] {
+  if (!p) return [];
+  return [...fachFragenFuer(p.fachrichtungen).filter(q => !p.fragen_aus?.includes(q.id)), ...(p.eigene_fragen ?? []).filter(q => !q.weg).map(q => ({ id: q.id, frage: q.frage, art: "text" as const, fach: "Eigene" }))];
+}

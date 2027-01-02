@@ -30,7 +30,7 @@ const teller = (d: R.AnfrageDaten) => Object.fromEntries(R.essenVon(d, "k").geri
 
 test("KDB: liest nur, was Prüfsumme und Freigabe hat", async () => {
   assert.deepEqual(kdb.fehler, []);
-  assert.deepEqual(kdb.protokolle.map(p => [p.id, p.gesperrt !== null, p.gegenanzeige_offen]), [["test-abendruhe", false, false], ["test-atem", false, true], ["test-matte", false, false], ["test-ruecken", false, false], ["test-entwurf", true, true]]);
+  assert.deepEqual(kdb.protokolle.filter(p => !p.einsatz).map(p => [p.id, p.gesperrt !== null, p.gegenanzeige_offen]), [["test-abendruhe", false, false], ["test-atem", false, true], ["test-matte", false, false], ["test-ruecken", false, false], ["test-wand", false, true], ["test-frei", false, true], ["test-entwurf", true, true]]);
   assert.deepEqual(suche(kdb.daten, "young deficiency").treffer, ["test-yang", "test-yin"]);
   const ohne = await kdbLesen(false, ordner);
   assert.deepEqual(suche(ohne.daten, "young deficiency").treffer, []);

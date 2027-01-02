@@ -1,9 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import { gotoAssessmentStep, saveAssessmentStep } from "../../../actions";
+import { schrittLabel } from "@/lib/einstieg";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { emptyAssessment, read, schritteFuer } from "@/lib/store";
+import { gefragteBereiche, pfeilerFuer, STAND_FRAGE, type StandAntwort } from "@/lib/stand";
+import type { Grundpfeiler } from "@/lib/stufen";
+import { kdbLesen } from "@/lib/kdb/lesen";
+import { emptyAssessment, schritteFuer } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 
 export const dynamic = "force-dynamic";
 
@@ -34,15 +39,30 @@ function Chips({ name, options, value, multi }: { name: string; options: readonl
   );
 }
 
-export default async function AssessmentPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ fehler?: string }> }) {
+function StandFrage({ area, antwort, pfeiler, frage }: { area: K.AreaKey; antwort: StandAntwort | null | undefined; pfeiler: Grundpfeiler[]; frage?: string }) {
+  const ar = K.AREAS.find(x => x.key === area)!;
+  return (
+    <fieldset className="scale" data-testid={"stand-" + area}><legend>{frage ?? ar.icon + " " + ar.label}</legend>
+      <div style={{ display: "grid", gap: ".9rem", marginTop: ".3rem" }}>
+        {pfeiler.length > 0 && <Chips name={"laeuft_" + area} multi value={antwort?.laeuft ?? []} options={pfeiler.map(p => ({ v: p.auf, l: p.kurz }))} />}
+        {pfeiler.length > 0 && <span className="muted">Und insgesamt?</span>}
+        <Chips name={"stufe_" + area} value={antwort?.stufe ?? ""} options={STAND_FRAGE} />
+      </div>
+    </fieldset>
+  );
+}
+
+export default async function AssessmentPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ fehler?: string; rolle?: string; teilen?: string; gesund?: string }> }) {
   const { token } = await params;
-  const { fehler } = await searchParams;
-  const s = await read();
+  const sp = await searchParams, fehler = sp.fehler;
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const a = s.assessments.find(x => x.client_id === c.id) ?? emptyAssessment(c.id);
   if (a.status !== "in_arbeit") redirect("/k/" + token);
-  const fachFragen = P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []);
+  // Ohne Einwilligung ist nichts gespeichert. Die Auswahl der ersten Seite kommt deshalb über die Adresse zurück.
+  if (fehler === "einwilligung" && !a.e0.einwilligung) { a.e0.rolle = sp.rolle ?? ""; a.e0.teilen_standard = sp.teilen !== "0"; a.e0.gesundheitsdaten = sp.gesund === "1"; }
+  const fachFragen = P.fragenVon(s.coach_profile);
   const liste = schritteFuer(a, fachFragen.length > 0);
   const pp = a.person_profile;
   const zuerst = P.problemeZuerst(pp);
@@ -57,7 +77,8 @@ export default async function AssessmentPage({ params, searchParams }: { params:
   const area = areaKey ? K.AREAS[areaIdx] : null;
   const t = areaKey ? a.areas[areaKey] : null;
   const zweig = K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage);
-  const label = (k: string) => ({ e0: "Start", profil: "Profil", fach: "Fachfragen", start: "Ausgangslage", lage: "Zustand", ort: "Ort", dosha_kurz: "Konstitution", zweig_ziel: "Ziel", zweig_baseline: "Baseline", probleme: "Probleme", top3: "Drei wichtigste", erleichterung: "Erleichterung", zweig_halten: "Halten", vertiefen: "Vertiefen", e2a: "Zustand ausführlich", e2b: "Last und Schlaf", e4: "Zeit", e5: "Muster", dosha_voll: "Konstitution komplett", fertig: "Abschluss" } as Record<string, string>)[k] ?? K.AREAS.find(x => "area:" + x.key === k)?.label ?? k;
+  const label = schrittLabel;
+  const stufen = key === "stufen" || areaKey ? (await kdbLesen(false)).stufen : null;
   const topProbleme = a.zweig_alarm.top.map(id => probleme.find(p => p.id === id)!).filter(Boolean);
 
   return (
@@ -82,14 +103,14 @@ export default async function AssessmentPage({ params, searchParams }: { params:
           {key === "e0" && (
             <>
               <h1>Willkommen, {vor}</h1>
-              <p className="muted">Ein paar Fragen zum Antippen, etwa 5 Minuten. Jede Seite wird gespeichert, du kannst jederzeit aufhören.</p>
+              <p className="muted">Ein paar Fragen zum Antippen, etwa 5 Minuten. Jede Frage kannst du überspringen, jede Seite wird gespeichert, du kannst jederzeit aufhören.</p>
               <fieldset className="scale"><legend>Wie nutzt du Arcava?</legend>
                 <div className="stack">
                   <label className="choice"><input type="radio" name="rolle" value="klient" defaultChecked={a.e0.rolle !== "klient_und_selbst"} /><span><strong>Als Klient</strong><br /><span className="muted">Dein Coach begleitet dich.</span></span></label>
                   <label className="choice"><input type="radio" name="rolle" value="klient_und_selbst" defaultChecked={a.e0.rolle === "klient_und_selbst"} /><span><strong>Als Klient und für mich selbst</strong><br /><span className="muted">Du nutzt zusätzlich SOV für dich. Du entscheidest je Bereich, was der Coach sieht.</span></span></label>
                 </div>
               </fieldset>
-              {fehler === "einwilligung" && <p className="warn" role="alert">Bitte bestätige die Einwilligung, damit du weitergehen kannst.</p>}
+              {fehler === "einwilligung" && <p className="warn" role="alert">Bitte bestätige die Einwilligung, damit wir deine Antworten speichern dürfen. Oder sieh dich erst um.</p>}
               <label className="choice"><input type="checkbox" name="einwilligung" defaultChecked={a.e0.einwilligung} /><span>Ich bin einverstanden, dass meine Antworten gespeichert werden und mein Coach sie für unsere Zusammenarbeit nutzt. Arcava ersetzt keine ärztliche oder therapeutische Behandlung.</span></label>
               <label className="choice"><input type="checkbox" name="gesundheitsdaten" defaultChecked={a.e0.gesundheitsdaten} /><span>Ich möchte auch Angaben zu Beschwerden und Behandlungen machen. Freiwillig, du kannst es später ändern.</span></label>
               <label className="choice"><input type="checkbox" name="teilen_standard" defaultChecked={a.e0.teilen_standard} /><span>Meine Antworten standardmäßig mit meinem Coach teilen. Du kannst das bei jedem Bereich einzeln ändern.</span></label>
@@ -99,7 +120,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
           {key === "profil" && (
             <>
               <h1>Wer bist du?</h1>
-              {fehler === "profil" && <p className="warn" role="alert">Tipp deine Lebensphase an.</p>}
+              {fehler === "profil" && <p className="warn" role="alert">Tipp deine Lebensphase an oder überspring die Seite.</p>}
               <label>Erzähl in einem Satz, wer du bist und was du machst<textarea name="satz" defaultValue={pp.self_description ?? ""} placeholder="z. B. Ich bin 38, arbeite im Büro und habe zwei Kinder." /></label>
               <button type="submit" name="richtung" value="vorschlag" className="ghost" formNoValidate>Vorschlag aus meinem Satz</button>
               {a.profil_vorschlag_gezeigt && <p className="muted" data-testid="profil-vorschlag">Vorschlag eingetragen. Prüf und korrigier mit einem Tipp.</p>}
@@ -135,7 +156,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
           {key === "start" && (
             <>
               <h1>Was willst du gerade?</h1>
-              {fehler === "ausgangslage" && <p className="warn" role="alert">Tipp eine Kachel an.</p>}
+              {fehler === "ausgangslage" && <p className="warn" role="alert">Tipp eine Kachel an oder überspring die Seite.</p>}
               <div className="kacheln">
                 {K.AUSGANGSLAGEN.map(x => (
                   <label key={x.v} className="kachel"><input type="radio" name="ausgangslage" value={x.v} defaultChecked={a.ausgangslage === x.v} />
@@ -217,7 +238,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
           {key === "zweig_ziel" && (
             <>
               <h1>Dein Ziel</h1>
-              {fehler === "ziel" && <p className="warn" role="alert">Tipp ein Beispiel an oder schreib dein Ziel.</p>}
+              {fehler === "ziel" && <p className="warn" role="alert">Tipp ein Beispiel an, schreib dein Ziel oder überspring die Seite.</p>}
               <fieldset className="scale"><legend>Antippen oder eingeben</legend>
                 <Chips name="ziel_beispiel" value={K.ZIEL_BEISPIELE.some(x => x.text === a.zweig_ziel.text) ? a.zweig_ziel.text : ""} options={K.ZIEL_BEISPIELE.map(x => ({ v: x.text, l: x.text }))} />
               </fieldset>
@@ -256,7 +277,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
             <>
               <h1>Was belastet dich gerade?</h1>
               <p className="muted">Tipp alles an, was zutrifft.</p>
-              {fehler === "probleme" && <p className="warn" role="alert">Tipp mindestens ein Problem an.</p>}
+              {fehler === "probleme" && <p className="warn" role="alert">Tipp mindestens ein Problem an oder überspring die Seite.</p>}
               {K.AREAS.filter(ar => probleme.some(p => p.area === ar.key)).map(ar => (
                 <fieldset key={ar.key} className="scale"><legend>{ar.icon} {ar.label}</legend>
                   <Chips name="problem" multi value={a.zweig_alarm.probleme} options={probleme.filter(p => p.area === ar.key).map(p => ({ v: p.id, l: p.icon + " " + p.l }))} />
@@ -269,7 +290,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
             <>
               <h1>Was brennt am meisten?</h1>
               <p className="muted">Wähl bis zu drei, das Wichtigste zuerst.</p>
-              {fehler === "top" && <p className="warn" role="alert">Wähl mindestens eins.</p>}
+              {fehler === "top" && <p className="warn" role="alert">Wähl mindestens eins oder überspring die Seite.</p>}
               {[1, 2, 3].map(i => (
                 <fieldset key={i} className="scale"><legend>Platz {i}</legend>
                   <Chips name={"rang" + i} value={a.zweig_alarm.top[i - 1] ?? ""} options={a.zweig_alarm.probleme.map(id => { const p = probleme.find(x => x.id === id)!; return { v: id, l: p.icon + " " + p.l }; })} />
@@ -298,6 +319,14 @@ export default async function AssessmentPage({ params, searchParams }: { params:
               <fieldset className="scale"><legend>Woran merkst du früh, dass es kippt?</legend>
                 <Chips name="fruehwarn" multi value={a.zweig_halten.fruehwarn} options={K.FRUEHWARN.map(v => ({ v, l: v }))} />
               </fieldset>
+            </>
+          )}
+
+          {key === "stufen" && (
+            <>
+              <h1>Was läuft schon von selbst?</h1>
+              <p className="muted">Damit dein Coach nicht bei null anfängt. Es gibt kein Richtig und Falsch.</p>
+              {gefragteBereiche(a).map(k => <StandFrage key={k} area={k} antwort={a.stand?.[k]} pfeiler={pfeilerFuer(stufen, k)} />)}
             </>
           )}
 
@@ -381,6 +410,7 @@ export default async function AssessmentPage({ params, searchParams }: { params:
               <fieldset className="scale"><legend>Wo stehst du in diesem Bereich gerade?</legend>
                 <Chips name="selbstphase" value={t.selbstphase} options={K.SELBSTPHASE} />
               </fieldset>
+              <StandFrage area={area.key} antwort={t && a.stand?.[area.key]} pfeiler={pfeilerFuer(stufen, area.key)} frage="Was läuft hier schon von selbst?" />
               <details className="impulse" open={Object.keys(t.impulse).length > 0}>
                 <summary>Vertiefen (freiwillig)</summary>
                 <div className="stack">
@@ -408,10 +438,11 @@ export default async function AssessmentPage({ params, searchParams }: { params:
             <>
               <h1>Fertig für den Start</h1>
               <ul className="list">
+                {!zweig && <li><span>Ausgangslage</span><span className="pill">offen</span></li>}
                 {zweig && <li><span>Ausgangslage</span><span className="pill">{zweig.buchstabe} {zweig.titel}</span></li>}
                 {a.belastung !== null && <li><span>Belastung</span><span className={"pill" + (a.belastung >= K.ALARM_SCHWELLE ? " S" : "")}>{a.belastung} von 10</span></li>}
                 {topProbleme.map((p, i) => <li key={p.id}><span>{i + 1}. {p.l}</span><span className="pill">{a.zweig_alarm.erleichterung[p.id] ?? "offen"}</span></li>)}
-                {a.ausgangslage === "ziel" && <li><span>Ziel</span><span className="pill">{a.zweig_ziel.text}</span></li>}
+                {a.ausgangslage === "ziel" && <li><span>Ziel</span><span className="pill">{a.zweig_ziel.text || "offen"}</span></li>}
                 {Object.keys(a.prakriti).length > 0 && <li><span>Konstitution</span><span className="pill">{Object.keys(a.prakriti).length} von 30 Fragen</span></li>}
                 {a.vollversion && K.AREAS.map(ar => (
                   <li key={ar.key}>
@@ -434,6 +465,15 @@ export default async function AssessmentPage({ params, searchParams }: { params:
             ) : key === "fertig"
               ? <button type="submit" name="richtung" value="abschicken">An meinen Coach schicken</button>
               : <button type="submit" name="richtung" value="weiter">{areaKey ? "Speichern und weiter" : "Weiter"}</button>}
+          </div>
+          {/* Der Einstieg blockiert nie: jede Seite lässt sich überspringen oder später fortsetzen. */}
+          <div className="neben">
+            {key === "e0" && !a.e0.einwilligung ? <a href={"/k/" + token + "?umsehen=1"} data-testid="umsehen">Erst umsehen</a> : (
+              <>
+                {key !== "e0" && key !== "vertiefen" && key !== "fertig" && <button type="submit" name="richtung" value="ueberspringen" className="leise" formNoValidate data-testid="ueberspringen">Überspringen</button>}
+                <button type="submit" name="richtung" value="spaeter" className="leise" formNoValidate data-testid="spaeter">Später weitermachen</button>
+              </>
+            )}
           </div>
         </form>
         {a.e0.einwilligung && (

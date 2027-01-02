@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveSessionPrep } from "../../../actions";
 import { NACH_FELDER, NICHT_SPRECHEN, PROGRAMM_GEFUEHL, VOR_FELDER, type GespraechErgebnis, type Meldung, type PrepFelder } from "@/lib/gespraech";
+import { Hilfe } from "@/app/AnfrageTeile";
 import styles from "../klient.module.css";
 
 const MELDUNG: Record<Meldung, string> = {
@@ -25,6 +26,7 @@ export function GespraechFormular({ token, seite }: { token: string; seite: { id
   const konflikt = ergebnis?.meldung.startsWith("konflikt");
   return (
     <>
+      {ergebnis?.hilfe && <Hilfe ids={ergebnis.hilfe.map(h => h.id).join(",")} texte={ergebnis.hilfe} coach={false} da={konflikt ? "konflikt" : "gespraech"} />}
       {ergebnis && <p className={konflikt ? "warn" : "pill"} style={{ whiteSpace: "normal" }} role={konflikt ? "alert" : "status"} data-testid="gespraech-meldung">{MELDUNG[ergebnis.meldung]}</p>}
       {reste.length > 0 && (
         <section className="card" style={{ marginBottom: "1.25rem" }} data-testid="nicht-gespeichert">

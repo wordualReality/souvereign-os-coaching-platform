@@ -19,7 +19,7 @@ export async function Heute({ s, clientId, token }: { s: Store; clientId: string
   return (
     <section className={"card " + (neu ? styles.an : "")} style={{ marginBottom: "1.25rem" }} data-testid="heute">
       {neu > 0 && <p><strong>Dein Coach hat dir einen Vorschlag geschickt.</strong> Sieh dir an, was sich ändert, und wähl aus.</p>}
-      {vorbei > 0 && <p><strong>Ein Weg ist zu Ende.</strong> Sag kurz, wie es war.</p>}
+      {vorbei > 0 && <p><strong>Ein Weg ist zu Ende.</strong></p>}
       {(termine.length > 0 || gerichte.length > 0 || worte.length > 0) && <h2>Heute</h2>}
       {worte.map(x => <p key={x.id} className={styles.folge} data-testid="impuls"><strong>„{x.satz}“</strong><br /><span className="muted">Wort für heute:</span> <b>{x.wort}</b>{worte.length > 1 && <span className="muted">, {x.titel}</span>}</p>)}
       <ul className={styles.liste}>

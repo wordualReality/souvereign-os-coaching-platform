@@ -1,0 +1,23 @@
+.vergleich { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); margin: 1rem 0; }
+.karte { display: flex; flex-direction: column; gap: .6rem; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; min-width: 0; overflow-wrap: anywhere; background: #fff; }
+.karte h3, .karte p { margin: 0; }
+.karte > form { margin-top: auto; }
+.karte button, .hoch { min-height: 44px; }
+.karte:has(input:checked), .gewaehlt > .karte { border-color: var(--soft); box-shadow: inset 0 0 0 1px var(--soft); }
+.marken { display: flex; flex-wrap: wrap; gap: .3rem; }
+.daten { margin: 0; display: grid; gap: .45rem; font-size: .95rem; }
+.daten dt { color: var(--soft); font-weight: 600; font-size: .85rem; }
+.daten dd { margin: 0; }
+.quelle summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--soft); font-weight: 600; }
+.quelle ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; font-size: .92rem; }
+.warnung { color: var(--warn); font-weight: 600; }
+.haken { display: flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--ink); cursor: pointer; }
+.haken input { width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--soft); }
+.skill { border-top: 1px solid var(--line); }
+.skill > summary { cursor: pointer; min-height: 52px; display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; padding: .5rem 0; }
+.skill > summary strong { font-size: 1.05rem; }
+.feld { max-width: 46rem; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
+/* Flex nimmt dem Aufklapper seinen Pfeil, deshalb ein eigener. */
+.quelle summary::before, .skill > summary::before, summary.haken::before { content: "▸"; color: var(--soft); margin-right: .4rem; }
+.quelle[open] summary::before, .skill[open] > summary::before, details[open] > summary.haken::before { content: "▾"; }

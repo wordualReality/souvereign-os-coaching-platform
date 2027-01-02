@@ -3,6 +3,7 @@
 // Server auf Port 3113 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-journey-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3113";
@@ -31,10 +32,10 @@ const setzeAlt = () => writeFileSync(dataFile, JSON.stringify({
 }));
 setzeAlt();
 
-const b = await chromium.launch({
+const b = angemeldet(await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   args: ["--no-sandbox"],
-});
+}), dataFile);
 const seite = (width, height, dpr = 2) => b.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
 const coach = await seite(1280, 900);
 const k = await seite(390, 844);
@@ -232,6 +233,8 @@ ok(true, "Entwurf ohne Version verschwindet nach dem Verwerfen");
 const vor10 = new Date(Date.now() - 10 * 864e5).toISOString();
 const dash = lies();
 dash.assignments = [{ id: "z-9", client_id: "tom", program_id: jid, version: 1, assigned_at: vor10 }];
+// Nur einmalige Schritte: Ein täglicher Schritt, der zehn Tage liegen bleibt, ist seit alltag.mjs zu Recht ein Hinweis.
+dash.journey_versions.find(v => v.journey_id === jid && v.version === 1).steps.forEach(x => { x.cadence = "einmalig"; });
 dash.step_completions = dash.journey_versions.find(v => v.journey_id === jid && v.version === 1).steps.map(x => ({ client_id: "tom", program_id: jid, step_id: x.id, completed_at: vor10, note: "" }));
 writeFileSync(dataFile, JSON.stringify(dash));
 await coach.goto(base + "/coach");

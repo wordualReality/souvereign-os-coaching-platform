@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { addCoachNote, assignProgram, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
+import { addCoachNote, assignProgram, upgradeAssignment, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import { Aktivitaet } from "./Aktivitaet";
+import { Fragen } from "./Fragen";
+import { Lernen, type LernenSuche } from "./Lernen";
 import { Anfragen, type AnfragenSuche } from "./Anfragen";
 import { Gespraech } from "./Gespraech";
 import { SchrittBegleitung } from "./SchrittBegleitung";
@@ -11,11 +12,36 @@ import { DOMAINS } from "@/lib/anliegen";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { AREAS as ALT_AREAS, assignedPrograms, newId, progressFor, read, type Assessment, type Ziel } from "@/lib/store";
+import { AREAS as ALT_AREAS, assignedPrograms, kadenzText, newId, progressFor, zeitFuer, type Assessment, type Ziel } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
+import { abschluesseFuer } from "@/lib/fortschritt";
+import { istWiederkehrend, rhythmusFuer } from "@/lib/rhythmus";
+import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
+import { Zugang } from "./Zugang";
+import { Aufnahme } from "./Aufnahme";
+import { Sov } from "./Sov";
+import { Hilfreich, LageKarte, MusterCoach } from "@/app/Lage";
+import { hilfeVon, lageVon, standWorte } from "@/lib/ueberblick";
+import { StandJeBereich } from "./StandJeBereich";
+import { Zuweisen } from "./Zuweisen";
+import { hinweisFuer, offenePfeiler, standFuer, STUFEN_NAMEN } from "@/lib/stand";
+import { kdbLesen } from "@/lib/kdb/lesen";
+import { Gegenanzeigen } from "../../Gegenanzeigen";
+import { VerlaufJeBereich } from "@/app/Verlauf";
+import { MesswertBild } from "@/app/Messwerte";
+import { RueckblickKarte } from "@/app/Rueckblick";
+import bildStil from "@/app/bild.module.css";
+import { bezugText, zuJourney } from "@/lib/bezug";
+import { JourneyBild } from "@/app/JourneyBild";
+import { auswerten } from "@/lib/reizbild";
+import { bildFuer, zeitraumAus } from "@/lib/bild";
+import { abgleichFuer } from "@/lib/gegenanzeige";
+import { rueckzuege } from "@/lib/kdb/rueckzug";
 
 export const dynamic = "force-dynamic";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
+const tageText = (n: number) => n + (n === 1 ? " Tag" : " Tagen");
 const TABS = [["ueberblick", "Überblick"], ["assessment", "Assessment"], ["ziele", "Ziele"], ["journey", "Journey"], ["anfragen", "Anfragen"], ["aktivitaet", "Aktivität"], ["nachrichten", "Nachrichten"], ["notizen", "Notizen"]] as const;
 type Tab = (typeof TABS)[number][0];
 const PHASE_TEXT: Record<string, string> = { S: "Alarm, stabilisieren", O: "Stabil, ordnen", W: "Wachstum, wachsen" };
@@ -76,16 +102,14 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string } & AnfragenSuche> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string; rueck?: string; woche?: string } & AnfragenSuche & LernenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
-  const s = await read();
+  const s = coachSicht(await coachLies());
   const c = s.clients.find(x => x.id === id);
   if (!c) notFound();
   const vor = c.name.split(" ")[0];
-  const h = await headers();
-  const link = (h.get("x-forwarded-proto") ?? "http") + "://" + (h.get("host") ?? "localhost:3100") + "/k/" + c.access_token;
   const ap = assignedPrograms(s, c.id);
   const open = s.programs.filter(p => !ap.some(x => x.program.id === p.id));
   const msgs = s.messages.filter(m => m.client_id === c.id);
@@ -95,18 +119,24 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const altOb = s.onboarding_sessions.find(o => o.client_id === c.id);
   const RL: Record<string, string> = { leicht: "leicht", passend: "passend", zu_viel: "zu viel" };
   const statusText = !a ? "nicht begonnen" : a.status === "in_arbeit" ? "in Arbeit" : a.status === "abgeschlossen" ? "abgeschickt, wartet auf Auswertung" : "freigegeben";
+  const sov = s.sov_importe.find(x => x.client_id === c.id), weg = (await rueckzuege(s)).filter(x => x.clientId === c.id);
+  const gegen = sp.gegen ? s.programs.find(p => p.id === sp.gegen) : undefined, gegenZeilen = gegen ? abgleichFuer(s, c.id, gegen.steps) : [];
   const sichtbar = (k: K.AreaKey) => Boolean(a && a.areas[k].teilen);
   const kap = a ? Math.floor((a.e4.wochenzeit_min ?? 0) * (1 - K.KAPAZITAET_PUFFER)) : 0;
   const aktivMin = a ? a.ziele.filter(z => z.entscheidung === "aktiv").reduce((n, z) => n + z.zeit_pro_woche_min, 0) : 0;
   const offeneAkut = uses.filter(u => !u.seen_by_coach).length;
   const fr = s.coach_profile?.fachrichtungen ?? [];
+  const stufen = tab === "journey" ? (await kdbLesen(P.darfHeilkunde(fr))).stufen : null;
   const heilkunde = P.darfHeilkunde(fr);
   const alleProbleme = [...K.PROBLEME, ...P.PROFIL_PROBLEME];
   const zweig = a ? K.AUSGANGSLAGEN.find(x => x.v === a.ausgangslage) : undefined;
   const prak = a ? KDB.prakritiAuswerten(a.prakriti) : null;
   const vik = a && Object.keys(a.vikriti).length ? KDB.vikritiAuswerten(a.vikriti) : null;
   const guna = a ? K.gunaVorschlag(a.feld, a.koerper_signal) : "";
-  const fachFragenAlle = P.FACHRICHTUNGEN.flatMap(f => f.fragen);
+  const fachFragenAlle = [...P.FACHRICHTUNGEN.flatMap(f => f.fragen), ...(s.coach_profile?.eigene_fragen ?? [])];
+
+  const geteilteVersionen = (id: string) => s.journey_versions.filter(v => v.journey_id === id).map(v => ({ ...v, steps: v.steps.filter(st => istGeteilt(s.steps_nicht_geteilt, c.id, id, st.id)) }));
+  const uebrige = s.messgroessen.filter(g => g.client_id === c.id && !ap.some(x => zuJourney(g, x.program.id)));
 
   return (
     <>
@@ -122,14 +152,34 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       </nav>
       {sp.fehler && Object.hasOwn(FEHLER, sp.fehler) && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
 
+      {weg.length > 0 && <p className="warn" role="status" data-testid="quelle-zurueckgezogen">Die KDB hat eine Quelle zurückgezogen: {weg.map(x => "„" + x.wo + "“").join(", ")}. {vor} sieht einen Hinweis. Ersetz den Schritt oder beende den Weg.</p>}
+      {a?.e0.widerrufen_am && <p className="warn" role="status" data-testid="einwilligung-widerrufen">{vor} hat die Einwilligung am {new Date(a.e0.widerrufen_am).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })} widerrufen. Antworten und Fortschritt siehst du nicht mehr, und Neues kommt nicht an. Nachrichten und vereinbarte Ziele bleiben.</p>}
+      {tab === "assessment" && sov && <Sov sov={sov} vorname={vor} />}
+      {tab === "ueberblick" && ap.length > 0 && !a?.e0.widerrufen_am && <LageKarte l={lageVon(s, c.id, vor)} vorname={vor} stand={standWorte(s, c.id)} kinder={<Link className="btn ghost" href={"/coach/clients/" + c.id + "/druck"}>Seite für das Gespräch drucken</Link>} />}
+      {tab === "ueberblick" && ap.map(({ assignment, program }) => {
+        const geteilt = nurGeteilte(s.steps_nicht_geteilt, c.id, program), zeit = zeitFuer(s, c.id);
+        return (
+          <section key={program.id} className="card" data-testid="klient-bild" style={{ marginBottom: "1.25rem" }}>
+            <h2>{program.title}</h2>
+            {geteilt.steps.length < program.steps.length && <p className="warn" data-testid="bild-unvollstaendig">Unvollständig: {vor} teilt {geteilt.steps.length} von {program.steps.length} Schritten mit dir. Gezählt werden nur die geteilten.</p>}
+            {geteilt.steps.length ? <JourneyBild bild={bildFuer(assignment, geteilt, geteilteVersionen(program.id), s.step_completions, zeit)} program={geteilt} completions={s.step_completions} clientId={c.id} zeit={zeit} zeitraum={zeitraumAus(sp.zeit)} href={z => "?tab=ueberblick&zeit=" + z + (sp.rueck ? "&rueck=" + encodeURIComponent(sp.rueck) : "")} groessen={s.messgroessen.filter(g => g.client_id === c.id && zuJourney(g, program.id))} werte={s.messwerte} du={vor} woche={sp.woche} anker={"j-" + program.id} /> : <p className="empty">Hier gibt es gerade nichts zu zeigen.</p>}
+          </section>
+        );
+      })}
+      {tab === "ueberblick" && ap.length > 0 && <RueckblickKarte s={s} clientId={c.id} zeit={zeitFuer(s, c.id)} wunsch={sp.rueck} titel={"Rückblick mit " + vor} href={a => "?tab=ueberblick&zeit=" + zeitraumAus(sp.zeit) + "&rueck=" + a}
+        unvollstaendig={s.steps_nicht_geteilt.some(x => x.client_id === c.id) ? "Unvollständig, gezählt wird nur Geteiltes." : undefined}
+        journeys={ap.map(x => ({ assignment: x.assignment, program: nurGeteilte(s.steps_nicht_geteilt, c.id, x.program), versionen: geteilteVersionen(x.program.id) }))} />}
+      {tab === "ueberblick" && <MusterCoach liste={s.muster.filter(m => m.client_id === c.id)} vorname={vor} />}
+      {tab === "ueberblick" && <Hilfreich h={hilfeVon(s, c.id, ap.map(x => ({ assignment: x.assignment, program: x.program, versionen: [] })))} titel={"Was " + vor + " hilft"} />}
+      {tab === "ueberblick" && s.reize.some(r => r.client_id === c.id) && <section className="card" data-testid="klient-reize" style={{ marginBottom: "1.25rem" }}><h2>Reize und Gewohnheiten</h2><p className={bildStil.satz}>{auswerten(s.reize.filter(r => r.client_id === c.id), zeitFuer(s, c.id)).satz}</p><Link className="btn" href={"/coach/clients/" + c.id + "/gewohnheiten"}>Bild und Vorschläge ansehen</Link></section>}
+      {tab === "ueberblick" && uebrige.length > 0 && <section className="card" data-testid="klient-werte" style={{ marginBottom: "1.25rem" }}><h2>Messwerte</h2><div className={bildStil.messwerte}>{uebrige.map(g => <MesswertBild key={g.id} g={g} alle={s.messwerte} bezug={bezugText(s, g.bezug)} />)}</div></section>}
+      {tab === "ueberblick" && <StandJeBereich s={s} clientId={c.id} vorname={vor} wichtig={[...(a?.ziele ?? []).filter(z => z.entscheidung === "aktiv").map(z => z.area), ...ap.flatMap(x => x.program.steps.map(st => st.area ?? ""))]} />}
       {tab === "ueberblick" && (
         <div className="grid">
           <section className="card">
             {c.email && <p className="muted">{c.email}</p>}
             {c.goal && <p><strong>Anliegen:</strong> {c.goal}</p>}
-            <p className="muted">Persönlicher Link für den Klienten:</p>
-            <p className="copy" data-testid="client-link">{link}</p>
-            <a className="btn" href={"/k/" + c.access_token} target="_blank" rel="noreferrer">Als Klient ansehen</a>
+            <Aufnahme client={c} assessment={a}><Zugang client={c} betreuung={s.betreuung.find(b => b.client_id === c.id)!} /></Aufnahme>
             <h2 style={{ marginTop: "1.25rem" }}>Nächster Schritt</h2>
             <p>{!a || a.status === "in_arbeit" ? vor + " füllt das Assessment aus" + (a ? " (zuletzt " + fmt(a.updated_at) + ")." : ". Schick den Link.")
               : a.status === "abgeschlossen" ? (a.ausgangslage === "alarm" ? "Drei Akutprobleme prüfen und Woche 1 im Reiter Ziele freigeben." : "Assessment auswerten: Ziele prüfen, bei ausführlicher Fassung Phase je Bereich setzen, freigeben.")
@@ -176,7 +226,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       )}
 
       {tab === "assessment" && (
-        !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : (
+        !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : a.freigabe_widerrufen || a.e0.widerrufen_am ? <p className="empty" data-testid="widerrufen">{vor} teilt die Antworten gerade nicht mit dir. Sprich es an, wenn du sie brauchst.</p> : (
           <>
             {a.status === "in_arbeit" && <p className="warn">Noch in Arbeit. Du siehst den Zwischenstand.</p>}
             <section className="card" data-testid="einstieg" style={{ marginBottom: "1.25rem" }}>
@@ -185,6 +235,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 <dl>
                   <QA q={"Profil (" + (a.person_profile.suggested_by === "rule" ? "aus Satz vorgeschlagen, bestätigt" : "von Hand") + ")"} a={[...a.person_profile.life_phase.map(id => P.LEBENSPHASEN.find(x => x.id === id)?.label), P.WORK_MODEL.find(x => x.v === a.person_profile.work_model)?.l, P.DAY_PLACE.find(x => x.v === a.person_profile.day_place)?.l, P.HOUSEHOLD.find(x => x.v === a.person_profile.household)?.l, P.AGE_RANGE.find(x => x.v === a.person_profile.age_range)?.l, a.person_profile.life_event && a.person_profile.life_event !== "none" ? P.LIFE_EVENT.find(x => x.v === a.person_profile.life_event)?.l : ""].filter(Boolean).join(", ")} />
                   <QA q="In eigenen Worten" a={a.person_profile.self_description} />
+                  {Object.keys(a.stand ?? {}).length > 0 && <QA q="Was schon läuft" a={K.AREAS.filter(x => a.stand?.[x.key]).map(x => x.label + ": " + STUFEN_NAMEN[a.stand![x.key]!.stufe]).join("\n")} />}
                   <QA q="Ausgangslage" a={zweig ? zweig.buchstabe + " " + zweig.titel : ""} />
                   <QA q="Belastung" a={a.belastung !== null ? a.belastung + " von 10" : ""} />
                   <QA q="Zustand (Energie, angenehm)" a={a.feld ? "Energie " + a.feld.energie + " von 4, angenehm " + a.feld.angenehm + " von 4" + (guna ? ". Vorschlag " + guna + " (Regel " + K.GUNA_REGEL_VERSION + ", vom Klienten noch nicht bestätigt)" : ". Kein eindeutiger Guna, im Gespräch klären.") : ""} />
@@ -202,7 +253,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                   {a.ausgangslage === "halten" && <QA q="Halten" a={["läuft gut: " + a.zweig_halten.gut.join(", "), "nicht wegbrechen: " + a.zweig_halten.non_negotiables, "Frühwarnzeichen: " + a.zweig_halten.fruehwarn.join(", ")].join("\n")} />}
                   {Object.entries(a.fach).map(([id, v]) => {
                     const q = fachFragenAlle.find(x => x.id === id);
-                    return <QA key={id} q={"Fachfrage: " + (q?.frage ?? id)} a={q?.heilkunde && !heilkunde ? "beantwortet, nur mit Heilkunde-Zulassung sichtbar" : v} />;
+                    return <QA key={id} q={"Fachfrage: " + (q?.frage ?? id)} a={q && "heilkunde" in q && q.heilkunde && !heilkunde ? "beantwortet, nur mit Heilkunde-Zulassung sichtbar" : v} />;
                   })}
                   {Object.keys(a.muster).length > 0 && K.MUSTER.filter(m => a.muster[m.id]).map(m => <QA key={m.id} q={"Muster: " + m.frage} a={a.muster[m.id]} />)}
                 </dl>
@@ -259,6 +310,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                     <h3>{ar.icon} {ar.label} <span className="muted">· {ar.gruppe}</span></h3>
                     <span className="pill">Last {t.last ?? "?"}</span>
                     {sichtbar(ar.key) && t.selbstphase && <span className="pill">selbst: {K.SELBSTPHASE.find(x => x.v === t.selbstphase)?.l}</span>}
+                    {standFuer(s, c.id, ar.key) && <span className="pill">{STUFEN_NAMEN[standFuer(s, c.id, ar.key)!.stufe]}</span>}
                     {co.phase && <span className={"pill " + co.phase}>{co.phase} {PHASE_TEXT[co.phase]}</span>}
                   </div>
                   {!sichtbar(ar.key) ? <p className="empty" data-testid={"nicht-geteilt-" + ar.key}>{vor} hat diesen Bereich nicht geteilt.</p> : (
@@ -349,39 +401,51 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {tab === "journey" && (
         <section className="card">
           <h2>Journey und Programme</h2>
+          {gegen && gegenZeilen.length > 0 && (
+            <div id="gegenanzeigen" className="card" data-testid="gegenanzeigen" style={{ marginBottom: "1rem" }}>
+              <h3>Erst prüfen: {gegen.title}</h3>
+              <Gegenanzeigen zeilen={gegenZeilen} />
+              <form action={ap.some(x => x.program.id === gegen.id) ? upgradeAssignment : assignProgram} className="row" style={{ marginTop: ".8rem" }}>
+                <input type="hidden" name="client_id" value={c.id} /><input type="hidden" name="program_id" value={gegen.id} /><input type="hidden" name="geprueft" value="1" />
+                <button type="submit" style={{ flex: "0 1 auto" }} data-testid="geprueft">Geprüft, {ap.some(x => x.program.id === gegen.id) ? "umstellen" : "zuweisen"}</button>
+                <Link href={"/coach/clients/" + c.id + "?tab=journey"}>Abbrechen</Link>
+              </form>
+            </div>
+          )}
           {ap.length === 0 && <p className="empty">Noch keine Journey. Sie entsteht mit der Freigabe im Reiter Ziele, oder du weist ein Programm zu.</p>}
           {ap.map(({ program }) => {
             const neueste = s.programs.find(p => p.id === program.id)?.version ?? program.version;
-            const pr = progressFor(s, c.id, program);
+            const geteilt = nurGeteilte(s.steps_nicht_geteilt, c.id, program);
+            const pr = progressFor(s, c.id, geteilt);
             return (
               <div key={program.id} style={{ marginBottom: "1rem" }}>
                 <h3>{program.title} <span className="pill">{pr.count}/{pr.total}</span> {a?.journey_program_id === program.id && <span className="pill">aus Assessment</span>} <span className="pill" data-testid="klient-version">Version {program.version}{neueste > program.version ? ", neu: Version " + neueste : ""}</span></h3>
                 <div className="bar"><span style={{ width: pr.percent + "%" }} /></div>
+                {geteilt.steps.length < program.steps.length && <p className="muted" data-testid="teilweise-geteilt">{vor} teilt {geteilt.steps.length} von {program.steps.length} Schritten mit dir. Gezählt werden nur die geteilten.</p>}
                 <ul className="list">
                   {program.steps.map(st => {
-                    const comp = s.step_completions.find(x => x.client_id === c.id && x.program_id === program.id && x.step_id === st.id);
-                    return <li key={st.id}><span>{st.title}{st.minutes ? <span className="muted"> · {st.minutes} Min/Tag</span> : null}</span><span className="pill">{comp ? "erledigt " + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
+                    if (!istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)) return <li key={st.id} data-testid="klient-schritt" data-geteilt="nein"><span>{st.title}</span><span className="pill">nicht geteilt</span></li>;
+                    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeitFuer(s, c.id), st.pro_woche);
+                    const comp = r.letzter;
+                    const oft = istWiederkehrend(st.cadence);
+                    return <li key={st.id} data-testid="klient-schritt"><span>{st.title}<span className="muted">{oft || st.minutes ? " · " : ""}{[oft && kadenzText(st.cadence, st.pro_woche), st.minutes && st.minutes + " Min"].filter(Boolean).join(", ")}{oft && comp ? " · diese Woche an " + tageText(r.woche.filter(t => t.gemacht).length) + ", insgesamt an " + tageText(r.tage) : ""}</span></span><span className="pill">{comp ? (oft ? "zuletzt " : "erledigt ") + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
                   })}
                 </ul>
+                <Gegenanzeigen zeilen={abgleichFuer(s, c.id, program.steps)} />
                 <SchrittBegleitung s={s} clientId={c.id} vorname={vor} program={program} />
                 <Link href={"/coach/programs/" + program.id}>Journey bearbeiten und Version umstellen</Link>
               </div>
             );
           })}
-          {open.length > 0 && (
-            <form action={assignProgram} className="row">
-              <input type="hidden" name="client_id" value={c.id} />
-              <label>Weiteres Programm zuweisen
-                <select name="program_id" required defaultValue=""><option value="" disabled>Programm wählen</option>{open.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
-              </label>
-              <button type="submit" style={{ flex: "0 0 auto" }}>Zuweisen</button>
-            </form>
-          )}
+          {open.length > 0 && <Zuweisen clientId={c.id} journeys={open.map(p => ({ id: p.id, title: p.title, stufe: p.stufe ?? null, hinweis: hinweisFuer(p, vor, k => standFuer(s, c.id, k), k => offenePfeiler(s, stufen, c.id, k, ap.map(x => x.program), s.step_completions, zeitFuer(s, c.id))) }))} />}
         </section>
       )}
 
+      {tab === "journey" && <Lernen s={s} clientId={c.id} vorname={vor} sp={sp} />}
+
       {tab === "anfragen" && <Anfragen s={s} clientId={c.id} vorname={vor} sp={sp} />}
 
+      {tab === "aktivitaet" && <VerlaufJeBereich s={s} clientId={c.id} programme={ap.map(x => nurGeteilte(s.steps_nicht_geteilt, c.id, x.program))} />}
       {tab === "aktivitaet" && <Aktivitaet s={s} clientId={c.id} vorname={vor} art={sp.art} />}
 
       {tab === "nachrichten" && (
@@ -399,6 +463,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           </form>
         </section>
       )}
+
+      {tab === "nachrichten" && <Fragen s={s} clientId={c.id} vorname={vor} />}
 
       {tab === "notizen" && (
         <section className="card">

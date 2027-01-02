@@ -3,6 +3,7 @@
 // Server auf Port 3112, Chrome unter /Applications/Google Chrome.app
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-dashboard-shots";
 const dataFile = process.env.ARCAVA_STUDIO_DATA;
@@ -139,10 +140,10 @@ const ok = (c, m) => {
   console.log("OK: " + m);
 };
 
-const b = await chromium.launch({
+const b = angemeldet(await chromium.launch({
   executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   args: ["--no-sandbox"],
-});
+}), dataFile);
 const coach = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const shot = (p, name) => p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
 
@@ -154,6 +155,11 @@ const brauchtText = async name => {
   const item = coach.locator("[data-testid=braucht-heute] li[data-name='" + name + "']");
   if (await item.count() === 0) return "";
   return (await item.innerText()).replace(/\s+/g, " ");
+};
+
+const wocheText = async name => {
+  const item = coach.locator("[data-testid=diese-woche] li[data-name='" + name + "']");
+  return await item.count() === 0 ? "" : (await item.innerText()).replace(/\s+/g, " ");
 };
 
 const listeNamen = async () => coach.locator("[data-testid=klienten-liste] li").evaluateAll(nodes => nodes.map(n => n.getAttribute("data-name")));
@@ -223,7 +229,7 @@ abgeschickt.clients = [klient("c-as", "Sven Schick", 1)];
 abgeschickt.assessments = [assessment("c-as", "abgeschlossen")];
 schreibe(abgeschickt);
 await oeffne();
-ok((await brauchtText("Sven Schick")).includes("Assessment abgeschickt"), "Grund: abgeschicktes Assessment");
+ok((await wocheText("Sven Schick")).includes("Assessment abgeschickt") && await coach.isVisible("[data-testid=niemand-braucht]"), "Abgeschicktes Assessment steht in der Woche, nicht bei heute");
 
 const inArbeit = leer();
 inArbeit.clients = [klient("c-as2", "Sven Arbeit", 1)];
@@ -241,7 +247,7 @@ msgKlient.messages = [
 ];
 schreibe(msgKlient);
 await oeffne();
-ok((await brauchtText("Mira Mail")).includes("Letzte Nachricht vom Klienten"), "Grund: letzte Nachricht vom Klienten");
+ok((await wocheText("Mira Mail")).includes("Hat dir geschrieben"), "Unbeantwortete Nachricht steht in der Woche");
 
 const msgCoach = leer();
 msgCoach.clients = [klient("c-msg2", "Mira Coach", 1)];
@@ -261,7 +267,7 @@ inaktivUnter.assignments = [zuweisung("c-in6", "p-in6", 10)];
 inaktivUnter.step_completions = [abschluss("c-in6", "p-in6", "p-in6-s1", 6, "passend")];
 schreibe(inaktivUnter);
 await oeffne();
-ok(!(await brauchtText("Ina Sechs")).includes("keine Aktivität"), "Inaktivität knapp unter 7 Tagen ohne Hinweis");
+ok(!(await wocheText("Ina Sechs")).includes("keine Daten"), "Inaktivität knapp unter 7 Tagen ohne Hinweis");
 
 const inaktivAuf = leer();
 inaktivAuf.clients = [klient("c-in7", "Ina Sieben", 10)];
@@ -270,7 +276,7 @@ inaktivAuf.assignments = [zuweisung("c-in7", "p-in7", 10)];
 inaktivAuf.step_completions = [abschluss("c-in7", "p-in7", "p-in7-s1", 7, "passend")];
 schreibe(inaktivAuf);
 await oeffne();
-ok((await brauchtText("Ina Sieben")).includes("Seit 7 Tagen keine Aktivität"), "Inaktivität auf 7 Tagen mit Hinweis");
+ok((await wocheText("Ina Sieben")).includes("Seit 7 Tagen keine Daten"), "Inaktivität auf 7 Tagen mit Hinweis");
 
 const ohneAktUnter = leer();
 ohneAktUnter.clients = [klient("c-zu6", "Zu Sechs", 6)];
@@ -278,7 +284,7 @@ ohneAktUnter.programs = [programm("p-zu6", ["Offen"])];
 ohneAktUnter.assignments = [zuweisung("c-zu6", "p-zu6", 6)];
 schreibe(ohneAktUnter);
 await oeffne();
-ok(!(await brauchtText("Zu Sechs")).includes("keine Aktivität"), "Ohne Aktivität zählt Zuweisung knapp unter 7 Tagen nicht");
+ok(!(await wocheText("Zu Sechs")).includes("keine Daten"), "Ohne Aktivität zählt Zuweisung knapp unter 7 Tagen nicht");
 
 const ohneAktAuf = leer();
 ohneAktAuf.clients = [klient("c-zu7", "Zu Sieben", 7)];
@@ -286,7 +292,7 @@ ohneAktAuf.programs = [programm("p-zu7", ["Offen"])];
 ohneAktAuf.assignments = [zuweisung("c-zu7", "p-zu7", 7)];
 schreibe(ohneAktAuf);
 await oeffne();
-ok((await brauchtText("Zu Sieben")).includes("Seit 7 Tagen keine Aktivität"), "Ohne Aktivität zählt Zuweisung auf 7 Tagen");
+ok((await wocheText("Zu Sieben")).includes("Seit 7 Tagen keine Daten"), "Ohne Aktivität zählt Zuweisung auf 7 Tagen");
 
 const fertig = leer();
 fertig.clients = [klient("c-fertig", "Fertig Fall", 10)];
@@ -304,8 +310,8 @@ msgAktiv.assignments = [zuweisung("c-ma", "p-ma", 10)];
 msgAktiv.messages = [nachricht("m-ma", "c-ma", "client", 1)];
 schreibe(msgAktiv);
 await oeffne();
-ok(!(await brauchtText("Mail Aktiv")).includes("keine Aktivität"), "Nachricht des Klienten zählt als Aktivität");
-ok((await brauchtText("Mail Aktiv")).includes("Letzte Nachricht vom Klienten"), "Dieselbe Nachricht bleibt ein Heute-Grund");
+ok(!(await wocheText("Mail Aktiv")).includes("keine Daten"), "Nachricht des Klienten zählt als Aktivität");
+ok((await wocheText("Mail Aktiv")).includes("Hat dir geschrieben"), "Dieselbe Nachricht steht in der Woche");
 
 // 9. Regel zu viel: 1 von 3 knapp unter, 2 von 3 auf der Schwelle
 const zuVielUnter = leer();
@@ -319,7 +325,7 @@ zuVielUnter.step_completions = [
 ];
 schreibe(zuVielUnter);
 await oeffne();
-ok(!(await brauchtText("Viel Eins")).includes("zu viel"), "Eine Bewertung zu viel unter den letzten drei ohne Hinweis");
+ok(!(await wocheText("Viel Eins")).includes("zu viel"), "Eine Bewertung zu viel unter den letzten drei ohne Hinweis");
 
 const zuVielAuf = leer();
 zuVielAuf.clients = [klient("c-zv2", "Viel Zwei", 3)];
@@ -332,7 +338,7 @@ zuVielAuf.step_completions = [
 ];
 schreibe(zuVielAuf);
 await oeffne();
-ok((await brauchtText("Viel Zwei")).includes("zu viel"), "Zwei Bewertungen zu viel unter den letzten drei mit Hinweis");
+ok((await wocheText("Viel Zwei")).includes("zu viel"), "Zwei Bewertungen zu viel unter den letzten drei mit Hinweis");
 
 // 10. Regel Akut in sieben Tagen: 2 knapp unter, 3 auf der Schwelle
 const akutZwei = leer();
@@ -371,7 +377,8 @@ alleGruende.acute_uses = [akut("ua", "c-alle", 0, false)];
 schreibe(alleGruende);
 await oeffne();
 const reihe = await coach.locator("[data-testid=braucht-heute] li[data-name='Alle Gruende'] [data-testid^=grund-]").evaluateAll(nodes => nodes.map(n => n.getAttribute("data-testid")));
-ok(reihe[0] === "grund-akut" && reihe[1] === "grund-assessment" && reihe[2] === "grund-nachricht" && reihe[3] === "grund-risiko", "Gruende stehen in der vorgegebenen Reihenfolge");
+ok(reihe.join(",") === "grund-akut", "Bei heute steht nur das Dringende");
+ok((await wocheText("Alle Gruende")).includes("Hat dir geschrieben") && (await wocheText("Alle Gruende")).includes("Danach noch 2 Punkte"), "Der Rest steht in der Woche, ein Punkt zur Zeit");
 
 // 12. Filter
 const filterStand = leer();
@@ -387,6 +394,7 @@ filterStand.assessments = [
   assessment("c-f3", "freigegeben", "S"),
   assessment("c-f4", "freigegeben", "W"),
 ];
+filterStand.acute_uses = [akut("uf1", "c-f1", 0, false)];
 schreibe(filterStand);
 await oeffne("/coach");
 ok((await listeNamen()).length === 4, "Ohne Filter alle Klienten");
@@ -426,7 +434,7 @@ bild.messages = [nachricht("mb3", "c-b3", "client", 0)];
 schreibe(bild);
 await coach.setViewportSize({ width: 1280, height: 900 });
 await oeffne("/coach");
-ok(await coach.isVisible("text=Pia Akut") && await coach.isVisible("text=Seit 7 Tagen keine Aktivität"), "Uebersicht fuer Desktop-Bild");
+ok(await coach.isVisible("text=Pia Akut") && await coach.isVisible("text=Seit 7 Tagen keine Daten"), "Uebersicht fuer Desktop-Bild");
 await shot(coach, "dashboard-1280");
 await coach.setViewportSize({ width: 390, height: 844 });
 await oeffne("/coach");

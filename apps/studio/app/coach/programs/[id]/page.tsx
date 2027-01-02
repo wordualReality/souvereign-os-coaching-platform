@@ -1,13 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
-  saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
+  holeVorbereitung,
+  addKdbStep, ersetzeKdbStep, addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
+  saveJourneyDraft, savePhase, saveStep, setzeJourneyStufe, startDraft, upgradeAssignment,
 } from "../../../actions";
-import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { KADENZEN, kadenzText, progressFor, programInVersion, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { coachLies, coachNoetig } from "@/lib/zugriff";
+import { coachSicht, nurGeteilte } from "@/lib/teilen";
+import { rueckzugFuer } from "@/lib/material";
+import { STUFEN, STUFEN_NAMEN } from "@/lib/stand";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
+import { AREAS } from "@/lib/katalog";
+import { abgleichFuer, ersatzFuer, hatTreffer } from "@/lib/gegenanzeige";
+import { satz, VORLAUF, wannText } from "@/lib/vorbereitung";
+import { kdbLesen, type KdbProtokoll } from "@/lib/kdb/lesen";
+import { darfHeilkunde } from "@/lib/profile";
+import { Gegenanzeigen, KdbKennzeichen } from "../../Gegenanzeigen";
 import { Video } from "../../../video";
 import { Zeitbudget } from "./Zeitbudget";
+import { EntwurfFormular, VeroeffentlichenFormular, VerwerfenFormular } from "./EntwurfFormular";
 import styles from "../journey.module.css";
 
 export const dynamic = "force-dynamic";
@@ -41,11 +53,24 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
   return (
     <>
       <label>Titel<input name="title" required defaultValue={st?.title} placeholder="z. B. Bestandsaufnahme" /></label>
-      <label>Anleitung<textarea name="body" defaultValue={st?.body} placeholder="Was soll der Klient tun?" /></label>
+      <label>Anleitung<textarea name="body" defaultValue={st?.body} placeholder="Was soll der Klient tun? Eine Zeile je Punkt" /></label>
+      <label>Aufgabe zum Schluss<textarea name="aufgabe" defaultValue={st?.aufgabe ?? ""} placeholder="z. B. Schreib einen Satz auf, was dir leichtfiel." /></label>
+      <label>Vorbereitung, eine Zeile je Punkt, höchstens drei<textarea name="vorbereitung" defaultValue={st?.vorbereitung?.schritte.join("\n") ?? ""} placeholder="z. B. Tasche am Vorabend packen" /></label>
+      <div className={styles.felder}>
+        <label>Wann vorbereiten<select name="vorlauf" defaultValue={st?.vorbereitung?.vorlauf ?? "vorabend"}>{VORLAUF.map(v => <option key={v.v} value={v.v}>{v.l}</option>)}</select></label>
+        <label>Minuten dafür<input name="vorbereitung_min" type="number" min="1" defaultValue={st?.vorbereitung?.dauer_min ?? ""} placeholder="2" /></label>
+      </div>
+      <div className={styles.felder}>
+        <label>Wenn …<input name="wenn" maxLength={160} defaultValue={st?.wenn_dann?.wenn ?? ""} placeholder="ich spät aus dem Training komme" /></label>
+        <label>… dann …<input name="dann" maxLength={160} defaultValue={st?.wenn_dann?.dann ?? ""} placeholder="mache ich nur die kurze Fassung" /></label>
+      </div>
       <label>Link zu Video oder Material<input name="video_url" inputMode="url" defaultValue={st?.video_url ?? ""} placeholder="https://youtu.be/..." /></label>
       <div className={styles.felder}>
         <label>Wie oft<select name="cadence" defaultValue={st?.cadence ?? "einmalig"}>{KADENZEN.map(k => <option key={k.v} value={k.v}>{k.l}</option>)}</select></label>
+        <label>Bei mehrmals: an wie vielen Tagen<select name="pro_woche" defaultValue={st?.pro_woche ?? ""}><option value="">ohne Zahl, zählt als 2</option>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} Tage</option>)}</select></label>
         <label>Dauer in Minuten<input name="minutes" type="number" min="1" defaultValue={st?.minutes ?? ""} placeholder="15" /></label>
+        <label>Lebensbereich<select name="area" defaultValue={st?.area ?? ""}><option value="">Ohne</option>{AREAS.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></label>
+        <label>Ort<select name="ort" defaultValue={st?.ort ?? ""}><option value="">Egal</option><option value="draussen">Draußen</option><option value="drinnen">Drinnen</option></select></label>
         {st
           ? <label>Phase<select name="phase_id" defaultValue={phaseId}>{phases.map((ph, i) => <option key={ph.id} value={ph.id}>{ph.title || "Phase " + (i + 1)}</option>)}</select></label>
           : <input type="hidden" name="phase_id" value={phaseId} />}
@@ -54,12 +79,17 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
   );
 }
 
-function SchrittInhalt({ st }: { st: Step }) {
+function SchrittInhalt({ s, st }: { s: Store; st: Step }) {
   const art = linkArt(st.video_url);
   return (
     <>
       {st.body && <p className={styles.text}>{st.body}</p>}
+      {st.aufgabe && <p className={styles.text}><strong>Aufgabe:</strong> {st.aufgabe}</p>}
+      {st.vorbereitung && <p className={styles.text} data-testid="schritt-vorbereitung"><strong>Vorbereitung, {wannText(st.vorbereitung)}:</strong> {st.vorbereitung.schritte.join(" · ")}</p>}
+      {st.wenn_dann && <p className={styles.text} data-testid="schritt-satz"><strong>Satz:</strong> {satz(st.wenn_dann)}</p>}
+      {st.kdb && <KdbKennzeichen kdb={st.kdb} />}
       {(art === "video" || art === "material") && <Video url={st.video_url} title={st.title} />}
+      {rueckzugFuer(s.material_zurueckgezogen, st.video_url) && <p className="muted"><span className="pill S">zurückgezogen</span> Klienten sehen dieses Material nicht.</p>}
     </>
   );
 }
@@ -68,17 +98,42 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
   return (
     <div className={styles.schrittKopf}>
       <h3>{nr}. {st.title || "Ohne Titel"}</h3>
-      <span className="pill">{kadenzText(st.cadence)}</span>
+      <span className="pill">{kadenzText(st.cadence, st.pro_woche)}</span>
       {st.minutes && <span className="pill">{st.minutes} Min</span>}
+      {st.ort && <span className="pill">{st.ort === "draussen" ? "draußen" : "drinnen"}</span>}
       {children}
     </div>
   );
 }
 
-/** Bearbeitbarer Entwurf. key an jedem Formular, damit gespeicherte Werte auch in Auswahlfeldern sofort stehen. */
-function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) {
+const SCHWER: Record<string, string> = { kochen: "Kochen", denken: "Denken", bewegung: "Bewegung", atemuebung_mit_anstrengung: "Atemübungen mit Anstrengung", gespraech: "schwierige Gespräche", einschlafen: "Einschlafen" };
+/** Was die KDB zur Vorbereitung weiß (Doc 108, P29 Punkt 1). Übernommen wird erst mit einem Klick. */
+function AusKdb({ id, st, p }: { id: string; st: Step; p: KdbProtokoll | undefined }) {
+  const v = st.vorbereitung ? undefined : p?.vorbereitung, schwer = p?.danach_schwer?.map(x => SCHWER[x]).filter(Boolean) ?? [];
+  return (
+    <>
+      {v && <form action={holeVorbereitung} className="warn" style={{ display: "flex", gap: ".6rem", alignItems: "center", flexWrap: "wrap" }} data-testid="vorbereitung-kdb"><Id id={id} /><input type="hidden" name="step_id" value={st.id} /><span style={{ flex: "1 1 14rem" }}>Vorschlag aus der KDB, {wannText(v)}: {v.schritte.join(" ")}</span><button type="submit" className="ghost">Übernehmen</button></form>}
+      {schwer.length > 0 && <p className="muted" data-testid="danach-schwer">Danach fällt oft schwer: {schwer.join(", ")}. Das ist Erfahrung, kein Beleg. Ein Wenn-dann-Satz kann das auffangen.</p>}
+    </>
+  );
+}
+
+/** Ersatz mit einem Klick (ARC-NEU-31, ARC-NEU-38). Die KDB nennt keinen festen Ersatz je Protokoll, deshalb kommt der Vorschlag aus demselben Bereich. */
+function Ersatz({ id, st, grund, liste }: { id: string; st: Step; grund: string; liste: KdbProtokoll[] }) {
+  return (
+    <div className="warn" data-testid="ersatz">
+      <p style={{ margin: 0 }}>{grund} {liste.length ? "Aus demselben Bereich, ohne Treffer bei deinen Klienten:" : "In der KDB ist im selben Bereich gerade nichts Passendes freigegeben. Entferne den Schritt oder schreib einen eigenen."}</p>
+      {liste.map(p => <form key={p.id} action={ersetzeKdbStep} style={{ marginTop: ".5rem" }}><Id id={id} /><input type="hidden" name="step_id" value={st.id} /><input type="hidden" name="protokoll" value={p.id} /><button type="submit" className="ghost" data-testid={"ersatz-" + p.id}>Durch „{p.titel}“ ersetzen, {p.dauer_min} Min</button></form>)}
+    </div>
+  );
+}
+
+/** Bearbeitbarer Entwurf. Änderungen speichern sich selbst, neue Phasen und Schritte merkt sich der Browser bis zum Hinzufügen. */
+function Entwurf({ s, d, zeigeFehler, protokolle, quelleWeg }: { s: Store; d: JourneyDraft; zeigeFehler: boolean; protokolle: KdbProtokoll[]; quelleWeg: Set<string> }) {
   const id = d.journey_id;
-  const befunde = pruefeJourney(d);
+  const befunde = pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url)), x => quelleWeg.has(x));
+  const betroffen = s.assignments.filter(a => a.program_id === id).map(a => a.client_id);
+  const trifft = (probe: Step) => betroffen.some(c => hatTreffer(abgleichFuer(s, c, [probe])));
   const an = (ort: Befund["ort"], bid: string) => (zeigeFehler ? befunde.filter(b => b.ort === ort && b.id === bid) : []);
   return (
     <div className={styles.spalte}>
@@ -91,13 +146,12 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
       )}
       <section className="card" id="journey-angaben">
         <h2>Titel und Beschreibung</h2>
-        <form key={d.title + "|" + d.description} action={saveJourneyDraft} className="stack" data-testid="angaben">
-          <Id id={id} />
+        <EntwurfFormular action={saveJourneyDraft} journeyId={id} name="angaben" art="speichern" testId="angaben">
           <label>Titel<input name="title" defaultValue={d.title} /></label>
           <Fehler befunde={an("journey", "titel")} />
           <label>Worum geht es<textarea name="description" defaultValue={d.description} /></label>
           <button type="submit" className="ghost">Angaben speichern</button>
-        </form>
+        </EntwurfFormular>
       </section>
       <Fehler befunde={an("journey", "phasen")} />
       {d.phases.map((ph, i) => {
@@ -114,12 +168,12 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
             <Fehler befunde={an("phase", ph.id)} />
             <details className={styles.auf}>
               <summary>Phase umbenennen oder entfernen</summary>
-              <form key={ph.title + "|" + ph.goal} action={savePhase} className="stack" data-testid="phase-form">
-                <Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
+              <EntwurfFormular action={savePhase} journeyId={id} name={"phase-" + ph.id} art="speichern" testId="phase-form">
+                <input type="hidden" name="phase_id" value={ph.id} />
                 <label>Name der Phase<input name="phase_title" defaultValue={ph.title} /></label>
                 <label>Ziel der Phase<input name="goal" defaultValue={ph.goal} placeholder="Was ist danach anders?" /></label>
                 <button type="submit" className="ghost">Phase speichern</button>
-              </form>
+              </EntwurfFormular>
               <form action={removePhase}>
                 <Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
                 <button type="submit" className="ghost">{steps.length ? "Phase mit " + (steps.length === 1 ? "1 Schritt" : steps.length + " Schritten") + " entfernen" : "Phase entfernen"}</button>
@@ -131,15 +185,17 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
                   <SchrittKopf st={st} nr={d.steps.indexOf(st) + 1}>
                     <Pfeile action={moveStep} id={id} feld="step_id" wert={st.id} name={st.title || "Schritt"} erster={j === 0} letzter={j === steps.length - 1} />
                   </SchrittKopf>
-                  <SchrittInhalt st={st} />
+                  <SchrittInhalt s={s} st={st} />
+                  {st.kdb && (quelleWeg.has(st.kdb.id) || trifft(st)) && <Ersatz id={id} st={st} grund={quelleWeg.has(st.kdb.id) ? "Die KDB hat diese Quelle zurückgezogen." : "Passt zu einer Gegenanzeige bei einem Klienten."} liste={ersatzFuer(st, d.steps, protokolle, trifft)} />}
+                  <AusKdb id={id} st={st} p={protokolle.find(p => p.id === st.kdb?.id)} />
                   <Fehler befunde={an("schritt", st.id)} />
                   <details className={styles.auf}>
                     <summary>Schritt bearbeiten</summary>
-                    <form key={JSON.stringify(st)} action={saveStep} className="stack" data-testid="schritt-form">
-                      <Id id={id} /><input type="hidden" name="step_id" value={st.id} />
+                    <EntwurfFormular action={saveStep} journeyId={id} name={"schritt-" + st.id} art="speichern" testId="schritt-form">
+                      <input type="hidden" name="step_id" value={st.id} />
                       <SchrittFelder phases={d.phases} phaseId={ph.id} st={st} />
                       <button type="submit">Schritt speichern</button>
-                    </form>
+                    </EntwurfFormular>
                     <form action={removeStep}>
                       <Id id={id} /><input type="hidden" name="step_id" value={st.id} />
                       <button type="submit" className="ghost">Schritt entfernen</button>
@@ -150,29 +206,36 @@ function Entwurf({ d, zeigeFehler }: { d: JourneyDraft; zeigeFehler: boolean }) 
             </ol>
             <details className={styles.auf} open={steps.length === 0}>
               <summary>Schritt hinzufügen</summary>
-              <form action={addStep} className="stack" data-testid="neuer-schritt">
-                <Id id={id} />
+              <EntwurfFormular action={addStep} journeyId={id} name={"neuer-schritt-" + ph.id} art="hinzufuegen" testId="neuer-schritt">
                 <SchrittFelder phases={d.phases} phaseId={ph.id} />
                 <button type="submit">Schritt hinzufügen</button>
-              </form>
+              </EntwurfFormular>
+            </details>
+            <details className={styles.auf} data-testid="aus-kdb">
+              <summary>Aus der KDB einfügen</summary>
+              {protokolle.length === 0 ? <p className="muted">In der KDB ist für deine Fachrichtung gerade nichts freigegeben.</p> : (
+                <form action={addKdbStep} className="stack"><Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
+                  <label>Protokoll<select name="protokoll" required defaultValue=""><option value="" disabled>Protokoll wählen</option>{protokolle.map(p => <option key={p.id} value={p.id}>{p.titel}, {p.dauer_min} Min</option>)}</select></label>
+                  <button type="submit">Einfügen</button>
+                </form>
+              )}
             </details>
           </section>
         );
       })}
       <section className="card">
         <h2>Neue Phase</h2>
-        <form action={addPhase} className="stack" data-testid="neue-phase">
-          <Id id={id} />
+        <EntwurfFormular action={addPhase} journeyId={id} name="neue-phase" art="hinzufuegen" testId="neue-phase">
           <label>Name der Phase<input name="phase_title" required placeholder="z. B. Ankommen" /></label>
           <label>Ziel der Phase<input name="goal" placeholder="Was ist danach anders?" /></label>
           <button type="submit" className="ghost">Phase hinzufügen</button>
-        </form>
+        </EntwurfFormular>
       </section>
     </div>
   );
 }
 
-function VersionAnsicht({ j }: { j: JourneyInhalt }) {
+function VersionAnsicht({ s, j }: { s: Store; j: JourneyInhalt }) {
   return (
     <div className={styles.spalte} data-testid="version-ansicht">
       {j.phases.map((ph, i) => (
@@ -182,7 +245,7 @@ function VersionAnsicht({ j }: { j: JourneyInhalt }) {
           {!j.steps.some(st => st.phase_id === ph.id) && <p className="empty">Diese Phase hat keine Schritte.</p>}
           <ol className={styles.schritte}>
             {j.steps.filter(st => st.phase_id === ph.id).map(st => (
-              <li key={st.id} className={styles.schritt} data-testid="schritt"><SchrittKopf st={st} nr={j.steps.indexOf(st) + 1} /><SchrittInhalt st={st} /></li>
+              <li key={st.id} className={styles.schritt} data-testid="schritt"><SchrittKopf st={st} nr={j.steps.indexOf(st) + 1} /><SchrittInhalt s={s} st={st} /></li>
             ))}
           </ol>
         </section>
@@ -202,10 +265,10 @@ function Klienten({ s, kopf }: { s: Store; kopf: Program }) {
             const c = s.clients.find(x => x.id === a.client_id);
             const p = programInVersion(s, kopf.id, a.version);
             if (!c || !p) return null;
-            const pr = progressFor(s, c.id, p);
+            const pr = progressFor(s, c.id, nurGeteilte(s.steps_nicht_geteilt, c.id, p));
             return (
               <li key={a.id} className={styles.zeile}>
-                <span><Link href={"/coach/clients/" + c.id + "?tab=journey"}>{c.name}</Link> <span className="muted">Version {a.version}, {pr.count} von {pr.total} erledigt</span></span>
+                <span><Link href={"/coach/clients/" + c.id + "?tab=journey"}>{c.name}</Link> <span className="muted">Version {a.version}, {pr.count} von {pr.total} {pr.total < p.steps.length ? "geteilten Schritten " : ""}erledigt</span></span>
                 {a.version < kopf.version && (
                   <form action={upgradeAssignment}>
                     <Id id={kopf.id} /><input type="hidden" name="client_id" value={c.id} />
@@ -223,11 +286,11 @@ function Klienten({ s, kopf }: { s: Store; kopf: Program }) {
 }
 
 export default async function JourneyPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ version?: string; pruefung?: string; veroeffentlicht?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ version?: string; pruefung?: string; veroeffentlicht?: string; gegen?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const s = await read();
+  const s = coachSicht(await coachLies());
   const kopf = s.programs.find(x => x.id === id);
   const d = s.journey_drafts.find(x => x.journey_id === id);
   const versionen = s.journey_versions.filter(v => v.journey_id === id).sort((a, b) => b.version - a.version);
@@ -235,6 +298,10 @@ export default async function JourneyPage({ params, searchParams }: {
   if ((!kopf && !d) || (sp.version && !gewaehlt)) notFound();
   const zeigt = gewaehlt ?? d;
   if (!zeigt) notFound();
+  const { konto } = await coachNoetig(), meine = s.journey_besitzer[id] === konto.id;
+  const kdb = gewaehlt ? null : await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? [])), protokolle = kdb?.protokolle.filter(p => !p.gesperrt) ?? [], quelleWeg = new Set(kdb?.zurueckgezogen ?? []);
+  const abgleiche = s.assignments.filter(a => a.program_id === id).map(a => ({ client: s.clients.find(c => c.id === a.client_id)!, zeilen: abgleichFuer(s, a.client_id, zeigt.steps) })).filter(x => x.zeilen.length);
+  const stufe = (kopf ?? d)?.stufe ?? null;
   const naechste = (kopf?.version ?? 0) + 1;
   return (
     <>
@@ -248,6 +315,14 @@ export default async function JourneyPage({ params, searchParams }: {
             : <span className={"pill " + styles.entwurf} data-testid="zustand">Entwurf für Version {naechste}</span>}
         </div>
         {zeigt.description && <p className="muted">{zeigt.description}</p>}
+        {meine ? (
+          <form action={setzeJourneyStufe} className="chips" data-testid="journey-stufe" aria-label="Stufe der Journey">
+            <Id id={id} />
+            <span className="muted">Stufe</span>
+            {STUFEN.map(x => <button key={x} type="submit" name="stufe" value={x} className={"chip" + (stufe === x ? " on" : "")} aria-pressed={stufe === x}>{STUFEN_NAMEN[x]}</button>)}
+            {stufe ? <button type="submit" name="stufe" value="" className="chip">Einordnung entfernen</button> : <span className="muted">noch nicht eingeordnet</span>}
+          </form>
+        ) : stufe && <p><span className="pill">{STUFEN_NAMEN[stufe]}</span></p>}
         {!gewaehlt && d?.cloned_from && <p className="muted" data-testid="herkunft">Geklont aus „{d.cloned_from.title}“, Version {d.cloned_from.version}.</p>}
         <div className={styles.aktionen}>
           {gewaehlt ? (
@@ -256,20 +331,27 @@ export default async function JourneyPage({ params, searchParams }: {
                 ? <Link className="btn" href={"/coach/programs/" + id}>Zum Entwurf</Link>
                 : gewaehlt.version < naechste - 1
                 ? <Link className="btn" href={"/coach/programs/" + id}>Zur neuesten Version</Link>
-                : <form action={startDraft}><Id id={id} /><button type="submit">Bearbeiten</button></form>}
+                : meine && <form action={startDraft}><Id id={id} /><button type="submit">Bearbeiten</button></form>}
               <form action={cloneProgram}>
                 <Id id={id} /><input type="hidden" name="version" value={gewaehlt.version} />
                 <button type="submit" className="ghost">Als Vorlage klonen</button>
               </form>
             </>
           ) : (
-            <form action={publishDraft}><Id id={id} /><button type="submit" data-testid="veroeffentlichen">Prüfen und veröffentlichen</button></form>
+            <VeroeffentlichenFormular action={publishDraft} journeyId={id} />
           )}
         </div>
-        {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist.</p>}
+        {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">{meine ? "Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist." : "Diese Journey gehört einem anderen Coach. Du siehst sie, weil du einen Klienten damit betreust. Zum Ändern kannst du sie klonen."}</p>}
       </section>
+      {abgleiche.length > 0 && (
+        <section id="gegenanzeigen" className="card" data-testid="gegenanzeigen" style={{ marginBottom: "1.25rem" }}>
+          <h2>Gegenanzeigen bei deinen Klienten</h2>
+          {abgleiche.map(x => <div key={x.client.id}><h3>{x.client.name}</h3><Gegenanzeigen zeilen={x.zeilen} /></div>)}
+          {sp.gegen && !gewaehlt && <form action={publishDraft} style={{ marginTop: "1rem" }}><p>Noch nicht veröffentlicht. Klär die Treffer, ändere den Schritt oder bestätige, dass du sie geprüft hast.</p><Id id={id} /><input type="hidden" name="geprueft" value="1" /><button type="submit" data-testid="geprueft">Geprüft, trotzdem veröffentlichen</button></form>}
+        </section>
+      )}
       <div className={styles.layout}>
-        {gewaehlt ? <VersionAnsicht j={gewaehlt} /> : <Entwurf d={d!} zeigeFehler={sp.pruefung === "1"} />}
+        {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} protokolle={protokolle} quelleWeg={quelleWeg} />}
         <aside className={styles.spalte}>
           <Zeitbudget id={id} j={zeigt} bearbeitbar={!gewaehlt} />
           {versionen.length > 0 && (
@@ -288,7 +370,7 @@ export default async function JourneyPage({ params, searchParams }: {
             <details className="card">
               <summary>Entwurf verwerfen</summary>
               <p className="muted">{kopf ? "Die veröffentlichten Versionen bleiben." : "Diese Journey hat noch keine Version. Sie verschwindet damit ganz."}</p>
-              <form action={discardDraft}><Id id={id} /><button type="submit" className="ghost">Entwurf endgültig verwerfen</button></form>
+              <VerwerfenFormular action={discardDraft} journeyId={id} />
             </details>
           )}
         </aside>

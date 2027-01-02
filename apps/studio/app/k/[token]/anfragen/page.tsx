@@ -8,8 +8,11 @@ import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient,
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
+import { rueckzuege } from "@/lib/kdb/rueckzug";
 import { darfHeilkunde } from "@/lib/profile";
-import { AREAS, newId, read } from "@/lib/store";
+import { AREAS, newId } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
+import { QuelleWeg } from "../Anleitung";
 import styles from "../../../anfrage.module.css";
 import klient from "../klient.module.css";
 
@@ -20,10 +23,10 @@ const tag = (d: string) => d.slice(0, 10).split("-").reverse().join(".");
 const STAND: Record<KdbAnfrage["status"], string> = { neu: "wartet auf deinen Coach", freigegeben: "Vorschlag da", abgelehnt: "ohne Weg", uebernommen: "läuft", beendet: "beendet", zurueckgezogen: "zurückgezogen" };
 
 export default async function Anfragen({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ hilfe?: string; gesendet?: string; uebernommen?: string; beendet?: string }> }) {
-  const { token } = await params, sp = await searchParams, s = await read();
+  const { token } = await params, sp = await searchParams, s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
-  const kdb = await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? []));
+  const kdb = await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? [])), weg = await rueckzuege(s);
   const datum = heute(), meine = fuerKlient(s.kdb_anfragen, c.id);
   const assessment = s.assessments.find(x => x.client_id === c.id), bestand = bestandFuer(s, c.id, datum, freieWochenzeit(assessment, KAPAZITAET_PUFFER));
   const ziele = bestaetigteZiele(assessment), hat = vorratFuer(s.kdb_anfragen, c.id, null).hat;
@@ -82,6 +85,7 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
           return (
             <section key={a.id} className="card" data-testid="laeuft">
               <h2>{v.titel}</h2>
+              {!zu.size && weg.some(x => x.anfrage === a.id) && <QuelleWeg />}
               <p>{vorbei ? "Der Zeitraum ist seit dem " + tag(planEnde(u.plan)) + " vorbei. Wie war es?" : "Vom " + tag(u.plan.start) + " bis " + tag(planEnde(u.plan)) + "."} {b.dran > 0 && b.erledigt + " von " + b.dran + " Terminen abgehakt."}</p>
               <ul className={styles.liste}>{u.serien.map(x => <li key={x.protokoll}><strong>{x.titel}</strong><br /><span className="muted">{tageText(x.tage)}, {x.uhrzeit} Uhr, {x.minuten} Minuten</span>{zu.has(x.protokoll) && <><br /><span className={styles.warnung} data-testid="weg-pausiert">Pausiert. Diese Übung ist gerade nicht freigegeben. Dein Coach sieht das.</span></>}</li>)}</ul>
               {u.pausiert && <p className={styles.folge} data-testid="pausiert">Auf später, solange der Weg läuft: {u.pausiert.map(z => z.ziel).join(", ")}.</p>}

@@ -1,5 +1,7 @@
 import { deleteProtocol, saveProtocol } from "../../actions";
-import { read, type AcuteProtocol } from "@/lib/store";
+import { akutGesperrt } from "@/lib/akut";
+import { type AcuteProtocol } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,7 @@ function ProtocolForm({ p }: { p?: AcuteProtocol }) {
 }
 
 export default async function AcutePage() {
-  const s = await read();
+  const s = await coachLies();
   return (
     <div className="grid">
       <section>
@@ -30,7 +32,8 @@ export default async function AcutePage() {
         </div>
         {s.acute_protocols.map(p => (
           <details key={p.id} className="card">
-            <summary><strong>{p.title}</strong> <span className="muted">· {p.when}</span> {p.kdb_ref && <span className="pill">{p.kdb_ref}</span>}</summary>
+            <summary><strong>{p.title}</strong> <span className="muted">· {p.when}</span> {p.kdb_ref && <span className="pill">{p.kdb_ref}</span>}{akutGesperrt(p) && <span className="pill">für Klienten ausgeblendet</span>}</summary>
+            {akutGesperrt(p) && <p className="muted" data-testid="akut-gesperrt">Hier wird die Luft angehalten. Der Akut-Knopf fragt vorher nicht nach Schwangerschaft, Herz, Epilepsie oder Panik, deshalb sehen Klienten dieses Protokoll nicht. Ändere den Schritt, zum Beispiel: „Atme langsam ganz aus und lass die Luft von selbst wieder kommen.“</p>}
             <div style={{ marginTop: "1rem" }}><ProtocolForm p={p} /></div>
             <form action={deleteProtocol} style={{ marginTop: ".5rem" }}>
               <input type="hidden" name="id" value={p.id} />

@@ -3,6 +3,7 @@
 // Server auf Port 3115 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-begleitung-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3115";
@@ -34,7 +35,7 @@ writeFileSync(dataFile, JSON.stringify({
   coach_profile: { name: "Mara Berger", praxis: "Studio", fachrichtungen: ["personal_trainer"], zielgruppen: [], zielgruppe_text: "", methoden: "", tabellen_version: "test", updated_at: t },
 }));
 
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] });
+const b = angemeldet(await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] }), dataFile);
 const seite = (width, height) => b.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
 const k = await seite(390, 844), coach = await seite(1280, 900);
 k.setDefaultTimeout(8000); coach.setDefaultTimeout(8000);
@@ -251,5 +252,9 @@ await coach.click("button:has-text('Bearbeiten')");
 await budget("80");
 await coach.waitForSelector("[data-testid=budget-passt]");
 ok(await coach.locator("[data-testid=budget-warnung]").count() === 0, "Im Budget keine Warnung");
+await coach.fill("input[name=budget_min_woche]", "90");
+await coach.click("[data-testid=veroeffentlichen]");
+await coach.waitForSelector("[data-testid=veroeffentlicht]");
+ok(lies().programs[0].budget_min_woche === 90, "Budget ohne Klick auf Speichern geht beim Veröffentlichen nicht verloren");
 await b.close();
 console.log(n + " von " + n + " Prüfungen grün");

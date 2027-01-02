@@ -1,0 +1,68 @@
+.satz { font-family: var(--display); font-size: 1.25rem; line-height: 1.3; margin: .2rem 0 1rem; }
+.teil { margin-top: 1.5rem; }
+.teil h3 { margin-bottom: .6rem; }
+.band { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.band li { flex: 1 1 0; min-width: 0; border-top: 8px solid var(--line); padding: .45rem .3rem 0 0; font-size: .88rem; overflow-wrap: anywhere; hyphens: auto; }
+.band li[data-stand="geschafft"] { border-top-color: var(--soft); }
+.band li[data-stand="jetzt"] { border-top-color: var(--accent); }
+.band strong { display: block; }
+.band span { color: var(--soft); }
+@media (max-width: 30rem) { .band { display: grid; gap: .5rem; } .band li { border-top: 0; border-left: 8px solid var(--line); padding: .2rem 0 .2rem .7rem; } .band li[data-stand="geschafft"] { border-left-color: var(--soft); } .band li[data-stand="jetzt"] { border-left-color: var(--accent); } }
+.wahl { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.wahl a { min-height: 44px; display: inline-flex; align-items: center; padding: .3rem .9rem; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; font-weight: 600; font-size: .9rem; background: #fff; }
+.wahl a[aria-current] { background: var(--soft); color: var(--mint); border-color: var(--soft); }
+.diagramm { display: grid; grid-template-columns: 2rem 1fr; gap: 0 .4rem; margin: 0; }
+.skala { position: relative; height: 9rem; font-size: .75rem; color: var(--soft); text-align: right; }
+.skala span { position: absolute; right: 0; transform: translateY(50%); }
+.flaeche { display: flex; align-items: flex-end; gap: 2px; height: 9rem; border-bottom: 1px solid var(--soft); background: linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.woche { flex: 1 1 0; min-width: 0; height: 100%; position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.soll { position: relative; width: min(2.6rem, 84%); border: 2px solid var(--soft); border-bottom: 0; border-radius: 4px 4px 0 0; background: #fff; display: flex; align-items: flex-end; }
+.ist { width: 100%; background: var(--soft); border-radius: 1px 1px 0 0; }
+.frei { width: min(2.6rem, 84%); background: var(--accent); border-radius: 4px 4px 0 0; }
+.unter { grid-column: 2; display: flex; gap: 2px; font-size: .75rem; color: var(--soft); text-align: center; }
+.unter > span { flex: 1 1 0; min-width: 0; padding-top: .3rem; }
+.unter strong { display: block; color: var(--ink); font-size: .85rem; white-space: nowrap; }
+.legende { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .82rem; color: var(--soft); margin: .7rem 0 0; }
+.legende i { display: inline-block; width: .9rem; height: .9rem; border: 2px solid var(--soft); border-radius: 3px; vertical-align: -2px; margin-right: .35rem; background: #fff; }
+.legende i.voll { background: var(--soft); }
+.legende i.ohne { background: var(--accent); border-color: var(--accent); }
+.tabelle { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.tabelle th, .tabelle td { text-align: left; padding: .4rem .5rem .4rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+.zahlen > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--soft); font-weight: 600; }
+.zahlen > summary::before { content: "▸"; margin-right: .4rem; }
+.zahlen[open] > summary::before { content: "▾"; }
+.schritte { list-style: none; margin: 0; padding: 0; }
+.schritte li { padding: .7rem 0; border-top: 1px solid var(--line); display: grid; gap: .4rem; }
+.schritte li:first-child { border-top: 0; }
+.kopf { display: flex; justify-content: space-between; gap: 1rem; }
+.kopf > span { white-space: nowrap; color: var(--soft); }
+.tage { display: flex; gap: .25rem; }
+.tage span { width: 2rem; height: 2rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; font-size: .75rem; font-weight: 600; color: var(--soft); }
+.tage .an { background: var(--soft); color: var(--mint); border-color: var(--soft); }
+.stand { font-size: .82rem; color: var(--soft); margin: 1.2rem 0 0; }
+.linie { display: grid; grid-template-columns: minmax(2rem, auto) 1fr; gap: 0 .7rem; margin: .8rem 0 0; }
+.linienSkala { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; color: var(--soft); font-variant-numeric: tabular-nums; margin: -.55rem 0; }
+.linienFlaeche { position: relative; height: 6rem; margin-right: .4rem; background: linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat; }
+.linienFlaeche svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.linienFlaeche i { position: absolute; width: .65rem; height: .65rem; margin: -.325rem; border-radius: 99px; background: var(--soft); box-shadow: 0 0 0 2px #fff; }
+.linienUnter { grid-column: 2; display: flex; justify-content: space-between; font-size: .75rem; color: var(--soft); padding-top: .6rem; }
+.messwerte { display: grid; gap: 1.5rem; }
+.punkte { margin: 0; padding-left: 1.1rem; }
+.punkte li { margin: .2rem 0; overflow-wrap: anywhere; }
+a.woche { border-radius: 4px 4px 0 0; }
+a.woche:hover, a.woche[aria-current] { background: var(--mint); }
+.offen { border-left: 4px solid var(--accent); padding-left: 1rem; margin: 1rem 0; }
+.offen h4 { margin: 0; }
+.lage { display: grid; gap: .9rem; margin: 0 0 .8rem; }
+.lage dt { font-weight: 600; color: var(--soft); font-size: .9rem; }
+.lage dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.lage dd p { margin: 0 0 .2rem; }
+@media (min-width: 48rem) { .lage > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1rem; } .lage dd { margin: 0; } }
+.hilft { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.hilftBalken { height: .7rem; background: var(--mint); border-radius: 4px; margin-top: .25rem; }
+.hilftBalken i { display: block; height: 100%; background: var(--soft); border-radius: 4px; }
+.hilftBalken i.warn { background: var(--warn); }
+.worte { list-style: none; margin: 0; padding: 0; }
+.worte li { padding: .8rem 0; border-top: 1px solid var(--line); }
+.worte li:first-child { border-top: 0; }
+.worte summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--soft); font-weight: 600; }

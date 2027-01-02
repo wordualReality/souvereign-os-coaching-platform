@@ -6,14 +6,21 @@ const MitNummern = ({ text }: { text: string }) => text.split(/(0800 111 0 \d{3}
 /** Steht nach jeder gesendeten Anfrage da. Die Liste der Notfallworte kennt nicht jeden Satz. */
 export const HilfeZeile = () => <p className={styles.hilfezeile} data-testid="hilfe-zeile"><MitNummern text={HILFE} /></p>;
 
+const GESPEICHERT: Record<string, string> = {
+  nachricht: "Deine Nachricht ist bei deinem Coach. Warte nicht auf die Antwort, hol dir jetzt Hilfe.",
+  reflexion: "Dein Text ist gespeichert. Dein Coach sieht ihn nur, wenn du ihn geteilt hast. Hol dir jetzt Hilfe.",
+  gespraech: "Dein Text ist gespeichert. Dein Coach sieht ihn nur, wenn du die Seite übergibst. Hol dir jetzt Hilfe.",
+  konflikt: "Warte nicht auf deinen Coach, hol dir jetzt Hilfe.",
+};
 /** Steht sofort da, ohne Umweg über den Coach. */
-export function Hilfe({ ids, texte, coach, gespeichert }: { ids: string; texte: { id: string; text: string }[]; coach: boolean; gespeichert?: boolean }) {
+export function Hilfe({ ids, texte, coach, gespeichert, da }: { ids: string; texte: { id: string; text: string }[]; coach: boolean; gespeichert?: boolean; /** Was vom Klienten trotzdem gespeichert ist. */ da?: string }) {
   const passend = texte.filter(t => ids.split(",").includes(t.id));
   if (!passend.length) return null;
+  const ist = da && Object.hasOwn(GESPEICHERT, da) ? GESPEICHERT[da] : null;
   return (
     <section className={"card " + styles.hilfe} role="alert" data-testid="hilfe">
       {passend.map(t => <p key={t.id}><MitNummern text={t.text} /></p>)}
-      <p className="muted">{gespeichert ? "Sprich jetzt direkt mit deinem Klienten. Vorschläge aus der KDB gibt es dazu nicht." : coach ? "Die Anfrage wurde nicht gespeichert. Sprich direkt mit deinem Klienten." : "Diese Worte wurden nicht gespeichert. Dein Coach hat sie nicht bekommen."}</p>
+      <p className="muted">{ist ?? (gespeichert ? "Sprich jetzt direkt mit deinem Klienten. Vorschläge aus der KDB gibt es dazu nicht." : coach ? "Die Anfrage wurde nicht gespeichert. Sprich direkt mit deinem Klienten." : "Diese Worte wurden nicht gespeichert. Dein Coach hat sie nicht bekommen.")}</p>
     </section>
   );
 }

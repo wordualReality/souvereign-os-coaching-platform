@@ -13,7 +13,7 @@ export function Aktivitaet({ s, clientId, vorname, art: roh }: { s: Store; clien
   return (
     <section className="card" data-testid="aktivitaet">
       <h2>Aktivität</h2>
-      <p className="muted">Neueste zuerst. Reflexionen stehen hier nur, wenn {vorname} sie mit dir teilt.</p>
+      <p className="muted">Neueste zuerst. Schritte und Reflexionen stehen hier nur, wenn {vorname} sie mit dir teilt.</p>
       <nav className="chips" aria-label="Aktivität filtern" style={{ margin: ".8rem 0" }}>
         <Link className={"chip" + (art ? "" : " on")} aria-current={art ? undefined : "true"} href={href}>Alles</Link>
         {AKTIVITAET_ARTEN.map(a => <Link key={a.v} className={"chip" + (art === a.v ? " on" : "")} aria-current={art === a.v ? "true" : undefined} href={href + "&art=" + a.v}>{a.l}</Link>)}
