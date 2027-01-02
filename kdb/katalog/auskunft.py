@@ -26,6 +26,7 @@ FEHLT = "Ein Protokoll fehlt oder ist zurückgezogen"
 # nur_im_weg (Doc 105, Abschnitt 5): schnelles Atmen und Luftanhalten nie von selbst, im Weg erst nach den Sicherheitsfragen.
 FRAGEN_OFFEN = "Erst die Sicherheitsfragen beantworten"
 NUR_IM_WEG = "Nur als Teil eines gewählten Wegs und nach den Sicherheitsfragen"
+TEIL_GESPERRT = "Gehört zu etwas, das für dich gesperrt ist"
 GERADE_ZU_VIEL = "Passt gerade nicht zu deiner Energie oder Zeit"
 # Nur Worte, die ein Bedürfnis klar nennen. Bei allem anderen fragt die App oder der Mensch tippt es an.
 BEDUERFNIS_WORTE = {
@@ -83,6 +84,11 @@ class _Auskunft:
         self.protokolle = {p["id"]: p for p in daten["protokolle"]}
         self.stufen = {e["auf"]: e for e in daten["stufen"]}
         self.gesperrt = []
+        self.teile = set()  # Protokolle aus gefundenen Wegen, Skills und Programmen, die gesperrt sind.
+        zu, offen = set(), set()
+        for ids, grund in self._ganze():
+            (zu if grund else offen).update(ids)
+        self.nur_gesperrt = zu - offen
 
     def sperrgrund(self, ids, heilkunde=False):
         if heilkunde or any(self.protokolle[i]["heilkunde_bezug"] for i in ids if i in self.protokolle):
@@ -107,6 +113,25 @@ class _Auskunft:
         zu_viel = energie is not None and e and (e["bereitschaft_min"] > energie or energie <= 2 and "aktivierend" in e["wirkung"])
         return GERADE_ZU_VIEL if zu_viel or minuten is not None and p["dauer_min"] > minuten else None
 
+    def _ganze(self):
+        """Jeder Weg, jede Methode und jedes Programm: die Protokolle darin und ob das Ganze gesperrt ist."""
+        gilt = lambda liste: [x for x in liste if x["status"] != "zurueckgezogen"]  # noqa: E731
+        for a in gilt(self.daten["anliegen"]["anliegen"]):
+            for w in a["wege"]:
+                yield [p["protokoll"] for p in w["protokolle"]], self.weg_zu(a, w)
+        for s in gilt(self.daten["skills"]["skills"]):
+            for m in s["methoden"]:
+                yield [t["protokoll"] for t in m["techniken"]], self.sperrgrund([t["protokoll"] for t in m["techniken"] if s["stufen"][0]["id"] in t["stufen"]], s["heilkunde_bezug"])
+        for p in gilt(self.daten.get("programme", {}).get("programme", [])):
+            yield [x["protokoll"] for e in p["etappen"] for x in e["protokolle"]], self.programm_zu(p)
+
+    def weg_zu(self, a, w):
+        """Was der Weg unbedingt braucht, sperrt ihn mit. Was nur hilft, steht gekennzeichnet in querbezuege."""
+        return self.sperrgrund([p["protokoll"] for p in w["protokolle"]] + [c["protokoll"] for c in w["auswirkungen"] if c.get("protokoll") and c["art"] == "muss"], a["heilkunde_bezug"])
+
+    def programm_zu(self, p):
+        return self.sperrgrund([*(x["protokoll"] for e in p["etappen"] for x in e["protokolle"]), p["an_schweren_tagen"]["protokoll"]], p["heilkunde_bezug"])
+
     def sperre(self, auf, titel, grund):
         if all(g["auf"] != auf for g in self.gesperrt):
             self.gesperrt.append({"auf": auf, "titel": titel, "grund": grund})
@@ -125,9 +150,9 @@ class _Auskunft:
         for *_, wort, a in gefunden:
             for w in a["wege"]:
                 auf, ids = f"weg:{w['id']}", [p["protokoll"] for p in w["protokolle"]]
-                # Was der Weg unbedingt braucht, sperrt ihn mit. Was nur hilft, steht gekennzeichnet in querbezuege.
-                if grund := self.sperrgrund(ids + [c["protokoll"] for c in w["auswirkungen"] if c.get("protokoll") and c["art"] == "muss"], a["heilkunde_bezug"]):
+                if grund := self.weg_zu(a, w):
                     self.sperre(auf, w["titel"], grund)
+                    self.teile.update(ids)
                     continue
                 pro_woche = {p["protokoll"]: p["tage_pro_woche"] for p in w["protokolle"]}
                 r.append(self.vorschlag("weg", auf, w["titel"], a["area"], f"Passt zu „{_aus_dem_satz(self.satz, wort)}“.", ids, sum(self.protokolle[i]["dauer_min"] * n for i, n in pro_woche.items()), "woche",
@@ -154,6 +179,7 @@ class _Auskunft:
                 starts.append((STUFEN.index(stufe) if stufe else len(STUFEN), w["minuten_pro_woche"], nr, auf, m, w, ids))
             if not starts:
                 self.sperre(f"skill:{s['id']}", s["titel"], grund or "Noch kein Weg vorhanden")
+                self.teile.update(t["protokoll"] for m in s["methoden"] for t in m["techniken"])
                 continue
             _, _, _, auf, m, w, ids = min(starts, key=lambda x: x[:3])
             zu = list(dict.fromkeys(self.protokolle[i]["titel"] if i in self.protokolle else i for t in m["techniken"] for i in [t["protokoll"]] if i not in ids and self.sperrgrund([i])))
@@ -175,8 +201,9 @@ class _Auskunft:
         for *_, wort, p in gefunden:
             auf, start = f"programm:{p['id']}", p["etappen"][0]
             ids = list(dict.fromkeys(x["protokoll"] for e in p["etappen"] for x in e["protokolle"]))
-            if grund := self.sperrgrund([*ids, p["an_schweren_tagen"]["protokoll"]], p["heilkunde_bezug"]):
+            if grund := self.programm_zu(p):
                 self.sperre(auf, p["titel"], grund)
+                self.teile.update(ids)
                 continue
             bezuege = [{"id": f"protokoll:{i}", "art": "hilft", "area": x["area"], "titel": x["titel"]} for i in ids for x in [self.protokolle[i]] if x["area"] != p["area"]]
             r.append(self.vorschlag("programm", auf, p["titel"], p["area"], f"Passt zu „{_aus_dem_satz(self.satz, wort)}“.", ids, start["minuten_pro_woche"], "woche", bezuege,
@@ -189,10 +216,11 @@ class _Auskunft:
         if not beduerfnis:
             return [], []
         frage = {"energie": self.lage["energie"], "minuten": self.lage["minuten"], "im_weg": self.lage["im_weg"], "geholfen": self.lage["geholfen"], "sicher": self.lage["sicher"]}
-        ids = alternativen.suche(self.daten["protokolle"], beduerfnis, gesperrt=self.lage["gesperrt"], **frage)
+        zu = {**dict.fromkeys(self.teile, TEIL_GESPERRT), **self.lage["gesperrt"]}
+        ids = alternativen.suche(self.daten["protokolle"], beduerfnis, gesperrt=zu, **frage)
         if not ids:
             for i in alternativen.suche(self.daten["protokolle"], beduerfnis, **frage):
-                self.sperre(f"protokoll:{i}", self.protokolle[i]["titel"], self.lage["gesperrt"][i])
+                self.sperre(f"protokoll:{i}", self.protokolle[i]["titel"], zu[i])
         rang = [x[:3] for x in worte if x[2] == beduerfnis] or [(-1, 0, beduerfnis)]
         return rang if ids else [], [self.einzeln("alternative", i, f"Passt, wenn du {BEDUERFNIS_NAME[beduerfnis]} suchst.") for i in ids]
 
@@ -202,7 +230,7 @@ class _Auskunft:
 
     def allein(self, i, grund):
         """Sperrt oder schlägt vor."""
-        if g := self.sperrgrund_allein(i):
+        if g := self.sperrgrund_allein(i) or (TEIL_GESPERRT if i in self.teile | self.nur_gesperrt else None):
             self.sperre(f"protokoll:{i}", self.protokolle[i]["titel"], g)
             return []
         return [self.einzeln("protokoll", i, grund)]
@@ -241,7 +269,8 @@ def auskunft(daten, satz, lage):
     leer["vorsicht"] = vorsicht["text"] if anl._treffer(text, vorsicht["stichworte"]) else None
 
     # Aus jeder Suche zuerst das Beste, dann das Zweitbeste. So verdrängt ein Anliegen mit drei Wegen nicht den passenden Skill.
-    quellen = [(rang[0][:2], nr, liste) for nr, (rang, liste) in enumerate([a.wege(text), a.skills(text), a.ablaeufe(text), a.alternativen(text), a.programme(text), a.stichworte(text)]) if rang and liste]
+    wege, skills, ablauf, programme = a.wege(text), a.skills(text), a.ablaeufe(text), a.programme(text)  # Erst das Ganze, dann Einzelnes: Teile von Gesperrtem bleiben zu.
+    quellen = [(rang[0][:2], nr, liste) for nr, (rang, liste) in enumerate([wege, skills, ablauf, a.alternativen(text), programme, a.stichworte(text)]) if rang and liste]
     quellen.sort(key=lambda q: q[:2])
     alle = [liste[i] for i in range(max((len(q[2]) for q in quellen), default=0)) for *_, liste in quellen if i < len(liste)]
     alle = alle or a.titel(text)

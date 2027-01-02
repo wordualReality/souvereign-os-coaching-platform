@@ -764,7 +764,7 @@
    },
    {
     "id": "spaeter",
-    "titel": "Auf einer Hand",
+    "titel": "Einhändig balancieren",
     "area": "MIND",
     "dauer_min": 10,
     "status": "geprueft",
@@ -3169,7 +3169,7 @@
        "Erfunden: Bei Schmerz zur Praxis.",
        "Nicht geeignet: Bei Schwindel.",
        "Langsam anfangen.",
-       "Später kommen Übungen, die für dich gesperrt sind: Auf einer Hand."
+       "Später kommen Übungen, die für dich gesperrt sind: Einhändig balancieren."
       ]
      }
     ],
@@ -3180,6 +3180,104 @@
     "lesen": [],
     "text": null,
     "stand": "treffer"
+   }
+  },
+  {
+   "name": "Skill gesperrt, seine Übungen nicht einzeln",
+   "satz": "Wandstand mit Händen, hände",
+   "lage": {
+    "gesperrt": {
+     "wand": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "skill:hand",
+      "titel": "Auf Händen stehen",
+      "grund": "Erfundener Grund"
+     },
+     {
+      "auf": "protokoll:wand",
+      "titel": "Wandstand",
+      "grund": "Erfundener Grund"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Übung aus gesperrtem Skill über den Titel",
+   "satz": "balancieren",
+   "lage": {
+    "gesperrt": {
+     "wand": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:spaeter",
+      "titel": "Einhändig balancieren",
+      "grund": "Gehört zu etwas, das für dich gesperrt ist"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Alternative aus gesperrtem Programm",
+   "satz": "ruhewochen, mir ist langweilig",
+   "lage": {
+    "gesperrt": {
+     "gehen": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "grund": "Erfundener Grund"
+     },
+     {
+      "auf": "protokoll:zettel",
+      "titel": "Zettel schreiben",
+      "grund": "Gehört zu etwas, das für dich gesperrt ist"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
    }
   }
  ]

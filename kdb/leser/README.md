@@ -47,7 +47,7 @@ auskunft({ anliegen, skills, protokolle, stufen, programme, artikel }, satz, { g
 Die App sorgt selbst für:
 
 - **Sperren:** `gesperrt` ist Pflicht. Je Protokoll der Grund, auch für ungeprüfte aus `belege.json`. Die Auskunft prüft Gegenanzeigen nicht selbst, nur Heilkunde hält sie immer zu. Was `nur_im_weg` trägt (Luftanhalten, schnelles Atmen), kommt nie einzeln und in einem Weg, Skill oder Programm erst, wenn seine Kennung in `sicher` steht.
-- **Warnungen:** `warnungen` und der `hinweis` je Protokoll gehören immer auf den Bildschirm: wann erst abklären, für wen nicht, welche späteren Übungen gesperrt sind. Steht an einem Querbezug `gesperrt`, biete ihn nicht an.
+- **Warnungen:** `warnungen` und der `hinweis` je Protokoll gehören immer auf den Bildschirm: wann erst abklären, für wen nicht, welche späteren Übungen gesperrt sind. Steht an einem Querbezug `gesperrt`, biete ihn nicht an. Übungen aus einem gesperrten Weg, Skill oder Programm schlägt die Auskunft auch einzeln nicht vor.
 - **Eigene Stichworte:** Protokolle mit `einsatz.stichworte`, etwa für einen Streit, findet die Auskunft direkt. Im Titel zählen häufige Worte nicht.
 - **Art des Satzes:** Einkauf, Aufgabe, Begegnung und Tagebuch sortiert die App vorher aus. Die Auskunft hält jeden Satz für ein Anliegen oder eine Idee.
 - **Kalender:** Überschneidungen, laufende Ziele und das Einfügen in eine Journey rechnet die App.

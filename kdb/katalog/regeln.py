@@ -161,14 +161,17 @@ def stufen_fehler(p):
 # Schnelles Atmen mit Luftanhalten, etwa Wim Hof, darf keine App von sich aus vorschlagen (Doc 105, Abschnitt 5).
 # Ein Wortmuster bleibt lückenhaft. Deshalb fragt die Werkstatt bei jeder Freigabe zusätzlich danach.
 _HALT = r"\bh[aä]lt(?:e|en|st|et)?\b"
+_OFT = r"\b(?:[2-9]\d|1\d\d|zwanzig|drei(?:ß|ss)ig|vierzig|fünfzig|hundert)[\s-]*(?:mal|x)\b"
 _ATEM_RISKANT = re.compile("|".join([
     r"wim[\s-]*hof", r"hyperventil", r"\btummo", r"kapalabhati", r"bhastrika", r"feueratem", r"holotrop", r"kumbhaka", r"box[\s-]*(?:atm|breath)", r"\b4[\s-]+7[\s-]+8\b",
     r"(?:luft|atem)\s*an(?:zu)?(?:ge)?h[aä]lt", r"atempause", r"apnoe",
     _HALT + r"[^.!?]{0,30}\b(?<!frische )(?:luft|atem)\b", r"\b(?<!frische )(?:luft|atem)\b[^.!?]{0,30}" + _HALT,  # Halte danach die Luft an. Den Atem kurz halten.
-    r"(?:\b(?:ein|aus)?atme?n?|\bein|\baus)\b[^.!?]{0,40}[.!?]?\s*(?:(?:und|dann|danach|jetzt)\s+)*" + _HALT + r"[^.!?]{0,20}\b(?:sekunden?|takte?|atemz\w+|\d+)\b",  # Atme ein und halte vier Sekunden.
+    _HALT + r"[^.!?]{0,100}\b(?:(?:die|deine) luft|(?:den|deinen) atem an)\b",  # Halt nach dem Ausatmen 60 Sekunden lang still die Luft an.
+    r"(?:\b(?:ein|aus)?atme?n?\b|\b(?:ein|aus)(?=\s*(?:[.,!?]|und\b|dann\b)))[^.!?]{0,40}[.!?]?\s*(?:(?:und|dann|danach|jetzt)\s+)*" + _HALT + r"(?!\s+(?:die|den|das|deine?n?|beide)\b)[^.!?]{0,20}\b(?:sekunden?|takte?|atemz\w+|\d+)\b",  # Atme ein und halte vier Sekunden.
     r"atm\w*\b[^.!?]{0,15}\b(?:sekunden?|takte?|\d+) " + _HALT, r"\bohne zu atmen\b",  # Einatmen, vier Takte halten.
     r"\b(?:ohne|keine) luft\b", r"\bpausen?\b[^.!?]{0,20}\b(?:nach|zwischen|vor)\b[^.!?]{0,15}(?:ein|aus)atm", r"\bnicht (?:mehr )?(?:ein|aus)?atmen\b",
     r"(?:schnell|zügig|hastig)\w*(?: und (?:tief|kräftig)\w*)? (?:(?!und\b)\w+ )?(?:ein|aus)?ate?m", r"\batm\w*(?: (?!und\b)\w+){0,2}(?: (?:tief|kräftig)\w* und)? (?:schnell|zügig|hastig)", r"\b(?:[2-9]\d|zwanzig|drei(?:ß|ss)ig|vierzig|fünfzig)(?: \w+)? (?:tiefe|kräftige)\w* atemz",
+    r"\batm\w*\b[^.!?]{0,30}" + _OFT, _OFT + r"[^.!?]{0,40}(?:ein|aus)?atm",  # Atme 30 mal tief und kräftig.
 ]), re.IGNORECASE)
 # Wer ausdrücklich weiteratmen soll, hält die Luft nicht an.
 _ATEM_ERLAUBT = re.compile(r"ohne (?:dabei )?(?:die luft|den atem) anzuhalten|(?:die luft|den atem) (?:dabei )?nicht an(?:halten)?\b", re.IGNORECASE)

@@ -1,7 +1,7 @@
 // Eine Auskunft für alle Apps: ein Satz hinein, höchstens drei Vorschläge heraus (P33, Doc 110 Abschnitt 7). Reine Funktionen: kein Netz, kein Speicher.
 // Original in coaching-platform, kdb/leser. Dieselben Regeln stehen in kdb/katalog/auskunft.py, beide laufen gegen auskunft-faelle.json.
 // Die KDB sagt, was zusammenpasst. Den Kalender, laufende Ziele und das Einfügen in eine Journey rechnet die App.
-import { normal, suche, type AnliegenDatei } from './anliegen.ts';
+import { normal, suche, type Anliegen, type AnliegenDatei } from './anliegen.ts';
 import { alternativen, type Beduerfnis, type Kandidat, type Lage as AlternativenLage } from './alternativen.ts';
 import type { ArtikelDatei } from './artikel.ts';
 import type { ProgrammDatei } from './programme.ts';
@@ -41,7 +41,7 @@ const HOECHSTENS = 3, LESEN = 2, KURZ = 5;
 const STUFEN: Stufe[] = ['einstieg', 'mittel', 'fortgeschritten'];
 const HEILKUNDE = 'Heilkunde, bis zur Rechtsprüfung gesperrt', FEHLT = 'Ein Protokoll fehlt oder ist zurückgezogen';
 // nur_im_weg (Doc 105, Abschnitt 5): schnelles Atmen und Luftanhalten nie von selbst, im Weg erst nach den Sicherheitsfragen.
-const FRAGEN_OFFEN = 'Erst die Sicherheitsfragen beantworten', NUR_IM_WEG = 'Nur als Teil eines gewählten Wegs und nach den Sicherheitsfragen', GERADE_ZU_VIEL = 'Passt gerade nicht zu deiner Energie oder Zeit';
+const FRAGEN_OFFEN = 'Erst die Sicherheitsfragen beantworten', NUR_IM_WEG = 'Nur als Teil eines gewählten Wegs und nach den Sicherheitsfragen', GERADE_ZU_VIEL = 'Passt gerade nicht zu deiner Energie oder Zeit', TEIL_GESPERRT = 'Gehört zu etwas, das für dich gesperrt ist';
 const ZUR_WAHL = ['gestalten', 'bauen'];
 // Nur Worte, die ein Bedürfnis klar nennen. Bei allem anderen fragt die App oder der Mensch tippt es an.
 const BEDUERFNIS_WORTE: Record<string, string[]> = {
@@ -89,7 +89,7 @@ function ausDemSatz(satz: string, stichwort: string): string {
 }
 const warnungen = (abklaeren?: string | null, nichtFuer?: string | null, ...weitere: (string | null | undefined)[]) =>
   [abklaeren, nichtFuer && `Nicht geeignet: ${nichtFuer}`, ...weitere].filter((w): w is string => !!w);
-type Quelle = { rang: [number, number]; liste: Vorschlag[] };
+type Quelle = { rang: [number, number]; nr: number; liste: Vorschlag[] };
 
 export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
   const text = normal(satz), { anliegen, skills } = daten;
@@ -119,6 +119,16 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
     const zuViel = energie !== null && !!e && (e.bereitschaft_min > energie || (energie <= 2 && e.wirkung.includes('aktivierend')));
     return zuViel || (minuten !== null && p.dauer_min > minuten) ? GERADE_ZU_VIEL : null;
   };
+  // Was der Weg unbedingt braucht, sperrt ihn mit. Was nur hilft, steht gekennzeichnet in querbezuege.
+  const wegZu = (a: Anliegen, w: Anliegen['wege'][number]) => sperrgrund([...w.protokolle.map((p) => p.protokoll), ...w.auswirkungen.flatMap((c) => (c.protokoll && c.art === 'muss' ? [c.protokoll] : []))], a.heilkunde_bezug);
+  const programmZu = (p: ProgrammDatei['programme'][number]) => sperrgrund([...p.etappen.flatMap((e) => e.protokolle.map((x) => x.protokoll)), p.an_schweren_tagen.protokoll], p.heilkunde_bezug);
+  // Teile von Gesperrtem nie einzeln: teile aus dem, was zum Satz passt, nurGesperrt aus allem, was in keinem offenen Ganzen steckt.
+  const teile = new Set<string>(), nurGesperrt = new Set<string>(), offeneTeile = new Set<string>();
+  const ganzes = (ids: string[], grund: string | null) => ids.forEach((i) => (grund ? nurGesperrt : offeneTeile).add(i));
+  for (const a of anliegen.anliegen) if (a.status !== 'zurueckgezogen') for (const w of a.wege) ganzes(w.protokolle.map((p) => p.protokoll), wegZu(a, w));
+  for (const s of skills.skills) if (s.status !== 'zurueckgezogen') for (const m of s.methoden) ganzes(m.techniken.map((t) => t.protokoll), sperrgrund(m.techniken.filter((t) => t.stufen.includes(s.stufen[0].id)).map((t) => t.protokoll), s.heilkunde_bezug));
+  for (const p of daten.programme?.programme ?? []) if (p.status !== 'zurueckgezogen') ganzes(p.etappen.flatMap((e) => e.protokolle.map((x) => x.protokoll)), programmZu(p));
+  offeneTeile.forEach((i) => nurGesperrt.delete(i));
   const sperre = (auf: string, titel: string, grund: string) => { if (!r.gesperrt.some((g) => g.auf === auf)) r.gesperrt.push({ auf, titel, grund }); };
   const vorschlag = (v: Pick<Vorschlag, 'art' | 'auf' | 'titel' | 'area' | 'grund' | 'zeit'> & Partial<Vorschlag>, ids: string[], proWoche: Record<string, number> = {}): Vorschlag => ({
     stufe: stufe.get(v.auf)?.stufe ?? null, querbezuege: [], baut_auf: (stufe.get(v.auf)?.baut_auf ?? []).map(({ auf, art, titel }) => ({ auf, art, titel })), methoden: [], skills: [], hinweis: null, warnungen: [], ...v,
@@ -131,19 +141,18 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
     return vorschlag({ art, auf: `protokoll:${id}`, titel: p.titel, area: p.area, grund, zeit: { minuten: p.dauer_min, je: 'mal' }, hinweis: p.hinweis }, [id]);
   };
   const allein = (p: Protokoll, grund: string): Vorschlag[] => {
-    const g = sperrgrundAllein(p);
+    const g = sperrgrundAllein(p) ?? (teile.has(p.id) || nurGesperrt.has(p.id) ? TEIL_GESPERRT : null);
     if (g) { sperre(`protokoll:${p.id}`, p.titel, g); return []; }
     return [einzeln('protokoll', p.id, grund)];
   };
   const quellen: Quelle[] = [];
-  const dazu = (erster: [number, number] | undefined, liste: Vorschlag[]) => { if (erster && liste.length) quellen.push({ rang: erster, liste }); };
+  const dazu = (nr: number, erster: [number, number] | undefined, liste: Vorschlag[]) => { if (erster && liste.length) quellen.push({ rang: erster, nr, liste }); };
 
   const gefundeneAnliegen = rang(text, anliegen.anliegen.filter((a) => a.status !== 'zurueckgezogen'));
-  dazu(gefundeneAnliegen[0]?.rang, gefundeneAnliegen.flatMap(({ wort, e: a }) => a.wege.flatMap((w) => {
+  dazu(0, gefundeneAnliegen[0]?.rang, gefundeneAnliegen.flatMap(({ wort, e: a }) => a.wege.flatMap((w) => {
     const auf = `weg:${w.id}`, ids = w.protokolle.map((p) => p.protokoll);
-    // Was der Weg unbedingt braucht, sperrt ihn mit. Was nur hilft, steht gekennzeichnet in querbezuege.
-    const grund = sperrgrund([...ids, ...w.auswirkungen.flatMap((c) => (c.protokoll && c.art === 'muss' ? [c.protokoll] : []))], a.heilkunde_bezug);
-    if (grund) { sperre(auf, w.titel, grund); return []; }
+    const grund = wegZu(a, w);
+    if (grund) { sperre(auf, w.titel, grund); ids.forEach((i) => teile.add(i)); return []; }
     const minuten = w.protokolle.reduce((s, p) => s + p.tage_pro_woche * protokoll.get(p.protokoll)!.dauer_min, 0);
     return [vorschlag({ art: 'weg', auf, titel: w.titel, area: a.area, grund: grundZu(wort), zeit: { minuten, je: 'woche' }, querbezuege: w.auswirkungen.map(kurz), hinweis: a.hinweis, warnungen: warnungen(a.abklaeren) },
       ids, Object.fromEntries(w.protokolle.map((p) => [p.protokoll, p.tage_pro_woche])))];
@@ -151,7 +160,7 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
 
   // Je Skill ein Vorschlag mit einer Methode für den Start: niedrigste Stufe, dann wenigste Zeit. Die anderen stehen in methoden zur Wahl.
   const gefundeneSkills = rang(text, skills.skills.filter((s) => s.status !== 'zurueckgezogen'));
-  dazu(gefundeneSkills[0]?.rang, gefundeneSkills.flatMap(({ wort, e: s }) => {
+  dazu(1, gefundeneSkills[0]?.rang, gefundeneSkills.flatMap(({ wort, e: s }) => {
     let grund: string | null = null;
     const start = s.stufen[0].id;
     const starts = s.methoden.flatMap((m) => {
@@ -163,7 +172,7 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
       const e = stufe.get(auf);
       return [{ rang: e ? STUFEN.indexOf(e.stufe) : STUFEN.length, auf, m, w: wege[0], ids }];
     });
-    if (!starts.length) { sperre(`skill:${s.id}`, s.titel, grund ?? 'Noch kein Weg vorhanden'); return []; }
+    if (!starts.length) { sperre(`skill:${s.id}`, s.titel, grund ?? 'Noch kein Weg vorhanden'); s.methoden.forEach((m) => m.techniken.forEach((t) => teile.add(t.protokoll))); return []; }
     const { auf, m, w, ids } = [...starts].sort((a, b) => a.rang - b.rang || a.w.minuten_pro_woche - b.w.minuten_pro_woche)[0];
     const aenderungen = (w.weg as { aenderungen: { id: string; art: string; area: string; titel: string }[] }).aenderungen;
     const zu = [...new Set(m.techniken.map((t) => t.protokoll).filter((i) => !ids.includes(i) && sperrgrund([i])).map((i) => protokoll.get(i)?.titel ?? i))];
@@ -173,35 +182,35 @@ export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
   }));
 
   const ablaeufe = (skills.ablaeufe ?? []).filter((a) => a.status !== 'zurueckgezogen'), gefundeneAblaeufe = rang(text, ablaeufe);
-  dazu(gefundeneAblaeufe[0]?.rang, gefundeneAblaeufe.map(({ wort, e: a }) => vorschlag({ art: 'ablauf', auf: `ablauf:${a.id}`, titel: `${a.titel}: ${a.versuch.titel}`, area: a.area,
+  dazu(2, gefundeneAblaeufe[0]?.rang, gefundeneAblaeufe.map(({ wort, e: a }) => vorschlag({ art: 'ablauf', auf: `ablauf:${a.id}`, titel: `${a.titel}: ${a.versuch.titel}`, area: a.area,
     grund: grundZu(wort), zeit: { minuten: a.versuch.minuten, je: 'mal' }, hinweis: a.vorsicht, skills: a.passende_skills }, [])));
-
-  const genannt = rang(text, Object.entries(BEDUERFNIS_WORTE).map(([id, stichworte]) => ({ id, stichworte })));
-  const beduerfnis = lage.beduerfnis ?? (genannt[0]?.e.id as Beduerfnis | undefined);
-  if (beduerfnis) {
-    const frage: AlternativenLage = { beduerfnis, energie: lage.energie ?? null, minuten: lage.minuten ?? null, gesperrt: Object.keys(lage.gesperrt), im_weg: lage.im_weg, geholfen: lage.geholfen, sicher: lage.sicher };
-    const ids = alternativen(daten.protokolle, frage);
-    if (!ids.length) for (const i of alternativen(daten.protokolle, { ...frage, gesperrt: [] })) sperre(`protokoll:${i}`, protokoll.get(i)!.titel, lage.gesperrt[i]);
-    dazu(genannt.find((g) => g.e.id === beduerfnis)?.rang ?? [-1, 0], ids.map((i) => einzeln('alternative', i, `Passt, wenn du ${BEDUERFNIS_NAME[beduerfnis]} suchst.`)));
-  }
 
   // Gezeigt wird die erste Etappe. Gesperrt ist ein Programm, sobald eines seiner Protokolle gesperrt ist.
   const gefundeneProgramme = rang(text, (daten.programme?.programme ?? []).filter((p) => p.status !== 'zurueckgezogen'));
-  dazu(gefundeneProgramme[0]?.rang, gefundeneProgramme.flatMap(({ wort, e: p }) => {
+  dazu(4, gefundeneProgramme[0]?.rang, gefundeneProgramme.flatMap(({ wort, e: p }) => {
     const auf = `programm:${p.id}`, start = p.etappen[0], ids = [...new Set(p.etappen.flatMap((e) => e.protokolle.map((x) => x.protokoll)))];
-    const grund = sperrgrund([...ids, p.an_schweren_tagen.protokoll], p.heilkunde_bezug);
-    if (grund) { sperre(auf, p.titel, grund); return []; }
+    const grund = programmZu(p);
+    if (grund) { sperre(auf, p.titel, grund); ids.forEach((i) => teile.add(i)); return []; }
     const querbezuege = ids.map((i) => protokoll.get(i)!).filter((x) => x.area !== p.area).map((x) => ({ id: `protokoll:${x.id}`, art: 'hilft' as const, area: x.area, titel: x.titel, gesperrt: null }));
     return [vorschlag({ art: 'programm', auf, titel: p.titel, area: p.area, grund: grundZu(wort), zeit: { minuten: start.minuten_pro_woche, je: 'woche' }, querbezuege, hinweis: p.hinweis },
       ids, Object.fromEntries(start.protokolle.map((x) => [x.protokoll, x.mal_pro_woche])))];
   }));
 
+  const genannt = rang(text, Object.entries(BEDUERFNIS_WORTE).map(([id, stichworte]) => ({ id, stichworte })));
+  const beduerfnis = lage.beduerfnis ?? (genannt[0]?.e.id as Beduerfnis | undefined);
+  if (beduerfnis) {
+    const frage: AlternativenLage = { beduerfnis, energie: lage.energie ?? null, minuten: lage.minuten ?? null, gesperrt: [...Object.keys(lage.gesperrt), ...teile], im_weg: lage.im_weg, geholfen: lage.geholfen, sicher: lage.sicher };
+    const ids = alternativen(daten.protokolle, frage);
+    if (!ids.length) for (const i of alternativen(daten.protokolle, { ...frage, gesperrt: [] })) sperre(`protokoll:${i}`, protokoll.get(i)!.titel, lage.gesperrt[i] ?? TEIL_GESPERRT);
+    dazu(3, genannt.find((g) => g.e.id === beduerfnis)?.rang ?? [-1, 0], ids.map((i) => einzeln('alternative', i, `Passt, wenn du ${BEDUERFNIS_NAME[beduerfnis]} suchst.`)));
+  }
+
   // Protokolle mit eigenen Stichworten, etwa für den Moment, in dem es zu viel wird.
   const mitStichworten = rang(text, daten.protokolle.filter((p) => p.status !== 'zurueckgezogen' && p.einsatz?.stichworte?.length).map((p) => ({ id: p.id, stichworte: p.einsatz!.stichworte!, p })));
-  dazu(mitStichworten[0]?.rang, mitStichworten.flatMap(({ wort, e }) => allein(e.p, grundZu(wort))));
+  dazu(5, mitStichworten[0]?.rang, mitStichworten.flatMap(({ wort, e }) => allein(e.p, grundZu(wort))));
 
   // Aus jeder Suche zuerst das Beste, dann das Zweitbeste. So verdrängt ein Anliegen mit drei Wegen nicht den passenden Skill.
-  quellen.sort((a, b) => a.rang[0] - b.rang[0] || a.rang[1] - b.rang[1]);
+  quellen.sort((a, b) => a.rang[0] - b.rang[0] || a.rang[1] - b.rang[1] || a.nr - b.nr);
   const alle: Vorschlag[] = [];
   for (let i = 0; quellen.some((q) => i < q.liste.length); i++) for (const q of quellen) if (i < q.liste.length) alle.push(q.liste[i]);
   if (!alle.length) { // Erst wenn sonst nichts passt. Ein ganzes Wort aus dem Titel muss im Satz stehen, häufige Worte zählen nicht.

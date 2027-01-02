@@ -78,7 +78,17 @@ class AuskunftTest(unittest.TestCase):
             self.assertEqual((auf[name], [g["auf"] for g in r[name]["gesperrt"]]), (["weg:bad-hilft"], ["weg:bad-muss"]))
             self.assertEqual([q["gesperrt"] for q in r[name]["vorschlaege"][0]["querbezuege"]], [A.HEILKUNDE, gehen])
         self.assertEqual(r["Spätere Stufe gesperrt, Warnungen am Skill"]["vorschlaege"][0]["warnungen"], [
-            "Erfunden: Bei Schmerz zur Praxis.", "Nicht geeignet: Bei Schwindel.", "Langsam anfangen.", "Später kommen Übungen, die für dich gesperrt sind: Auf einer Hand."])
+            "Erfunden: Bei Schmerz zur Praxis.", "Nicht geeignet: Bei Schwindel.", "Langsam anfangen.", "Später kommen Übungen, die für dich gesperrt sind: Einhändig balancieren."])
+
+    def test_teile_von_gesperrtem_kommen_nie_einzeln(self):
+        r = {f["name"]: f["ergebnis"] for f in FAELLE["faelle"]}
+        for name, letztes in (("Skill gesperrt, seine Übungen nicht einzeln", "protokoll:wand"), ("Übung aus gesperrtem Skill über den Titel", "protokoll:spaeter"), ("Alternative aus gesperrtem Programm", "protokoll:zettel")):
+            self.assertEqual((r[name]["stand"], r[name]["vorschlaege"], r[name]["gesperrt"][-1]["auf"]), ("gesperrt", [], letztes), name)
+        zu = {"handstand-bauch-zur-wand": "Passt nicht bei: schulter", "handstand-aufwaermen": "Passt nicht bei: schulter"}
+        for satz in ("Handstand lernen", "aufschwingen", "Handgelenk"):
+            self.assertEqual(A.auskunft(self.test, satz, {"gesperrt": zu})["vorschlaege"], [], satz)
+        for satz in ("Ich streite gerade", "Mir ist gerade alles zu viel", "Ich liege wach"):  # Hilfe im Moment bleibt, auch wenn vieles andere zu ist.
+            self.assertTrue(A.auskunft(self.test, satz, {"gesperrt": zu})["vorschlaege"], satz)
 
     def test_luftanhalten_in_skill_und_programm(self):
         d = copy.deepcopy(FAELLE["daten"])
