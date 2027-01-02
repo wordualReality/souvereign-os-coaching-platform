@@ -17,7 +17,7 @@ export default async function CoachProfil({ searchParams }: { searchParams: Prom
       <h1>Dein Coach-Profil</h1>
       <p className="muted">Deine Fachrichtung bestimmt, welche Protokollfamilien aus der Wissensdatenbank du vergeben kannst und welche Vertiefungsfragen deine Klienten bekommen. Die neun Lebensbereiche bleiben für alle gleich.</p>
       {sp.fehler === "fach" && <p className="warn" role="alert">Wähl mindestens eine Fachrichtung.</p>}
-      {sp.gespeichert && <p className="pill" data-testid="profil-gespeichert">Gespeichert</p>}
+      {sp.gespeichert && <p data-testid="profil-gespeichert"><span className="pill">Gespeichert</span>{!s.clients.length && <> <a href="/coach#n" data-testid="profil-naechstes">Weiter: ersten Klienten anlegen</a></>}</p>}
       <div className="grid">
         <form action={saveCoachProfil} className="card stack" data-testid="coach-profil">
           <div className="row">
@@ -39,6 +39,7 @@ export default async function CoachProfil({ searchParams }: { searchParams: Prom
           <label>Zielgruppe in eigenen Worten<input name="zielgruppe_text" defaultValue={p?.zielgruppe_text} /></label>
           <label>Eigene Methoden und Inhalte<textarea name="methoden" defaultValue={p?.methoden} placeholder="z. B. eigenes 8-Wochen-Programm, Kälte-Workshops" /></label>
           <button type="submit">Profil speichern</button>
+          {!p && <a href="/coach?spaeter=1" data-testid="profil-spaeter">Später ausfüllen</a>}
         </form>
         <section className="card" data-testid="freigeschaltet">
           <h2>Damit freigeschaltet</h2>
