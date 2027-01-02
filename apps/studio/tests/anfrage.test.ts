@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import test from "node:test";
-import { auswirkungen, nachPassung, planStart, suche } from "../lib/anliegen.ts";
+import { auswirkungen, nachPassung, planStart, suche, tagNach } from "../lib/anliegen.ts";
 import * as R from "../lib/anfrage.ts";
 import { kdbLesen, sperrgrund } from "../lib/kdb/lesen.ts";
 import { schreibe } from "../e2e/kdb-testdaten.mjs";
@@ -187,4 +187,27 @@ test("Ziele: nur Angehaktes ruht, Beenden holt es zurück, der Coach behält das
   assert.deepEqual(lauf(z, ["1"], () => { z[0].entscheidung = "verworfen"; })[1], ["verworfen"]);
   const voll = [ziel("1")];
   assert.deepEqual(lauf(voll, ["1"], () => { voll.push(ziel("2"), ziel("3"), ziel("4")); })[1], ["spaeter", "aktiv", "aktiv", "aktiv"]);
+});
+test("Sprachkarte: der Coach streicht, der Klient wählt, wechselt und schaltet ab", () => {
+  const weg = kdb.daten.anliegen.find(a => a.id === "test-ruecken")!.wege.find(w => w.id === "auf-der-matte")!;
+  const lauf = (behalten: string[], rolle: string) => {
+    const a = anfrage("a"), d: R.AnfrageDaten = { kdb_anfragen: [a], essen: [] };
+    assert.equal(R.gibFrei(a, { ...vorschlag(), weg, plan: planStart(weg, MONTAG) }, behalten, ZEIT, HEUTE), null);
+    const b = R.bestandFuer(d, "k", HEUTE, null);
+    assert.equal(R.uebernimm(d, a, a.vorschlag!.plan, ["protokoll:test-matte"], R.standVon(a.vorschlag!, b), b, ZEIT, HEUTE, [], [], rolle), null);
+    return { a, worte: (tag: string) => R.impulse(d.kdb_anfragen, "k", tag) };
+  };
+  const beide = ["rolle:gaertnerei", "rolle:handwerk"], { a, worte } = lauf(beide, "gaertnerei");
+  assert.deepEqual(worte(HEUTE), []); // noch nicht begonnen
+  assert.deepEqual([...Array(5).keys()].map(n => worte(tagNach(MONTAG, n))[0].wort).sort(), [...weg.sprache![0].benutzen].sort());
+  R.waehleRolle(a, "fremd", ZEIT);
+  assert.equal(R.karteVon(a)!.id, "gaertnerei");
+  R.waehleRolle(a, "handwerk", ZEIT);
+  assert.equal(worte(MONTAG)[0].satz, "Ich baue auf, was mich trägt.");
+  R.waehleRolle(a, "", ZEIT);
+  assert.deepEqual(worte(MONTAG), []);
+  assert.deepEqual(worte(tagNach(MONTAG, 28)), []);
+  const gestrichen = lauf(["rolle:handwerk"], "gaertnerei").a;
+  assert.deepEqual([R.karteVon(gestrichen), gestrichen.vorschlag!.weg.sprache!.length, gestrichen.vorschlag!.weggelassen], [undefined, 1, ["Rolle Gärtnerei"]]);
+  assert.equal(lauf([], "handwerk").a.vorschlag!.weg.sprache, undefined);
 });

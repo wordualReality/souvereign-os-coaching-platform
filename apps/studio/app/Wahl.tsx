@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useMemo, useState } from "react";
 import { auswirkungen, einkaufAenderung, fehlendeTeile, MAHLZEIT, planEnde, planFehler, TAGE, tageText, type Bestand, type Plan, type ProtokollInfo, type Rezept, type Weg, type Zeile } from "@/lib/anliegen";
 import type { Antwort } from "./anfrage-actions";
+import { KartenInhalt } from "./Sprache";
 import styles from "./anfrage.module.css";
 
 const ART = { muss: "Braucht der Weg", hilft: "Hilft", stoert: "Kann stören" } as const;
@@ -128,6 +129,19 @@ export function Wahl({ modus, weg, start, protokolle, bestand: vorher, gerichte,
                 <span className={styles.text}>{inhalt}<span>{spaeter.includes(z.id) ? "Geht auf später." : "Bleibt, wie es ist."}</span></span>
               </label>);
           })}
+        </section>
+      )}
+      {(weg.sprache ?? []).length > 0 && (
+        <section className={styles.bereich} data-testid="sprache">
+          <h4>{coach ? "Rolle und Sprache zu diesem Weg" : "Wer bist du auf diesem Weg?"}</h4>
+          <p className="muted">{coach ? "Nimm den Haken weg, wenn eine Rolle nicht passt. Dein Klient wählt eine aus oder keine." : "Freiwillig. Du kannst später wechseln oder es abschalten. Dein Coach sieht deine Wahl."}</p>
+          {weg.sprache!.map((k, i) => (
+            <label key={k.id} className={"choice " + styles.wahl} data-testid={"rolle-" + k.id}>
+              {coach ? <input type="checkbox" name="behalten" value={"rolle:" + k.id} defaultChecked /> : <input type="radio" name="rolle" value={k.id} defaultChecked={i === 0} />}
+              <span className={styles.text}><span>{k.rolle}</span><KartenInhalt k={k} /></span>
+            </label>
+          ))}
+          {!coach && <label className={"choice " + styles.wahl} data-testid="rolle-ohne"><input type="radio" name="rolle" value="" /><span>Ohne Rolle. Der Weg läuft genauso.</span></label>}
         </section>
       )}
       {!fehler && ohne("nicht_betroffen") && <p className="muted" data-testid="nicht-betroffen">Hier ändert sich nichts: {ohne("nicht_betroffen")}.</p>}

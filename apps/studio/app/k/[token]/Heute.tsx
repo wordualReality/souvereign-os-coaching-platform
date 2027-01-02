@@ -1,7 +1,7 @@
 import { hakeTermin } from "../../anfrage-actions";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import { MAHLZEIT, serienAm, wochentag, type Mahlzeit } from "@/lib/anliegen";
-import { abgelaufen, essenVon, fuerKlient, heute, laufende } from "@/lib/anfrage";
+import { abgelaufen, essenVon, fuerKlient, heute, impulse, laufende } from "@/lib/anfrage";
 import type { Store } from "@/lib/store";
 import styles from "../../anfrage.module.css";
 
@@ -11,11 +11,13 @@ export function Heute({ s, clientId, token }: { s: Store; clientId: string; toke
   const termine = laufende(s.kdb_anfragen, clientId).flatMap(a => serienAm(a.uebernommen!.serien, datum).map(x => ({ a, x }))).sort((p, q) => p.x.uhrzeit.localeCompare(q.x.uhrzeit));
   const gerichte = (Object.keys(MAHLZEIT) as Mahlzeit[]).flatMap(m => essenVon(s, clientId).gerichte.filter(g => g.tag === wochentag(datum) && g.mahlzeit === m));
   const neu = meine.filter(a => a.status === "freigegeben").length, vorbei = meine.filter(a => abgelaufen(a, datum)).length, wartet = meine.some(a => a.status === "neu" && a.von === "client");
+  const worte = impulse(s.kdb_anfragen, clientId, datum);
   return (
     <section className={"card " + (neu ? styles.an : "")} style={{ marginBottom: "1.25rem" }} data-testid="heute">
       {neu > 0 && <p><strong>Dein Coach hat dir einen Vorschlag geschickt.</strong> Sieh dir an, was sich ändert, und wähl aus.</p>}
       {vorbei > 0 && <p><strong>Ein Weg ist zu Ende.</strong> Sag kurz, wie es war.</p>}
-      {(termine.length > 0 || gerichte.length > 0) && <h2>Heute</h2>}
+      {(termine.length > 0 || gerichte.length > 0 || worte.length > 0) && <h2>Heute</h2>}
+      {worte.map(x => <p key={x.id} className={styles.folge} data-testid="impuls"><strong>„{x.satz}“</strong><br /><span className="muted">Wort für heute:</span> <b>{x.wort}</b>{worte.length > 1 && <span className="muted">, {x.titel}</span>}</p>)}
       <ul className={styles.liste}>
         {termine.map(({ a, x }) => {
           const da = a.uebernommen!.haken.some(h => h.protokoll === x.protokoll && h.datum === datum);

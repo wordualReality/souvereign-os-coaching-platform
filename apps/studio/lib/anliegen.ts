@@ -20,7 +20,10 @@ export type Weg = {
   schonen?: string[]; // Was in dieser Zeit ruhen soll, zum Beispiel knie. Die App prüft damit laufende Ziele.
   gewohnheiten?: { id: string; gehoert_zu: string; titel: string; mal_pro_woche: number; zaehlt_wenn: string }[]; // Zum Abhaken, vor allem für Notion.
   mittel?: Mittel[]; // Was an keinem Protokoll des Wegs steht.
+  sprache?: Sprachkarte[]; // Rollen zur Auswahl, die erste ist der Vorschlag.
 };
+// Wer man für den Weg ist und welche Wörter dazu passen. Vorschlag vom 01.01.2027, noch nicht bestätigt. Mantra und Klang nur auf Wunsch, ohne Aussage über eine Wirkung.
+export type Sprachkarte = { id: string; rolle: string; satz: string; benutzen: string[]; weglassen: string[]; mantra: { titel: string; herkunft: string } | null; klang: { titel: string; herkunft: string } | null };
 export type Quelle = { id: string; titel: string; typ: string; kennung: { art: 'doi' | 'pmid' | 'url'; wert: string }; jahr: number | null; lizenz: string; nutzung: string };
 export type Anliegen = {
   id: string; titel: string; tradition: string | null; area: string; modul: string; stichworte: string[];
@@ -257,6 +260,9 @@ function nachTermin(c: Auswirkung, haupt: PlanTermin | undefined, info: Map<stri
   if (ende > 23 * 60 + 30 || a >= ende || a + 60 <= minuten(haupt.uhrzeit)) return zeit;
   return `${String(Math.floor(ende / 60)).padStart(2, '0')}:${String(ende % 60).padStart(2, '0')}`;
 }
+
+/** Das Wort des Tages aus der Sprachkarte, an jedem Tag das nächste. In allen Apps dasselbe. */
+export const wortAm = (karte: Pick<Sprachkarte, 'benutzen'>, datum: string) => karte.benutzen[Math.round(Date.parse(`${datum}T00:00:00Z`) / 86_400_000) % karte.benutzen.length];
 
 /** Was fehlt dem Weg, wenn diese Zeilen nicht angehakt sind? */
 export const fehlendeTeile = (bereiche: Bereich[], ids: string[]) => bereiche.flatMap((b) => b.zeilen).filter((z) => z.art === 'muss' && !ids.includes(z.id)).map((z) => z.titel);

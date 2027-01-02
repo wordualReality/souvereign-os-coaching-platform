@@ -189,6 +189,8 @@ Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchla
 
 | CAP-BL-025 | Ressourcen: Je Weg stehen Minuten pro Woche und nötige Dinge beim Coach, passende Wege zuerst. Der Klient sagt freiwillig, was er hat, gefragt wird nur nach Nötigem aus dem Vorschlag | TEIL (Kosten in Euro und eine eigene Liste des Klienten OFFEN) |
 | ARC-C04, CAP-BL-025 | Bestätigte Ziele stehen neben dem Vorschlag. Der Klient kann sie für die Dauer des Wegs auf später stellen, Beenden holt sie zurück, die Entscheidung des Coaches geht vor | GEBAUT (Journey-Schritte pausieren OFFEN) |
+| CAP-BL-025 | Die 27 Domains stehen als Auswahl am Ziel, drei je Bereich. Frühere freie Einträge bleiben erhalten | GEBAUT |
+| CAP-BL-026 | Sprachkarte je Weg: Der Coach streicht Rollen, der Klient wählt, wechselt oder schaltet ab, die Startseite zeigt Satz und Wort des Tages | GEBAUT (Form ist ein Vorschlag, in der echten KDB gibt es noch keine Karte) |
 
 ## 14 Stand Zurückgeholtes und Teilen je Schritt (01.01.2027)
 

@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { antworteMittel, beendeWeg, hakeAufgabe, lehneVorschlagAb, stelleAnfrage, uebernimmVorschlag, zieheAnfrageZurueck } from "../../../anfrage-actions";
+import { antworteMittel, beendeWeg, hakeAufgabe, lehneVorschlagAb, stelleAnfrage, uebernimmVorschlag, wechsleRolle, zieheAnfrageZurueck } from "../../../anfrage-actions";
 import { Wahl } from "../../../Wahl";
 import { Hilfe, Quellen } from "../../../AnfrageTeile";
+import { KartenInhalt } from "../../../Sprache";
 import { planEnde, tageText } from "@/lib/anliegen";
-import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient, heute, noetig, standVon, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
+import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient, heute, karteVon, noetig, standVon, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
@@ -83,6 +84,14 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
               <p>{vorbei ? "Der Zeitraum ist seit dem " + tag(planEnde(u.plan)) + " vorbei. Wie war es?" : "Vom " + tag(u.plan.start) + " bis " + tag(planEnde(u.plan)) + "."} {b.dran > 0 && b.erledigt + " von " + b.dran + " Terminen abgehakt."}</p>
               <ul className={styles.liste}>{u.serien.map(x => <li key={x.protokoll}><strong>{x.titel}</strong><br /><span className="muted">{tageText(x.tage)}, {x.uhrzeit} Uhr, {x.minuten} Minuten</span></li>)}</ul>
               {u.pausiert && <p className={styles.folge} data-testid="pausiert">Auf später, solange der Weg läuft: {u.pausiert.map(z => z.ziel).join(", ")}.</p>}
+              {v.weg.sprache && !vorbei && (
+                <details className={styles.neben} data-testid="rolle"><summary>{karteVon(a) ? "Deine Rolle: " + karteVon(a)!.rolle : "Ohne Rolle"}</summary>
+                  <form action={wechsleRolle} className="chips">{versteckt(a)}
+                    {[...v.weg.sprache.map(x => [x.id, x.rolle]), ["", "Ohne"]].map(([id, l]) => <button key={id} type="submit" name="rolle" value={id} className={"chip " + styles.hoch + ((u.rolle ?? "") === id ? " on" : "")} aria-pressed={(u.rolle ?? "") === id} data-testid={"wechsel-" + (id || "ohne")}>{l}</button>)}
+                  </form>
+                  {karteVon(a) && <div className={styles.folge} style={{ marginTop: ".8rem" }}><KartenInhalt k={karteVon(a)!} /></div>}
+                </details>
+              )}
               {u.aufgaben.length > 0 && (
                 <ul className={styles.liste} style={{ marginTop: ".8rem" }} data-testid="aufgaben">
                   {u.aufgaben.map(x => (

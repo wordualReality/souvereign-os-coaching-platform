@@ -6,6 +6,7 @@ import { Anfragen, type AnfragenSuche } from "./Anfragen";
 import { Gespraech } from "./Gespraech";
 import { SchrittBegleitung } from "./SchrittBegleitung";
 import { uebergebeneSeiten } from "@/lib/gespraech";
+import { DOMAINS } from "@/lib/anliegen";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -58,11 +59,15 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
         <label>Minuten pro Woche<input type="number" name="zeit_pro_woche_min" min={0} step={1} defaultValue={z?.zeit_pro_woche_min ?? 30} /></label>
         <label>Entscheidung<select name="entscheidung" defaultValue={z?.entscheidung ?? "aktiv"}><option value="aktiv">aktiv</option><option value="spaeter">später</option><option value="verworfen">verworfen</option></select></label>
       </div>
+      <label>Domain<select name="domain" defaultValue={z?.domain ?? ""} data-testid="domain">
+        <option value="">noch offen</option>
+        {Object.entries(DOMAINS).filter(([, d]) => d.area === area.toUpperCase()).map(([k, d]) => <option key={k} value={k}>{d.name}</option>)}
+        {z?.domain && !Object.hasOwn(DOMAINS, z.domain) && <option value={z.domain}>{z.domain} (frei eingetragen)</option>}
+      </select></label>
       <details>
         <summary className="muted">Weitere Felder: Modul, Voraussetzung, Unterstützung, Konflikt, Status</summary>
         <div className="stack" style={{ marginTop: ".6rem" }}>
           <div className="row">
-            <label>Domain<input name="domain" defaultValue={z?.domain} /></label>
             <label>Modul<input name="module" defaultValue={z?.module} /></label>
           </div>
           <label>Voraussetzung (muss vorher stehen)<input name="voraussetzung" defaultValue={z?.voraussetzung} /></label>
@@ -325,7 +330,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                   {sichtbar(ar.key) && a.areas[ar.key].g1 && <p className="muted">Wunsch: {a.areas[ar.key].g1}</p>}
                   {zs.map(z => (
                     <details key={z.id} className="card">
-                      <summary><strong>{z.ziel}</strong> <span className="pill">{z.entscheidung === "spaeter" ? "später" : z.entscheidung}</span> <span className="muted">{z.zeit_pro_woche_min} Min/Woche</span></summary>
+                      <summary><strong>{z.ziel}</strong> <span className="pill">{z.entscheidung === "spaeter" ? "später" : z.entscheidung}</span> <span className="muted">{z.zeit_pro_woche_min} Min/Woche{z.domain && ", " + (DOMAINS[z.domain]?.name ?? z.domain)}</span></summary>
                       <ZielForm clientId={c.id} area={ar.key} z={z} />
                     </details>
                   ))}
