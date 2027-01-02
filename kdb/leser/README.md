@@ -26,6 +26,32 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 
 `alternativen.ts` liest `einsatz` aus `protokolle.v1_1.json` und gibt zu Bedürfnis, Energie und Minuten höchstens drei Kennungen zurück. Eine leere Liste heißt: nichts Passendes, die App sagt das und merkt die Lücke vor. In `gesperrt` gehört alles, was die App für diesen Menschen sperrt. `betreuung` ist nur für Coaches. `alternativen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_alternativen.py`.
 
+## Eine Auskunft für alles
+
+`auskunft.ts` ist der Einstieg für Apps: ein Satz hinein, höchstens drei Vorschläge heraus. Sie nutzt die Suchen von oben zusammen: Wege, Skills, Alternativen und Abläufe für Ideen. Eine App braucht keine eigene Vorschlagslogik.
+
+```ts
+auskunft({ anliegen, skills, protokolle, stufen }, satz, { gesperrt: { 'laufen-locker': 'Passt nicht bei: schwindel' } })
+```
+
+`protokolle` ist die Liste aus `protokolle.v1_1.json`, `stufen` die Liste `eintraege` aus `stufen.json`. Je Vorschlag kommen Protokolle mit Gegenanzeige, Querbezüge (`muss`, `hilft`, `stoert`, `braucht`), Stufe, Zeit und Grund.
+
+| `stand` | Was die App tut |
+|---|---|
+| `notfall` | Nur die Texte aus `notfall` zeigen, sofort |
+| `treffer` | Vorschläge zeigen. `weitere` zählt, was nicht mehr passte |
+| `gesperrt` | `text` und den Grund je Eintrag zeigen |
+| `nicht_freigegeben` | `text` zeigen, mehr gibt es nicht |
+| `unbekannt` | `text` zeigen. `zur_wahl` nur anbieten, wenn der Satz eine Idee ist |
+
+Die App sorgt selbst für:
+
+- **Sperren:** `gesperrt` ist Pflicht. Je Protokoll der Grund, auch für ungeprüfte aus `belege.json`. Die Auskunft prüft Gegenanzeigen nicht selbst, nur Heilkunde hält sie immer zu.
+- **Art des Satzes:** Einkauf, Aufgabe, Begegnung und Tagebuch sortiert die App vorher aus. Die Auskunft hält jeden Satz für ein Anliegen oder eine Idee.
+- **Kalender:** Überschneidungen, laufende Ziele und das Einfügen in eine Journey rechnet die App.
+
+Bei Skills ist `auf` ein Startvorschlag nach Stufe und Zeit, keine beste Methode. Die anderen stehen in `methoden`. Den passenden Weg holt `waehleWeg`. `auskunft-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_auskunft.py`.
+
 ## Stufen
 
 `stufen.ts` liest `ausgabe/stufen.json`. `naechster` nimmt die Lage eines Menschen (Bereiche in seiner Reihenfolge, Stand, Phase, was trägt, läuft, geschafft, abgelehnt und gesperrt ist) und gibt höchstens einen Vorschlag mit Grund zurück oder den Satz, dass nichts Passendes da ist. `empfohlenWenn` sagt, was vorher tragen sollte. Das ist ein Hinweis mit „Trotzdem starten“, nie eine Sperre.
@@ -47,6 +73,7 @@ Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woh
 |---|---|---|---|---|
 | Skills | Haken im Plan, der Test nur am Ende einer Stufe | abends, statt einer anderen Frage | 20 Sekunden je Stufe | Stand bleibt, keine Erinnerung |
 | Abläufe | Mensch spricht oder tippt eine Idee, Mittel hakt er einmal ab | abends, höchstens eine Idee je Abend | 30 Sekunden nach dem Ja | Idee ruht, keine Erinnerung |
+| Auskunft | ein Satz, gesprochen oder getippt | im Moment oder abends mit dem Eingang | 10 Sekunden für den Satz | der Satz bleibt im Eingang |
 | Alternativen | ein Tipp im Moment, wenn der Mensch selbst will | keins, höchstens eine Bewertung abends | 10 Sekunden | keine Nachfrage, Energie unbekannt zählt als niedrig |
 | Stufen | Haken und Kalender. Die Testfrage eines Grundpfeilers nur, wenn es keine Haken gibt | ein Vorschlag im Wochenrückblick | 10 Sekunden je Woche | „trägt noch nicht“ heißt dann „keine Daten“, kein Vorwurf |
 | Vorbereitung | steht am Protokoll, niemand gibt sie ein | abends, auf einer gemeinsamen Karte | 5 Sekunden zum Abhaken, das Vorbereiten selbst zählt nicht | ohne Vorhaben oder ohne Angabe keine Karte |

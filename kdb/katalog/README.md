@@ -213,6 +213,14 @@ Heraus kommen höchstens drei Treffer oder „Nichts Passendes“. Gesperrte Ein
 
 `wirkung` sagt, was die Übung sein soll, und ist kein Beleg. Was belegt ist, steht in `aussagen`. Ein Weg bekommt seine Bedürfnisse aus seinen Protokollen, `wege.v1` bleibt unverändert.
 
+## Eine Auskunft für alles
+
+```bash
+python3 kdb/katalog/auskunft.py "Ich möchte abends malen statt Handy" --mit-entwuerfen
+```
+
+Ein Satz bringt höchstens drei Vorschläge aus Wegen, Skills, Alternativen und Abläufen. Aus jeder Suche kommt zuerst das Beste, damit ein Anliegen mit drei Wegen den passenden Skill nicht verdrängt. Ohne Freigabe schlägt sie nichts vor. Ein Bedürfnis erkennt sie nur an klaren Worten wie „müde“ oder „einsam“. Das Format für die Apps steht in `kdb/leser/README.md`.
+
 ## Stufen und Grundpfeiler
 
 `quelle/stufen.json` ordnet jeden Weg, jede Methode und jedes Protokoll einer Stufe zu: `einstieg` (Grundlage), `mittel` (Vertiefung), `fortgeschritten`. Es ist eine eigene Datei mit Verweisen, damit freigegebene Protokolle und die Form der Wege unverändert bleiben. Ein Weg, eine Methode oder ein freigegebenes Protokoll ohne Stufe wird abgelehnt.
