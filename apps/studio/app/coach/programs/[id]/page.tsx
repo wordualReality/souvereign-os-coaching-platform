@@ -59,6 +59,7 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
         <label>Bei mehrmals: an wie vielen Tagen<select name="pro_woche" defaultValue={st?.pro_woche ?? ""}><option value="">ohne Zahl, zählt als 2</option>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} Tage</option>)}</select></label>
         <label>Dauer in Minuten<input name="minutes" type="number" min="1" defaultValue={st?.minutes ?? ""} placeholder="15" /></label>
         <label>Lebensbereich<select name="area" defaultValue={st?.area ?? ""}><option value="">Ohne</option>{AREAS.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></label>
+        <label>Ort<select name="ort" defaultValue={st?.ort ?? ""}><option value="">Egal</option><option value="draussen">Draußen</option><option value="drinnen">Drinnen</option></select></label>
         {st
           ? <label>Phase<select name="phase_id" defaultValue={phaseId}>{phases.map((ph, i) => <option key={ph.id} value={ph.id}>{ph.title || "Phase " + (i + 1)}</option>)}</select></label>
           : <input type="hidden" name="phase_id" value={phaseId} />}
@@ -86,6 +87,7 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
       <h3>{nr}. {st.title || "Ohne Titel"}</h3>
       <span className="pill">{kadenzText(st.cadence, st.pro_woche)}</span>
       {st.minutes && <span className="pill">{st.minutes} Min</span>}
+      {st.ort && <span className="pill">{st.ort === "draussen" ? "draußen" : "drinnen"}</span>}
       {children}
     </div>
   );

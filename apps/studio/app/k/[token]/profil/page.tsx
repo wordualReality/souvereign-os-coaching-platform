@@ -1,4 +1,5 @@
 import { speichereEigeneAngaben } from "@/app/actions";
+import { ortFuer } from "@/lib/himmel";
 import { linkArt } from "@/lib/journey";
 import { rueckzugFuer } from "@/lib/material";
 import { AGE_RANGE, FREE_WINDOWS, LEBENSPHASEN, WORK_MODEL } from "@/lib/profile";
@@ -38,6 +39,8 @@ export default async function Profil({ params, searchParams }: { params: Promise
             <input type="hidden" name="token" value={token} />
             <label>E-Mail<input name="email" type="email" defaultValue={c.email} autoComplete="email" /></label>
             {a && <label>Wohnort<input name="wohnort" defaultValue={a.e1.wohnort} /></label>}
+            {a && <label>Wetter am Wohnort nutzen<select name="wetter" defaultValue={a.wetter_erlaubt === true ? "ja" : "nein"}><option value="nein">Nein</option><option value="ja">Ja, für Vorschläge drinnen oder draußen</option></select></label>}
+            {a && a.wetter_erlaubt === true && !ortFuer(a.e1.wohnort) && <p className="muted" data-testid="ort-unbekannt">Diesen Ort kennt Arcava nicht. Schreib die nächste größere Stadt dazu, dann gibt es Wetter.</p>}
             {a && <label>Zeitzone<select name="zeitzone" defaultValue={a.e1.zeitzone}>{[...new Set([a.e1.zeitzone, ...Intl.supportedValuesOf("timeZone")])].map(z => <option key={z}>{z}</option>)}</select></label>}
             <button type="submit" className={styles.knopf}>Speichern</button>
           </form>

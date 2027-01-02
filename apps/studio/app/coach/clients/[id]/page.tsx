@@ -24,6 +24,10 @@ import { hinweisFuer, offenePfeiler, standFuer, STUFEN_NAMEN } from "@/lib/stand
 import { kdbLesen } from "@/lib/kdb/lesen";
 import { Gegenanzeigen } from "../../Gegenanzeigen";
 import { VerlaufJeBereich } from "@/app/Verlauf";
+import { MesswertBild } from "@/app/Messwerte";
+import { RueckblickKarte } from "@/app/Rueckblick";
+import bildStil from "@/app/bild.module.css";
+import { bezugText, zuJourney } from "@/lib/bezug";
 import { JourneyBild } from "@/app/JourneyBild";
 import { bildFuer, zeitraumAus } from "@/lib/bild";
 import { abgleichFuer } from "@/lib/gegenanzeige";
@@ -93,7 +97,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string } & AnfragenSuche> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string; rueck?: string } & AnfragenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -126,6 +130,9 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const guna = a ? K.gunaVorschlag(a.feld, a.koerper_signal) : "";
   const fachFragenAlle = [...P.FACHRICHTUNGEN.flatMap(f => f.fragen), ...(s.coach_profile?.eigene_fragen ?? [])];
 
+  const geteilteVersionen = (id: string) => s.journey_versions.filter(v => v.journey_id === id).map(v => ({ ...v, steps: v.steps.filter(st => istGeteilt(s.steps_nicht_geteilt, c.id, id, st.id)) }));
+  const uebrige = s.messgroessen.filter(g => g.client_id === c.id && !ap.some(x => zuJourney(g, x.program.id)));
+
   return (
     <>
       <p className="muted"><Link href="/coach">Klienten</Link> / {c.name}</p>
@@ -145,15 +152,18 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {tab === "assessment" && sov && <Sov sov={sov} vorname={vor} />}
       {tab === "ueberblick" && ap.map(({ assignment, program }) => {
         const geteilt = nurGeteilte(s.steps_nicht_geteilt, c.id, program), zeit = zeitFuer(s, c.id);
-        const versionen = s.journey_versions.filter(v => v.journey_id === program.id).map(v => ({ ...v, steps: v.steps.filter(st => istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)) }));
         return (
           <section key={program.id} className="card" data-testid="klient-bild" style={{ marginBottom: "1.25rem" }}>
             <h2>{program.title}</h2>
             {geteilt.steps.length < program.steps.length && <p className="warn" data-testid="bild-unvollstaendig">Unvollständig: {vor} teilt {geteilt.steps.length} von {program.steps.length} Schritten mit dir. Gezählt werden nur die geteilten.</p>}
-            {geteilt.steps.length ? <JourneyBild bild={bildFuer(assignment, geteilt, versionen, s.step_completions, zeit)} program={geteilt} completions={s.step_completions} clientId={c.id} zeit={zeit} zeitraum={zeitraumAus(sp.zeit)} href={z => "?tab=ueberblick&zeit=" + z} du={vor} anker={"j-" + program.id} /> : <p className="empty">Hier gibt es gerade nichts zu zeigen.</p>}
+            {geteilt.steps.length ? <JourneyBild bild={bildFuer(assignment, geteilt, geteilteVersionen(program.id), s.step_completions, zeit)} program={geteilt} completions={s.step_completions} clientId={c.id} zeit={zeit} zeitraum={zeitraumAus(sp.zeit)} href={z => "?tab=ueberblick&zeit=" + z + (sp.rueck ? "&rueck=" + encodeURIComponent(sp.rueck) : "")} groessen={s.messgroessen.filter(g => g.client_id === c.id && zuJourney(g, program.id))} werte={s.messwerte} du={vor} anker={"j-" + program.id} /> : <p className="empty">Hier gibt es gerade nichts zu zeigen.</p>}
           </section>
         );
       })}
+      {tab === "ueberblick" && ap.length > 0 && <RueckblickKarte s={s} clientId={c.id} zeit={zeitFuer(s, c.id)} wunsch={sp.rueck} titel={"Rückblick mit " + vor} href={a => "?tab=ueberblick&zeit=" + zeitraumAus(sp.zeit) + "&rueck=" + a}
+        unvollstaendig={s.steps_nicht_geteilt.some(x => x.client_id === c.id) ? "Unvollständig, gezählt wird nur Geteiltes." : undefined}
+        journeys={ap.map(x => ({ assignment: x.assignment, program: nurGeteilte(s.steps_nicht_geteilt, c.id, x.program), versionen: geteilteVersionen(x.program.id) }))} />}
+      {tab === "ueberblick" && uebrige.length > 0 && <section className="card" data-testid="klient-werte" style={{ marginBottom: "1.25rem" }}><h2>Messwerte</h2><div className={bildStil.messwerte}>{uebrige.map(g => <MesswertBild key={g.id} g={g} alle={s.messwerte} bezug={bezugText(s, g.bezug)} />)}</div></section>}
       {tab === "ueberblick" && <StandJeBereich s={s} clientId={c.id} vorname={vor} wichtig={[...(a?.ziele ?? []).filter(z => z.entscheidung === "aktiv").map(z => z.area), ...ap.flatMap(x => x.program.steps.map(st => st.area ?? ""))]} />}
       {tab === "ueberblick" && (
         <div className="grid">

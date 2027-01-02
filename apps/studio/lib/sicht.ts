@@ -13,7 +13,7 @@ export type Betreuung = { client_id: string; coach: string; vertretung: { coach:
 
 /** Alles, was an einem Klienten hängt. Eine neue Liste mit client_id gehört hierher, der Test prüft das. */
 export const JE_KLIENT = ["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages",
-  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen"] as const;
+  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "messgroessen", "messwerte", "freie_zeit"] as const;
 type Zeile = { client_id: string };
 
 /** Ohne Eintrag gehört ein Klient dem ersten Konto. So bleiben Ablagen von vor der Anmeldung lesbar. */
@@ -38,12 +38,13 @@ type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt au
 export const ohneFreigabe = (a: Assessment) => Boolean(a.freigabe_widerrufen) || a.e0?.einwilligung === false;
 export const hatEinwilligung = (a: Assessment | undefined) => Boolean(a) && a!.e0?.einwilligung !== false;
 /** Nach einem Widerruf der Einwilligung bekommt der Coach davon nichts mehr. Nachrichten und vereinbarte Ziele bleiben. */
-const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe"]);
+const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe", "messgroessen", "messwerte"]);
 export type Sicht = { daten: Store; fremdeJourneys: Set<string> };
 
 /** Zeilen eines betreuten Klienten, die der Coach trotzdem nicht bekommt: private Reflexionen und nicht übergebene Gesprächsseiten. */
 const privat = (liste: string, z: object, schreiben?: boolean) =>
-  (schreiben && (liste === "sov_importe" || (liste === "assessments" && ohneFreigabe(z as Assessment)))) || (liste === "step_reflections" && (z as { visibility: string }).visibility !== "coach") || (liste === "session_preps" && (z as { status: string }).status === "entwurf");
+  (schreiben && (liste === "sov_importe" || (liste === "assessments" && ohneFreigabe(z as Assessment)))) || (liste === "step_reflections" && (z as { visibility: string }).visibility !== "coach") || (liste === "session_preps" && (z as { status: string }).status === "entwurf")
+  || (liste === "messgroessen" && !(z as { geteilt: boolean }).geteilt) || liste === "freie_zeit";
 
 export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Sicht {
   const coach = wer.art === "coach";
@@ -51,8 +52,11 @@ export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Si
   const ids = new Set(clients.map(c => c.id));
   const daten: Store = { ...s, clients };
   const widerrufen = new Set(s.assessments.filter(a => a.e0?.widerrufen_am).map(a => a.client_id));
+  // Ein Wert allein sagt schon etwas. Er geht nur mit, wenn seine Messgröße freigegeben ist.
+  const gemessen = new Set((s.messgroessen ?? []).filter(g => g.geteilt).map(g => g.id));
+  const verdeckt = (k: string, z: Zeile) => privat(k, z, schreiben) || (k === "messwerte" && !gemessen.has((z as Zeile & { groesse_id: string }).groesse_id));
   for (const k of JE_KLIENT) {
-    const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? privat(k, z, schreiben) || (AUSWERTUNG.has(k) && widerrufen.has(z.client_id)) : NUR_COACH.has(k)));
+    const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? verdeckt(k, z) || (AUSWERTUNG.has(k) && widerrufen.has(z.client_id)) : NUR_COACH.has(k)));
     (daten as unknown as Record<string, unknown>)[k] = zeilen;
   }
   const journeys = new Set<string>([...daten.assignments.map(a => a.program_id), ...daten.step_completions.map(c => c.program_id)]);

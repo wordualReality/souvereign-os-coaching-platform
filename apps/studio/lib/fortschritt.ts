@@ -83,29 +83,32 @@ export const abschluesseFuer = (completions: StepCompletion[], clientId: string,
  * Erster fälliger Schritt einer Journey in Schrittfolge. Wiederkehrende Schritte aus erreichten Phasen kommen jeden Tag oder
  * jede Woche zurück. Spätere Phasen beginnen erst, wenn in den früheren jeder Schritt einmal gemacht ist.
  */
-export function faelligerSchritt(program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): Step | undefined {
+export const faelligerSchritt = (program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): Step | undefined => faelligeSchritte(program, completions, clientId, zeit)[0];
+
+/** Alle Schritte einer Journey, die jetzt dran sind, in Schrittfolge. */
+export function faelligeSchritte(program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): Step[] {
   const spaeter = new Set(phasenFuer(program, erledigtIds(completions, clientId, program.id)).filter(p => p.stand === "spaeter").map(p => p.phase.id));
-  return program.steps.find(st => !spaeter.has(st.phase_id)
+  return program.steps.filter(st => !spaeter.has(st.phase_id)
     && rhythmusFuer(st.cadence, abschluesseFuer(completions, clientId, program.id, st.id), zeit, st.pro_woche).faellig);
 }
+
+export const alsAktion = (program: Program, step: Step): NaechsteAktion => ({
+  programId: program.id,
+  programTitle: program.title,
+  stepId: step.id,
+  title: step.title,
+  minutes: step.minutes,
+  body: step.body,
+  cadence: step.cadence,
+  pro_woche: step.pro_woche,
+  phaseTitle: hatGliederung(program) ? program.phases.find(p => p.id === step.phase_id)?.title ?? null : null,
+});
 
 /** Erster fälliger Schritt über alle zugewiesenen Programme, in Zuweisungsfolge. */
 export function naechsteAktion(zugewiesen: Zugewiesen[], completions: StepCompletion[], clientId: string, zeit: Zeit): NaechsteAktion | null {
   for (const { program } of zugewiesen) {
     const step = faelligerSchritt(program, completions, clientId, zeit);
-    if (step) {
-      return {
-        programId: program.id,
-        programTitle: program.title,
-        stepId: step.id,
-        title: step.title,
-        minutes: step.minutes,
-        body: step.body,
-        cadence: step.cadence,
-        pro_woche: step.pro_woche,
-        phaseTitle: hatGliederung(program) ? program.phases.find(p => p.id === step.phase_id)?.title ?? null : null,
-      };
-    }
+    if (step) return alsAktion(program, step);
   }
   return null;
 }

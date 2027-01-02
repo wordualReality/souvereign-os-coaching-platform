@@ -40,3 +40,12 @@
 .tage span { width: 2rem; height: 2rem; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 99px; font-size: .75rem; font-weight: 600; color: var(--soft); }
 .tage .an { background: var(--soft); color: var(--mint); border-color: var(--soft); }
 .stand { font-size: .82rem; color: var(--soft); margin: 1.2rem 0 0; }
+.linie { display: grid; grid-template-columns: minmax(2rem, auto) 1fr; gap: 0 .7rem; margin: .8rem 0 0; }
+.linienSkala { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; color: var(--soft); font-variant-numeric: tabular-nums; margin: -.55rem 0; }
+.linienFlaeche { position: relative; height: 6rem; margin-right: .4rem; background: linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat; }
+.linienFlaeche svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.linienFlaeche i { position: absolute; width: .65rem; height: .65rem; margin: -.325rem; border-radius: 99px; background: var(--soft); box-shadow: 0 0 0 2px #fff; }
+.linienUnter { grid-column: 2; display: flex; justify-content: space-between; font-size: .75rem; color: var(--soft); padding-top: .6rem; }
+.messwerte { display: grid; gap: 1.5rem; }
+.punkte { margin: 0; padding-left: 1.1rem; }
+.punkte li { margin: .2rem 0; overflow-wrap: anywhere; }

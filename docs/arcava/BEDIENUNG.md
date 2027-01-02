@@ -51,6 +51,15 @@ Der Überblick führt dich durch die Aufnahme: Vereinbarung, Einladung, erste An
 - Eine neue Version ändert bei laufenden Klienten nichts, bis du sie im Reiter "Journey" umstellst.
 - **Zeitbudget:** Trag ein, wie viele Minuten pro Woche ein Klient hat. Die App rechnet jede Phase einzeln: täglich zählt siebenmal, mehrmals pro Woche dreimal, sonst einmal. Liegt eine Phase darüber, warnt sie. Veröffentlichen geht trotzdem.
 
+### Stufen und Stand
+Jede Journey kann eine Stufe haben: Grundlage, Vertiefung oder Fortgeschritten. Danach filterst du die Liste. Im Reiter Überblick des Klienten tippst du unter „Was schon steht“ an, was er je Bereich mitbringt. Passt eine Journey nicht dazu, sagt dir das beim Zuweisen ein Hinweis. Zuweisen kannst du trotzdem.
+
+### Draußen oder drinnen
+Gib einem Schritt im Journey-Builder unter „Ort“ an, ob er draußen oder drinnen stattfindet. Hat der Klient das Wetter erlaubt, zeigt ihm die App bei Nässe oder Dunkelheit einen Schritt für drinnen aus derselben Journey. Die Journey ändert sich dadurch nicht.
+
+### Rückblick und Messwerte
+Im Reiter Überblick steht ein Rückblick: was getan wurde, was neu erreicht ist, was geholfen hat und höchstens eine Anpassung. Messwerte siehst du nur, wenn der Klient sie teilt.
+
 ### Material zurückziehen
 Unter "Material" stehen alle Links aus Journeys und Akut-Protokollen. **Zurückziehen** nimmt einen Link sofort bei allen Klienten weg, auch in älteren Versionen. Der Schritt und seine Anleitung bleiben, der Klient liest deinen Grund. **Wieder zeigen** hebt es auf. Was jemand schon heruntergeladen hat, bleibt bei ihm.
 
@@ -94,6 +103,12 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 - **Zum Mitbringen** ist deine Seite für das nächste Gespräch. Speichern behält sie bei dir, Übergeben zeigt sie dem Coach, Zurücknehmen verbirgt sie wieder. Auch das Stichwort unter "Darüber möchte ich noch nicht sprechen" liest dein Coach nach dem Übergeben. Nach dem Gespräch schließt du sie ab, dann beginnt eine neue. Eine abgeschlossene Seite kann dein Coach weiter lesen, du kannst sie nicht mehr ändern oder zurücknehmen.
   - Ist die Seite in zwei Fenstern offen und wurde inzwischen geändert, speichert Arcava nicht und sagt es dir. Dein Text steht dann oben auf der Seite, dein Coach bekommt ihn nicht.
 - **Akut** oben rechts öffnet eine kurze Anleitung für schwere Momente. Dein Coach bekommt keinen Alarm. In Gefahr: Notruf 112. Zum Reden, rund um die Uhr und kostenlos: 0800 111 0 111.
+
+### Messwerte und Rückblick
+Unter „Deine Messwerte“ hältst du fest, was du messen willst, zum Beispiel Klimmzüge oder Schlafdauer. Die App vergleicht dich nur mit dir selbst und zeigt deinen Bestwert mit dem davor. Ein Tippfehler lässt sich jederzeit ändern, der Bestwert stimmt danach wieder. Dein Coach sieht eine Messgröße erst, wenn du sie teilst. Den Rückblick auf die Woche und auf den letzten Meilenstein findest du unter Fortschritt.
+
+### Wetter und freie Zeit
+Unter „Material und Profil“ erlaubst du das Wetter an deinem Wohnort oder schaltest es ab. Übertragen werden nur grobe Koordinaten, nicht dein Name und nicht der Ort. Unter „So viel Zeit habe ich gerade“ sagst du, wie viel passt. Tippst du „Heute ist voll“, schlägt die App nichts vor.
 
 ### Etwas anfragen
 

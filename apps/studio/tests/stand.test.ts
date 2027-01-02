@@ -52,7 +52,7 @@ test("Der Hinweis kommt nur, wenn die Journey über dem Stand liegt", () => {
   assert.match(h("mittel", null, [], "")!, /keinen Lebensbereich/);
 });
 test("Der Klient bekommt keine Einstufung, ein fremder Coach auch nicht, nicht geteilte Bereiche fehlen", () => {
-  const liste = Object.fromEntries(["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages", "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "programs", "journey_versions", "journey_drafts"].map(k => [k, []]));
+  const liste = Object.fromEntries(["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages", "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "messgroessen", "messwerte", "freie_zeit", "programs", "journey_versions", "journey_drafts"].map(k => [k, []]));
   const st = { ...liste, clients: [{ id: "lena" }], betreuung: [{ client_id: "lena", coach: "mara", vertretung: [] }], journey_besitzer: {}, coach_profile: null, coach_profile_weitere: {}, einstufungen: [e("2027-01-02T10:00:00Z", "mittel", { grund: "geheim" })] } as unknown as Store;
   const sieht = (wer: object) => sichtFuer(st, { wer: wer as never, erstes: "mara", tag: "2027-01-02" }).daten.einstufungen.length;
   assert.deepEqual([sieht({ art: "coach", id: "mara" }), sieht({ art: "coach", id: "jan" }), sieht({ art: "klient", id: "lena" })], [1, 0, 0]);

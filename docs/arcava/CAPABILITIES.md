@@ -245,3 +245,15 @@ Auftrag P26 aus Doc 107, Punkte 1 bis 3. Geprüft lokal mit erfundenen Daten, `t
 | ARC-NEU-06 | Vorschlag aus der KDB, Stand für den Klienten, „Das sehe ich anders“, Stand im Dashboard | FOLGT mit P20 und P23 |
 
 App-Zeit: Der Klient beantwortet einmal im Assessment bis zu drei Fragen mit je einem Tipp, geschätzt 20 Sekunden. Im Alltag fragt die App nicht danach. Fehlt die Antwort, steht beim Coach „offen“.
+
+## 18 Stand Messwerte, Rückblick, Wetter (02.01.2027)
+
+Auftrag P14 aus Doc 103. Geprüft lokal mit erfundenen Daten, `tests/messwerte.test.ts` und `e2e/messwerte.mjs` (31 Prüfungen, Wetter aus einem Ersatzdienst). Der echte Wetterdienst war aus der Bauumgebung nicht erreichbar und ist ungeprüft. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Messwerte je Ziel oder Journey, vom Klienten, je Messgröße freizugeben | GEBAUT | Aus eigenem Antrieb, geschätzt 10 Sekunden je Wert. Keine Erinnerung, Lücken bleiben Lücken |
+| Bestwert mit Datum und dem davor, aus den Werten berechnet | GEBAUT | Keine, nur Anzeige |
+| Wochenrückblick und Rückblick am Meilenstein für Klient und Coach | GEBAUT | Keine, nur Anzeige |
+| Wetter am Ort, Tageslicht, Mond, nur nach einem Ja | GEBAUT | Keine, die Erlaubnis steht im Einstieg |
+| Schritt für draußen oder drinnen, freie Zeit von Hand | GEBAUT | Ein Tipp, wenn der Klient will, geschätzt 3 Sekunden |

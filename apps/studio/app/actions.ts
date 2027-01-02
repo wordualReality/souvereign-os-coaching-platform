@@ -158,6 +158,7 @@ export async function movePhase(form: FormData) {
   });
 }
 
+const ORTE = ["draussen", "drinnen"] as const;
 const bereichAus = (form: FormData) => K.AREAS.find(a => a.key === text(form, "area"))?.key ?? "";
 
 function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id" | "kdb"> | null {
@@ -169,7 +170,7 @@ function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id" | "kdb"
     minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
     cadence: KADENZEN.some(k => k.v === cadence) ? cadence : "einmalig",
     pro_woche: Number.isInteger(mal) && mal >= 2 && mal <= 6 ? mal : null,
-    aufgabe: text(form, "aufgabe"), area: bereichAus(form) };
+    aufgabe: text(form, "aufgabe"), area: bereichAus(form), ort: ORTE.find(o => o === text(form, "ort")) ?? "" };
 }
 
 export async function addStep(form: FormData) {
@@ -182,7 +183,7 @@ export async function addStep(form: FormData) {
 }
 
 const schrittWerte = (st: Step): Werte => ({ title: st.title, body: st.body, video_url: st.video_url ?? "", cadence: st.cadence, pro_woche: st.pro_woche ? String(st.pro_woche) : "",
-  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id, aufgabe: st.aufgabe ?? "", area: st.area ?? "" });
+  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id, aufgabe: st.aufgabe ?? "", area: st.area ?? "", ort: st.ort ?? "" });
 
 export async function saveStep(form: FormData) {
   return speichereStelle(form, d => d.steps.find(x => x.id === text(form, "step_id")), schrittWerte, (st, d) => {
@@ -202,7 +203,7 @@ export async function ersetzeKdbStep(form: FormData) {
   if (p) await aendereEntwurf(form, d => {
     const i = d.steps.findIndex(x => x.id === stepId);
     if (i < 0 || !d.steps[i].kdb) return false;
-    d.steps[i] = { id: neu, phase_id: d.steps[i].phase_id, cadence: d.steps[i].cadence, pro_woche: d.steps[i].pro_woche ?? null, aufgabe: "", ...kdbSchritt(p) };
+    d.steps[i] = { id: neu, phase_id: d.steps[i].phase_id, cadence: d.steps[i].cadence, pro_woche: d.steps[i].pro_woche ?? null, ort: d.steps[i].ort ?? "", aufgabe: "", ...kdbSchritt(p) };
   });
   redirect(journeyPfad(programId) + "#schritt-" + (p ? neu : stepId));
 }
@@ -445,7 +446,7 @@ export async function speichereEigeneAngaben(form: FormData) {
   await klientSchreibt(token, s => {
     s.clients[0].email = email;
     const a = s.assessments[0];
-    if (a) { a.e1.wohnort = text(form, "wohnort").slice(0, 200); if (gueltigeZone(zone) === zone) a.e1.zeitzone = zone; }
+    if (a) { a.e1.wohnort = text(form, "wohnort").slice(0, 200); if (form.has("wetter")) a.wetter_erlaubt = text(form, "wetter") === "ja"; if (gueltigeZone(zone) === zone) a.e1.zeitzone = zone; }
   });
   redirect("/k/" + token + "/profil?ok=1");
 }

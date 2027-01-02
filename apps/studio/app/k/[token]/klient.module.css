@@ -209,3 +209,6 @@
 .bleibt span {
   font-weight: 400;
 }
+.wertForm label { flex: 1 1 8rem; }
+.wertForm button { flex: 1 1 100%; }
+@media (min-width: 40rem) { .wertForm button { flex: 0 1 auto; } }

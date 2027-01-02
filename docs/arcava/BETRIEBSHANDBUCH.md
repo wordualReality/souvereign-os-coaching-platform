@@ -63,6 +63,9 @@ Zum Ausprobieren mit erfundenen Inhalten:
     node e2e/kdb-testdaten.mjs /tmp/kdb-test
     ARCAVA_KDB=/tmp/kdb-test npm start
 
+### Das Wetter
+Sagt ein Klient ja, fragt der Server Bright Sky (https://brightsky.dev) nach dem Wetter. Der Dienst gibt Daten des Deutschen Wetterdienstes weiter, kostet nichts und braucht keinen Schlüssel. Übertragen werden nur Koordinaten, gerundet auf etwa zehn Kilometer. `ARCAVA_WETTER_URL=aus` schaltet ihn ab, eine andere Adresse ersetzt ihn durch einen Dienst mit derselben Antwortform. Antwortet er nicht, läuft alles ohne Wetter weiter.
+
 ## 5. Sichern und zurückspielen
 
 Sichern, auch bei laufender App möglich:

@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { rateStep, sendClientMessage, setStepDone } from "../../actions";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { ErsterTag, Umsehen, Weitermachen } from "./Einstieg";
+import { FreieZeitWahl, WetterZeile } from "./Draussen";
 import { Heute } from "./Heute";
 import { FuerDich } from "./FuerDich";
 import { SchrittNotizen } from "./SchrittNotizen";
@@ -9,7 +10,11 @@ import { SchrittTeilen } from "./Teilen";
 import { istGeteilt } from "@/lib/teilen";
 import { assignedPrograms, kadenzText, newId, progressFor, zeitFuer, type Step } from "@/lib/store";
 import { klientLies } from "@/lib/zugriff";
-import { abschluesseFuer, faelligerSchritt, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
+import { freieZeit, lageFuer, waehle, wetterErlaubt } from "@/lib/draussen";
+import { wetterFuer } from "@/lib/wetter";
+import { abgleichFuer } from "@/lib/gegenanzeige";
+import { ALARM_SCHWELLE } from "@/lib/katalog";
+import { abschluesseFuer, alsAktion, faelligerSchritt, faelligeSchritte, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer, tagVon } from "@/lib/rhythmus";
 import { Anleitung, QuelleWeg } from "./Anleitung";
 import { rueckzuege } from "@/lib/kdb/rueckzug";
@@ -44,10 +49,17 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
     redirect("/k/" + token + "/assessment");
   }
   const zeit = zeitFuer(s, c.id);
-  const next = naechsteAktion(ap, s.step_completions, c.id, zeit);
+  const plan = naechsteAktion(ap, s.step_completions, c.id, zeit);
   const wiederkehrend = hatWiederkehrende(ap);
   const weg = new Set((await rueckzuege(s)).filter(x => !x.anfrage).map(x => x.id));
-  const jetzt = next && ap.find(x => x.program.id === next.programId)?.program.steps.find(st => st.id === next.stepId);
+  const planIn = plan && ap.find(x => x.program.id === plan.programId)?.program;
+  // Wetter, Tageslicht und freie Zeit tauschen höchstens den Schritt dieser Karte, nie die Journey (Doc 103, P14).
+  const ort = wetterErlaubt(assessment), lage = ort && lageFuer(ort, await wetterFuer(ort, zeit.jetzt), zeit), frei = freieZeit(s.freie_zeit, c.id, zeit);
+  const wahl = plan && planIn ? waehle(planIn.steps.find(st => st.id === plan.stepId)!, faelligeSchritte(planIn, s.step_completions, c.id, zeit), {
+    lage, frei, zeit, angaben: assessment, alarm: assessment.ausgangslage === "alarm" || (assessment.belastung ?? 0) >= ALARM_SCHWELLE,
+    gesperrt: new Set([...planIn.steps.filter(st => st.kdb && weg.has(st.kdb.id)).map(st => st.id), ...abgleichFuer(s, c.id, planIn.steps).filter(x => x.art === "treffer").map(x => x.stepId)]),
+  }) : null;
+  const jetzt = wahl?.schritt ?? null, next = planIn && jetzt ? alsAktion(planIn, jetzt) : null;
   const fortschrittHref = "/k/" + token + "/fortschritt";
   return (
     <>
@@ -63,8 +75,9 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
         {ap.length > 0 && (
           <section className={"card " + styles.naechstes} data-testid="als-naechstes" aria-labelledby="als-naechstes">
             <h1 id="als-naechstes">Als Nächstes</h1>
-            {next ? (
+            {wahl && !jetzt ? <p data-testid="heute-voll">{wahl.grund}</p> : next ? (
               <>
+                {wahl?.grund && <p className="muted" data-testid="warum-dieser">{wahl.grund}{wahl.statt && " „" + wahl.statt + "“ steht weiter unten."}</p>}
                 <p className={styles.schrittTitel}>{next.title}</p>
                 <div className={styles.zeile}>
                   <span className="muted" data-testid="naechstes-woher">{next.programTitle}{next.phaseTitle && ", Phase „" + next.phaseTitle + "“"}</span>
@@ -89,6 +102,8 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
             ) : (
               <p className="empty" data-testid="ohne-schritte">Dein Programm hat noch keine Schritte.</p>
             )}
+            {plan && <FreieZeitWahl token={token} frei={frei} />}
+            {lage && <WetterZeile lage={lage} zone={zeit.zone} />}
           </section>
         )}
         {ap.length === 0 && <ErsterTag a={assessment} vorname={vorname} />}

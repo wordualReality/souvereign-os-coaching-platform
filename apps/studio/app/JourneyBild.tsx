@@ -3,6 +3,8 @@ import { MAX_WOCHEN, ZEITRAEUME, satzFuer, tageDerWoche, wochenIm, type Bild, ty
 import type { Program, StepCompletion } from "@/lib/store";
 import type { Zeit } from "@/lib/rhythmus";
 import type { JourneyWoche } from "@/lib/wochen";
+import { MesswertBild } from "./Messwerte";
+import type { Messgroesse, Messwert } from "@/lib/messwerte";
 import styles from "./bild.module.css";
 
 const kurz = (tag: string) => tag.slice(8, 10) + "." + tag.slice(5, 7) + ".";
@@ -74,8 +76,8 @@ function SiebenTage({ w }: { w: JourneyWoche }) {
 }
 
 /** Ein Bild je Journey: Aussage, Weg, Getanes je Woche. du ist „du“ oder der Vorname, wenn der Coach schaut. */
-export function JourneyBild({ bild, program, completions, clientId, zeit, zeitraum: gewaehlt, href, du, anker }: {
-  bild: Bild; program: Program; completions: StepCompletion[]; clientId: string; zeit: Zeit; zeitraum: Zeitraum; href: (z: Zeitraum) => string; du: string; anker: string;
+export function JourneyBild({ bild, program, completions, clientId, zeit, zeitraum: gewaehlt, href, du, anker, groessen = [], werte = [] }: {
+  bild: Bild; program: Program; completions: StepCompletion[]; clientId: string; zeit: Zeit; zeitraum: Zeitraum; href: (z: Zeitraum) => string; du: string; anker: string; /** Messgrößen dieser Journey, beim Coach nur freigegebene. */ groessen?: Messgroesse[]; werte?: Messwert[];
 }) {
   const fertig = bild.abgeschlossen !== null, zeitraum = fertig ? "alles" : gewaehlt;
   const wochen = wochenIm(bild, zeitraum), done = new Set(completions.filter(c => c.client_id === clientId && c.program_id === program.id).map(c => c.step_id));
@@ -99,6 +101,7 @@ export function JourneyBild({ bild, program, completions, clientId, zeit, zeitra
         {zeitraum === "alles" && bild.wochen.length > MAX_WOCHEN && <p className="muted">Gezeigt werden die letzten {MAX_WOCHEN} von {bild.wochen.length} Wochen.</p>}
         {zeitraum !== "7" && wochen.length > 0 && <WochenTabelle wochen={wochen} />}
       </div>
+      {groessen.length > 0 && <div className={styles.teil} data-testid="bild-messwerte"><div className={styles.messwerte}>{groessen.map(g => <MesswertBild key={g.id} g={g} alle={werte} />)}</div></div>}
       {fertig ? <p className={styles.stand} data-testid="abgeschlossen">Begonnen am {datum(bild.abgeschlossen!.von, zeit.zone)}, abgeschlossen am {datum(bild.abgeschlossen!.bis, zeit.zone)}</p> : <p className={styles.stand}>Stand {zeit.jetzt.toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: zeit.zone })}</p>}
     </div>
   );

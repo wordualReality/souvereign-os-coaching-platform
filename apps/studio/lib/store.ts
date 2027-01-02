@@ -9,6 +9,8 @@ import type { NichtGeteilt } from "./teilen";
 import type { ZurueckgezogenesMaterial } from "./material";
 import type { Betreuung } from "./sicht";
 import type { Einstufung, StandAntwort, Stufe } from "./stand";
+import type { Messgroesse, Messwert } from "./messwerte";
+import type { FreieZeit } from "./draussen";
 import type { SovImport } from "./sovimport";
 import type { KdbBezug } from "./gegenanzeige";
 import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
@@ -41,6 +43,8 @@ export type Step = {
   aufgabe?: string;
   /** Lebensbereich, für den Verlauf je Bereich (ARC-C26). */
   area?: K.AreaKey | "";
+  /** Wo der Schritt stattfindet. Nur damit tauscht die App bei nassem Wetter (Doc 103, P14). */
+  ort?: "draussen" | "drinnen" | "";
   /** Steht nur an Schritten, die aus der KDB eingefügt wurden. Kopie vom Zeitpunkt des Einfügens. */
   kdb?: KdbBezug;
 };
@@ -207,6 +211,11 @@ export type Store = {
   kdb_luecken: KdbLuecke[];
   /** Stand je Lebensbereich, gesetzt vom Coach (Doc 107). Fehlt in Ablagen vor dem 02.01.2027. */
   einstufungen: Einstufung[];
+  /** Messgrößen und Werte trägt der Klient ein (Doc 103). Fehlen in Ablagen vor dem 02.01.2027. */
+  messgroessen: Messgroesse[];
+  messwerte: Messwert[];
+  /** Höchstens eine Angabe je Klient, nur für ihn selbst. */
+  freie_zeit: FreieZeit[];
   /** Stand aus der SOV-App, höchstens einer je Klient. */
   sov_importe: SovImport[];
 };
@@ -358,7 +367,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], messgroessen: [], messwerte: [], freie_zeit: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

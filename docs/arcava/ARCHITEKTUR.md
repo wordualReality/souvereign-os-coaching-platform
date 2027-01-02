@@ -162,3 +162,15 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Offene Grundpfeiler kommen aus `stufen.json`, nur freigegebene. Ein Grundpfeiler trägt, wenn der Klient es sagt, wenn er an genug Tagen gemacht wurde oder wenn der Stand schon bei Vertiefung liegt. Ohne Grundpfeiler in der KDB vergleicht der Hinweis nur die Stufen.
 - Der Lebensbereich einer Journey ergibt sich aus ihren Schritten.
 - Fehlt `stufen.json` im Export, läuft alles ohne diese Angaben weiter.
+
+## Messwerte, Rückblick und Wetter (P14)
+
+- `messgroessen[]` und `messwerte[]` trägt nur der Klient ein. `lib/sicht.ts` gibt dem Coach eine Messgröße samt Werten erst nach der Freigabe. Dass es weitere gibt, erfährt er nicht.
+- Ein Bestwert steht nie in der Ablage. `bestwerte()` rechnet ihn aus den Werten, deshalb stimmt er nach jeder Korrektur. Der erste Wert ist noch kein Bestwert.
+- Atem anhalten bekommt keine Wertung, auch wenn der Klient „mehr ist besser“ wählt.
+- `lib/rueckblick.ts` rechnet für Klient und Coach gleich. Die Anpassung kommt aus „zu viel“ oder aus einem Schritt, der in einer vollen Woche unter der Hälfte blieb. Es gibt höchstens eine.
+- Erreicht ist ein Meilenstein an dem Tag, an dem genug Schritte der heutigen Version einmal gemacht waren.
+- `lib/draussen.ts` tauscht nur zwischen Schritten, die in derselben Journey gerade dran sind. Alarm und Gegenanzeigen gehen vor, dann die freie Zeit, dann das Wetter. Gutes Wetter holt einen Schritt nur nach vorn, wenn der Klient Zeit angibt.
+- Der Coach gibt am Schritt an, ob er draußen oder drinnen stattfindet. Ohne Angabe tauscht das Wetter nichts.
+- `lib/himmel.ts` kennt rund 100 Städte mit gerundeten Koordinaten und rechnet Sonne und Mond selbst. Ein unbekannter Ort bleibt ohne Wetter.
+- `freie_zeit[]` sieht nur der Klient.
