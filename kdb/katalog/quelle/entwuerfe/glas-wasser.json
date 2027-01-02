@@ -1,0 +1,90 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zur Trinkmenge, sinngemäß wiedergegeben.",
+          "quelle_id": "iqwig-trinken",
+          "text": "Für Erwachsene gelten etwa 1,5 Liter Flüssigkeit am Tag als Richtwert, bei Hitze und Sport mehr."
+        }
+      ],
+      "dauer_min": 2,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "naehrung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei Herz- oder Nierenerkrankung, sehr starkem Durst oder Schluckproblemen: an eine Arztpraxis abgeben.",
+          "erster_schritt": "Ein Glas an den Platz stellen, an dem sonst der Griff zum Reiz kommt.",
+          "fragen": [
+            "Wann hast du zuletzt etwas getrunken?",
+            "Woran merkst du Durst?",
+            "Wo könnte ein Glas griffbereit stehen?"
+          ],
+          "fundstelle": "Richtwert zur Trinkmenge. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "iqwig-trinken",
+          "woran": "Die Person prüft zuerst den Durst und entscheidet dann.",
+          "worum": "Jemand greift zu Kaffee oder Süßem und hat vielleicht nur Durst."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "naehrend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei Herzschwäche, Nierenschwäche oder Schluckproblemen vorher ärztlich fragen.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Ob Trinken ein Verlangen kleiner macht, ist hier nicht belegt. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "glas-wasser",
+      "modul": "HOMEOSTASIS_OS",
+      "quelle": "IQWiG, gesundheitsinformation.de: Im Alltag genug trinken, Tipps und Hilfen (https://www.gesundheitsinformation.de/im-alltag-genug-trinken-tipps-und-hilfen.html)",
+      "quellen": [
+        {
+          "id": "iqwig-trinken",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/im-alltag-genug-trinken-tipps-und-hilfen.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "IQWiG, gesundheitsinformation.de: Im Alltag genug trinken, Tipps und Hilfen",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Hol dir ein Glas Wasser.",
+        "Trink es in Ruhe und im Sitzen.",
+        "Warte einen Moment und frag dich, was du jetzt noch brauchst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ein Glas Wasser trinken",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

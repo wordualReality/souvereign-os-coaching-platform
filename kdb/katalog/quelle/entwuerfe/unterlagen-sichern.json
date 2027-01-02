@@ -1,0 +1,82 @@
+{
+  "protokolle": [
+    {
+      "angaben": {
+        "beschreibung": "Eine zweite und dritte Kopie wichtiger Unterlagen, damit ein Defekt oder Diebstahl nicht alles kostet.",
+        "grenzen": "Schützt nicht davor, dass die Kopie veraltet.",
+        "intensitaet": "leicht",
+        "kosten": "einmalig",
+        "kpi": "Tag der letzten geprüften Kopie",
+        "phasen": [
+          "O"
+        ],
+        "pruefen_nach_monaten": 24,
+        "zielzustand": "Drei Kopien auf zwei verschiedenen Medien, eine davon außer Haus.",
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:unterlagen-scannen",
+            "warum": "Nur was digital vorliegt, lässt sich so kopieren."
+          }
+        ]
+      },
+      "area": "ADMIN",
+      "aussagen": [
+        {
+          "fundstelle": "\"Es sollten mindestens 3 Kopien Ihrer Daten vorhanden sein.\"",
+          "quelle_id": "vz-sicherung",
+          "text": "Mindestens drei Kopien auf zwei verschiedenen Medien, eine davon außer Haus."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "unterlagen-sichern",
+      "modul": "RECORDS_STEWARDSHIP_OS",
+      "quelle": "Verbraucherzentrale: So richten Sie mit wenigen Klicks eine Datensicherung ein (2025, https://www.verbraucherzentrale.de/wissen/digitale-welt/apps-und-software/so-richten-sie-mit-wenigen-klicks-eine-datensicherung-ein-69763)",
+      "quellen": [
+        {
+          "id": "vz-sicherung",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/apps-und-software/so-richten-sie-mit-wenigen-klicks-eine-datensicherung-ein-69763"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: So richten Sie mit wenigen Klicks eine Datensicherung ein",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schließ die externe Festplatte an.",
+        "Kopier den ganzen Ordner.",
+        "Öffne eine Datei aus der Kopie und prüf, ob sie lesbar ist.",
+        "Trenn die Festplatte wieder und leg sie an einen anderen Ort."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Sicherung machen",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast einen zweiten Speicher.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

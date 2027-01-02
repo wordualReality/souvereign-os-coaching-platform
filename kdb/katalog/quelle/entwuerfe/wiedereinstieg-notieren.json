@@ -1,0 +1,81 @@
+{
+  "protokolle": [
+    {
+      "area": "WORK",
+      "aussagen": [
+        {
+          "fundstelle": "Zusammenfassung, vier Studien.",
+          "quelle_id": "leroy-2018",
+          "text": "Wer vor dem Wechsel kurz plante, wie es weitergeht, war mit den Gedanken weniger bei der alten Aufgabe und machte die neue besser."
+        },
+        {
+          "fundstelle": "Mitteilung der Hochschule, sinngemäß wiedergegeben.",
+          "quelle_id": "leroy-uw-2018",
+          "text": "Eine Minute reicht für den Plan. Zwei der Versuche hatten nur 66 und 44 Studierende."
+        }
+      ],
+      "dauer_min": 2,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht im Notfall. Dann sofort helfen.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei jeder Störung, die länger dauert",
+      "heilkunde_bezug": false,
+      "hinweis": "Geprüft ist, dass der Kopf für die zweite Aufgabe freier war. Ob man danach besser in die erste zurückfindet, hat die Studie nicht geprüft.",
+      "id": "wiedereinstieg-notieren",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "quelle": "Leroy, Glomb: Tasks interrupted, how a ready-to-resume plan mitigates the effects. Organization Science 29 (2018, doi 10.1287/orsc.2017.1184); University of Washington: Task interrupted, a plan for returning helps you move on (2018, url https://www.washington.edu/news/2018/01/16/task-interrupted-a-plan-for-returning-helps-you-move-on/)",
+      "quellen": [
+        {
+          "id": "leroy-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1287/orsc.2017.1184"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Leroy, Glomb: Tasks interrupted, how a ready-to-resume plan mitigates the effects. Organization Science 29",
+          "typ": "studie"
+        },
+        {
+          "id": "leroy-uw-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.washington.edu/news/2018/01/16/task-interrupted-a-plan-for-returning-helps-you-move-on/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "University of Washington: Task interrupted, a plan for returning helps you move on",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Kommt eine Störung, sag: eine Minute, dann bin ich da.",
+        "Schreib auf, wo du gerade bist.",
+        "Schreib den nächsten Handgriff dazu und was noch schwierig ist.",
+        "Leg den Zettel sichtbar hin und kümmere dich um die Störung.",
+        "Fang danach mit dem Zettel an, nicht mit den Nachrichten."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Bei Störung den Wiedereinstieg notieren",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst die Störung eine Minute warten lassen.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

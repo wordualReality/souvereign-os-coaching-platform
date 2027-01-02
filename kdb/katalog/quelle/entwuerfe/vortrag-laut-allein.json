@@ -1,0 +1,86 @@
+{
+  "protokolle": [
+    {
+      "angaben": {
+        "berufe": [
+          "WORK_K7",
+          "WORK_K8",
+          "WORK_K9"
+        ],
+        "beschreibung": "Einen Vortrag aus einem Satz und drei Stichworten einmal laut durchsprechen.",
+        "grenzen": "Die Quelle zeigt, dass so geübt wurde. Ob lautes Üben allein hilft, zeigt sie nicht.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "kpi": "Dauer des Durchgangs in Minuten",
+        "phasen": [
+          "W"
+        ],
+        "zielzustand": "Du bist einmal ohne Abbruch durch.",
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:vortrag-vor-freunden",
+            "warum": "Erst allein, dann vor Menschen, die du kennst."
+          }
+        ]
+      },
+      "area": "WORK",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum Ablauf, sinngemäß wiedergegeben.",
+          "quelle_id": "kroczek-2023",
+          "text": "In der Studie übten alle zuerst einen Vortrag, bevor sie vor der echten Gruppe sprachen."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "vortrag-laut-allein",
+      "modul": "PROFESSIONAL_PRESENCE_OS",
+      "quelle": "Kroczek, Mühlberger: Public speaking training in front of a supportive audience in Virtual Reality improves performance in real-life. Scientific Reports (2023, doi 10.1038/s41598-023-41155-9)",
+      "quellen": [
+        {
+          "id": "kroczek-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1038/s41598-023-41155-9"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Kroczek, Mühlberger: Public speaking training in front of a supportive audience in Virtual Reality improves performance in real-life. Scientific Reports",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreib den wichtigsten Satz deines Vortrags auf.",
+        "Schreib drei Stichworte darunter.",
+        "Sprich alles einmal laut durch, im Stehen.",
+        "Kürz, was du beim Sprechen nicht brauchst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Einmal laut allein",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

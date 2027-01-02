@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "FINANCE",
+      "aussagen": [
+        {
+          "fundstelle": "Schritte 1 bis 3, Stand 6. August 2026, sinngemäß wiedergegeben.",
+          "quelle_id": "vz-haushaltsbuch",
+          "text": "Einnahmen minus feste Ausgaben ergibt das Geld für veränderliche Ausgaben, geteilt durch vier der Betrag pro Woche."
+        }
+      ],
+      "dauer_min": 30,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht ausreichend bei Schulden, die du nicht mehr bezahlen kannst. Dann zuerst zu einer Schuldnerberatung.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "budget-ueberblick",
+      "modul": "BUDGET_FORECASTING_OS",
+      "quelle": "Verbraucherzentrale: Haushaltsbuch führen, Überblick über Ihre Finanzen (2026, https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/haushaltsbuch-fuehren-ueberblick-ueber-ihre-finanzen-52179)",
+      "quellen": [
+        {
+          "id": "vz-haushaltsbuch",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/haushaltsbuch-fuehren-ueberblick-ueber-ihre-finanzen-52179"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Haushaltsbuch führen, Überblick über Ihre Finanzen",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreib deine regelmäßigen Einnahmen im Monat auf.",
+        "Schreib alle festen Ausgaben auf: Miete, Strom, Telefon, Beiträge.",
+        "Rechne jährliche Posten auf den Monat um.",
+        "Zieh die festen Ausgaben von den Einnahmen ab. Der Rest ist dein Geld für alles andere.",
+        "Teil den Rest durch vier, das ist dein Betrag für eine Woche."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Einnahmen und feste Ausgaben aufschreiben",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast Kontoauszüge zur Hand.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

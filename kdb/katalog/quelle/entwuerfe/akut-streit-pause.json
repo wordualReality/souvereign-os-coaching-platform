@@ -1,0 +1,133 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "81 Paare im Labor, sie spielten sich laute Töne zu. Ein echter Streit war das nicht.",
+          "quelle_id": "st-andrews-pause-2024",
+          "text": "Schon fünf Sekunden Zwangspause machten Paare in einem Spiel weniger aggressiv. Zehn und fünfzehn Sekunden halfen nicht mehr."
+        },
+        {
+          "fundstelle": "Eigene Angabe des Instituts auf seiner Seite, die Studie selbst wurde hier nicht gelesen.",
+          "quelle_id": "gottman-pause",
+          "text": "Nach einer halben Stunde Lesen war der Puls von Paaren niedriger und das Gespräch freundlicher."
+        },
+        {
+          "fundstelle": "Hinweis am Ende der Mitteilung.",
+          "quelle_id": "st-andrews-pause-2024",
+          "text": "Die Forschenden sagen, das gilt für kleinen Alltagsstreit und nicht bei Gewalt."
+        }
+      ],
+      "dauer_min": 30,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei Gewalt, Drohungen oder Kontrolle: keine gemeinsame Übung. An eine Beratungsstelle abgeben, Hilfetelefon 116 016, bei Gefahr 110.",
+          "erster_schritt": "Den Satz für die Pause gemeinsam festlegen, wenn Ruhe ist.",
+          "fragen": [
+            "Woran merkst du, dass es gleich laut wird?",
+            "Welcher Satz für eine Pause passt zu euch beiden?",
+            "Wie kommt ihr danach wieder zusammen?"
+          ],
+          "fundstelle": "Laborversuch mit 81 Paaren. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "st-andrews-pause-2024",
+          "woran": "Beide kommen nach der Pause wirklich zurück.",
+          "worum": "Zwei Menschen werden laut und sagen Dinge, die sie später bereuen."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "zu_zweit"
+        ],
+        "stichworte": [
+          "streit",
+          "wir schreien",
+          "schreien uns an",
+          "gleich laut"
+        ],
+        "wirkung": [
+          "beruhigend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Gewalt, Drohungen oder Angst voreinander. Geh dann an einen sicheren Ort und ruf 110.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Hilfe bei Gewalt gegen Frauen, Tag und Nacht: 116 016. Dreißig Minuten sind ein Startwert. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "akut-streit-pause",
+      "leichtere_stufen": [
+        {
+          "dauer_min": 1,
+          "fundstelle": null,
+          "pflicht": [
+            2
+          ],
+          "quelle_id": null,
+          "schritte": [
+            1,
+            2
+          ],
+          "stufe": "kleinste"
+        }
+      ],
+      "modul": "ROMANTIC_PARTNERSHIP_OS",
+      "quelle": "University of St Andrews: Cheaper than couples counselling, take a five-second break (https://news.st-andrews.ac.uk/archive/cheaper-than-couples-counselling-take-a-five-second-break/); The Gottman Institute: Physiological self-soothing (https://www.gottman.com/blog/weekend-homework-assignment-physiological-self-soothing/)",
+      "quellen": [
+        {
+          "id": "st-andrews-pause-2024",
+          "jahr": 2024,
+          "kennung": {
+            "art": "url",
+            "wert": "https://news.st-andrews.ac.uk/archive/cheaper-than-couples-counselling-take-a-five-second-break/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "University of St Andrews: Cheaper than couples counselling, take a five-second break",
+          "typ": "webseite"
+        },
+        {
+          "id": "gottman-pause",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gottman.com/blog/weekend-homework-assignment-physiological-self-soothing/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "The Gottman Institute: Physiological self-soothing",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Halt inne, bevor du antwortest. Zähl bis fünf.",
+        "Sag: Ich brauche eine Pause und bin in einer halben Stunde wieder da.",
+        "Geht in verschiedene Räume.",
+        "Lies, hör Musik oder geh ein paar Schritte. Übe dabei keine Antworten ein.",
+        "Komm zur vereinbarten Zeit zurück, auch wenn du nur einen neuen Termin nennst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Wenn ein Streit hochkocht",
+      "version": "0.1.0",
+      "voraussetzung": "Beide wissen vorher, dass eine Pause kein Weglaufen ist.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

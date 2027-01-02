@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "\"training on the complete skill from the start\"",
+          "quelle_id": "geller-2023",
+          "text": "Diese Gruppe übte vom ersten Moment an das ganze Muster."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "jonglieren-sofort-drei",
+      "modul": "PLAY_EXPLORATION_OS",
+      "quelle": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology (2023, doi 10.3389/fpsyg.2023.1284053)",
+      "quellen": [
+        {
+          "id": "geller-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2023.1284053"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm zwei Bälle in die eine und einen in die andere Hand.",
+        "Wirf alle drei nacheinander, auch wenn zuerst vieles herunterfällt.",
+        "Heb auf und fang sofort neu an.",
+        "Versuch nach jeder Minute, einen Fang mehr zu schaffen.",
+        "Notier am Ende den besten Wert."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Sofort drei Bälle werfen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

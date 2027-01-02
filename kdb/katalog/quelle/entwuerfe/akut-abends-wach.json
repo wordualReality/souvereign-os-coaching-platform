@@ -1,0 +1,115 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "57 gesunde junge Erwachsene, eine Nacht im Schlaflabor, fünf Minuten Schreiben.",
+          "quelle_id": "scullin-2017",
+          "text": "Wer vor dem Schlafen aufschrieb, was ansteht, schlief etwa neun Minuten schneller ein als jemand, der Erledigtes notierte."
+        },
+        {
+          "fundstelle": "Abschnitt zur Reizkontrolle. Die Seite sagt auch: Welche Methode am meisten hilft, ist nicht geklärt.",
+          "quelle_id": "iqwig-schlaf-2024",
+          "text": "Wer nicht einschlafen kann, soll aufstehen und erst müde wieder ins Bett gehen."
+        }
+      ],
+      "dauer_min": 20,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Bei schlechtem Schlaf über Wochen, lauten Atemaussetzern oder Einschlafen am Steuer: an eine Arztpraxis abgeben.",
+          "erster_schritt": "Zettel und Stift neben das Bett legen.",
+          "fragen": [
+            "Was geht dir im Bett durch den Kopf?",
+            "Was machst du, wenn du nach einer Weile noch wach bist?",
+            "Was könntest du auf Papier lesen?"
+          ],
+          "fundstelle": "Allgemeine Empfehlung der Seite. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "iqwig-schlaf-2024",
+          "woran": "Die Person liegt seltener lange wach und ärgert sich weniger darüber.",
+          "worum": "Jemand liegt wach und denkt an morgen."
+        },
+        "nur_im_weg": false,
+        "ort": "drinnen",
+        "sozial": [
+          "allein"
+        ],
+        "stichworte": [
+          "runterkomm",
+          "komme nicht runter",
+          "liege wach",
+          "abends wach"
+        ],
+        "wirkung": [
+          "beruhigend",
+          "klaerend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Schau nicht auf die Uhr. Schläfst du über Wochen schlecht oder bist tagsüber sehr müde, sprich mit deiner Arztpraxis. Fahr übermüdet kein Auto. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "akut-abends-wach",
+      "modul": "SLEEP_WAKE_RHYTHM_OS",
+      "quelle": "Scullin u. a.: The Effects of Bedtime Writing on Difficulty Falling Asleep: A Polysomnographic Study Comparing To-Do Lists and Completed Activity Lists. Journal of Experimental Psychology: General (10.1037/xge0000374); Gesundheitsinformation.de: Was tun bei Schlafproblemen? (https://www.gesundheitsinformation.de/was-tun-bei-schlafproblemen.html)",
+      "quellen": [
+        {
+          "id": "scullin-2017",
+          "jahr": 2017,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/xge0000374"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Scullin u. a.: The Effects of Bedtime Writing on Difficulty Falling Asleep: A Polysomnographic Study Comparing To-Do Lists and Completed Activity Lists. Journal of Experimental Psychology: General",
+          "typ": "rct"
+        },
+        {
+          "id": "iqwig-schlaf-2024",
+          "jahr": 2024,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/was-tun-bei-schlafproblemen.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsinformation.de: Was tun bei Schlafproblemen?",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Steh auf, wenn du wach liegst und dich ärgerst.",
+        "Lass das Handy liegen und mach nur wenig Licht an.",
+        "Schreib fünf Minuten lang auf, was morgen und in den nächsten Tagen ansteht.",
+        "Leg den Zettel in einen anderen Raum.",
+        "Mach etwas Ruhiges auf Papier, bis du müde bist.",
+        "Geh erst dann wieder ins Bett."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Wenn du abends nicht runterkommst",
+      "version": "0.1.0",
+      "voraussetzung": "Papier und Stift",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

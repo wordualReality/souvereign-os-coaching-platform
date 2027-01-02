@@ -1,0 +1,100 @@
+{
+  "protokolle": [
+    {
+      "angaben": {
+        "beschreibung": "Still sitzen und mit einem gewählten Wort immer wieder zur Ruhe zurückkehren.",
+        "grenzen": "Kein Ersatz für Hilfe in einer Krise.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "W"
+        ],
+        "tradition": {
+          "grenze": "Das ist eine Glaubensaussage. Ob das Gebet so wirkt, lässt sich nicht messen.",
+          "lehre": "Im Gebet der Sammlung steht das Wort für die Bereitschaft, sich Gott zuzuwenden."
+        },
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:sammlung-wort-waehlen",
+            "warum": "Das Wort wird vorher gewählt."
+          }
+        ]
+      },
+      "area": "SPIRIT",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zur Methode: \"Return ever so gently to the sacred word.\"",
+          "quelle_id": "centering-prayer-2023",
+          "text": "Kommen Gedanken, kehrt man sanft zum Wort zurück. Am Ende bleibt man ein paar Minuten still."
+        },
+        {
+          "fundstelle": "Ergebnisteil: 8,3 Prozent über alle Studien, am häufigsten Angst.",
+          "quelle_id": "farias-2020",
+          "text": "Meditation hat bei einem Teil der Menschen unerwünschte Wirkungen, am häufigsten Angst."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "tradition",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "tradition",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei einer akuten Psychose oder psychischen Krise. Hör auf, wenn Angst oder Unwirklichkeit aufkommt, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "sammlung-stille",
+      "modul": "TRANSCENDENCE_ORIENTATION_OS",
+      "quelle": "Studie zum Gebet der Sammlung (Centering Prayer) in einem Kurs an einer Hochschule. Pastoral Psychology (2023, doi 10.1007/s11089-023-01103-w); Farias u. a.: Adverse Events in Meditation Practices and Meditation-Based Therapies. Acta Psychiatrica Scandinavica (2020, doi 10.1111/acps.13225)",
+      "quellen": [
+        {
+          "id": "centering-prayer-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s11089-023-01103-w"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Studie zum Gebet der Sammlung (Centering Prayer) in einem Kurs an einer Hochschule. Pastoral Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "farias-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/acps.13225"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Farias u. a.: Adverse Events in Meditation Practices and Meditation-Based Therapies. Acta Psychiatrica Scandinavica",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Setz dich bequem hin und schließ die Augen.",
+        "Denk das Wort einmal still.",
+        "Lass es los. Wenn Gedanken kommen, kehr sanft zu dem Wort zurück.",
+        "Bleib am Ende zwei Minuten still, die Augen noch geschlossen."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Still sitzen mit einem Wort",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst eine Viertelstunde ruhig sitzen. Kürzer ist auch in Ordnung.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

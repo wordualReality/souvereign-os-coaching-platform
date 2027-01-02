@@ -1,7 +1,11 @@
 {
   "dateien": {
     "anliegen.json": {
-      "sha256": "c46624030492da25d50815542811c4e4911a145570284fe36c6d910b9ef5900e",
+      "sha256": "d883cf277c550062997384de738886b829e4792746fa9d1ee6a20f1220104e38",
+      "version": "1.1.0"
+    },
+    "artikel.json": {
+      "sha256": "dcbd6e55cb241bf72fe04b5b5eada2a010603f8724e2d020b61ce0b6744cc2be",
       "version": "1.0.0"
     },
     "baeume.json": {
@@ -13,8 +17,16 @@
       "version": "1.0.1"
     },
     "katalog.json": {
-      "sha256": "b79c0765d40f8b646eec1747b01e49178b19d80e32b572b3e7aac9fd58929a77",
-      "version": "1.1.0"
+      "sha256": "82cb6dc25e9cec95ffa9245271ea963d2fd2230bc060554f3cf0f695ac3dd1f2",
+      "version": "1.2.0"
+    },
+    "pflanzen.json": {
+      "sha256": "76a4be81e404eaa03822d0d9712ded7234f137a7bf17beac593a3df31524882b",
+      "version": "1.0.0"
+    },
+    "programme.json": {
+      "sha256": "1640fbdbaf80bb1faa9c4e310cb27b87eefe99cffe455460b6aede5dfbe2ba84",
+      "version": "1.0.0"
     },
     "protokolle.json": {
       "sha256": "1f0e5025ebee6aa858231dd3ecc66e3c4afb56b85b18902f2e03399ad53c0f15",
@@ -25,12 +37,20 @@
       "version": "1.0.1"
     },
     "ressourcen.json": {
-      "sha256": "fcb7c7876317849dd08f2da218225e32b26ae841d734fbb3a14b8a41114776b6",
-      "version": "1.0.0"
+      "sha256": "9b057a0de3817ff766d113790aab1205b81267b6ef9700caf15a626cceec4195",
+      "version": "1.1.0"
+    },
+    "skills.json": {
+      "sha256": "054766f71223309621dd05b1d0188140567e5a4dd2dc5e98e1bd71cead0a5532",
+      "version": "1.1.0"
+    },
+    "stufen.json": {
+      "sha256": "b62d74a2dbd5671d1fd8eb4543d2c371221637257d410f8a57a8976511c009da",
+      "version": "0.5.0"
     },
     "wege.json": {
-      "sha256": "fce2fc1aba6af16d4fa04986e05e1e24c0a1ab84688f887faa0c1148b8b9d564",
-      "version": "1.0.0"
+      "sha256": "9159a75a5cb8fd4d5b38fa57abe41dd523babf7771d2072f0aba3e1c657f4723",
+      "version": "1.1.0"
     }
   },
   "mit_entwuerfen": false,

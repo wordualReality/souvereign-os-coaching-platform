@@ -1,0 +1,93 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Ab 00:22.",
+          "quelle_id": "transcending-reize",
+          "text": "Im Video heißt es: Sammle zuerst sieben Tage lang deine Reize auf Papier. Was davon du verringern willst, wählst du danach."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": false,
+        "beduerfnis": [
+          "anregung",
+          "ablenkung",
+          "belohnung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Kann jemand trotz fester Absicht nicht aufhören, leidet der Alltag darunter oder geht es um Alkohol, Medikamente oder andere Drogen: an eine Suchtberatungsstelle oder eine Arztpraxis abgeben.",
+          "erster_schritt": "Eine Woche nur beobachten, ohne etwas zu ändern.",
+          "fragen": [
+            "Was überrascht dich an deiner Liste?",
+            "Was hast du meistens gesucht, und hast du es bekommen?",
+            "Welche Stunde würdest du gern anders verbringen?"
+          ],
+          "fundstelle": "Rat eines Sprechers ab 00:22 und keine Studie. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "transcending-reize",
+          "woran": "Die Person beschreibt ihr Muster selbst, ohne sich zu beschimpfen.",
+          "worum": "Jemand will etwas ändern, weiß aber noch nicht, was es ihm gibt."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "klaerend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei einer Sucht reicht das nicht, dann bitte Fachhilfe holen.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "sieben Tage lang",
+      "heilkunde_bezug": false,
+      "hinweis": "Zum Beobachten und nicht zum Bewerten. Der zweite Schritt ist eine eigene Ergänzung. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "reize-aufschreiben",
+      "modul": "BEHAVIORAL_REGULATION_OS",
+      "quelle": "Transcending Shadows: Stop Stimulating The Dopamine System (https://www.youtube.com/watch?v=HxbpIAnQU3I)",
+      "quellen": [
+        {
+          "id": "transcending-reize",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.youtube.com/watch?v=HxbpIAnQU3I"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Transcending Shadows: Stop Stimulating The Dopamine System",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Notier sieben Tage lang jeden Griff zu Handy, Kaffee, Serien oder Süßem: was und wann.",
+        "Schreib dazu, was du davor gesucht hast.",
+        "Ändere in dieser Woche nichts.",
+        "Nenn am Ende den häufigsten Reiz und die häufigste Stunde."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Woche Reize aufschreiben",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

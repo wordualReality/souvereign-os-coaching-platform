@@ -1,0 +1,138 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Kapitel 1, Übung Sich erden, etwa Seite 37 bis 41.",
+          "quelle_id": "who-stress-2020",
+          "text": "Die Weltgesundheitsorganisation beschreibt die Übung für Momente, in denen Gedanken und Gefühle sehr stark werden."
+        },
+        {
+          "fundstelle": "Hinweis zum Atmen, etwa Seite 46 bis 47.",
+          "quelle_id": "who-stress-2020",
+          "text": "Zu tiefes oder zu schnelles Atmen kann Schwindel und Angst auslösen."
+        },
+        {
+          "fundstelle": "697 geflüchtete Frauen in 14 Dörfern, fünf Treffen mit Ton und Heft.",
+          "quelle_id": "who-shplus-2020",
+          "text": "Ein Kurs mit diesem Heft senkte die Belastung nach drei Monaten: 39 statt 48 Prozent waren noch stark belastet. Die einzelne Übung wurde dort nicht geprüft."
+        }
+      ],
+      "dauer_min": 3,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "beruhigung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Hält es länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Die Übung einmal zusammen machen, wenn es ruhig ist.",
+          "fragen": [
+            "Woran merkst du als Erstes, dass es zu viel wird?",
+            "Was hat dir schon einmal geholfen?",
+            "Wen kannst du in so einem Moment anrufen?"
+          ],
+          "fundstelle": "Übung aus dem Ratgeber, als Ganzes und nicht einzeln geprüft. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "who-stress-2020",
+          "woran": "Die Person nutzt sie von selbst und findet danach einen nächsten Schritt.",
+          "worum": "Jemand wird von Gedanken oder Gefühlen überrollt und braucht etwas für genau diese Minute."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "stichworte": [
+          "alles zu viel",
+          "gerade zu viel",
+          "wird mir zu viel",
+          "mir zu viel",
+          "überforder",
+          "überwältig"
+        ],
+        "wirkung": [
+          "erdend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Atme nicht tief oder schnell, davon kann dir schwindlig werden. Das Gefühl geht davon nicht weg, du wartest nur sicherer ab. Brauchst du sofort jemanden: TelefonSeelsorge 0800 111 0 111, bei Gefahr 112. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "akut-zu-viel",
+      "leichtere_stufen": [
+        {
+          "dauer_min": 1,
+          "fundstelle": null,
+          "pflicht": [
+            1
+          ],
+          "quelle_id": null,
+          "schritte": [
+            1,
+            4
+          ],
+          "stufe": "kleinste"
+        }
+      ],
+      "modul": "AUTONOMIC_REGULATION_OS",
+      "quelle": "Weltgesundheitsorganisation: Das Wichtige in Stresszeiten, bebilderter Ratgeber (Doing What Matters in Times of Stress) (https://apps.who.int/iris/bitstream/handle/10665/331901/9789240003910-ger.pdf); Weltgesundheitsorganisation: Guided self-help intervention reduces refugees' psychological distress (https://www.who.int/news/item/23-01-2020-guided-self-help-intervention-reduces-refugees-psychological-distress-and-improves-wellbeing-in-humanitarian-crises)",
+      "quellen": [
+        {
+          "id": "who-stress-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://apps.who.int/iris/bitstream/handle/10665/331901/9789240003910-ger.pdf"
+          },
+          "lizenz": "cc-by-nc-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Weltgesundheitsorganisation: Das Wichtige in Stresszeiten, bebilderter Ratgeber (Doing What Matters in Times of Stress)",
+          "typ": "buch"
+        },
+        {
+          "id": "who-shplus-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.who.int/news/item/23-01-2020-guided-self-help-intervention-reduces-refugees-psychological-distress-and-improves-wellbeing-in-humanitarian-crises"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Weltgesundheitsorganisation: Guided self-help intervention reduces refugees' psychological distress",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Drück die Füße sanft in den Boden.",
+        "Drück die Hände zusammen oder streck die Arme.",
+        "Atme langsam ganz aus und lass die Luft von selbst wieder kommen.",
+        "Nenn fünf Dinge, die du siehst, und drei, die du hörst.",
+        "Sag dir: Das Gefühl ist da, und ich bin hier.",
+        "Mach einen kleinen nächsten Schritt oder ruf jemanden an."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Wenn gerade alles zu viel wird",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

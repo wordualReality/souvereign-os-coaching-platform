@@ -1,0 +1,91 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "\"people significantly underestimate how much others will appreciate being reached out to\"",
+          "quelle_id": "liu-2022",
+          "text": "In Versuchen mit mehr als 5.900 Personen unterschätzten Menschen, wie sehr sich andere über eine unerwartete Nachricht freuen."
+        }
+      ],
+      "dauer_min": 3,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "verbindung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Im Gespräch eine Nachricht mit zwei Sätzen schreiben.",
+          "fragen": [
+            "Wer fällt dir als Erstes ein?",
+            "Was hält dich ab zu schreiben?",
+            "Was würdest du dich freuen zu lesen?"
+          ],
+          "fundstelle": "Mitteilung des Fachverbands zur Studie, der Volltext ist nicht gelesen. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "liu-2022",
+          "woran": "Es entstehen wieder kleine Kontakte, auch wenn nicht jeder antwortet.",
+          "worum": "Jemand ist allein und scrollt durch das Leben anderer, statt sich zu melden."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "verbindend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Hat jemand um Abstand gebeten, schreib nicht.",
+      "id": "nachricht-senden",
+      "modul": "FRIENDSHIP_OS",
+      "quelle": "Liu u. a.: The surprise of reaching out, appreciated more than we think. Mitteilung der American Psychological Association (2022, https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached)",
+      "quellen": [
+        {
+          "id": "liu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Liu u. a.: The surprise of reaching out, appreciated more than we think. Mitteilung der American Psychological Association",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Denk an jemanden, von dem du länger nichts gehört hast.",
+        "Schreib zwei Sätze: dass du an die Person denkst und warum.",
+        "Stell keine Forderung und erwarte keine schnelle Antwort.",
+        "Senden, dann das Handy weglegen."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Jemandem kurz schreiben",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

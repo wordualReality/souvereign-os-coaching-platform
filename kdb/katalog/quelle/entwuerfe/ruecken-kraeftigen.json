@@ -1,0 +1,177 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Zusammenfassung auf cochrane.org: \"Exercise probably reduces pain compared to no treatment, usual care or placebo\"",
+          "quelle_id": "hayden-2021",
+          "text": "Bei Kreuzschmerzen, die lange anhalten, lindert Bewegungstherapie den Schmerz wahrscheinlich besser als keine oder die übliche Behandlung."
+        },
+        {
+          "fundstelle": "Zusammenfassung auf cochrane.org: \"one or more adverse effects were reported in 37 of 112 exercise groups (33%)\"",
+          "quelle_id": "hayden-2021",
+          "text": "In einem Drittel der Übungsgruppen, die danach fragten, gab es unerwünschte Wirkungen, meist leichte wie Muskelkater oder mehr Rückenschmerzen."
+        },
+        {
+          "fundstelle": "Abstract: \"Unsupervised home exercise appears to be less effective than supervised in-person exercise.\"",
+          "quelle_id": "heimtraining-2025",
+          "text": "Üben zu Hause ohne Anleitung half wahrscheinlich weniger als Üben mit einer Fachperson vor Ort. Die Studien waren klein und oft verzerrt."
+        },
+        {
+          "fundstelle": "Abstract: \"There is strong evidence stabilisation exercises are not more effective than any other form of active exercise\"",
+          "quelle_id": "smith-2014",
+          "text": "Übungen für die Rumpfstabilität waren auf lange Sicht nicht besser als andere aktive Übungen."
+        },
+        {
+          "fundstelle": "\"Schon zwei bis vier Einheiten pro Woche, jeweils zehn bis 20 Minuten, reichen aus.\"",
+          "quelle_id": "tk-ruecken-2026",
+          "text": "Eine Krankenkasse nennt als Richtwert zwei bis vier Einheiten pro Woche mit zehn bis 20 Minuten."
+        },
+        {
+          "fundstelle": "Übungen Schulterbrücke und Vierfüßler-Streckung, empfohlen zwei- bis dreimal pro Woche.",
+          "quelle_id": "aok-ruecken-2020",
+          "text": "Eine andere Krankenkasse zeigt die Schulterbrücke und das Strecken im Vierfüßlerstand als Übungen für zu Hause."
+        },
+        {
+          "fundstelle": "\"Mögliche Anzeichen sind Probleme beim Wasserlassen oder mit dem Stuhlgang, Taubheit im Genitalbereich\"; \"Bei solchen Beschwerden sollte man schnell zur Ärztin oder zum Arzt gehen oder ein Krankenhaus aufsuchen.\"",
+          "quelle_id": "iqwig-ruecken-2025",
+          "text": "Probleme mit Blase oder Stuhlgang, Taubheit im Genitalbereich, Lähmungen in den Beinen, Fieber oder unerklärlicher Gewichtsverlust sind Warnzeichen. Damit soll man schnell in eine Praxis oder ein Krankenhaus."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "C",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Taubheit im Genitalbereich oder am Gesäß, Problemen mit Blase oder Stuhlgang, Schwäche in den Beinen, Fieber, nach einem Unfall oder Sturz. Bei Beschwerden an Handgelenk, Schulter, Knie oder Hüfte, bei Osteoporose, nach einer Operation, in der Schwangerschaft oder bei Schmerzen, die ins Bein ziehen, vorher ärztlich klären. Diese Angabe ist teils eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "dreimal pro Woche",
+      "heilkunde_bezug": true,
+      "hinweis": "Belegt ist Bewegungstherapie bei Schmerzen, die lange anhalten, nicht genau diese Auswahl. Die Übungen und Zahlen stammen aus Anleitungen von Krankenkassen und sind Startwerte. Mit Anleitung hilft Üben wahrscheinlich besser. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "ruecken-kraeftigen",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "MOVEMENT_PHYSICAL_CAPACITY"
+          ],
+          "ersatz": "Ein Teppich oder eine gefaltete Decke",
+          "id": "matte",
+          "pflicht": true,
+          "titel": "Matte"
+        },
+        {
+          "art": "raum",
+          "domains": [
+            "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE"
+          ],
+          "ersatz": null,
+          "id": "platz-am-boden",
+          "pflicht": true,
+          "titel": "Freier Platz am Boden, etwa zwei mal ein Meter"
+        }
+      ],
+      "modul": "PHYSICAL_CAPACITY_OS",
+      "quelle": "Hayden u. a.: Exercise therapy for chronic low back pain. Cochrane Database of Systematic Reviews (2021, doi 10.1002/14651858.CD009790.pub2); Lapuente-Hernández u. a.: Home Physical Exercise Interventions in Chronic Non-Specific Low Back Pain: Systematic Review and Multivariate Meta-Analysis. Healthcare (2025, doi 10.3390/healthcare13172094); Smith, Littlewood, May: An update of stabilisation exercises for low back pain: a systematic review with meta-analysis. BMC Musculoskeletal Disorders (2014, doi 10.1186/1471-2474-15-416); Die Techniker: Kräftigung der unteren Rücken- und Gesäßmuskulatur (2026, url https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/rueckentraining/uebungen-unterer-ruecken-2009152); AOK: Rückentraining zu Hause, so stärken Sie Ihren Rücken (2020, url https://www.aok.de/pk/magazin/sport/rueckentraining/rueckentraining-zu-hause-so-staerken-sie-ihren-ruecken-client-plus/); Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de (2025, url https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html)",
+      "quellen": [
+        {
+          "id": "hayden-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD009790.pub2"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Hayden u. a.: Exercise therapy for chronic low back pain. Cochrane Database of Systematic Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "heimtraining-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/healthcare13172094"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Lapuente-Hernández u. a.: Home Physical Exercise Interventions in Chronic Non-Specific Low Back Pain: Systematic Review and Multivariate Meta-Analysis. Healthcare",
+          "typ": "review"
+        },
+        {
+          "id": "smith-2014",
+          "jahr": 2014,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1186/1471-2474-15-416"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Smith, Littlewood, May: An update of stabilisation exercises for low back pain: a systematic review with meta-analysis. BMC Musculoskeletal Disorders",
+          "typ": "review"
+        },
+        {
+          "id": "tk-ruecken-2026",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.tk.de/techniker/gesundheit-foerdern/sport-und-bewegung/rueckentraining/uebungen-unterer-ruecken-2009152"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Die Techniker: Kräftigung der unteren Rücken- und Gesäßmuskulatur",
+          "typ": "webseite"
+        },
+        {
+          "id": "aok-ruecken-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.aok.de/pk/magazin/sport/rueckentraining/rueckentraining-zu-hause-so-staerken-sie-ihren-ruecken-client-plus/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "AOK: Rückentraining zu Hause, so stärken Sie Ihren Rücken",
+          "typ": "webseite"
+        },
+        {
+          "id": "iqwig-ruecken-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Geh zwei Minuten auf der Stelle, um warm zu werden.",
+        "Brücke: Leg dich auf den Rücken und stell die Füße auf. Heb das Becken langsam, bis Oberkörper und Oberschenkel eine Linie bilden, und senk es wieder. Acht Wiederholungen.",
+        "Vierfüßlerstand: Streck einen Arm und das Bein der anderen Seite aus, halte kurz und wechsle. Acht Wiederholungen je Seite.",
+        "Mach eine kurze Pause und wiederhole beide Übungen, bis zu drei Durchgänge.",
+        "Lehn dich zum Schluss mit dem Rücken an eine Wand und atme ruhig.",
+        "Atme beim Üben weiter. Tut der untere Rücken dabei weh, hör mit der Übung auf."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Rücken und Rumpf kräftigen",
+      "version": "0.1.0",
+      "voraussetzung": "Du kommst ohne Hilfe auf den Boden und wieder hoch",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

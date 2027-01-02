@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "HOME",
+      "aussagen": [
+        {
+          "fundstelle": "\"Tidy by category – clothes, books, papers, komono (miscellaneous items) and then sentimental items.\"",
+          "quelle_id": "konmari",
+          "text": "Die feste Reihenfolge ist Kleidung, Bücher, Papiere, Kleinkram, Erinnerungsstücke."
+        }
+      ],
+      "dauer_min": 60,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "konmari-gruppe",
+      "modul": "LIVING_SPACE_CONFIGURATION_OS",
+      "quelle": "KonMari: About the KonMari Method (https://konmari.com/about-the-konmari-method/)",
+      "quellen": [
+        {
+          "id": "konmari",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://konmari.com/about-the-konmari-method/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "KonMari: About the KonMari Method",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm die nächste Gruppe: Kleidung, Bücher, Papiere, Kleinkram, zuletzt Erinnerungsstücke.",
+        "Hol alles davon aus der ganzen Wohnung auf einen Haufen.",
+        "Nimm jedes Teil in die Hand. Behalt, was dir Freude macht oder was du wirklich brauchst.",
+        "Gib dem, was bleibt, einen festen Platz.",
+        "Bring den Rest noch heute aus dem Zimmer."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Gruppe ganz ausräumen",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast eine Stunde am Stück.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

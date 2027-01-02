@@ -1,0 +1,96 @@
+{
+  "protokolle": [
+    {
+      "area": "HOME",
+      "aussagen": [
+        {
+          "fundstelle": "Fragen und Antworten vom 08.07.2025, Abschnitt zur Haltbarkeit.",
+          "quelle_id": "bfr-vorkochen-2025",
+          "text": "Erhitzte Gerichte sollen nach dem Vorkochen innerhalb von zwei bis drei Tagen gegessen oder eingefroren werden."
+        },
+        {
+          "fundstelle": "Fragen und Antworten vom 08.07.2025, Abschnitt zum Erhitzen.",
+          "quelle_id": "bfr-vorkochen-2025",
+          "text": "Beim Aufwärmen müssen es überall mindestens 70 Grad für zwei Minuten sein."
+        },
+        {
+          "fundstelle": "Fragen und Antworten vom 08.07.2025, Abschnitt zu empfindlichen Gruppen.",
+          "quelle_id": "bfr-vorkochen-2025",
+          "text": "Für Schwangere, ältere Menschen, Menschen mit geschwächter Abwehr und kleine Kinder ist Vorkochen weniger geeignet."
+        }
+      ],
+      "dauer_min": 60,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Weniger geeignet in der Schwangerschaft, im höheren Alter, bei geschwächter Abwehr und für Kinder unter fünf Jahren. Dann lieber frisch kochen.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "ein bis zwei Mal pro Woche, vor vollen Abenden",
+      "heilkunde_bezug": false,
+      "hinweis": "Auswärts essen ist kein Fehler. Mit rohen Zutaten hält ein Gericht nur einen Tag.",
+      "id": "vorkochen",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES"
+          ],
+          "ersatz": "Schüssel mit Teller darauf",
+          "id": "dosen-mit-deckel",
+          "pflicht": true,
+          "titel": "Dosen mit Deckel"
+        }
+      ],
+      "modul": "HOUSEHOLD_SUPPLY_CONTINUITY_OS",
+      "quelle": "Bundesinstitut für Risikobewertung: Vorkochen für mehrere Tage, was ist zu beachten? (2025, url https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/)",
+      "quellen": [
+        {
+          "id": "bfr-vorkochen-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesinstitut für Risikobewertung: Vorkochen für mehrere Tage, was ist zu beachten?",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Koch ein Gericht in doppelter oder dreifacher Menge.",
+        "Füll es in flache Dosen und lass es schnell abkühlen.",
+        "Stell die Dosen in den Kühlschrank, bei höchstens 7 Grad, besser 5.",
+        "Iss es innerhalb von zwei bis drei Tagen oder friere es ein.",
+        "Erhitz es vor dem Essen überall auf mindestens 70 Grad, zwei Minuten lang."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Für zwei Tage vorkochen",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast Dosen mit Deckel und Platz im Kühlschrank.",
+      "vorbereitung": {
+        "dauer_min": 45,
+        "schritte": [
+          "Such ein Gericht aus, das sich gut aufwärmen lässt.",
+          "Schreib die Zutaten auf die Einkaufsliste und kauf sie ein.",
+          "Mach Platz im Kühlschrank."
+        ],
+        "tage": 1,
+        "vorlauf": "tage_vorher"
+      },
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -25,6 +25,10 @@ async function main() {
     const p = { ...beispiel.protokolle[0], id: `erfunden-${i}`, titel: `Erfundener Eintrag ${i}` };
     fs.writeFileSync(path.join(quelle, `entwuerfe/erfunden-${i}.json`), JSON.stringify({ ...beispiel, protokolle: [p] }));
   }
+  const stufen = JSON.parse(fs.readFileSync(path.join(quelle, "stufen.json"), "utf8"));
+  for (const f of fs.readdirSync(path.join(quelle, "entwuerfe"))) if (f !== "beispiel-tagesfokus.json") stufen.eintraege.push({ auf: `protokoll:${f.replace(".json", "")}`, stufe: "einstieg", baut_auf: [] });
+  fs.writeFileSync(path.join(quelle, "stufen.json"), JSON.stringify(stufen));
+  fs.copyFileSync(path.join(REPO, "kdb/katalog/quelle/entwuerfe/pause-ohne-handy.json"), path.join(quelle, "entwuerfe/pause-ohne-handy.json"));
   const baum = JSON.parse(fs.readFileSync(path.join(REPO, "kdb/katalog/tests/beispiel-baum.json"), "utf8"));
   baum.baeume[0].cross[1].area = "FINANCE"; // erfunden, damit die Fachfreigabe nötig wird
   baum.baeume[0].hinweis = "Ersetzt keine Beratung durch eine Fachperson.";
@@ -32,7 +36,10 @@ async function main() {
   fs.writeFileSync(path.join(quelle, "baeume/entwuerfe/erfundenes-ziel.json"), JSON.stringify(baum));
   const video = (n, dauer_min, ausruestung) => ({ id: `erfunden-${n}`, titel: `Erfunden ${n}`, art: "video", url: `https://example.org/${n}`, anbieter: "Erfundener Kanal", start_sekunden: 21, dauer_min, niveau: "einstieg", ausruestung, area: "MIND", modul: "ATTENTION_OS", weitere_module: [], vorsicht: null, vorschlagen: true, status: "entwurf", geprueft_von: null, geprueft_am: null, fachfreigabe_von: null, fachfreigabe_am: null });
   fs.writeFileSync(path.join(quelle, "ressourcen.privat.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [video(9, 9, []), video(15, 15, ["Matte"]), video(30, 30, []), video(99, null, [])] }));
-  const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test")]);
+  fs.writeFileSync(path.join(quelle, "ressourcen.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [{ ...video(50, null, null), art: "buch", titel: "Erfundenes Buch", kosten: "kostenlos", sprache: "de", zu: ["beispiel-tagesfokus"] }] }));
+  const arcava = path.join(TMP, "store.json"); // erfunden
+  fs.writeFileSync(arcava, JSON.stringify({ clients: [{ name: "Erfundener Mensch" }], kdb_luecken: [{ id: "1", text: "Erfundene Frage ohne Antwort", created_at: "2027-01-02T08:00:00Z" }] }));
+  const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test"), "--arcava", arcava]);
   server.stderr.pipe(process.stderr);
   const adresse = await new Promise((ja, nein) => { server.stdout.on("data", (d) => { const m = /http:\S+/.exec(d); if (m) ja(m[0]); }); server.on("exit", () => nein(new Error("Server startet nicht"))); });
   const browser = await chromium.launch();
@@ -58,10 +65,18 @@ async function main() {
     await geh("", "Übersicht");
     pruefe("Neun Bereiche", (await seite.locator("a.area").count()) === 9);
     await bild("01_uebersicht");
+    await geh("eintrag/pause-ohne-handy", "Pause ohne Handy");
+    await seite.locator("summary", { hasText: "Als Alternative" }).click();
+    pruefe("Einsatz und Betreuungshinweis sind lesbar", await seite.getByText("ab 1 von 5").isVisible() && await seite.getByText("Abgeben:").isVisible());
     await geh("bereich/RHYTHM", "Rhythmus");
     await bild("02_fuellstand_je_modul");
     await geh("themen", "Offene Themen");
     await bild("03_themen");
+    pruefe("Frage ohne Antwort erscheint, ohne Klienten", (await seite.locator("#luecken").innerText()).includes("Erfundene Frage ohne Antwort") && !(await seite.content()).includes("Erfundener Mensch"));
+    await seite.getByRole("button", { name: "Als Thema übernehmen" }).click();
+    await seite.getByRole("button", { name: "Thema anlegen" }).click();
+    await seite.locator("#luecken").waitFor({ state: "detached" });
+    pruefe("Als Thema übernommen verschwindet die Frage", await seite.getByRole("heading", { name: "Erfundene Frage ohne Antwort" }).count() === 1);
 
     // Quelle erfassen
     await geh("quellen", "Quellen");
@@ -87,6 +102,10 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "Nur ein Mensch" }).waitFor();
     pruefe("Freigabe durch eine KI wird abgelehnt", true);
     await seite.getByLabel("Name").first().fill("Testperson");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByRole("alert").filter({ hasText: "Luftanhalten" }).waitFor();
+    pruefe("Ohne Antwort zum Luftanhalten geht keine Freigabe", true);
+    await seite.getByLabel("Luft anhalten oder schnell atmen?").selectOption("nein");
     await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
     await seite.getByText("Version 1.0.0 freigegeben von Testperson").waitFor();
     await geh("export", "Export");
@@ -151,12 +170,27 @@ async function main() {
     if (!(await noetig.getByLabel("Cognition & Learning").isVisible())) await noetig.locator("summary").click();
     await noetig.getByLabel("Cognition & Learning").check();
     pruefe("Vorschau nennt, was man braucht", await seite.locator(".app").getByText("Kleiner Zettelblock (Die Rückseite eines Briefs geht auch)").isVisible());
+    const mehrDazu = seite.locator("#angaben"), gruppe = (name) => mehrDazu.locator("summary").filter({ hasText: name });
+    await gruppe("Worum es geht").click();
+    await mehrDazu.getByLabel("Geschafft, wenn").fill("Erfundenes Ziel.");
+    await gruppe("Wann und für wen").click();
+    await mehrDazu.getByLabel("morgens", { exact: true }).check();
+    await mehrDazu.getByRole("button", { name: "Abstand" }).click();
+    pruefe("Geöffnete Gruppen bleiben beim Ergänzen offen", await mehrDazu.getByLabel("Geschafft, wenn").isVisible() && await mehrDazu.getByLabel("Minuten mindestens").isVisible());
+    await mehrDazu.getByLabel("Minuten mindestens").fill("90");
+    await mehrDazu.getByLabel("Ruhestand").check();
+    await gruppe("Prüfung").click();
+    await mehrDazu.getByLabel("Strittig").fill("Erfundene Streitfrage.");
+    await mehrDazu.getByLabel("Strittig").fill("");
+    await seite.locator(".app summary").filter({ hasText: "Mehr dazu" }).click();
+    pruefe("Vorschau zeigt die Angaben und nennt einen Startwert ohne Beleg", /mindestens 90 Minuten vor dem Schlafen \(Startwert ohne Beleg\)/.test(await seite.locator(".app").innerText()));
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
     pruefe("Was man braucht steht im Vergleich, mit allen Domains", /Kleiner Zettelblock.*: .*Cognition & Learning/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")));
-    pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
+    pruefe("Angaben stehen im Vergleich, Geleertes fehlt", /Geschafft, wenn: Erfundenes Ziel/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")) && !/Strittig/.test(await seite.locator("#vergleich").innerText()));
+    pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").filter({ hasNotText: "Mehr dazu" }).count() === 2 && await seite.locator(".app details").filter({ hasNotText: "Mehr dazu" }).locator("p").count() === 1);
     await bild("08_vergleich");
 
     // Freigabe ohne Quelle
@@ -172,6 +206,58 @@ async function main() {
     await seite.getByRole("alert").filter({ hasText: "mindestens eine Quelle" }).waitFor();
     pruefe("Freigabe ohne Quelle wird abgelehnt", true);
     await bild("09_freigabe_ohne_quelle");
+    pruefe("Fehlende Stufe steht vor der Freigabe", await seite.locator(".hinweis").getByText("Stufe fehlt").isVisible());
+    await seite.getByRole("combobox", { name: /^Stufe/ }).selectOption("mittel");
+    await seite.getByText("Stufe gespeichert").waitFor();
+    pruefe("Gewählte Stufe bleibt stehen", (await seite.getByRole("combobox", { name: /^Stufe/ }).inputValue()) === "mittel" && !(await seite.getByText("Stufe fehlt").count()));
+
+    // Stufen je Bereich: Lücken sichtbar, Grundpfeiler mit Namen freigeben
+    await seite.goto(`${seite.url().split("#")[0]}#/`);
+    await seite.getByRole("link", { name: "Stufen und Lücken" }).click();
+    await seite.getByRole("heading", { level: 1, name: "Stufen" }).waitFor();
+    pruefe("Alle neun Bereiche mit höchstens drei Grundpfeilern", (await seite.locator("section[id^=stufen-]").count()) === 9);
+    pruefe("Lücken sind benannt", await seite.locator("#stufen-RHYTHM").getByText("Hier fehlt noch ein Weg").count() >= 1);
+    const geist = seite.locator("#stufen-MIND");
+    await geist.getByText("Grundpfeiler freigeben").first().click();
+    await geist.getByLabel("Name").fill("Testperson");
+    await geist.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await geist.getByRole("alert").filter({ hasText: "gibt es nicht" }).waitFor();
+    pruefe("Grundpfeiler ohne Eintrag lassen sich nicht freigeben", true);
+    await bild("09b_stufen");
+
+    // Programme: Entwürfe lesen. In dieser Kopie fehlen ihre Protokolle, die Seite muss das aushalten
+    await seite.goto(`${seite.url().split("#")[0]}#/programme`);
+    await seite.getByRole("heading", { level: 1, name: "Programme" }).waitFor();
+    pruefe("Programme aus allen neun Bereichen", (await seite.locator("section[id^=programme-]").count()) === 9);
+    const papier = seite.locator("#programme-ADMIN details.karte").first();
+    await papier.locator("summary").first().click();
+    pruefe("Etappen mit Empfehlung, fehlende Protokolle sind benannt", /unterlagen-abheften gibt es noch nicht/.test(await papier.innerText()) && /Weiter, wenn:/.test(await papier.innerText()));
+    await bild("09c_programme");
+
+    // Artikel: Aussagen mit Quelle, Gegenbeleg und offener Frage
+    await seite.goto(`${seite.url().split("#")[0]}#/artikel`);
+    await seite.getByRole("heading", { level: 1, name: "Artikel" }).waitFor();
+    const pausen = seite.locator("#artikel-MIND details.karte").first();
+    await pausen.locator("summary").first().click();
+    pruefe("Artikel nennt Gegenbeleg und was offen ist", /Dagegen:/.test(await pausen.innerText()) && /Was offen ist:/.test(await pausen.innerText()));
+    pruefe("Jede Aussage im Artikel führt zur Quelle", (await pausen.locator("section ul.liste > li").count()) === (await pausen.locator("section ul.liste > li a[href^=http]").count()));
+    pruefe("Module ohne Artikel sind genannt", await seite.getByText("Module ohne Artikel").count() === 1);
+    await bild("09d_artikel");
+
+    // Pflanzen: Saison je Monat, Verwechslung zuerst, Tradition mit Grenze
+    await seite.goto(`${seite.url().split("#")[0]}#/pflanzen`);
+    await seite.getByRole("heading", { level: 1, name: "Pflanzen" }).waitFor();
+    await seite.getByLabel("Monat").selectOption({ label: "April" });
+    await seite.locator("#saison").getByText(/Bärlauch/).waitFor();
+    const april = await seite.locator("#saison").innerText();
+    pruefe("Im April stehen Wildpflanzen getrennt", /Saison: [^\n]*Porree/.test(april) && /Wild[^\n]*Bärlauch/.test(april) && !/Saison: [^\n]*Bärlauch/.test(april));
+    const wild = seite.locator("#pflanzen-wild details.karte").first();
+    await wild.locator("summary").first().click();
+    pruefe("Giftige Doppelgänger stehen vor der Saison", /Herbstzeitlose, giftig/.test(await wild.innerText()) && (await wild.locator("h3").first().innerText()) === "Nicht verwechseln");
+    const lehre = seite.locator("#lehren details.karte").first();
+    await lehre.locator("summary").first().click();
+    pruefe("Eine Lehre nennt ihre Grenze", /Wo sie endet/.test(await lehre.innerText()) && /Tradition/.test(await lehre.innerText()));
+    await bild("09e_pflanzen");
 
     // Körper ohne Hinweis
     await geh("neu", "Neues Protokoll");
@@ -259,6 +345,7 @@ async function main() {
       await seite.getByRole("heading", { level: 1, name: "Prüfen" }).waitFor();
     }
     await seite.getByLabel("Name").fill("Testperson");
+    await seite.getByLabel("Luft anhalten oder schnell atmen?").selectOption("nein");
     await seite.getByRole("button", { name: "Alle 6 freigeben" }).click();
     await seite.getByText("6 Einträge freigegeben").waitFor();
     await geh("export", "Export");
@@ -301,7 +388,8 @@ async function main() {
     // Videos nach Zeit
     await geh("videos", "Videos");
     await seite.getByRole("heading", { name: "2 Videos passen" }).waitFor();
-    pruefe("15 Minuten: das längste passende Video steht oben", (await seite.locator("#treffer a.titel").allTextContents()).join() === "Erfunden 15,Erfunden 9");
+    pruefe("15 Minuten: das längste passende Video steht oben", (await seite.locator("#treffer section:first-child a.titel").allTextContents()).join() === "Erfunden 15,Erfunden 9");
+    pruefe("Bücher stehen getrennt darunter, mit Protokoll und Kosten", /Erfundenes Buch[\s\S]*Passt zu[\s\S]*Kostenlos/.test(await seite.locator("#vertiefen").innerText()));
     await bild("15_videos");
     await seite.getByLabel("Ohne Geräte").check();
     await seite.getByRole("heading", { name: "1 Video passt" }).waitFor();

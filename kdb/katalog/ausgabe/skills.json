@@ -1,0 +1,300 @@
+{
+  "ablaeufe": [],
+  "ablaeufe_ungeprueft": [
+    {
+      "id": "bauen",
+      "stichworte": [
+        "eine app",
+        "app bauen",
+        "app umsetzen",
+        "app entwickeln",
+        "app programmieren",
+        "eigene app",
+        "webseite bauen",
+        "website bauen",
+        "eine webseite",
+        "eine website",
+        "software entwickeln",
+        "programmieren",
+        "prototyp",
+        "bauen",
+        "produkt weiterentwickeln",
+        "produkt entwickeln",
+        "erfindung",
+        "etwas erfinden"
+      ],
+      "titel": "Etwas bauen"
+    },
+    {
+      "id": "geschaeftsidee-pruefen",
+      "stichworte": [
+        "geschäftsidee",
+        "business",
+        "selbstständig machen",
+        "selbständig machen",
+        "gründen",
+        "startup",
+        "start up",
+        "nebengewerbe",
+        "eigene firma",
+        "produkt verkaufen",
+        "dienstleistung anbieten"
+      ],
+      "titel": "Eine Geschäftsidee prüfen"
+    },
+    {
+      "id": "gestalten",
+      "stichworte": [
+        "malen",
+        "gemälde",
+        "ein bild",
+        "zeichnung",
+        "lied schreiben",
+        "ein lied",
+        "songtext",
+        "gedicht",
+        "basteln",
+        "töpfern",
+        "etwas kreatives",
+        "kreativ",
+        "etwas gestalten",
+        "nähen",
+        "stricken"
+      ],
+      "titel": "Etwas gestalten"
+    },
+    {
+      "id": "inhalt-veroeffentlichen",
+      "stichworte": [
+        "ein video",
+        "videoidee",
+        "video drehen",
+        "video machen",
+        "youtube video",
+        "youtube kanal",
+        "podcast",
+        "blog",
+        "blogartikel",
+        "einen artikel",
+        "artikel schreiben",
+        "newsletter",
+        "ein reel",
+        "ein beitrag",
+        "einen beitrag",
+        "social media beitrag",
+        "linkedin beitrag"
+      ],
+      "titel": "Einen Inhalt veröffentlichen"
+    }
+  ],
+  "schema": "skills.v1",
+  "skills": [],
+  "ungeprueft": [
+    {
+      "area": "BODY",
+      "art": "leistung",
+      "grund": "noch nicht freigegeben",
+      "id": "ausdauer",
+      "stichworte": [
+        "ausdauer",
+        "kondition",
+        "laufen anfangen",
+        "joggen"
+      ],
+      "titel": "Ausdauer aufbauen"
+    },
+    {
+      "area": "FINANCE",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "budget",
+      "stichworte": [
+        "haushaltsbuch",
+        "budget",
+        "mit dem geld auskommen",
+        "umschlagmethode",
+        "cash stuffing"
+      ],
+      "titel": "Mit dem Geld auskommen"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "geige",
+      "stichworte": [
+        "geige",
+        "violine",
+        "geigen",
+        "violinspiel"
+      ],
+      "titel": "Geige spielen"
+    },
+    {
+      "area": "RHYTHM",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "gewohnheit",
+      "stichworte": [
+        "gewohnheit",
+        "routine aufbauen",
+        "dranbleiben"
+      ],
+      "titel": "Eine Gewohnheit aufbauen"
+    },
+    {
+      "area": "BODY",
+      "art": "leistung",
+      "grund": "noch nicht freigegeben",
+      "id": "handstand",
+      "stichworte": [
+        "handstand",
+        "hand stand",
+        "auf den händen stehen",
+        "handbalance"
+      ],
+      "titel": "Handstand"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "jonglieren",
+      "stichworte": [
+        "jonglier",
+        "jonglage",
+        "drei bälle"
+      ],
+      "titel": "Jonglieren mit drei Bällen"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "journaling",
+      "stichworte": [
+        "journaling",
+        "tagebuch",
+        "journal schreiben",
+        "journal führen"
+      ],
+      "titel": "Journaling"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "kontakte-pflegen",
+      "stichworte": [
+        "kontakte pflegen",
+        "freunde melden",
+        "freundschaft pflegen",
+        "alte freunde"
+      ],
+      "titel": "Kontakte pflegen"
+    },
+    {
+      "area": "WORK",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "konzentriert-arbeiten",
+      "stichworte": [
+        "konzentriert arbeiten",
+        "ungestört arbeiten",
+        "ständig unterbrochen",
+        "unterbrechungen"
+      ],
+      "titel": "Ungestört arbeiten"
+    },
+    {
+      "area": "SPIRIT",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "mantra",
+      "stichworte": [
+        "mantra",
+        "japa",
+        "mala",
+        "gebet der sammlung",
+        "centering prayer"
+      ],
+      "titel": "Mit einem Mantra üben"
+    },
+    {
+      "area": "HOME",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "ordnung-halten",
+      "stichworte": [
+        "ordnung in der wohnung",
+        "ordnung halten",
+        "aufräumen",
+        "ausmisten",
+        "entrümpeln"
+      ],
+      "titel": "Ordnung in der Wohnung"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "schwierige-gespraeche",
+      "stichworte": [
+        "schwieriges gespräch",
+        "schwierige gespräche",
+        "schwierigen gespräch",
+        "streit mit meiner partnerin",
+        "streit mit meinem partner",
+        "paargespräch",
+        "gewaltfreie kommunikation"
+      ],
+      "titel": "Schwierige Gespräche in der Beziehung"
+    },
+    {
+      "area": "ADMIN",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "unterlagen-ordnen",
+      "stichworte": [
+        "unterlagen ordnen",
+        "papierkram",
+        "ablage",
+        "dokumente ordnen",
+        "unterlagen sortieren"
+      ],
+      "titel": "Unterlagen ordnen"
+    },
+    {
+      "area": "WORK",
+      "art": "leistung",
+      "grund": "noch nicht freigegeben",
+      "id": "vortragen",
+      "stichworte": [
+        "vortrag",
+        "präsentation",
+        "präsentier",
+        "vor leuten sprechen",
+        "vor anderen sprechen",
+        "rede halten",
+        "public speaking"
+      ],
+      "titel": "Vor anderen sprechen"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "zeichnen-malen",
+      "stichworte": [
+        "zeichnen",
+        "malen",
+        "skizzieren",
+        "aquarell",
+        "acrylfarbe"
+      ],
+      "titel": "Zeichnen und Malen"
+    }
+  ],
+  "version": "1.1.0",
+  "wege": []
+}

@@ -27,6 +27,7 @@ class Basis(unittest.TestCase):
         for name in ("revisionen", "stichproben", "entwuerfe", "sperren"):
             shutil.rmtree(self.quelle / name, ignore_errors=True)
         (self.quelle / "entwuerfe").mkdir()
+        (self.quelle / "ressourcen.json").unlink()  # ihre Verweise zeigen auf die entfernten Entwürfe
         (self.quelle / "entwuerfe/beispiel-tagesfokus.json").write_bytes(kdb.als_bytes(kdb.huelle(BEISPIEL)))
         self.a = Ablage(self.quelle, Path(ordner.name) / "ausgabe", Path(ordner.name) / "test")
 
@@ -43,7 +44,9 @@ class Basis(unittest.TestCase):
         return self.a.protokoll(pid)["stand"]
 
     def frei(self, pid, name="Testperson"):
-        return self.a.freigabe(pid, self.stand(pid), name, TAG)
+        if not self.a.protokoll(pid)["stufe"]:
+            self.a.stufe(pid, "einstieg")
+        return self.a.freigabe(pid, self.stand(pid), name, TAG, False)
 
     def abgelehnt(self, text, aktion, *args, **kwargs):
         with self.assertRaisesRegex(Abgelehnt, text):
@@ -54,6 +57,20 @@ class Basis(unittest.TestCase):
 
 
 class AblageTest(Basis):
+    def test_fragen_ohne_antwort_aus_arcava(self):
+        datei = self.quelle.parent / "store.json"
+        self.assertEqual(self.a.stand()["luecken"], [])
+        self.a.arcava = datei
+        self.assertIn("nicht lesbar", self.a.stand()["luecken_fehler"])
+        datei.write_text(json.dumps({"clients": [{"name": "Erfundener Mensch"}], "kdb_luecken": [
+            {"id": "1", "text": "Erfundene  Frage", "created_at": "2027-01-02T08:00:00Z", "client_id": "c1"}]}))
+        vorher, stand = datei.read_bytes(), self.a.stand()
+        self.assertEqual(stand["luecken"], [{"text": "Erfundene Frage", "am": "2027-01-02"}])
+        self.assertNotIn("Erfundener Mensch", json.dumps(stand, ensure_ascii=False))
+        self.a.thema("Anderer Titel", "erfundene frage", "MIND", None, "breite")
+        self.assertEqual(self.a.stand()["luecken"], [])
+        self.assertEqual(datei.read_bytes(), vorher)
+
     def test_durchlauf_freigeben_und_exportieren(self):
         pid = "beispiel-tagesfokus"
         self.assertEqual(self.a.exportiere()["anzahl"], 0)
@@ -127,6 +144,20 @@ class AblageTest(Basis):
         neu = self.dateien()
         self.assertTrue(alt and all(neu[k] == v for k, v in alt.items()))
 
+    def test_strittig_sperrt_freigabe_und_zeit_erinnert(self):
+        pid = BEISPIEL["id"]
+        def setze(**angaben):
+            d = self.a.protokoll(pid)
+            self.a.speichern({**d["protokoll"], "angaben": angaben}, d["stand"])
+        def zeile():
+            return next(e for e in self.a.stand()["eintraege"] if e["id"] == pid)
+        setze(pruefen_nach_monaten=12, strittig="Erfundene Streitfrage.")
+        self.abgelehnt("Strittig", self.frei, pid)
+        self.assertIsNone(zeile()["pruefen_bis"])
+        setze(pruefen_nach_monaten=12)
+        self.frei(pid)
+        self.assertEqual(zeile()["pruefen_bis"], f"{int(TAG[:4]) + 1}{TAG[4:]}")
+
     def test_rueckzug_bleibt_im_export(self):
         pid = BEISPIEL["id"]
         self.abgelehnt("Nur ein freigegebener", self.a.rueckzug, pid, "Testperson", TAG, "Grund")
@@ -142,9 +173,48 @@ class AblageTest(Basis):
         self.assertEqual([r["nr"] for r in self.a.protokoll("beispiel-schreibtisch")["verlauf"]], ["v1", "offen"])
         self.assertEqual(self.a.exportiere(True)["anzahl"], 3)
 
+    # Stufen und Grundpfeiler
+    def test_ohne_stufe_keine_freigabe(self):
+        pid = self.neu("Erfunden ohne Stufe")
+        vorher = self.dateien()
+        self.assertIn("Stufe fehlt", "".join(self.a.protokoll(pid)["freigabe_fehler"]))
+        self.abgelehnt("Stufe fehlt", self.a.freigabe, pid, self.stand(pid), "Testperson", TAG)
+        self.abgelehnt("drei Stufen", self.a.stufe, pid, "profi")
+        self.abgelehnt("gibt es nicht", self.a.stufe, "fehlt", "mittel")
+        self.assertEqual(vorher, self.dateien())
+        self.a.stufe(pid, "mittel")
+        self.a.stufe(pid, "einstieg")
+        self.assertEqual((self.a.protokoll(pid)["stufe"], self.a.protokoll(pid)["freigabe_fehler"]), ("einstieg", []))
+
+    def test_grundpfeiler_stufe_laesst_sich_nicht_anheben(self):
+        (self.quelle / "entwuerfe/pause-ohne-handy.json").write_bytes((KDB / "quelle/entwuerfe/pause-ohne-handy.json").read_bytes())
+        self.abgelehnt("muss die Stufe einstieg haben", self.a.stufe, "pause-ohne-handy", "mittel")
+
+    def test_grundpfeiler_freigeben(self):
+        shutil.copytree(KDB / "quelle/entwuerfe", self.quelle / "entwuerfe", dirs_exist_ok=True)
+        b = next(b for b in self.a.stand()["stufen"]["bereiche"] if b["area"] == "MIND")
+        self.abgelehnt("Nur ein Mensch", self.a.grundpfeiler_freigabe, "MIND", b["stand"], "Claude", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.grundpfeiler_freigabe, "MIND", "alt", "Testperson", TAG)
+        self.a.grundpfeiler_freigabe("MIND", b["stand"], "Testperson", TAG)
+        self.a.exportiere()
+        self.assertEqual([x["area"] for x in kdb.lade(self.a.ausgabe / "stufen.json")["bereiche"]], ["MIND"])
+        self.abgelehnt("nichts freizugeben", self.a.grundpfeiler_freigabe, "MIND", b["stand"], "Testperson", TAG)
+
+    def test_freigabe_fragt_nach_luftanhalten(self):
+        pid = self.neu("Erfundene Übung")
+        self.a.stufe(pid, "einstieg")
+        vorher = self.dateien()
+        for antwort in (None, "nein", 0):
+            self.abgelehnt("Beantworte zuerst", self.a.freigabe, pid, self.stand(pid), "Testperson", TAG, antwort)
+        self.abgelehnt("nur_im_weg: Erfundene Übung", self.a.freigabe, pid, self.stand(pid), "Testperson", TAG, True)
+        self.assertEqual(vorher, self.dateien())
+        self.a.freigabe(pid, self.stand(pid), "Testperson", TAG, False)
+
     # Sammelfreigabe
     def test_sammelfreigabe_erst_nach_gelesener_stichprobe(self):
         ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(6)]
+        for i in ids:
+            self.a.stufe(i, "einstieg")
         s = self.a.stichprobe_ziehen(ids)
         self.assertEqual(len(s["gezogen"]), 2)  # 7 Einträge, mindestens jeder fünfte
         self.assertEqual(self.a.stichprobe_ziehen(ids)["id"], s["id"])  # kein neues Los für dieselbe Menge
@@ -154,7 +224,9 @@ class AblageTest(Basis):
         nicht_gezogen = next(i for i in ids if i not in s["gezogen"])
         self.abgelehnt("gehört nicht", self.a.stichprobe_gelesen, s["id"], nicht_gezogen)
         self.a.stichprobe_gelesen(s["id"], s["gezogen"][1])
-        self.assertEqual(self.a.sammelfreigabe(s["id"], "Testperson", TAG)["anzahl"], 7)
+        self.abgelehnt("Beantworte zuerst", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+        self.abgelehnt("einzeln frei", self.a.sammelfreigabe, s["id"], "Testperson", TAG, True)
+        self.assertEqual(self.a.sammelfreigabe(s["id"], "Testperson", TAG, False)["anzahl"], 7)
         self.assertEqual(self.a.exportiere()["anzahl"], 7)
         for p in kdb.lade(self.a.ausgabe / "protokolle.v1_1.json")["protokolle"]:
             self.assertEqual((p["freigabe_art"], p["stichprobe"], p["geprueft_von"], p["geprueft_am"]), ("stichprobe", s["id"], "Testperson", TAG))
@@ -171,6 +243,8 @@ class AblageTest(Basis):
 
     def test_veraltete_stichprobe_laesst_sich_verwerfen(self):
         ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(5)]
+        for i in ids:
+            self.a.stufe(i, "einstieg")
         s = self.a.stichprobe_ziehen(ids)
         self.assertEqual(self.a.stand()["stichproben"][0]["veraltet"], [])
         self.abgelehnt("gilt noch", self.a.stichprobe_verwerfen, s["id"])  # sonst ließe sich eine bequemere ziehen
@@ -407,7 +481,7 @@ class AnfrageTest(Basis):
 
     def test_suche_mit_entwuerfen(self):
         self.assertEqual([d["eintrag"]["id"] for d in self.a.anfrage("Young Deficiency")["anliegen"]], ["yang-mangel", "yin-mangel"])
-        self.assertEqual(len(self.a.anfrage("")["anliegen"]), 5)
+        self.assertEqual(len(self.a.anfrage("")["anliegen"]), len(kdb.lade(self.quelle / "anliegen.json")["anliegen"]))
         self.assertEqual(self.a.anfrage("Tagesfokus")["protokolle"], ["beispiel-tagesfokus"])
         r = self.a.anfrage("konzentriert, aber Atemnot")
         self.assertIn("112", r["notfall"][0])
@@ -439,6 +513,115 @@ class AnfrageTest(Basis):
         self.a.anliegen_rueckzug("fokus-finden", self.eintrag("konzentriere", "fokus-finden")["stand"])
         self.assertEqual(im_export(), [("fokus-finden", "zurueckgezogen")])
         self.abgelehnt("gibt es nicht", self.a.anliegen_rueckzug, "nix", "x")
+
+
+class ProgrammTest(Basis):
+    def lege_an(self, **mehr):
+        schritt = {"auf": f"protokoll:{BEISPIEL['id']}", "mal_pro_woche": 3, "tageszeit": "morgens", "warum": "Erfunden."}
+        etappe = {"titel": "Erfunden", "wochen": 1, "ziel": "Erfunden.", "schritte": [schritt], "weiter_wenn": "Erfunden.", "sonst": "Erfunden."}
+        p = {"id": "erfunden", "titel": "Erfundenes Programm", "typ": "wissen", "phase": "S", "stichworte": ["erfunden"], "area": "RHYTHM", "modul": "ROUTINE_CADENCE_OS", "subdomain": None,
+             "kurz": "Erfunden.", "profil": [], "endzustand": "Erfunden.", "reihenfolge": "Erfunden.", "etappen": [{"id": "a", **etappe}, {"id": "b", **etappe}],
+             "an_schweren_tagen": {"protokoll": BEISPIEL["id"], "text": "Erfunden."}, "danach": "Erfunden.", "heilkunde_bezug": False, "hinweis": None, "version": "0.1.0",
+             "status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None, **mehr}
+        (self.quelle / "programme.json").write_bytes(kdb.als_bytes({"schema": "programme.v1", "version": "1.0.0", "programme": [p]}))
+
+    def stand_jetzt(self):
+        return self.a.programme()["programme"][0]["stand"]
+
+    def im_export(self):
+        self.a.exportiere()
+        r = kdb.lade(self.a.ausgabe / "programme.json")
+        return [(p["id"], p["status"]) for p in r["programme"]], [u["grund"] for u in r["ungeprueft"]]
+
+    def test_freigabe_wartet_auf_das_protokoll_und_rueckzug_geht(self):
+        self.lege_an()
+        self.abgelehnt("Nur ein Mensch", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Claude", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.programm_freigabe, "erfunden", "alt", "Testperson", TAG)
+        self.assertEqual(self.a.programm_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG)["version"], "1.0.0")
+        self.assertEqual(self.im_export(), ([], ["wartet auf seine Protokolle"]))
+        self.frei(BEISPIEL["id"])
+        self.assertEqual(self.im_export(), ([("erfunden", "geprueft")], []))
+        self.a.rueckzug(BEISPIEL["id"], "Testperson", TAG, "Erfundener Grund")
+        self.assertEqual(self.im_export(), ([], ["wartet auf seine Protokolle"]))  # Der Rückzug des Protokolls hält den Export nicht auf.
+        self.a.programm_rueckzug("erfunden", self.stand_jetzt())
+        self.assertEqual(self.im_export(), ([("erfunden", "zurueckgezogen")], []))
+
+    def test_heikles_braucht_zwei_menschen(self):
+        self.lege_an(area="FINANCE", modul="BUDGET_FORECASTING_OS", hinweis="Ersetzt keine Beratung durch eine Fachperson.")
+        self.abgelehnt("Name fehlt", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+        self.abgelehnt("zwei verschiedene", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG, "Testperson", TAG)
+        self.a.programm_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)
+
+    def test_zurueckgezogenes_protokoll_wird_nicht_mit_freigegeben(self):
+        self.lege_an()
+        self.frei(BEISPIEL["id"])
+        self.a.rueckzug(BEISPIEL["id"], "Testperson", TAG, "Erfundener Grund")
+        self.abgelehnt("Zurückgezogen und noch im Programm", self.a.programm_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+
+
+class ArtikelTest(Basis):
+    def lege_an(self, **mehr):
+        q = {"id": "erfunden-2026", "titel": "Erfundene Quelle", "typ": "webseite", "kennung": {"art": "url", "wert": "https://example.org/a"}, "jahr": 2026, "lizenz": "alle-rechte-vorbehalten", "nutzung": "zusammenfassen"}
+        a = {"id": "erfunden", "titel": "Erfundener Artikel", "stichworte": ["erfunden"], "area": "RHYTHM", "modul": "ROUTINE_CADENCE_OS", "subdomain": None, "kurz": "Erfunden.",
+             "abschnitte": [{"titel": "Erfunden", "aussagen": [{"text": "Erfunden.", "herkunft": "erfahrung", "quelle_id": "erfunden-2026", "fundstelle": "Erfunden."}]}], "offen": "Alles erfunden.",
+             "ausprobieren": [{"auf": f"protokoll:{BEISPIEL['id']}", "warum": "Erfunden."}], "quellen": [q], "heilkunde_bezug": False, "hinweis": None, "version": "0.1.0",
+             "status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None, **mehr}
+        (self.quelle / "artikel.json").write_bytes(kdb.als_bytes({"schema": "artikel.v1", "version": "1.0.0", "artikel": [a]}))
+
+    def stand_jetzt(self):
+        return self.a.artikel()["artikel"][0]["stand"]
+
+    def im_export(self):
+        self.a.exportiere()
+        r = kdb.lade(self.a.ausgabe / "artikel.json")
+        return [(a["id"], a["status"], len(a["ausprobieren"])) for a in r["artikel"]], [u["id"] for u in r["ungeprueft"]]
+
+    def test_freigabe_verweis_und_rueckzug(self):
+        self.lege_an()
+        self.assertNotIn("ROUTINE_CADENCE_OS", self.a.artikel()["ohne"])
+        self.assertEqual(self.im_export(), ([], ["erfunden"]))
+        self.abgelehnt("Nur ein Mensch", self.a.artikel_freigabe, "erfunden", self.stand_jetzt(), "Claude", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.artikel_freigabe, "erfunden", "alt", "Testperson", TAG)
+        self.assertEqual(self.a.artikel_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG)["version"], "1.0.0")
+        self.assertEqual(self.im_export(), ([("erfunden", "geprueft", 0)], []))  # Lesbar, aber ohne Verweis auf Ungeprüftes.
+        self.frei(BEISPIEL["id"])
+        self.assertEqual(self.im_export()[0], [("erfunden", "geprueft", 1)])
+        self.a.rueckzug(BEISPIEL["id"], "Testperson", TAG, "Erfundener Grund")
+        self.assertEqual(self.im_export()[0], [("erfunden", "geprueft", 0)])
+        self.a.artikel_rueckzug("erfunden", self.stand_jetzt())
+        self.assertEqual(self.im_export()[0], [("erfunden", "zurueckgezogen", 0)])
+
+    def test_heikles_braucht_zwei_menschen(self):
+        self.lege_an(area="FINANCE", modul="BUDGET_FORECASTING_OS", hinweis="Ersetzt keine Beratung durch eine Fachperson.")
+        self.abgelehnt("Name fehlt", self.a.artikel_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+        self.a.artikel_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)
+
+
+class PflanzenTest(Basis):
+    def lege_an(self):
+        q = {"id": "erfunden-2026", "titel": "Erfundene Quelle", "typ": "webseite", "kennung": {"art": "url", "wert": "https://example.org/a"}, "jahr": 2026, "lizenz": "alle-rechte-vorbehalten", "nutzung": "zusammenfassen"}
+        beleg = {"herkunft": "erfahrung", "quelle_id": q["id"], "fundstelle": "Erfunden."}
+        p = {"id": "erfunden", "titel": "Erfundene Rübe", "botanisch": "Inventa", "art": "gemuese", "stichworte": ["erfunden"], "area": "BODY", "modul": "NUTRITION_OS", "teile": ["Rübe"],
+             "saison": [{"region": "DE", "art": "saison", "teil": None, "monate": [6], **beleg}], "fundort": None, "verwechslung": [], "zubereitung": [], "vorsicht": [], "tradition": [], "offen": "Alles erfunden.",
+             "quellen": [q], "heilkunde_bezug": False, "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.", "version": "0.1.0", "status": "entwurf",
+             "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None}
+        (self.quelle / "pflanzen.json").write_bytes(kdb.als_bytes({"schema": "pflanzen.v1", "version": "1.0.0", "pflanzen": [p], "lehren": []}))
+
+    def stand_jetzt(self):
+        return self.a.pflanzen(6)["pflanzen"][0]["stand"]
+
+    def test_saison_freigabe_und_rueckzug(self):
+        self.lege_an()
+        self.assertEqual([len(self.a.pflanzen(m)["jetzt"]["saison"]) for m in (6, 7)], [1, 0])
+        self.abgelehnt("1 bis 12", self.a.pflanzen, 13)
+        self.abgelehnt("Name fehlt", self.a.pflanze_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG)
+        self.abgelehnt("inzwischen geändert", self.a.pflanze_freigabe, "erfunden", "alt", "Testperson", TAG, "Fachperson", TAG)
+        self.abgelehnt("zwei verschiedene", self.a.pflanze_freigabe, "erfunden", self.stand_jetzt(), "Testperson", TAG, "Testperson", TAG)
+        self.assertEqual(self.a.pflanze_freigabe("erfunden", self.stand_jetzt(), "Testperson", TAG, "Fachperson", TAG)["version"], "1.0.0")
+        self.a.exportiere()
+        self.assertEqual([p["status"] for p in kdb.lade(self.a.ausgabe / "pflanzen.json")["pflanzen"]], ["geprueft"])
+        self.a.pflanze_rueckzug("erfunden", self.stand_jetzt())
+        self.assertEqual(self.a.pflanzen(6)["jetzt"]["saison"], [])
 
 
 class VideoTest(Basis):

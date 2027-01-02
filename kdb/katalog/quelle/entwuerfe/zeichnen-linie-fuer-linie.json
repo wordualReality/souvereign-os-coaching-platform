@@ -1,0 +1,86 @@
+{
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0",
+  "protokolle": [
+    {
+      "id": "zeichnen-linie-fuer-linie",
+      "titel": "Linie für Linie abzeichnen",
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "schritte": [
+        "Such dir einen einfachen Gegenstand oder ein Foto davon.",
+        "Teil den Umriss mit den Augen in kurze, einfache Linien.",
+        "Zeichne eine Linie, schau wieder hin, zeichne die nächste.",
+        "Vergleich nach der Hälfte Höhe und Breite mit dem Original und bessere nach.",
+        "Hör nach 20 Minuten auf, auch mitten im Bild."
+      ],
+      "dauer_min": 20,
+      "haeufigkeit": "wie im gewählten Weg",
+      "voraussetzung": "Keine.",
+      "gegenanzeige": null,
+      "hinweis": null,
+      "evidenzklasse": "forschung",
+      "quelle": "Tchalenko: Segmentation and accuracy in copying and drawing: Experts and beginners. Vision Research (2009, doi 10.1016/j.visres.2009.02.012)",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "evidenz": {
+        "herkunft": "forschung",
+        "stufe_cebm": null,
+        "note": null
+      },
+      "quellen": [
+        {
+          "id": "tchalenko-2009",
+          "titel": "Tchalenko: Segmentation and accuracy in copying and drawing: Experts and beginners. Vision Research",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.visres.2009.02.012"
+          },
+          "jahr": 2009,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "Geübte zerlegten die Vorlage in einfache Linienstücke und zeichneten eins nach dem anderen ab, Anfänger nicht.",
+          "quelle_id": "tchalenko-2009",
+          "fundstelle": "Zusammenfassung, 16 Personen. Dass Anfänger mit dieser Übung besser werden, hat die Studie nicht geprüft."
+        }
+      ],
+      "heilkunde_bezug": false,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null,
+      "freigabe_art": null,
+      "stichprobe": null,
+      "zurueckgezogen_von": null,
+      "zurueckgezogen_am": null,
+      "rueckzug_grund": null,
+      "mittel": [
+        {
+          "id": "papier-und-bleistift",
+          "titel": "Papier und Bleistift",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von Karton und ein Kugelschreiber"
+        },
+        {
+          "id": "gegenstand",
+          "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": null
+        }
+      ]
+    }
+  ]
+}

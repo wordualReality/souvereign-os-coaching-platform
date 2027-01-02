@@ -1,0 +1,91 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum Ablauf: fünf bis zehn Minuten täglich über eine Woche.",
+          "quelle_id": "fekete-2022",
+          "text": "In der Studie schrieben die Teilnehmenden eine Woche lang täglich fünf bis zehn Minuten."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "belohnung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Einen Zettel dorthin legen, wo abends das Handy liegt.",
+          "fragen": [
+            "Was war heute gut, auch wenn es klein war?",
+            "Was davon hast du selbst bewirkt?",
+            "Was möchtest du morgen wieder erleben?"
+          ],
+          "fundstelle": "Kleiner Versuch über eine Woche, die Effekte waren klein. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "fekete-2022",
+          "woran": "Die Person findet leichter etwas Gutes und braucht weniger obendrauf.",
+          "worum": "Jemand sucht am Abend eine Belohnung und übersieht, was schon gut war."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "klaerend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht allein bei einem schweren Trauma oder in einer psychischen Krise. Hör auf, wenn dich die Gefühle überrollen, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "journal-dankbarkeit",
+      "modul": "EMOTIONAL_PROCESSING_OS",
+      "quelle": "Fekete, Deichert: A Brief Gratitude Writing Intervention Decreased Stress and Negative Affect During the COVID-19 Pandemic. Journal of Happiness Studies (2022, doi 10.1007/s10902-022-00505-6)",
+      "quellen": [
+        {
+          "id": "fekete-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s10902-022-00505-6"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Fekete, Deichert: A Brief Gratitude Writing Intervention Decreased Stress and Negative Affect During the COVID-19 Pandemic. Journal of Happiness Studies",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm dir fünf Minuten am Abend.",
+        "Schreib bis zu drei Dinge von heute auf, für die du dankbar bist. Klein ist gut.",
+        "Schreib zu einem davon dazu, warum es dir wichtig war.",
+        "Findest du nichts, schreib das ehrlich auf und hör auf."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Drei Dinge, für die ich dankbar bin",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

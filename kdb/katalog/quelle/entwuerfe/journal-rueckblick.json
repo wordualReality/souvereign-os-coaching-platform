@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil zur Art der Anleitung: g = 0,385 mit Struktur, g = 0,198 frei.",
+          "quelle_id": "lee-2023",
+          "text": "Angeleitetes Schreiben wirkte in einer Auswertung stärker als ganz freies."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht allein bei einem schweren Trauma oder in einer psychischen Krise. Hör auf, wenn dich die Gefühle überrollen, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "journal-rueckblick",
+      "modul": "EMOTIONAL_PROCESSING_OS",
+      "quelle": "Lee, Kim, Lim: Do expressive writing interventions have positive effects on Koreans? A meta-analysis. Frontiers in Psychiatry (2023, doi 10.3389/fpsyt.2023.1204053)",
+      "quellen": [
+        {
+          "id": "lee-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyt.2023.1204053"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Lee, Kim, Lim: Do expressive writing interventions have positive effects on Koreans? A meta-analysis. Frontiers in Psychiatry",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Lies nicht alles noch einmal, nur die letzten Zeilen.",
+        "Schreib einen Satz: Was ist mir heute klarer?",
+        "Schreib einen Satz: Was mache ich als Nächstes?"
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Kurz zurückblicken",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast gerade geschrieben.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

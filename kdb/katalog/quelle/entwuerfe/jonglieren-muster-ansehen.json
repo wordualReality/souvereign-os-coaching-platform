@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum Ablauf: je Teil zwei Minuten Video, eine Minute Rückblick, 9,5 Minuten Üben.",
+          "quelle_id": "geller-2023",
+          "text": "In der Studie begann jeder Teil mit zwei Minuten Video und einer Minute Wiederholung."
+        }
+      ],
+      "dauer_min": 3,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "jonglieren-muster-ansehen",
+      "modul": "PLAY_EXPLORATION_OS",
+      "quelle": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology (2023, doi 10.3389/fpsyg.2023.1284053)",
+      "quellen": [
+        {
+          "id": "geller-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2023.1284053"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Sieh dir zwei Minuten lang ein Video der Kaskade mit drei Bällen an.",
+        "Achte darauf, wann der nächste Ball losfliegt.",
+        "Zeichne das Muster einmal mit dem Finger in die Luft."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Das Muster ansehen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

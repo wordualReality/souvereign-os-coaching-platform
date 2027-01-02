@@ -4,14 +4,19 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 
 | Datei in `ausgabe/` | Inhalt |
 |---|---|
-| `katalog.json` | Areas, Domains, Module. Seit Version 1.1.0 je Domain das Feld `heikel` |
+| `katalog.json` | Areas, Domains, Module. Seit Version 1.1.0 je Domain das Feld `heikel`, seit 1.2.0 freiwillig `subdomains` |
 | `protokolle.json` | Protokolle in der Form `protokolle.v1`, unverändert seit PR 25 |
 | `protokolle.v1_1.json` | Dieselben Protokolle mit Evidenz, Quellen, Fundstellen und Freigaben |
 | `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
 | `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
-| `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
+| `ressourcen.json` | Videos, Bücher, Kurse und Seiten als Verweis, Form `ressourcen.v1` (KDB-C07) |
 | `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
 | `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
+| `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, dazu Abläufe für Ideen, Form `skills.v1` |
+| `stufen.json` | Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich, Form `stufen.v1` |
+| `programme.json` | Programme über Wochen aus vorhandenen Protokollen und Wegen, Vorlage für eine Journey, Form `programme.v1` (KDB-C05) |
+| `artikel.json` | Wissensartikel je Modul, mit Quelle je Aussage, Form `artikel.v1` (KDB-C06) |
+| `pflanzen.json` | Pflanzen mit Saison je Region, Verwechslung, Fundort und Zubereitung, dazu Lehren aus Ayurveda und TCM, Form `pflanzen.v1` (KDB-C30) |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -46,7 +51,7 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `baeume/entwuerfe/ID.json` | Offener Entwurf eines Fähigkeitsbaums, ein Baum je Datei, ohne Freigaben |
 | `baeume/revisionen/`, `baeume/fachfreigaben/` | Feste Stände und Fachfreigaben, schreibt nur die Werkstatt |
 | `sperren/ID/0001.json` | Prüfungen der Gegenanzeigen, werden nie geändert, schreibt nur die Werkstatt |
-| `ressourcen.json` | Videos zum Mitmachen |
+| `ressourcen.json` | Videos, Bücher, Kurse und Seiten |
 | `anliegen.json` | Anliegen mit Wegen, dazu Notfallworte |
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
@@ -111,9 +116,40 @@ python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuer
 
 SOV und Arcava nutzen dieselbe Logik aus [`kdb/leser`](../leser/README.md).
 
+## Skills: eine Fähigkeit, mehrere Methoden
+
+Ein Skill hat einen Lebensbereich, Stufen mit Test und mehrere Methoden. Eine Methode nennt ihren Unterschied, für wen sie passt und für wen nicht, Belege mit Quelle und ihre Techniken. Jede Technik ist ein Protokoll.
+
+```bash
+python3 kdb/katalog/skills.py "Handstand" --mit-entwuerfen
+python3 kdb/katalog/skills.py "Handstand" --mit-entwuerfen --methode wand-zuerst --minuten 60
+```
+
+- **Die Stufen gehören zum Skill, nicht zur Methode.** Wer die Methode wechselt, behält seinen Stand.
+- **Unter zwei Methoden braucht es einen Satz** in `keine_zweite`. Ohne Lebensbereich oder ohne Quelle lehnt die Prüfung ab.
+- `wege` enthält je Methode, Startniveau und Zahl der Einheiten einen Weg in derselben Form wie `wege.json`. Die App wählt nur aus, sie rechnet nicht.
+- Ist eine Technik nicht freigegeben, fehlt die ganze Methode und steht mit Namen in `methoden_offen`.
+- Eigene Methoden eines Coaches liegen in Arcava und heißen dort `von: "coach"`. Hier lehnt die Prüfung sie ab.
+- Fremde Kurstexte werden nicht übernommen, nur mit eigenen Worten und Quelle zusammengefasst.
+
+## Abläufe: von der Idee zum kleinen Versuch
+
+Ein Skill wird geübt, ein Ablauf führt einmal von der Idee bis zu etwas Fertigem. Es gibt vier: gestalten, bauen, Geschäftsidee prüfen, Inhalt veröffentlichen. Sie stehen in `quelle/skills.json` unter `ablaeufe`, mit denselben Mitteln und Quellen wie ein Skill. Das Feld ist freiwillig, ältere Dateien bleiben gültig.
+
+```bash
+python3 kdb/katalog/ablaeufe.py "Ich möchte malen" --mit-entwuerfen
+```
+
+- **Zuerst der Versuch**, höchstens 60 Minuten. `versuch.mittel` nennt nur, was dafür nötig ist. Die Etappen kommen erst danach und nur, wenn der Mensch weitermachen will.
+- `fruehzeichen` sagt, woran man merkt, ob die Idee trägt oder ruhen darf.
+- **Unbekanntes wird nicht geraten.** Passt nichts, ist alles leer und `zur_wahl` nennt gestalten und bauen, sofern sie freigegeben sind.
+- Kein Text verspricht Einnahmen oder Heilung. Grobe Fälle lehnt die Prüfung ab, den Rest liest ein Mensch. Heikle Bereiche sind für Abläufe zu.
+- Abläufe haben keine Stufe. Sonst würde die App sie von sich aus als nächsten Schritt vorschlagen.
+- Die Reihenfolge der Etappen ist ein Startvorschlag. Belegt sind nur die Sätze in `belege`.
+
 ## Videos nach verfügbarer Zeit
 
-`quelle/ressourcen.json` hält Videos zum Mitmachen: Adresse, Anbieter, Startsekunde, Dauer, Niveau, Ausrüstung, Modul. Gespeichert wird nur der Verweis, nie das Video. Die Liste ist zurzeit leer. Regeln und Suche stehen in `ressourcen.py`:
+`quelle/ressourcen.json` hält Videos zum Mitmachen: Adresse, Anbieter, Startsekunde, Dauer, Niveau, Ausrüstung, Modul. Dazu kommen Bücher, Kurse und Seiten (`art`) mit Kosten, Sprache und `zu`, den Protokollen, die sie vertiefen. `gelesen` sagt, was für den Entwurf wirklich angesehen wurde. Gespeichert wird nur der Verweis, nie der Inhalt. Alle Einträge sind Entwürfe. Regeln und Suche stehen in `ressourcen.py`:
 
 ```bash
 python3 kdb/katalog/ressourcen.py 15 --ohne-geraete
@@ -125,6 +161,16 @@ python3 kdb/katalog/ressourcen.py 15 --ohne-geraete
 - Heikle Bereiche brauchen den Beratungssatz und zur Freigabe zwei Menschen, wie bei Protokollen. Hier zählen auch die weiteren Module. Freigegeben wird bisher nur in der Datei, die Werkstatt zeigt die Videos an.
 - Der Export enthält nur freigegebene und zurückgezogene Videos. Leser zeigen nur `status: geprueft` und nur bei `vorschlagen: true`, und sie wenden dieselbe Suche an wie `vorschlaege()`.
 - **Dieses Repository ist öffentlich.** Private Sammlungen kommen nach `quelle/ressourcen.privat.json`. Git ignoriert die Datei, der Export liest sie nicht, die Werkstatt zeigt sie auf dem eigenen Rechner.
+
+## Akut-Protokolle
+
+Drei Entwürfe für den Moment selbst (KDB-C08). Arcava trägt die Kennung im Feld „KDB-Protokoll“ ein:
+
+| Kennung | Wann |
+| --- | --- |
+| `akut-zu-viel` | Druck, Unruhe, Gedankenkreisen |
+| `akut-abends-wach` | spät noch wach, Grübeln |
+| `akut-streit-pause` | ein Streit wird laut |
 
 ## Gegenanzeigen als Sperren
 
@@ -158,3 +204,113 @@ python3 kdb/katalog/ressourcen.py 15 --ohne-geraete
 Der Katalog enthält 9 Areas, 27 Domains und 69 Module. Die Namen stammen aus der Notion-Datenbank Tags, Stand 21.12.2026. Die Schlüssel sind daraus abgeleitet, `MovementOS` wird zu `MOVEMENT_OS`. `vollstaendig: true` wird nur angenommen, wenn die Zahlen im Feld `soll` stimmen.
 
 Die beiden Protokolle in `quelle/protokolle.json` sind erfundene Beispiele. `beispiel-tagesfokus` ist ein Beispiel mit echter, frei lizenzierter Quelle. Alle drei sind Entwürfe und fehlen in der Ausgabe.
+
+## Alternativen: etwas Passendes statt des Reizes
+
+Jedes Protokoll kann im Feld `einsatz` sagen, wann es statt eines Reizes passt: Bedürfnis, nötige Energie, Wirkung, im Moment nutzbar, mit wem, wo, und ein Betreuungshinweis für Coaches. Das Feld ist freiwillig, ältere Exporte laden weiter. Wer kein Bedürfnis oder keine Wirkung trägt, wird nie vorgeschlagen.
+
+```bash
+python3 kdb/katalog/alternativen.py ausruhen --energie 1 --minuten 10 --mit-entwuerfen
+```
+
+Heraus kommen höchstens drei Treffer oder „Nichts Passendes“. Gesperrte Einträge, Heilkunde und Gegenanzeigen fallen immer weg. Bei Energie 1 oder 2 kommt nichts Aktivierendes. Schnelles Atmen mit Luftanhalten erscheint nur im gewählten Weg, bei Anregung und nach den Sicherheitsfragen. `--mit-entwuerfen` ist eine Testansicht ohne geprüfte Gegenanzeigen.
+
+`wirkung` sagt, was die Übung sein soll, und ist kein Beleg. Was belegt ist, steht in `aussagen`. Ein Weg bekommt seine Bedürfnisse aus seinen Protokollen, `wege.v1` bleibt unverändert.
+
+## Eine Auskunft für alles
+
+```bash
+python3 kdb/katalog/auskunft.py "Ich möchte abends malen statt Handy" --mit-entwuerfen
+```
+
+Ein Satz bringt höchstens drei Vorschläge aus Wegen, Skills, Alternativen, Abläufen und Programmen. Aus jeder Suche kommt zuerst das Beste, damit ein Anliegen mit drei Wegen den passenden Skill nicht verdrängt. Ohne Freigabe schlägt sie nichts vor. Ein Bedürfnis erkennt sie nur an klaren Worten wie „müde“ oder „einsam“. Das Format für die Apps steht in `kdb/leser/README.md`.
+
+## Stufen und Grundpfeiler
+
+`quelle/stufen.json` ordnet jeden Weg, jede Methode und jedes Protokoll einer Stufe zu: `einstieg` (Grundlage), `mittel` (Vertiefung), `fortgeschritten`. Es ist eine eigene Datei mit Verweisen, damit freigegebene Protokolle und die Form der Wege unverändert bleiben. Ein Weg, eine Methode oder ein freigegebenes Protokoll ohne Stufe wird abgelehnt.
+
+- **Grundpfeiler:** höchstens drei je Bereich, ein Verweis auf einen vorhandenen Eintrag mit Test und Maßstab. Die Zahlen sind Startwerte, keine belegten Grenzen. Sie gehen erst nach der Freigabe je Bereich in den Export.
+- **`baut_auf`:** `hilft` ist der Normalfall. `muss` nur, wenn es ohne das andere nicht geht oder nicht sicher ist. Kreise werden abgelehnt.
+- **Stufe ist nicht „leichter“:** `leichtere_stufen` im Protokoll heißt für Menschen „Leichter“ und meint einen schweren Tag, nicht das Können.
+
+```bash
+python3 kdb/katalog/stufen.py
+```
+
+Der Befehl zeigt je Bereich und Stufe, was da ist und was fehlt.
+
+## Vorbereitung und was danach schwerfällt
+
+Zwei freiwillige Felder am Protokoll, im Export in `protokolle.v1_1.json`:
+
+- `vorbereitung`: höchstens drei Schritte, `dauer_min` und `vorlauf` (`vorabend`, `gleicher_tag` oder `tage_vorher` mit Zahl der Tage). Dinge, die man braucht, stehen nur in `mittel`. Was Vorlauf braucht, ist nicht `akut_tauglich`.
+- `danach_schwer`: Stichworte wie `kochen` oder `denken`. Das ist Erfahrung und kein Beleg. Die App fragt damit beim Planen nach und sperrt nichts.
+
+Fehlen die Felder, ändert sich für die Apps nichts. Dauert die Vorbereitung länger, etwa Einkaufen vor dem Vorkochen, gehört sie als eigener Block in den Plan und nicht auf die Karte am Vorabend.
+
+## Freiwillige Angaben
+
+`angaben` am Protokoll sammelt, was die Apps nutzen können, aber nicht brauchen (KDB-C28 und Lücken aus dem Archiv). Jedes Feld lässt sich einzeln weglassen. Fehlt eines, weiß die KDB es nicht, und die App zeigt nichts.
+
+| Felder | Wofür |
+|---|---|
+| `beschreibung`, `warum_enthalten`, `grenzen`, `zielzustand`, `kpi` | Erklärung in der App. Gefahren stehen weiter in `gegenanzeige`, denn nur die sperrt |
+| `phasen`, `intensitaet`, `kosten`, `zeitpunkt`, `monate`, `regionen`, `lebenslagen`, `berufe` | Auswahl und Planung. `zeitpunkt` ist ein Vorschlag. Ein Abstand ohne Quelle ist ein Startwert aus Erfahrung |
+| `subdomains`, `zusammenhang` | Ebene unter den Modulen und Verbindungen zu anderen Protokollen oder Modulen |
+| `gruppen` | Was für Kinder, Ältere, Schwangere oder Einsteiger anders ist, nur mit Quelle |
+| `tradition` | Überlieferte Lehre, immer zusammen mit dem, was daran nicht belegt ist. Nie eine Diagnose |
+| `punkte` | Akupressurpunkte, nur mit `heilkunde_bezug` |
+| `pruefen_nach_monaten`, `strittig` | Erinnerung auf der Seite Prüfen. Strittiges lässt sich nicht freigeben. Wird ein freigegebener Eintrag strittig, musst du ihn zurückziehen |
+
+Dazu kommen `interessenkonflikt` an der Quelle und `gegenbeleg: true` an einer Aussage, die gegen den Eintrag spricht oder ihn einschränkt.
+
+`katalog.json` kennt ab 1.2.0 freiwillig `subdomains` aus amtlichen Verzeichnissen: MeSH für Körper, KldB 2010 für Arbeit, ESVG 2010 für Finanzen, COICOP 2018 für Kleidung. Alle 34 stehen auf `vorschlag` und damit nur im Testexport. `frueher` hält alte Namen nach einer Umbenennung, der Schlüssel bleibt.
+
+## Programme über Wochen
+
+```bash
+python3 kdb/katalog/programme.py vortrag-halten --mit-entwuerfen
+```
+
+Ein Programm ordnet vorhandene Protokolle und Wege in zwei bis sechs Etappen. Es ist die Vorlage für eine Journey in SOV und Arcava. Es verweist nur: Schritte, Belege und Gegenanzeigen bleiben am Protokoll, `wege.v1` bleibt unverändert.
+
+- `typ` ist `problem` oder `wissen`, `phase` ist S, O oder W. `kette` nennt Area, Domain, Modul und Subdomain, das rechnet der Export.
+- `profil` sind Sätze zum Wiedererkennen. Sie sind ein Einstieg, keine Diagnose und keine Punktzahl.
+- `weiter_wenn` und `sonst` sind Empfehlungen. Keine Etappe wird gesperrt, weil die vorige nicht klappt.
+- `reihenfolge` ist immer Erfahrung. Kein Programm ist als Ganzes untersucht.
+- Ein freigegebenes Programm wartet, bis jedes Protokoll darin freigegeben ist. Wird eines zurückgezogen, wartet es wieder.
+
+Geschrieben werden Programme in `quelle/programme.json`, gelesen und freigegeben in der Werkstatt unter „Programme“. Heikle brauchen Fachperson und zweite Person.
+
+## Wissensartikel
+
+```bash
+python3 kdb/katalog/artikel.py gewohnheit-entsteht --mit-entwuerfen
+python3 kdb/katalog/artikel.py --luecken
+```
+
+Ein Artikel erklärt ein Thema in etwa einer Minute. Anleitungen stehen an den Protokollen, der Artikel verweist nur darauf.
+
+- **Dieses Repository ist öffentlich.** Persönliches aus dem privaten Wiki kommt nicht hinein. Jeder Text wird aus der Quelle neu geschrieben. Wiki und KDB nutzen zum Teil dieselben Quellen, deshalb stehen in beiden gleiche kurze Zitate und Titel. Sieben eigene Sätze waren bis zur Abnahme von PR 45 fast gleich wie im Wiki und sind seitdem neu geschrieben. Die Betreuungshinweise entstanden hier und stehen auch im Wiki.
+- Jede Aussage nennt Herkunft, Quelle und Fundstelle. `gegenbeleg` kennzeichnet, was dagegen spricht.
+- `offen` ist Pflicht und sagt, was nicht geklärt ist.
+- Ein freigegebener Artikel wartet nicht auf seine Protokolle. Was in der Ausgabe fehlt, fehlt dann auch unter `ausprobieren`.
+- Heikle Artikel brauchen Fachperson und zweite Person. Artikel mit `heilkunde_bezug` nennt die Auskunft nie.
+
+Geschrieben werden Artikel in `quelle/artikel.json`, gelesen und freigegeben in der Werkstatt unter Übersicht, Knopf „Artikel“. `--luecken` nennt die Module ohne Artikel.
+
+## Pflanzen und Saison
+
+```bash
+python3 kdb/katalog/pflanzen.py --monat 4 --region DE --mit-entwuerfen
+python3 kdb/katalog/pflanzen.py baerlauch --mit-entwuerfen
+```
+
+`quelle/pflanzen.json` enthält Pflanzen und Lehren. Das Register beschreibt, es empfiehlt niemandem etwas.
+
+- Jede Angabe nennt Evidenzklasse (`herkunft`), Quelle und Fundstelle, auch jeder Monat. `offen` ist Pflicht.
+- `saison` heißt: wird geerntet, auch unter Folie. `lager` heißt: kommt aus dem Lager. Die Region ist ein Land oder Landesteil, zum Beispiel `DE` oder `DE-BY`. Ohne eigene Angabe gilt für den Landesteil das Land.
+- Eine Wildpflanze braucht Verwechslung, Fundort, Vorsicht und den Giftnotruf im Hinweis.
+- Ayurveda und TCM stehen immer als Tradition da und brauchen eine `grenze`. Ist die Lehre nicht freigegeben, fehlt ihre Zeile auch an der Pflanze.
+- Wirkungen, Mengen zum Einnehmen und Rat an einzelne Menschen lehnt die Prüfung ab. Sie erkennt nur deutliche Worte, den Rest liest die Fachperson.
+- Alles ist heikel: Freigabe nur mit Fachperson und zweiter Person, in der Werkstatt unter Übersicht, Knopf „Pflanzen“.

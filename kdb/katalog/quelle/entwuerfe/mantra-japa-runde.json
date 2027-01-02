@@ -1,0 +1,90 @@
+{
+  "protokolle": [
+    {
+      "area": "SPIRIT",
+      "aussagen": [
+        {
+          "fundstelle": "Anleitung, zweiter und dritter Schritt. Zur Kette: \"a counting aid rather than a requirement\"",
+          "quelle_id": "insight-japa",
+          "text": "Fünf bis zehn Minuten sind ein guter Anfang. Die Kette hilft beim Zählen, nötig ist sie nicht."
+        },
+        {
+          "fundstelle": "Ergebnisteil: 8,3 Prozent über alle Studien, am häufigsten Angst.",
+          "quelle_id": "farias-2020",
+          "text": "Meditation hat bei einem Teil der Menschen unerwünschte Wirkungen, am häufigsten Angst."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "tradition",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "tradition",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei einer akuten Psychose oder psychischen Krise. Hör auf, wenn Angst oder Unwirklichkeit aufkommt, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "mantra-japa-runde",
+      "modul": "TRANSCENDENCE_ORIENTATION_OS",
+      "quelle": "Insight Timer: Mantra repetition (Japa), Anleitung und Herkunft (https://insighttimer.com/techniques/mantra/mantra-repetition-japa.md); Farias u. a.: Adverse Events in Meditation Practices and Meditation-Based Therapies. Acta Psychiatrica Scandinavica (2020, doi 10.1111/acps.13225)",
+      "quellen": [
+        {
+          "id": "insight-japa",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://insighttimer.com/techniques/mantra/mantra-repetition-japa.md"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Insight Timer: Mantra repetition (Japa), Anleitung und Herkunft",
+          "typ": "webseite"
+        },
+        {
+          "id": "farias-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/acps.13225"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Farias u. a.: Adverse Events in Meditation Practices and Meditation-Based Therapies. Acta Psychiatrica Scandinavica",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Setz dich aufrecht und bequem hin.",
+        "Nimm die erste Perle zwischen die Finger.",
+        "Wiederhol das Mantra einmal still, dann geh zur nächsten Perle.",
+        "Schweifst du ab, mach einfach bei der nächsten Perle weiter.",
+        "Bleib am Ende eine Minute still sitzen."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Runde mit der Kette",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst zehn Minuten ruhig sitzen.",
+      "vorbereitung": {
+        "dauer_min": 1,
+        "schritte": [
+          "Leg die Kette auf deinen Platz.",
+          "Leg fest, wann du morgen zehn Minuten Ruhe hast."
+        ],
+        "tage": null,
+        "vorlauf": "vorabend"
+      },
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

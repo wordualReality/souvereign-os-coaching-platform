@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "HOME",
+      "aussagen": [
+        {
+          "fundstelle": "\"anyone can do anything for 15 minutes.\"",
+          "quelle_id": "flylady-aol",
+          "text": "Jede Woche ist eine andere Zone dran, jeden Tag 15 Minuten."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "zone-15-minuten",
+      "modul": "LIVING_SPACE_CONFIGURATION_OS",
+      "quelle": "House Beautiful auf AOL: Why People are Obsessed With The FlyLady Five-Zone Cleaning Method (https://www.aol.com/news/why-people-obsessed-flylady-five-204900082.html)",
+      "quellen": [
+        {
+          "id": "flylady-aol",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.aol.com/news/why-people-obsessed-flylady-five-204900082.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "House Beautiful auf AOL: Why People are Obsessed With The FlyLady Five-Zone Cleaning Method",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Teil die Wohnung in fünf Zonen. Jede Woche ist eine dran.",
+        "Stell den Wecker auf 15 Minuten.",
+        "Räum auf, mach sauber oder sortier aus, nur in dieser Zone.",
+        "Hör beim Klingeln auf, auch wenn nicht alles fertig ist."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "15 Minuten in der Zone der Woche",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

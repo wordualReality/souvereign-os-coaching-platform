@@ -25,11 +25,40 @@
         },
         {
           "fundstelle": "Abstract (400 Erwachsene, etwa 10 Minuten am Tag, 4 Wochen): \"we found no measurable effect of coherent breathing over and above a well-designed breathwork placebo.\"",
+          "gegenbeleg": true,
           "quelle_id": "fincham-placebo-2023",
           "text": "Gegenbeleg: Langsames, gleichmäßiges Atmen wirkte in einem Versuch mit 400 Erwachsenen nicht messbar besser als eine Scheinübung."
         }
       ],
       "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "beruhigung"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Die Übung einmal zusammen eine Minute lang machen.",
+          "fragen": [
+            "Woran merkst du die Anspannung?",
+            "Was tust du sonst in so einem Moment?",
+            "Wie fühlt sich langes Ausatmen für dich an?"
+          ],
+          "fundstelle": "Gegenbeleg: besser als eine Scheinübung war ruhiges Atmen dort nicht. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "fincham-placebo-2023",
+          "woran": "Die Person nutzt sie, bevor sie zum Reiz greift.",
+          "worum": "Jemand ist angespannt und sucht schnelle Beruhigung."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "beruhigend"
+        ]
+      },
       "evidenz": {
         "herkunft": "forschung",
         "note": "D",

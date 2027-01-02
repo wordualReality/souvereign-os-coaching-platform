@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum Handstand mit dem Bauch zur Wand: 20 bis 30 Sekunden, mindestens drei Durchgänge.",
+          "quelle_id": "handstand-factory",
+          "text": "Drei Durchgänge mit 20 bis 30 Sekunden gelten als Grundlage, bevor du Balance übst."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Schmerzen in Handgelenk, Schulter oder Nacken, in der Schwangerschaft, bei Bluthochdruck, Herzkrankheit, Glaukom oder Osteoporose ohne ärztliche Klärung. Für den Handstand selbst liegt dazu keine eigene Quelle vor, die Fachperson prüft die Liste.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "handstand-bauch-zur-wand",
+      "modul": "PHYSICAL_CAPACITY_OS",
+      "quelle": "Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io (https://gmb.io/freestanding-handstand/)",
+      "quellen": [
+        {
+          "id": "handstand-factory",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gmb.io/freestanding-handstand/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Geh in den Liegestütz, die Füße an der Wand.",
+        "Lauf mit den Füßen hoch und mit den Händen Richtung Wand, nur so weit es sich sicher anfühlt.",
+        "Drück den Boden weg und halte 20 bis 30 Sekunden. Kürzer ist in Ordnung.",
+        "Lauf langsam wieder herunter und mach eine Minute Pause.",
+        "Insgesamt dreimal. Verlagere dabei das Gewicht langsam vom Handballen zu den Fingern."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Handstand mit dem Bauch zur Wand",
+      "version": "0.1.0",
+      "voraussetzung": "Du hältst einen Liegestütz 30 Sekunden.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

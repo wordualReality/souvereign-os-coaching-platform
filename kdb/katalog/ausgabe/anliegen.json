@@ -795,6 +795,52 @@
     },
     {
       "grund": "noch nicht freigegeben",
+      "id": "parasitenreinigung",
+      "stichworte": [
+        "parasiten",
+        "parasitenreinigung",
+        "parasitenkur",
+        "parasitenbefall",
+        "parasite cleanse",
+        "darmparasit",
+        "wurmkur",
+        "entwurmen",
+        "entwurmung",
+        "wuermer im stuhl",
+        "wuermer im darm",
+        "wurmbefall",
+        "madenwuermer",
+        "madenwurm",
+        "bandwurm"
+      ],
+      "titel": "Ich will eine Parasitenreinigung machen",
+      "tradition": null
+    },
+    {
+      "grund": "noch nicht freigegeben",
+      "id": "schmerzen-unterer-ruecken",
+      "stichworte": [
+        "rueckenschmerz",
+        "ruecken schmerz",
+        "ruecken tut weh",
+        "ruecken tut mir weh",
+        "ruecken weh",
+        "schmerzen im ruecken",
+        "schmerzen am ruecken",
+        "unterer ruecken",
+        "unteren ruecken",
+        "kreuzschmerz",
+        "schmerzen im kreuz",
+        "kreuz tut weh",
+        "hexenschuss",
+        "lendenwirbel",
+        "lumbago"
+      ],
+      "titel": "Ich habe Schmerzen im unteren Rücken",
+      "tradition": null
+    },
+    {
+      "grund": "noch nicht freigegeben",
       "id": "yang-mangel",
       "stichworte": [
         "yang mangel",
@@ -805,9 +851,14 @@
         "yang auffuellen",
         "yang replenishing",
         "young replenishing",
-        "zu wenig yang"
+        "zu wenig yang",
+        "nieren yang",
+        "niere yang",
+        "yang der niere",
+        "yang der nieren",
+        "kidney yang"
       ],
-      "titel": "Yang-Mangel",
+      "titel": "Yang-Mangel, auch der Niere (Nieren-Yang-Mangel)",
       "tradition": "TCM"
     },
     {
@@ -828,7 +879,7 @@
       "tradition": "TCM"
     }
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vorsicht": {
     "stichworte": [
       "medikament",

@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "ADMIN",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum Ordnungsprinzip, Stand 23. Oktober 2025, sinngemäß wiedergegeben.",
+          "quelle_id": "vz-ablage",
+          "text": "Am Anfang stehen ein Ordnungsprinzip und eine Übersicht in einem eigenen Dokument."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "unterlagen-gliederung",
+      "modul": "RECORDS_STEWARDSHIP_OS",
+      "quelle": "Verbraucherzentrale: Archivierung von Unterlagen, wie erschaffe ich ein gutes Ablagesystem? (2025, https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/archivierung-von-unterlagen-wie-erschaffe-ich-ein-gutes-ablagesystem-84294)",
+      "quellen": [
+        {
+          "id": "vz-ablage",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/archivierung-von-unterlagen-wie-erschaffe-ich-ein-gutes-ablagesystem-84294"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Archivierung von Unterlagen, wie erschaffe ich ein gutes Ablagesystem?",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Wähl ein Prinzip, zum Beispiel nach Lebensbereichen: Wohnen, Arbeit, Gesundheit, Geld.",
+        "Schreib die Gruppen auf ein Blatt. Zehn reichen.",
+        "Leg fest, wo Neues zuerst landet.",
+        "Leg das Blatt ganz nach vorn."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Eine Gliederung festlegen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

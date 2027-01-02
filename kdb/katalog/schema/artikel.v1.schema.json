@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artikel.v1.schema.json",
+  "title": "Wissensartikel je Modul (KDB-C06)",
+  "description": "Ein Artikel erklärt ein Thema mit Quelle je Aussage. Anleitungen stehen an den Protokollen. Nur neu geschriebene Texte, nichts aus dem privaten Wiki",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "artikel"
+  ],
+  "properties": {
+    "schema": {
+      "const": "artikel.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "artikel": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artikel"
+      }
+    },
+    "ungeprueft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titel",
+          "stichworte",
+          "area",
+          "grund"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 80
+          },
+          "stichworte": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 80,
+              "minLength": 3
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "area": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "grund": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 200
+          }
+        }
+      },
+      "description": "Schreibt nur der Export"
+    }
+  },
+  "$defs": {
+    "quelle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "typ",
+        "kennung",
+        "jahr",
+        "lizenz",
+        "nutzung"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "typ": {
+          "enum": [
+            "review",
+            "rct",
+            "studie",
+            "leitlinie",
+            "monographie",
+            "register",
+            "buch",
+            "webseite"
+          ]
+        },
+        "kennung": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "art",
+            "wert"
+          ],
+          "properties": {
+            "art": {
+              "enum": [
+                "doi",
+                "pmid",
+                "url"
+              ]
+            },
+            "wert": {
+              "type": "string"
+            }
+          }
+        },
+        "jahr": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "maximum": 2100
+        },
+        "lizenz": {
+          "enum": [
+            "cc0",
+            "gemeinfrei",
+            "cc-by",
+            "cc-by-sa",
+            "cc-by-nc",
+            "cc-by-nc-sa",
+            "cc-by-nd",
+            "cc-by-nc-nd",
+            "alle-rechte-vorbehalten",
+            "unbekannt"
+          ]
+        },
+        "nutzung": {
+          "enum": [
+            "zusammenfassen",
+            "volltext"
+          ]
+        },
+        "interessenkonflikt": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400,
+          "description": "Freiwillig (KDB-NEU-17). Was die Arbeit selbst angibt, zum Beispiel: bezahlt vom Hersteller. Fehlt das Feld, wurde nicht nachgesehen"
+        }
+      }
+    },
+    "aussage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "herkunft",
+        "quelle_id",
+        "fundstelle"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 500
+        },
+        "herkunft": {
+          "enum": [
+            "forschung",
+            "tradition",
+            "erfahrung"
+          ],
+          "description": "Wie bei den Protokollen. Tradition und Erfahrung zeigt die App immer als solche"
+        },
+        "quelle_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "fundstelle": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Wo es steht, höchstens zwei Sätze"
+        },
+        "gegenbeleg": {
+          "const": true,
+          "description": "Freiwillig. Spricht gegen die übrigen Aussagen"
+        },
+        "claim_kennung": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nur bei Ernährung, Kennung aus dem EU-Register"
+        }
+      }
+    },
+    "artikel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "stichworte",
+        "area",
+        "modul",
+        "subdomain",
+        "kurz",
+        "abschnitte",
+        "offen",
+        "ausprobieren",
+        "quellen",
+        "heilkunde_bezug",
+        "hinweis",
+        "version",
+        "status",
+        "geprueft_von",
+        "geprueft_am",
+        "fachfreigabe_von",
+        "fachfreigabe_am"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 80
+        },
+        "stichworte": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 80,
+            "minLength": 3
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "area": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "modul": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "subdomain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "Schlüssel aus katalog.subdomains"
+        },
+        "kurz": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400,
+          "description": "Das Wichtigste in zwei Sätzen"
+        },
+        "abschnitte": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "titel",
+              "aussagen"
+            ],
+            "properties": {
+              "titel": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 80
+              },
+              "aussagen": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": {
+                  "$ref": "#/$defs/aussage"
+                }
+              }
+            }
+          }
+        },
+        "offen": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 500,
+          "description": "Pflicht: was nicht geklärt ist oder wo die Belege enden"
+        },
+        "ausprobieren": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "auf",
+              "warum"
+            ],
+            "properties": {
+              "auf": {
+                "type": "string",
+                "pattern": "^(protokoll|weg|programm):[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "warum": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 200
+              }
+            }
+          },
+          "description": "Nur Verweise. Schritte und Gegenanzeigen bleiben dort"
+        },
+        "quellen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/quelle"
+          }
+        },
+        "heilkunde_bezug": {
+          "type": "boolean"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "fachfreigabe_von": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fachfreigabe_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "lesedauer_min": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Schreibt nur der Export"
+        }
+      }
+    }
+  }
+}

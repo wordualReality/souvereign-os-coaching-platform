@@ -1,0 +1,132 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "\"But you can't self-diagnose a parasitic infection; only a healthcare provider can do that.\"",
+          "quelle_id": "cleveland-2025",
+          "text": "Ob du einen Parasiten hast, kannst du nicht selbst feststellen. Das geht nur mit einer Untersuchung."
+        },
+        {
+          "fundstelle": "Abschnitt Diagnose: \"Unter Umständen sind dafür mehrere Stuhlproben erforderlich.\"",
+          "quelle_id": "gv-giardiasis-2023",
+          "text": "Giardien machen zum Beispiel Bauchkrämpfe, Blähungen und fettigen Durchfall. Manchmal sind für den Nachweis mehrere Stuhlproben nötig."
+        },
+        {
+          "fundstelle": "\"Ein Arzt diagnostiziert eine Bandwurminfektion im Darm, indem er Wurmsegmente oder -eier in einer Stuhlprobe findet.\"",
+          "quelle_id": "msd-bandwurm-2025",
+          "text": "Einen Bandwurm im Darm weist eine Praxis in der Stuhlprobe nach."
+        },
+        {
+          "fundstelle": "\"Wenn Symptome auftreten, kommt es meist zu Juckreiz in der Aftergegend.\"; \"Bei Verdacht auf eine Wurminfektion ist ärztlicher Rat sinnvoll.\"",
+          "quelle_id": "gesund-bund-madenwurm-2025",
+          "text": "Madenwürmer machen sich meist durch Jucken am After bemerkbar, vor allem nachts. Bei Verdacht ist ärztlicher Rat sinnvoll."
+        },
+        {
+          "fundstelle": "Aussage von Dr. Ihab Ahmed: \"Unless they're actually looking at it under a microscope\"",
+          "quelle_id": "npr-2026",
+          "text": "Was nach einer Kur im Stuhl wie ein Wurm aussieht, ist nach Angabe eines Arztes oft Schleim, Ballaststoffe oder Darmschleimhaut. Sicher zeigt es erst das Mikroskop."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Sofort ärztliche Hilfe bei Blut im Stuhl, hohem Fieber, starken Bauchschmerzen, Krampfanfällen oder starken neuen Kopfschmerzen. In der Schwangerschaft, bei Kindern, bei geschwächter Abwehr und nach einer Fernreise nicht abwarten. Diese Angabe ist teils eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "einmal pro Woche, zwei Wochen lang",
+      "heilkunde_bezug": true,
+      "hinweis": "Der Ablauf bereitet nur das Gespräch vor. Ob und wie behandelt wird, entscheidet die Praxis nach dem Befund. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "parasiten-abklaeren",
+      "modul": "CLINICAL_CARE_OS",
+      "quelle": "Cleveland Clinic: No, You Don’t Need a Parasite Cleanse (2025, url https://health.clevelandclinic.org/parasite-cleanse); Gesundheitsportal Österreich: Giardiasis (Lambliasis) (2023, url https://www.gesundheit.gv.at/krankheiten/immunsystem/infektionskrankheiten-auf-reisen/giardiasis-lambliasis.html); MSD Manual, Ausgabe für Patienten: Bandwurminfektion (2025, url https://www.msdmanuals.com/de/heim/infektionen/parasiteninfektionen-zestoden-bandw%C3%BCrmer/bandwurminfektion); Bundesministerium für Gesundheit: Madenwürmer (Enterobiasis). gesund.bund.de (2025, url https://gesund.bund.de/madenwuermer-enterobiasis); NPR: Influencers push parasite cleanses, but doctors say to steer clear (2026, url https://www.npr.org/2026/03/16/nx-s1-5745200/parasite-cleanse-safety-science)",
+      "quellen": [
+        {
+          "id": "cleveland-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://health.clevelandclinic.org/parasite-cleanse"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Cleveland Clinic: No, You Don’t Need a Parasite Cleanse",
+          "typ": "webseite"
+        },
+        {
+          "id": "gv-giardiasis-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheit.gv.at/krankheiten/immunsystem/infektionskrankheiten-auf-reisen/giardiasis-lambliasis.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gesundheitsportal Österreich: Giardiasis (Lambliasis)",
+          "typ": "webseite"
+        },
+        {
+          "id": "msd-bandwurm-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.msdmanuals.com/de/heim/infektionen/parasiteninfektionen-zestoden-bandw%C3%BCrmer/bandwurminfektion"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "MSD Manual, Ausgabe für Patienten: Bandwurminfektion",
+          "typ": "webseite"
+        },
+        {
+          "id": "gesund-bund-madenwurm-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gesund.bund.de/madenwuermer-enterobiasis"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Bundesministerium für Gesundheit: Madenwürmer (Enterobiasis). gesund.bund.de",
+          "typ": "webseite"
+        },
+        {
+          "id": "npr-2026",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.npr.org/2026/03/16/nx-s1-5745200/parasite-cleanse-safety-science"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "NPR: Influencers push parasite cleanses, but doctors say to steer clear",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreib auf, welche Beschwerden du hast und seit wann.",
+        "Schreib Reisen, rohes Fleisch oder rohen Fisch, Haustiere und Kontakt zu Menschen mit Würmern dazu.",
+        "Notiere alle Mittel, die du nimmst, auch Kräuter und Kuren.",
+        "Nimm die Liste mit in die Praxis und frag, ob eine Stuhlprobe sinnvoll ist.",
+        "Frag in der zweiten Woche nach dem Befund. Behandle nichts auf eigene Faust."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Beschwerden notieren und Arzttermin vorbereiten",
+      "version": "0.1.0",
+      "voraussetzung": "Keine",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

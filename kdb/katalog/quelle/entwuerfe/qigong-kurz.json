@@ -1,0 +1,106 @@
+{
+  "protokolle": [
+    {
+      "angaben": {
+        "beschreibung": "Zwei ruhige Bewegungen im Stehen, im Tempo des Atems.",
+        "grenzen": "Die Studien prüften ganze Übungsreihen über Wochen, nicht diese zwei Bewegungen.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "S"
+        ],
+        "pruefen_nach_monaten": 24,
+        "subdomains": [
+          "BODY_A02"
+        ],
+        "tradition": {
+          "grenze": "Qi ist ein Begriff der Lehre und kein Messwert. Die Studien messen Schlaf, Gleichgewicht und Lebensqualität.",
+          "lehre": "Qigong soll die Lebenskraft Qi durch Haltung, Atem und Aufmerksamkeit in Fluss bringen."
+        },
+        "warum_enthalten": "Eine sanfte Übung ohne Geräte, zu der es mehrere Übersichten gibt."
+      },
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"Baduanjin Qigong practice is beneficial for quality of life, sleep quality, balance, handgrip strength,\"",
+          "quelle_id": "zou-2017",
+          "text": "Eine Übersicht mit 19 Studien fand mit Baduanjin bessere Werte bei Schlafqualität, Gleichgewicht und Lebensqualität."
+        },
+        {
+          "fundstelle": "Abschnitt zur Studienqualität nach der PEDro-Skala. Verblindung von Teilnehmenden und Anleitenden gab es in keiner Studie.",
+          "gegenbeleg": true,
+          "quelle_id": "zou-2017",
+          "text": "Gegenbeleg: In keiner der Studien waren Teilnehmende oder Anleitende verblindet. Das kann die Ergebnisse zu gut aussehen lassen."
+        },
+        {
+          "fundstelle": "Abstract: \"Only two studies reported adverse events that were potentially caused by Baduanjin exercise.\"",
+          "quelle_id": "fang-2021",
+          "text": "In 47 Studien berichteten nur zwei über unerwünschte Wirkungen, die vom Üben kommen könnten. Viele Studien haben danach aber nicht gezielt gefragt."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "D",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Bei Schwindel, Sturzgefahr, schwerer Herzerkrankung, frischer Verletzung oder Operation und bei Beschwerden an Schulter oder Halswirbelsäule vorher ärztlich klären. Diese Angabe ist teils eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "fünfmal pro Woche",
+      "heilkunde_bezug": true,
+      "hinweis": "Untersucht ist das ganze Baduanjin mit acht Übungen, oft 30 bis 60 Minuten mit Anleitung. Diese kurze Fassung ist vereinfacht und selbst nicht untersucht, die Fachperson prüft die Schritte. Dass sie gegen einen Yang-Mangel hilft, ist nicht belegt. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "qigong-kurz",
+      "modul": "MOVEMENT_OS",
+      "quelle": "Zou u. a.: A Systematic Review and Meta-Analysis Baduanjin Qigong for Health Benefits: Randomized Controlled Trials. Evidence-Based Complementary and Alternative Medicine (2017, doi 10.1155/2017/4548706); Fang u. a.: The Safety of Baduanjin Exercise: A Systematic Review. Evidence-Based Complementary and Alternative Medicine (2021, doi 10.1155/2021/8867098)",
+      "quellen": [
+        {
+          "id": "zou-2017",
+          "jahr": 2017,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1155/2017/4548706"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Zou u. a.: A Systematic Review and Meta-Analysis Baduanjin Qigong for Health Benefits: Randomized Controlled Trials. Evidence-Based Complementary and Alternative Medicine",
+          "typ": "review"
+        },
+        {
+          "id": "fang-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1155/2021/8867098"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Fang u. a.: The Safety of Baduanjin Exercise: A Systematic Review. Evidence-Based Complementary and Alternative Medicine",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell dich schulterbreit hin. Die Knie bleiben locker, die Schultern hängen.",
+        "Atme eine Minute ruhig durch die Nase.",
+        "Heb beim Einatmen beide Arme langsam nach vorn und über den Kopf. Senk sie beim Ausatmen seitlich ab. Achtmal.",
+        "Dreh beim Ausatmen den Kopf langsam zu einer Seite und komm beim Einatmen zurück. Achtmal im Wechsel.",
+        "Wiederhole beides in Ruhe, bis etwa zehn Minuten um sind.",
+        "Hör auf, wenn etwas weh tut oder dir schwindlig wird."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Zehn Minuten Qigong am Morgen",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst zehn Minuten sicher stehen. Im Sitzen geht es auch.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

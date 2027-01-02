@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Grundsatz: \"freedom of movement in playing, free from excessive tension.\"",
+          "quelle_id": "kredel-rolland",
+          "text": "Gute Haltung und bequemes Halten von Geige und Bogen stehen am Anfang."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht weiterspielen bei Schmerz oder Taubheit in Nacken, Schulter, Arm oder Hand. Hält das an, ärztlich klären.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "geige-locker-halten",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "quelle": "Nancy Kredel, University of Illinois: The Value of Paul Rolland Pedagogy (https://publish.illinois.edu/rolland-string-camp/overview/)",
+      "quellen": [
+        {
+          "id": "kredel-rolland",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://publish.illinois.edu/rolland-string-camp/overview/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Nancy Kredel, University of Illinois: The Value of Paul Rolland Pedagogy",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell dich bequem hin, die Knie locker.",
+        "Leg die Geige auf die Schulter und lass den linken Arm einmal frei schwingen.",
+        "Heb die Geige hoch, leg sie wieder an und lass die Schulter dabei sinken. Fünfmal.",
+        "Prüf im Spiegel, ob beide Schultern gleich tief sind."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Die Geige locker halten",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

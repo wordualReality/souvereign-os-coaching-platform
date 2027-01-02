@@ -1,0 +1,19 @@
+{
+  "bereiche": [],
+  "eintraege": [
+    {
+      "area": "MIND",
+      "auf": "protokoll:fokusblock",
+      "baut_auf": [],
+      "heilkunde_bezug": false,
+      "protokolle": [
+        "fokusblock"
+      ],
+      "status": "geprueft",
+      "stufe": "einstieg",
+      "titel": "Fokusblock"
+    }
+  ],
+  "schema": "stufen.v1",
+  "version": "0.5.0"
+}

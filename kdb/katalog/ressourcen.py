@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Videos zum Mitmachen: prüfen, für den Export auswählen und nach verfügbarer Zeit vorschlagen (KDB-C07)."""
+"""Videos, Bücher, Kurse und Seiten: prüfen, für den Export auswählen, nach Zeit oder Protokoll vorschlagen (KDB-C07)."""
 import argparse
 import sys
 from pathlib import Path
@@ -17,8 +17,10 @@ def lies(pfad):
     return lade(pfad) if Path(pfad).exists() else LEER
 
 
-def _regel_fehler(katalog, r):
+def _regel_fehler(katalog, r, protokolle=None):
     fehler = ort_fehler(katalog, r["area"], r["modul"])
+    if protokolle is not None:
+        fehler += [f"zu: Protokoll {p} gibt es nicht" for p in r.get("zu", []) if p not in protokolle]
     bekannt = {m["key"] for m in katalog["module"]}
     fehler += [f"unbekanntes Modul {m}" for m in r["weitere_module"] if m not in bekannt]
     if r["modul"] in r["weitere_module"]:
@@ -41,14 +43,16 @@ def _regel_fehler(katalog, r):
         fehler.append(f"heikler Bereich braucht in vorsicht: {regeln.BERATUNGSSATZ}")
     if r["status"] == "geprueft":
         fehler += [f"Status geprueft braucht {f}" for f in ("geprueft_von", "geprueft_am") if regeln.leer(r[f])]
-        fehler += [f"Status geprueft braucht {f}" for f in ("dauer_min", "niveau", "ausruestung") if r[f] is None]
+        # Ein Buch hat keine Dauer zum Mitmachen, ein Video braucht sie für den Vorschlag nach Zeit.
+        pflicht = ("dauer_min", "niveau", "ausruestung") if r["art"] == "video" else ("kosten", "sprache")
+        fehler += [f"Status geprueft braucht {f}" for f in pflicht if r.get(f) is None]
         if heikel:
             fehler += regeln.fachfreigabe_fehler(r)
     return fehler
 
 
-def pruefe_ressourcen(katalog, daten, wo="ressourcen.json"):
-    """Gibt alle Fehler zurück. Leere Liste heißt grün."""
+def pruefe_ressourcen(katalog, daten, wo="ressourcen.json", protokolle=None):
+    """Gibt alle Fehler zurück. Leere Liste heißt grün. Mit protokolle werden auch die Verweise in zu geprüft."""
     fehler = schema_fehler(SCHEMA_RESSOURCEN, daten, wo)
     if fehler:
         return fehler
@@ -56,7 +60,7 @@ def pruefe_ressourcen(katalog, daten, wo="ressourcen.json"):
         # Dasselbe Video darf an verschiedenen Stellen beginnen.
         werte = [(r["url"], r["start_sekunden"]) if feld == "url" else r["id"] for r in daten["ressourcen"]]
         fehler += [f"{wo}: {feld} {w} ist doppelt" for w in doppelte(werte)]
-    return fehler + [f"{wo}: {r['id']}: {text}" for r in daten["ressourcen"] for text in _regel_fehler(katalog, r)]
+    return fehler + [f"{wo}: {r['id']}: {text}" for r in daten["ressourcen"] for text in _regel_fehler(katalog, r, protokolle)]
 
 
 def export_datei(daten, mit_entwuerfen=False):
@@ -75,7 +79,7 @@ def vorschlaege(ressourcen, minuten, area=None, modul=None, niveau=None, vorhand
     hat = None if vorhanden is None else {a.strip().casefold() for a in vorhanden}
 
     def passt(r):
-        return (r["status"] in erlaubt and r["vorschlagen"]
+        return (r["art"] == "video" and r["status"] in erlaubt and r["vorschlagen"]
                 and r["dauer_min"] is not None and r["dauer_min"] <= minuten
                 and (area is None or r["area"] == area)
                 and (modul is None or modul == r["modul"] or modul in r["weitere_module"])
@@ -83,6 +87,14 @@ def vorschlaege(ressourcen, minuten, area=None, modul=None, niveau=None, vorhand
                 and (hat is None or r["ausruestung"] is not None and {a.strip().casefold() for a in r["ausruestung"]} <= hat))
 
     return sorted(filter(passt, ressourcen), key=lambda r: (-r["dauer_min"], r["id"]))
+
+
+def mehr_dazu(ressourcen, protokoll=None, area=None, mit_entwuerfen=False):
+    """Zum Vertiefen: alles zu einem Protokoll oder Bücher, Kurse und Seiten eines Bereichs. Kostenloses steht oben."""
+    erlaubt = {"geprueft", "entwurf"} if mit_entwuerfen else {"geprueft"}
+    treffer = [r for r in ressourcen if r["status"] in erlaubt and r["vorschlagen"]
+               and (protokoll in r.get("zu", []) if protokoll else r["art"] != "video" and (area is None or r["area"] == area))]
+    return sorted(treffer, key=lambda r: (r.get("kosten") != "kostenlos", r["titel"]))
 
 
 def main(argv=None):

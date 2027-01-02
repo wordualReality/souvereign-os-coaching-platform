@@ -17,9 +17,13 @@ import anliegen as anl  # noqa: E402
 import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
+import artikel  # noqa: E402
+import pflanzen  # noqa: E402
+import programme  # noqa: E402
 import regeln  # noqa: E402
 import ressourcen  # noqa: E402
 import sperren as gegenanzeigen  # noqa: E402
+import stufen  # noqa: E402
 
 ANLEITUNG = REPO / "docs" / "kdb" / "RECHERCHE.md"
 LEER = {"status": "entwurf", "geprueft_von": None, "geprueft_am": None, "fachfreigabe_von": None, "fachfreigabe_am": None,
@@ -69,8 +73,9 @@ def _kurz(fehler):
 
 
 class Ablage:
-    def __init__(self, quelle, ausgabe, testausgabe):
+    def __init__(self, quelle, ausgabe, testausgabe, arcava=None):
         self.quelle, self.ausgabe, self.testausgabe = Path(quelle), Path(ausgabe), Path(testausgabe)
+        self.arcava = arcava and Path(arcava)
         self.sperre = threading.RLock()
 
     # Dateien
@@ -118,9 +123,10 @@ class Ablage:
             raise Abgelehnt("Der Entwurf wurde inzwischen geändert. Bitte neu laden und noch einmal prüfen", konflikt=True)
         return p
 
-    @staticmethod
-    def _pruefe(bestand, p):
+    def _pruefe(self, bestand, p):
         fehler = kdb.pruefe_protokolle(bestand.katalog, kdb.huelle(p), "protokoll")
+        if p.get("status") == "geprueft" and self._stufe(p["id"]) is None:
+            fehler.append("Stufe fehlt. Bitte oben beim Eintrag wählen: Grundlage, Vertiefung oder Fortgeschritten")
         if fehler:
             raise Abgelehnt(*_kurz(fehler))
 
@@ -162,13 +168,15 @@ class Ablage:
                         "id": pid, "titel": p["titel"], "area": p["area"], "modul": p["modul"],
                         "heikel": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"], "herkunft": p["evidenz"]["herkunft"],
                         "entwurf": offen, "gueltig": gueltig and gueltig["status"], "version": gueltig and gueltig["version"],
+                        "pruefen_bis": gueltig and regeln.pruefen_bis(gueltig),
                         "fachfreigabe": p["fachfreigabe_von"], "fehler": _kurz(fehler),
                         "freigabe_fehler": self._freigabe_fehler(bestand, p) if offen else []})
                 except (KeyError, IndexError, TypeError, AttributeError):
                     defekt.append({"id": pid, "fehler": _kurz(fehler) or ["Datei ist nicht lesbar"]})
             fertig = set(bestand.ids())
             quellen = {q["id"]: q for q in bestand.quellen["quellen"]}
-            return {"katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
+            luecken, luecken_fehler = self._luecken(bestand)
+            return {"luecken": luecken, "luecken_fehler": luecken_fehler, "stufen": self._stufenliste(bestand), "katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
                     "themen": [{**t, "offen": t["id"] not in fertig} for t in bestand.themen["themen"]],
                     "stichproben": [{**s, "veraltet": self._geaendert(bestand, s)} for s in bestand.stichproben.values()
                                     if s["freigegeben_am"] is None and not s.get("verworfen_am")],
@@ -177,6 +185,69 @@ class Ablage:
                     "sperren": {k: name for k, (name, _) in gegenanzeigen.SPERREN.items()},
                     "schluessel": gegenanzeigen.SCHLUESSEL,
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
+
+    # Stufen und Grundpfeiler je Lebensbereich
+    def _stufen(self):
+        return stufen.lies(self.quelle / "stufen.json") or {"schema": stufen.SCHEMA_STUFEN, "version": "0.1.0", "bereiche": [], "eintraege": []}
+
+    def _stufe(self, pid):
+        return next((e["stufe"] for e in self._stufen()["eintraege"] if e["auf"] == f"protokoll:{pid}"), None)
+
+    def _schreibe_stufen(self, daten, fehler):
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix("stufen.json: ") for f in fehler))
+        gross, mittel, klein = daten["version"].split(".")
+        self._schreibe("stufen.json", {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}"})
+
+    def _stufenliste(self, bestand):
+        """Je Bereich und Stufe, was da ist und was fehlt, dazu die Grundpfeiler."""
+        try:
+            daten, alle = self._stufen(), export.alles_mit_stufe(self.quelle, bestand)
+            return {"tabelle": stufen.uebersicht(daten, alle), "fehler": [],
+                    "bereiche": [{**b, "stand": kdb.pruefsumme(b), "grundpfeiler": [{**g, "titel": alle.get(g["auf"], {}).get("titel", g["auf"])} for g in b["grundpfeiler"]]}
+                                 for b in daten["bereiche"]]}
+        except (kdb.Pruefung, KeyError, IndexError, TypeError, AttributeError):
+            return {"tabelle": [], "bereiche": [], "fehler": ["Stufen sind erst sichtbar, wenn alle Einträge lesbar sind"]}
+
+    def stufe(self, pid, stufe):
+        with self.sperre:
+            if pid not in self._bestand().ids():
+                raise Abgelehnt("Diesen Eintrag gibt es nicht")
+            if stufe not in stufen.STUFEN:
+                raise Abgelehnt("Bitte eine der drei Stufen wählen")
+            daten, auf = self._stufen(), f"protokoll:{pid}"
+            alt = next((e for e in daten["eintraege"] if e["auf"] == auf), None)
+            if alt:
+                alt["stufe"] = stufe
+            else:
+                daten["eintraege"].append({"auf": auf, "stufe": stufe, "baut_auf": []})
+            self._schreibe_stufen(daten, stufen.pruefe_stufen(daten, {}))
+            return {"id": pid}
+
+    def grundpfeiler_freigabe(self, area, stand, name, datum):
+        with self.sperre:
+            bestand, daten = self._bestand(), self._stufen()
+            b = next((b for b in daten["bereiche"] if b["area"] == area), None)
+            if b is None or b["status"] != "entwurf":
+                raise Abgelehnt("Hier ist nichts freizugeben")
+            if kdb.pruefsumme(b) != stand:
+                raise Abgelehnt("Die Grundpfeiler wurden inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+            name, datum = _name_und_datum(name, datum)
+            b.update(status="geprueft", geprueft_von=name, geprueft_am=datum, summe=stufen.inhalt(b))
+            self._schreibe_stufen(daten, stufen.pruefe_stufen(daten, export.alles_mit_stufe(self.quelle, bestand)))
+            return {"area": area}
+
+    def _luecken(self, bestand):
+        """Fragen ohne Antwort aus Arcava, nur lesend. In der Datei stehen auch Klienten, deshalb geht nur Text und Tag dieser Liste weiter."""
+        if not self.arcava:
+            return [], None
+        try:
+            daten = kdb.lade(self.arcava).get("kdb_luecken", [])
+            offen = [{"text": " ".join(x["text"].split()), "am": x["created_at"][:10]} for x in daten]
+        except (kdb.Pruefung, KeyError, TypeError, AttributeError):
+            return [], "Die Datei von Arcava ist nicht lesbar"
+        bekannt = {t[f].strip().lower() for t in bestand.themen["themen"] for f in ("titel", "frage")}
+        return [x for x in offen if x["text"] and x["text"].lower() not in bekannt], None
 
     def _videoliste(self, bestand):
         """Öffentliche Liste und die private Datei dieses Rechners. Die private geht nie in den Export."""
@@ -201,8 +272,9 @@ class Ablage:
         with self.sperre:
             liste, fehler = self._videoliste(self._bestand())
         treffer = ressourcen.vorschlaege(liste, minuten, area, None, niveau, [] if ohne_geraete else None, mit_entwuerfen=True)
-        ohne_dauer = sum(r["dauer_min"] is None and r["vorschlagen"] for r in liste)
-        return {"treffer": treffer, "gesamt": len(liste), "ohne_dauer": ohne_dauer, "defekt": fehler}
+        filme = [r for r in liste if r["art"] == "video"]
+        ohne_dauer = sum(r["dauer_min"] is None and r["vorschlagen"] for r in filme)
+        return {"treffer": treffer, "weitere": ressourcen.mehr_dazu(liste, area=area, mit_entwuerfen=True), "gesamt": len(filme), "ohne_dauer": ohne_dauer, "defekt": fehler}
 
     # Anliegen. Entwürfe stehen in quelle/anliegen.json, hier wird gesucht, geprüft und freigegeben.
     def _anliegen(self, aid=None, stand=None):
@@ -265,6 +337,142 @@ class Ablage:
                 raise Abgelehnt("Nur ein freigegebenes Anliegen lässt sich zurückziehen")
             return self._schreibe_anliegen(katalog, daten, protokolle, {**a, "status": "zurueckgezogen"})
 
+    def _programme(self, pid=None, stand=None):
+        bestand = self._bestand()
+        protokolle, daten, anliegen = anl.protokolle_von(bestand), programme.lies(self.quelle / "programme.json"), anl.lies(self.quelle / "anliegen.json")
+        p = next((p for p in daten["programme"] if p["id"] == pid), None)
+        if pid is not None and p is None:
+            raise Abgelehnt("Dieses Programm gibt es nicht")
+        if pid is not None and stand != kdb.pruefsumme(p):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return bestand.katalog, daten, protokolle, anliegen, p
+
+    def programme(self):
+        """Alle Programme so, wie die Apps sie nach der Freigabe lesen, hier auch Entwürfe."""
+        with self.sperre:
+            katalog, daten, protokolle, anliegen, _ = self._programme()
+        wege, fertig = programme.wege_von(anliegen), {p["id"]: p for p in programme.export_datei(daten, protokolle, katalog, anliegen, True)["programme"]}
+        return {"programme": [{"eintrag": fertig[p["id"]], "stand": kdb.pruefsumme(p), "heikel": programme.ist_heikel(katalog, p, protokolle, wege),
+                               "wartet": programme.offene(p, protokolle, wege)} for p in daten["programme"]]}
+
+    def _schreibe_programm(self, katalog, daten, protokolle, anliegen, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", "programme": [neu if p["id"] == neu["id"] else p for p in daten["programme"]]}
+        fehler = programme.pruefe_programme(katalog, daten, protokolle, anliegen)
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix(f"programme.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("programme.json", daten)
+        return {"id": neu["id"], "version": neu["version"]}
+
+    def programm_freigabe(self, pid, stand, name, datum, fach_name=None, fach_datum=None):
+        with self.sperre:
+            *rest, p = self._programme(pid, stand)
+            katalog, _, protokolle, anliegen = rest
+            if p["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            if weg := [i for i in programme.genannte_protokolle(p, programme.wege_von(anliegen)) if (protokolle.get(i) or {}).get("status") == "zurueckgezogen"]:
+                raise Abgelehnt(f"Zurückgezogen und noch im Programm: {', '.join(weg)}")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if programme.ist_heikel(katalog, p, protokolle, programme.wege_von(anliegen)) else (None, None)
+            return self._schreibe_programm(*rest, {**p, "status": "geprueft", "version": f"{int(p['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                                                   "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def programm_rueckzug(self, pid, stand):
+        with self.sperre:
+            *rest, p = self._programme(pid, stand)
+            if p["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebenes Programm lässt sich zurückziehen")
+            return self._schreibe_programm(*rest, {**p, "status": "zurueckgezogen"})
+
+    def _artikel(self, aid=None, stand=None):
+        bestand = self._bestand()
+        ziele = artikel.ziele_von(anl.protokolle_von(bestand), anl.lies(self.quelle / "anliegen.json"), programme.lies(self.quelle / "programme.json"))
+        daten = artikel.lies(self.quelle / "artikel.json")
+        a = next((a for a in daten["artikel"] if a["id"] == aid), None)
+        if aid is not None and a is None:
+            raise Abgelehnt("Diesen Artikel gibt es nicht")
+        if aid is not None and stand != kdb.pruefsumme(a):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return bestand.katalog, daten, ziele, a
+
+    def artikel(self):
+        """Alle Artikel so, wie die Apps sie nach der Freigabe lesen, hier auch Entwürfe. Dazu die Module ohne Artikel."""
+        with self.sperre:
+            katalog, daten, ziele, _ = self._artikel()
+        fertig = {a["id"]: a for a in artikel.export_datei(daten, katalog, set(ziele), True)["artikel"]}
+        return {"artikel": [{"eintrag": fertig[a["id"]], "stand": kdb.pruefsumme(a), "heikel": artikel.ist_heikel(katalog, a)} for a in daten["artikel"]],
+                "ohne": artikel.module_ohne_artikel(katalog, daten)}
+
+    def _schreibe_artikel(self, katalog, daten, ziele, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", "artikel": [neu if a["id"] == neu["id"] else a for a in daten["artikel"]]}
+        fehler = artikel.pruefe_artikel(katalog, daten, ziele)
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix(f"artikel.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("artikel.json", daten)
+        return {"version": neu["version"]}
+
+    def artikel_freigabe(self, aid, stand, name, datum, fach_name=None, fach_datum=None):
+        with self.sperre:
+            katalog, daten, ziele, a = self._artikel(aid, stand)
+            if a["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if artikel.ist_heikel(katalog, a) else (None, None)
+            return self._schreibe_artikel(katalog, daten, ziele, {**a, "status": "geprueft", "version": f"{int(a['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                                                                  "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def artikel_rueckzug(self, aid, stand):
+        with self.sperre:
+            katalog, daten, ziele, a = self._artikel(aid, stand)
+            if a["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebener Artikel lässt sich zurückziehen")
+            return self._schreibe_artikel(katalog, daten, ziele, {**a, "status": "zurueckgezogen"})
+
+    def _pflanzen(self, eid=None, stand=None):
+        katalog, daten = self._bestand().katalog, pflanzen.lies(self.quelle / "pflanzen.json")
+        e = next((e for e in pflanzen.alle(daten) if e["id"] == eid), None)
+        if eid is not None and e is None:
+            raise Abgelehnt("Diesen Eintrag gibt es nicht")
+        if eid is not None and stand != kdb.pruefsumme(e):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return katalog, daten, e
+
+    def pflanzen(self, monat, region="DE"):
+        """Was im Monat Saison hat, gerechnet wie in den Apps, hier auch mit Entwürfen. Dazu alle Pflanzen und Lehren."""
+        if monat not in range(1, 13):
+            raise Abgelehnt("Monat bitte als Zahl von 1 bis 12")
+        with self.sperre:
+            katalog, daten, _ = self._pflanzen()
+        karte = lambda e: {"eintrag": e, "stand": kdb.pruefsumme(e), "heikel": pflanzen.ist_heikel(katalog, e)}  # noqa: E731
+        return {"jetzt": pflanzen.saisonal(daten["pflanzen"], monat, region), "regionen": sorted({s["region"] for p in daten["pflanzen"] for s in p["saison"]}),
+                **{liste: [karte(e) for e in daten[liste]] for liste in pflanzen.LISTEN}}
+
+    def _schreibe_pflanzen(self, katalog, daten, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", **{liste: [neu if e["id"] == neu["id"] else e for e in daten[liste]] for liste in pflanzen.LISTEN}}
+        if fehler := pflanzen.pruefe_pflanzen(katalog, daten):
+            raise Abgelehnt(*(f.removeprefix(f"pflanzen.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("pflanzen.json", daten)
+        return {"version": neu["version"]}
+
+    def pflanze_freigabe(self, eid, stand, name, datum, fach_name=None, fach_datum=None):
+        with self.sperre:
+            katalog, daten, e = self._pflanzen(eid, stand)
+            if e["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if pflanzen.ist_heikel(katalog, e) else (None, None)
+            return self._schreibe_pflanzen(katalog, daten, {**e, "status": "geprueft", "version": f"{int(e['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                                                            "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def pflanze_rueckzug(self, eid, stand):
+        with self.sperre:
+            katalog, daten, e = self._pflanzen(eid, stand)
+            if e["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebener Eintrag lässt sich zurückziehen")
+            return self._schreibe_pflanzen(katalog, daten, {**e, "status": "zurueckgezogen"})
+
     def protokoll(self, pid):
         with self.sperre:
             bestand = self._bestand()
@@ -274,7 +482,7 @@ class Ablage:
             if pid in bestand.entwuerfe:
                 verlauf.append({"nr": "offen", "protokoll": p})
             return {"protokoll": p, "stand": kdb.pruefsumme(p), "entwurf": entwurf, "verlauf": verlauf,
-                    "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
+                    "stufe": self._stufe(pid), "sperren": sperren, "sperren_grund": grund, "gegenanzeigen": [
                         {**g, "vorschlag": gegenanzeigen.vorschlag(g["text"]), "sov_sperrt": gegenanzeigen.sov_sperrt(g)} for g in gegenanzeigen.zuordnung(p, sperren)],
                     "sperren_offen": gegenanzeigen.offene_punkte(p, sperren) if sperren else [],
                     "sov_gruende": gegenanzeigen.sov_gruende(p, sperren),
@@ -345,12 +553,22 @@ class Ablage:
         self._revision(bestand, p)
         (self.quelle / "entwuerfe" / f"{p['id']}.json").unlink(missing_ok=True)
 
-    def freigabe(self, pid, stand, name, datum):
+    @staticmethod
+    def _atemfrage(luftanhalten, protokolle):
+        """Ein Wortmuster findet nicht jeden Satz. Deshalb antwortet bei jeder Freigabe ein Mensch (Doc 105, Abschnitt 5)."""
+        if not isinstance(luftanhalten, bool):
+            raise Abgelehnt("Beantworte zuerst die Frage nach Luftanhalten und schnellem Atmen")
+        offen = [p["titel"] for p in protokolle if not (p.get("einsatz") or {}).get("nur_im_weg")]
+        if luftanhalten and offen:
+            raise Abgelehnt("Luftanhalten und schnelles Atmen brauchen im Feld einsatz die Angabe nur_im_weg: " + ", ".join(offen))
+
+    def freigabe(self, pid, stand, name, datum, luftanhalten=None):
         with self.sperre:
             bestand = self._bestand()
             p = self._offener_entwurf(bestand, pid, stand)
             p = self._als_geprueft(bestand, p, *_name_und_datum(name, datum))
             self._pruefe(bestand, p)
+            self._atemfrage(luftanhalten, [p])
             self._gib_frei(bestand, p)
             return {"id": pid, "version": p["version"]}
 
@@ -469,7 +687,7 @@ class Ablage:
             self._schreibe(f"stichproben/{sid}.json", s)
             return s
 
-    def sammelfreigabe(self, sid, name, datum):
+    def sammelfreigabe(self, sid, name, datum, luftanhalten=None):
         with self.sperre:
             bestand = self._bestand()
             s = self._stichprobe(bestand, sid)
@@ -483,6 +701,9 @@ class Ablage:
                 p = self._als_geprueft(bestand, self._aktuell(bestand, pid), name, datum, art="stichprobe", stichprobe=sid)
                 self._pruefe(bestand, p)
                 fertig.append(p)
+            if luftanhalten is True:
+                raise Abgelehnt("Einträge mit Luftanhalten oder schnellem Atmen gibst du einzeln frei")
+            self._atemfrage(luftanhalten, [])
             for p in fertig:
                 self._gib_frei(bestand, p)
             self._schreibe(f"stichproben/{sid}.json", {**s, "freigegeben_von": name, "freigegeben_am": datum})

@@ -1,0 +1,92 @@
+{
+  "protokolle": [
+    {
+      "area": "SPIRIT",
+      "aussagen": [
+        {
+          "fundstelle": "Ganzes Video, die genaue Stelle ist nicht notiert.",
+          "quelle_id": "angelo-ohne-nutzen",
+          "text": "Der Sprecher rät, einmal am Tag etwas zu tun, das keinen Nutzen haben muss."
+        }
+      ],
+      "dauer_min": 10,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "belohnung",
+          "anregung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Das Material für eine Sache sichtbar hinlegen.",
+          "fragen": [
+            "Was hast du als Kind stundenlang gemacht?",
+            "Wann hast du zuletzt etwas ohne Ziel getan?",
+            "Was hindert dich an zehn Minuten davon?"
+          ],
+          "fundstelle": "Meinung eines Sprechers und keine Studie. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "angelo-ohne-nutzen",
+          "woran": "Die Person schafft öfter etwas Eigenes und redet darüber mit Freude.",
+          "worum": "Jemand hat viel geleistet und kennt als Belohnung nur noch Konsum."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "naehrend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "zehn-minuten-freude",
+      "modul": "VALUES_INTEGRITY_OS",
+      "quelle": "Angelo: Success is a loser's goal (https://www.youtube.com/watch?v=90XqWzo6KJc)",
+      "quellen": [
+        {
+          "id": "angelo-ohne-nutzen",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.youtube.com/watch?v=90XqWzo6KJc"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Angelo: Success is a loser's goal",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Wähl etwas, das du früher gern gemacht hast: malen, tanzen, basteln, ein Instrument.",
+        "Stell zehn Minuten ein.",
+        "Mach es schlecht, wenn es schlecht wird. Niemand sieht es.",
+        "Hör auf oder mach weiter, wie du magst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Zehn Minuten nur aus Freude",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

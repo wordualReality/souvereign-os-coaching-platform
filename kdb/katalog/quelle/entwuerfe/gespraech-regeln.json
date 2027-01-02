@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "Regeln für beide, sinngemäß wiedergegeben nach Markman u. a. 2010.",
+          "quelle_id": "usu-sprecher",
+          "text": "Wer spricht, hat das Wort, und beide wechseln sich ab."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht, wenn es in der Beziehung Gewalt oder Drohungen gibt oder du Angst vor der anderen Person hast. Dann hilft das Hilfetelefon 116 016, rund um die Uhr und anonym.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gespraech-regeln",
+      "modul": "ROMANTIC_PARTNERSHIP_OS",
+      "quelle": "Naomi Brower, Olivia Packer, Utah State University Extension: How to understand what your partner is really thinking (https://extension.usu.edu/relationships/faq/how-to-understand-what-your-partner-is-really-thinking.php)",
+      "quellen": [
+        {
+          "id": "usu-sprecher",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://extension.usu.edu/relationships/faq/how-to-understand-what-your-partner-is-really-thinking.php"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Naomi Brower, Olivia Packer, Utah State University Extension: How to understand what your partner is really thinking",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Fragt euch: Passt es jetzt für beide? Sonst macht einen Termin aus.",
+        "Wählt ein einziges Thema.",
+        "Legt fest, wer anfängt, und nehmt einen Gegenstand, der zeigt, wer spricht.",
+        "Vereinbart ein Wort für Pause."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Die Regeln vereinbaren",
+      "version": "0.1.0",
+      "voraussetzung": "Beide sind einverstanden.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

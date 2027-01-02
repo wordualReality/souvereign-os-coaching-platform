@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prüft Katalog, Protokolle, Fähigkeitsbäume und Anliegen und schreibt sie mit Prüfsummen nach ausgabe/."""
+"""Prüft Katalog, Protokolle, Fähigkeitsbäume, Anliegen und Skills und schreibt sie mit Prüfsummen nach ausgabe/."""
 import argparse
 import hashlib
 import os
@@ -8,11 +8,16 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes, hebe_an, lade,  # noqa: E402,F401
+from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes, hebe_an, katalog_fuer_export, lade,  # noqa: E402,F401
                      pruefe_katalog, pruefe_protokolle, schema_fehler)
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
 from regeln import nur_belegte_stufen  # noqa: E402
 import anliegen as anl  # noqa: E402
+import artikel  # noqa: E402
+import pflanzen  # noqa: E402
+import programme  # noqa: E402
+import skills  # noqa: E402
+import stufen  # noqa: E402
 import tagesplan  # noqa: E402
 from ressourcen import export_datei, lies, pruefe_ressourcen  # noqa: E402
 from sperren import SCHEMA_BELEGE, Sperren  # noqa: E402
@@ -31,13 +36,23 @@ def _v1_felder():
     return schema["properties"]["protokolle"]["items"]["required"]
 
 
+def alles_mit_stufe(quelle, bestand):
+    return stufen.bekannt(anl.protokolle_von(bestand), anl.lies(Path(quelle) / "anliegen.json"), skills.lies(Path(quelle) / "skills.json"))
+
+
 def pruefe_quelle(quelle):
     """Liest und prüft alles aus quelle/. Bäume und Sperren erst danach, sie hängen an den Protokollen."""
     bestand = Bestand(quelle)
     baeume, sperren = Baeume(bestand), Sperren(bestand)
     fehler = bestand.pruefe() or (baeume.pruefe() + sperren.pruefe()
-                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json"))
-                                  + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle()))
+                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json"), protokolle=baeume.protokolle())
+                                  + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle())
+                                  + skills.pruefe_skills(bestand.katalog, skills.lies(Path(quelle) / "skills.json"), baeume.protokolle(), baeume.ids())
+                                  + programme.pruefe_programme(bestand.katalog, programme.lies(Path(quelle) / "programme.json"), baeume.protokolle(), anl.lies(Path(quelle) / "anliegen.json")))
+    ziele = artikel.ziele_von(baeume.protokolle(), anl.lies(Path(quelle) / "anliegen.json"), programme.lies(Path(quelle) / "programme.json")) if not fehler else {}
+    fehler = fehler or artikel.pruefe_artikel(bestand.katalog, artikel.lies(Path(quelle) / "artikel.json"), ziele)
+    fehler = fehler or pflanzen.pruefe_pflanzen(bestand.katalog, pflanzen.lies(Path(quelle) / "pflanzen.json"))
+    fehler = fehler or stufen.pruefe_stufen(stufen.lies(Path(quelle) / "stufen.json"), alles_mit_stufe(quelle, bestand))
     if fehler:
         raise Pruefung("\n".join(fehler))
     return bestand, baeume, sperren
@@ -67,8 +82,24 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     wege_notion = tagesplan.datei(anliegen, baeume.protokolle(), bestand.katalog)
     if fehler := schema_fehler(tagesplan.SCHEMA_WEGE, wege_notion, "wege.json"):
         raise Pruefung("\n".join(fehler))
+    koennen = skills.export_datei(skills.lies(Path(quelle) / "skills.json"), baeume.protokolle(), bestand.katalog, mit_entwuerfen)
+    if fehler := schema_fehler(skills.SCHEMA_SKILLS, koennen, "skills.json"):
+        raise Pruefung("\n".join(fehler))
+    plaene = programme.export_datei(programme.lies(Path(quelle) / "programme.json"), baeume.protokolle(), bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), mit_entwuerfen)
+    if fehler := schema_fehler(programme.SCHEMA_PROGRAMME, plaene, "programme.json"):
+        raise Pruefung("\n".join(fehler))
+    raus = artikel.ziele_von({p["id"]: p for p in auswahl}, anliegen, plaene)
+    wissen = artikel.export_datei(artikel.lies(Path(quelle) / "artikel.json"), bestand.katalog, {auf for auf, status in raus.items() if status != "zurueckgezogen"}, mit_entwuerfen)
+    if fehler := schema_fehler(artikel.SCHEMA_ARTIKEL, wissen, "artikel.json"):
+        raise Pruefung("\n".join(fehler))
+    gewaechse = pflanzen.export_datei(pflanzen.lies(Path(quelle) / "pflanzen.json"), mit_entwuerfen)
+    if fehler := schema_fehler(pflanzen.SCHEMA_PFLANZEN, gewaechse, "pflanzen.json"):
+        raise Pruefung("\n".join(fehler))
+    einordnung = stufen.export_datei(stufen.lies(Path(quelle) / "stufen.json"), alles_mit_stufe(quelle, bestand), mit_entwuerfen)
+    if fehler := schema_fehler(stufen.SCHEMA_STUFEN, einordnung, "stufen.json"):
+        raise Pruefung("\n".join(fehler))
     dateien = {
-        "katalog.json": als_bytes(bestand.katalog),
+        "katalog.json": als_bytes(katalog_fuer_export(bestand.katalog, mit_entwuerfen)),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
         "protokolle.json": als_bytes({"schema": SCHEMA_V1, "version": version,
                                       "protokolle": [{f: p[f] for f in felder} for p in auswahl]}),
@@ -78,11 +109,18 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         "ressourcen.json": als_bytes(videos),
         "anliegen.json": als_bytes(anliegen),
         "wege.json": als_bytes(wege_notion),
+        "skills.json": als_bytes(koennen),
+        "stufen.json": als_bytes(einordnung),
+        "programme.json": als_bytes(plaene),
+        "artikel.json": als_bytes(wissen),
+        "pflanzen.json": als_bytes(gewaechse),
     }
     versionen = {"katalog.json": bestand.katalog["version"], "baeume.json": baum_datei["version"],
                  "belege.json": belege["version"],
                  "ressourcen.json": videos["version"], "anliegen.json": anliegen["version"],
-                 "wege.json": wege_notion["version"]}
+                 "wege.json": wege_notion["version"],
+                 "skills.json": koennen["version"], "stufen.json": einordnung["version"], "programme.json": plaene["version"],
+                 "artikel.json": wissen["version"], "pflanzen.json": gewaechse["version"]}
     dateien["manifest.json"] = als_bytes({
         "schema": "manifest.v1",
         "mit_entwuerfen": mit_entwuerfen,

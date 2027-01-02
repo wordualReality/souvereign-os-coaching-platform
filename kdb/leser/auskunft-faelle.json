@@ -1,0 +1,3284 @@
+{
+ "hinweis": "Erfundene Testdaten für die gemeinsame Auskunft. Python und TypeScript laufen gegen dieselben Fälle.",
+ "daten": {
+  "anliegen": {
+   "notfall": [
+    {
+     "id": "not",
+     "stichworte": [
+      "testnotfall"
+     ],
+     "text": "Erfunden: Ruf Hilfe."
+    }
+   ],
+   "vorsicht": {
+    "stichworte": [
+     "testtablette"
+    ],
+    "text": "Erfunden: Frag zuerst nach."
+   },
+   "anliegen": [
+    {
+     "id": "kopf",
+     "titel": "Mein Kopf ist voll",
+     "stichworte": [
+      "kopf voll",
+      "grübel"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "geprueft",
+     "wege": [
+      {
+       "id": "kopf-a",
+       "titel": "Kopf leeren",
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "tage_pro_woche": 3,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": [
+        {
+         "id": "platz",
+         "art": "muss",
+         "area": "HOME",
+         "titel": "Ein Platz für Zettel"
+        },
+        {
+         "id": "serie",
+         "art": "stoert",
+         "area": "RHYTHM",
+         "titel": "Serie am Abend"
+        }
+       ]
+      },
+      {
+       "id": "kopf-b",
+       "titel": "Abends gehen",
+       "protokolle": [
+        {
+         "protokoll": "gehen",
+         "tage_pro_woche": 2,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": []
+      },
+      {
+       "id": "kopf-c",
+       "titel": "Beides",
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "tage_pro_woche": 1,
+         "tageszeit": "abends"
+        },
+        {
+         "protokoll": "gehen",
+         "tage_pro_woche": 1,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": []
+      }
+     ]
+    },
+    {
+     "id": "ruecken",
+     "titel": "Erfundener Rücken",
+     "stichworte": [
+      "rücken"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": true,
+     "hinweis": null,
+     "status": "geprueft",
+     "wege": [
+      {
+       "id": "ruecken-a",
+       "titel": "Erfundene Übung",
+       "protokolle": [
+        {
+         "protokoll": "gehen",
+         "tage_pro_woche": 3,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": []
+      }
+     ]
+    },
+    {
+     "id": "alt",
+     "titel": "Zurückgezogen",
+     "stichworte": [
+      "altes thema"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "zurueckgezogen",
+     "wege": [
+      {
+       "id": "alt-a",
+       "titel": "Alt",
+       "protokolle": [
+        {
+         "protokoll": "gehen",
+         "tage_pro_woche": 1,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": []
+      }
+     ]
+    },
+    {
+     "id": "luecke",
+     "titel": "Fehlendes Protokoll",
+     "stichworte": [
+      "lücke"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "geprueft",
+     "wege": [
+      {
+       "id": "luecke-a",
+       "titel": "Wartet",
+       "protokolle": [
+        {
+         "protokoll": "gibt-es-nicht",
+         "tage_pro_woche": 1,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": []
+      }
+     ]
+    },
+    {
+     "id": "wach",
+     "titel": "wach",
+     "stichworte": [
+      "wachwerden"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "geprueft",
+     "wege": [
+      {
+       "id": "wach-a",
+       "titel": "wach-a",
+       "protokolle": [
+        {
+         "protokoll": "atem-wild",
+         "tage_pro_woche": 2,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": []
+      }
+     ],
+     "abklaeren": "Erfunden: Erst zur Praxis."
+    },
+    {
+     "id": "bad",
+     "titel": "bad",
+     "stichworte": [
+      "badethema"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "geprueft",
+     "wege": [
+      {
+       "id": "bad-hilft",
+       "titel": "bad-hilft",
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "tage_pro_woche": 2,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": [
+        {
+         "id": "dazu-baden",
+         "art": "hilft",
+         "area": "MIND",
+         "titel": "dazu-baden",
+         "protokoll": "fussbad"
+        },
+        {
+         "id": "dazu-gehen",
+         "art": "hilft",
+         "area": "MIND",
+         "titel": "dazu-gehen",
+         "protokoll": "gehen"
+        }
+       ]
+      },
+      {
+       "id": "bad-muss",
+       "titel": "bad-muss",
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "tage_pro_woche": 2,
+         "tageszeit": "abends"
+        }
+       ],
+       "auswirkungen": [
+        {
+         "id": "erst-baden",
+         "art": "muss",
+         "area": "MIND",
+         "titel": "erst-baden",
+         "protokoll": "fussbad"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ungeprueft": [
+    {
+     "id": "offen-a",
+     "titel": "Noch nicht freigegeben",
+     "stichworte": [
+      "trompete"
+     ]
+    }
+   ]
+  },
+  "skills": {
+   "skills": [
+    {
+     "id": "malen",
+     "titel": "Malen",
+     "stichworte": [
+      "malen",
+      "zeichn"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "geprueft",
+     "stufen": [
+      {
+       "id": "neu"
+      },
+      {
+       "id": "weiter"
+      }
+     ],
+     "methoden": [
+      {
+       "id": "linie",
+       "titel": "Linie für Linie",
+       "techniken": [
+        {
+         "protokoll": "linien",
+         "stufen": [
+          "neu"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "form",
+       "titel": "Aus Formen",
+       "techniken": [
+        {
+         "protokoll": "formen",
+         "stufen": [
+          "neu"
+         ]
+        }
+       ]
+      },
+      {
+       "id": "farbe",
+       "titel": "Gleich mit Farbe",
+       "techniken": [
+        {
+         "protokoll": "farbe",
+         "stufen": [
+          "neu"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "hand",
+     "titel": "Auf Händen stehen",
+     "stichworte": [
+      "hände"
+     ],
+     "area": "MIND",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "status": "geprueft",
+     "stufen": [
+      {
+       "id": "neu"
+      },
+      {
+       "id": "weiter"
+      }
+     ],
+     "methoden": [
+      {
+       "id": "wand",
+       "titel": "An der Wand",
+       "techniken": [
+        {
+         "protokoll": "wand",
+         "stufen": [
+          "neu"
+         ]
+        },
+        {
+         "protokoll": "spaeter",
+         "stufen": [
+          "weiter"
+         ]
+        }
+       ],
+       "nicht_fuer": "Bei Schwindel.",
+       "vorsicht": "Langsam anfangen."
+      }
+     ],
+     "abklaeren": "Erfunden: Bei Schmerz zur Praxis."
+    }
+   ],
+   "wege": [
+    {
+     "skill": "malen",
+     "methode": "linie",
+     "stufe": "neu",
+     "einheiten_pro_woche": 2,
+     "minuten_pro_woche": 40,
+     "weg": {
+      "aenderungen": []
+     }
+    },
+    {
+     "skill": "malen",
+     "methode": "linie",
+     "stufe": "neu",
+     "einheiten_pro_woche": 2,
+     "minuten_pro_woche": 20,
+     "weg": {
+      "aenderungen": [
+       {
+        "id": "protokoll:linien",
+        "art": "braucht",
+        "area": "MIND",
+        "titel": "Linien"
+       },
+       {
+        "id": "tisch",
+        "art": "hilft",
+        "area": "HOME",
+        "titel": "Ein fester Tisch"
+       }
+      ]
+     }
+    },
+    {
+     "skill": "malen",
+     "methode": "form",
+     "stufe": "neu",
+     "einheiten_pro_woche": 2,
+     "minuten_pro_woche": 20,
+     "weg": {
+      "aenderungen": []
+     }
+    },
+    {
+     "skill": "malen",
+     "methode": "farbe",
+     "stufe": "neu",
+     "einheiten_pro_woche": 2,
+     "minuten_pro_woche": 10,
+     "weg": {
+      "aenderungen": []
+     }
+    },
+    {
+     "skill": "malen",
+     "methode": "linie",
+     "stufe": "weiter",
+     "einheiten_pro_woche": 2,
+     "minuten_pro_woche": 5,
+     "weg": {
+      "aenderungen": []
+     }
+    },
+    {
+     "skill": "hand",
+     "methode": "wand",
+     "stufe": "neu",
+     "einheiten_pro_woche": 2,
+     "minuten_pro_woche": 30,
+     "weg": {
+      "aenderungen": []
+     }
+    }
+   ],
+   "ungeprueft": [
+    {
+     "id": "offen-b",
+     "titel": "Trompete lernen",
+     "stichworte": [
+      "trompete"
+     ]
+    }
+   ],
+   "ablaeufe": [
+    {
+     "id": "gestalten",
+     "titel": "Etwas gestalten",
+     "stichworte": [
+      "malen",
+      "gestalten"
+     ],
+     "area": "MIND",
+     "status": "geprueft",
+     "versuch": {
+      "titel": "Drei Skizzen",
+      "minuten": 45
+     },
+     "vorsicht": "Nichts muss fertig werden.",
+     "passende_skills": [
+      "malen"
+     ]
+    },
+    {
+     "id": "bauen",
+     "titel": "Etwas bauen",
+     "stichworte": [
+      "bauen"
+     ],
+     "area": "WORK",
+     "status": "geprueft",
+     "versuch": {
+      "titel": "Auf Papier",
+      "minuten": 60
+     },
+     "vorsicht": "Erst zeigen.",
+     "passende_skills": []
+    }
+   ],
+   "ablaeufe_ungeprueft": []
+  },
+  "protokolle": [
+   {
+    "id": "zettel",
+    "titel": "Zettel schreiben",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [
+      "anregung"
+     ],
+     "bereitschaft_min": 1,
+     "wirkung": [
+      "beruhigend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null
+    }
+   },
+   {
+    "id": "gehen",
+    "titel": "Kurze Runde gehen",
+    "area": "BODY",
+    "dauer_min": 20,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+    "hinweis": null
+   },
+   {
+    "id": "linien",
+    "titel": "Linien ziehen",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null
+   },
+   {
+    "id": "formen",
+    "titel": "Formen sehen",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null
+   },
+   {
+    "id": "farbe",
+    "titel": "Farbe nehmen",
+    "area": "MIND",
+    "dauer_min": 5,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null
+   },
+   {
+    "id": "wand",
+    "titel": "Wandstand",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": "Nicht bei erfundenem Handgelenk.",
+    "hinweis": null
+   },
+   {
+    "id": "hinlegen",
+    "titel": "Kurz hinlegen",
+    "area": "RHYTHM",
+    "dauer_min": 15,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [
+      "ausruhen"
+     ],
+     "bereitschaft_min": 1,
+     "wirkung": [
+      "beruhigend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null
+    }
+   },
+   {
+    "id": "pause",
+    "titel": "Pause am Fenster",
+    "area": "MIND",
+    "dauer_min": 5,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [
+      "ausruhen",
+      "beruhigung"
+     ],
+     "bereitschaft_min": 1,
+     "wirkung": [
+      "beruhigend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null
+    }
+   },
+   {
+    "id": "still",
+    "titel": "Still sitzen",
+    "area": "MIND",
+    "dauer_min": 5,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [
+      "verbindung"
+     ],
+     "bereitschaft_min": 1,
+     "wirkung": [
+      "beruhigend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null
+    }
+   },
+   {
+    "id": "fussbad",
+    "titel": "Warmes Fussbad",
+    "area": "BODY",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": true,
+    "gegenanzeige": null,
+    "hinweis": null
+   },
+   {
+    "id": "weg-damit",
+    "titel": "Gartenarbeit",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "zurueckgezogen",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null
+   },
+   {
+    "id": "atem-wild",
+    "titel": "Schnelles Atmen mit Luftanhalten",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [
+      "anregung"
+     ],
+     "bereitschaft_min": 3,
+     "wirkung": [
+      "aktivierend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": true,
+     "betreuung": null
+    }
+   },
+   {
+    "id": "springen",
+    "titel": "Trampolin springen",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [],
+     "bereitschaft_min": 3,
+     "wirkung": [
+      "aktivierend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null
+    }
+   },
+   {
+    "id": "zu-viel",
+    "titel": "Wenn gerade alles zu viel ist",
+    "area": "MIND",
+    "dauer_min": 5,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": "Erfunden: Hol dir Hilfe.",
+    "einsatz": {
+     "beduerfnis": [],
+     "bereitschaft_min": 1,
+     "wirkung": [
+      "erdend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null,
+     "stichworte": [
+      "alles zu viel"
+     ]
+    }
+   },
+   {
+    "id": "streit-pause",
+    "titel": "Wenn ein Streit laut wird",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": "Erfunden: nicht bei Gewalt.",
+    "hinweis": null,
+    "einsatz": {
+     "beduerfnis": [],
+     "bereitschaft_min": 1,
+     "wirkung": [
+      "beruhigend"
+     ],
+     "akut_tauglich": true,
+     "sozial": [
+      "allein"
+     ],
+     "ort": "ueberall",
+     "nur_im_weg": false,
+     "betreuung": null,
+     "stichworte": [
+      "streit"
+     ]
+    }
+   },
+   {
+    "id": "spaeter",
+    "titel": "Einhändig balancieren",
+    "area": "MIND",
+    "dauer_min": 10,
+    "status": "geprueft",
+    "heilkunde_bezug": false,
+    "gegenanzeige": null,
+    "hinweis": null
+   }
+  ],
+  "stufen": [
+   {
+    "auf": "methode:malen/linie",
+    "stufe": "einstieg",
+    "baut_auf": []
+   },
+   {
+    "auf": "methode:malen/form",
+    "stufe": "einstieg",
+    "baut_auf": [
+     {
+      "auf": "protokoll:linien",
+      "art": "hilft",
+      "titel": "Linien ziehen"
+     }
+    ]
+   },
+   {
+    "auf": "methode:malen/farbe",
+    "stufe": "mittel",
+    "baut_auf": []
+   },
+   {
+    "auf": "weg:kopf-a",
+    "stufe": "einstieg",
+    "baut_auf": []
+   }
+  ],
+  "programme": {
+   "schema": "programme.v1",
+   "version": "1.0.0",
+   "programme": [
+    {
+     "id": "ruhe-wochen",
+     "titel": "Erfunden: ruhe-wochen",
+     "stichworte": [
+      "ruhewochen",
+      "vier wochen"
+     ],
+     "area": "MIND",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "profil": [
+      "Satz A zu ruhe-wochen.",
+      "Gemeinsamer Satz."
+     ],
+     "an_schweren_tagen": {
+      "protokoll": "zettel",
+      "text": "Erfunden."
+     },
+     "etappen": [
+      {
+       "id": "e1",
+       "minuten_pro_woche": 20,
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "mal_pro_woche": 2,
+         "tageszeit": "egal",
+         "einmal": false
+        }
+       ]
+      },
+      {
+       "id": "e2",
+       "minuten_pro_woche": 40,
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "mal_pro_woche": 2,
+         "tageszeit": "egal",
+         "einmal": false
+        },
+        {
+         "protokoll": "gehen",
+         "mal_pro_woche": 1,
+         "tageszeit": "egal",
+         "einmal": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ruhe-alt",
+     "titel": "Erfunden: ruhe-alt",
+     "stichworte": [
+      "ruhewochen alt"
+     ],
+     "area": "MIND",
+     "status": "zurueckgezogen",
+     "heilkunde_bezug": false,
+     "hinweis": null,
+     "profil": [
+      "Satz A zu ruhe-alt.",
+      "Gemeinsamer Satz."
+     ],
+     "an_schweren_tagen": {
+      "protokoll": "zettel",
+      "text": "Erfunden."
+     },
+     "etappen": [
+      {
+       "id": "e1",
+       "minuten_pro_woche": 20,
+       "protokolle": [
+        {
+         "protokoll": "zettel",
+         "mal_pro_woche": 2,
+         "tageszeit": "egal",
+         "einmal": false
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ungeprueft": [
+    {
+     "id": "ruhe-neu",
+     "titel": "Erfunden: wartet",
+     "stichworte": [
+      "wartewochen"
+     ],
+     "area": "MIND",
+     "grund": "noch nicht freigegeben"
+    }
+   ]
+  },
+  "artikel": {
+   "schema": "artikel.v1",
+   "version": "1.0.0",
+   "artikel": [
+    {
+     "id": "lesen-a",
+     "titel": "Erfunden: lesen-a",
+     "stichworte": [
+      "lesestoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 2
+    },
+    {
+     "id": "lesen-b",
+     "titel": "Erfunden: lesen-b",
+     "stichworte": [
+      "lesestoff",
+      "stoffkunde"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 1
+    },
+    {
+     "id": "lesen-c",
+     "titel": "Erfunden: lesen-c",
+     "stichworte": [
+      "lesestoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 3
+    },
+    {
+     "id": "lesen-heil",
+     "titel": "Erfunden: lesen-heil",
+     "stichworte": [
+      "heilstoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": true,
+     "lesedauer_min": 1
+    },
+    {
+     "id": "lesen-alt",
+     "titel": "Erfunden: lesen-alt",
+     "stichworte": [
+      "altstoff"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "zurueckgezogen",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 1
+    },
+    {
+     "id": "lesen-ruhe",
+     "titel": "Erfunden: lesen-ruhe",
+     "stichworte": [
+      "ruhewochen"
+     ],
+     "area": "MIND",
+     "modul": "ERFUNDEN",
+     "status": "geprueft",
+     "heilkunde_bezug": false,
+     "lesedauer_min": 1
+    }
+   ],
+   "ungeprueft": [
+    {
+     "id": "lesen-neu",
+     "titel": "Erfundener Entwurf",
+     "stichworte": [
+      "neustoff"
+     ],
+     "area": "MIND",
+     "grund": "noch nicht freigegeben"
+    }
+   ]
+  }
+ },
+ "faelle": [
+  {
+   "name": "Eine Alternative aus einem Weg kommt nicht doppelt",
+   "satz": "Mir ist langweilig, der Kopf voll",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:kopf-a",
+      "titel": "Kopf leeren",
+      "area": "MIND",
+      "grund": "Passt zu „Kopf voll“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 3,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "platz",
+        "art": "muss",
+        "area": "HOME",
+        "titel": "Ein Platz für Zettel",
+        "gesperrt": null
+       },
+       {
+        "id": "serie",
+        "art": "stoert",
+        "area": "RHYTHM",
+        "titel": "Serie am Abend",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-b",
+      "titel": "Abends gehen",
+      "area": "MIND",
+      "grund": "Passt zu „Kopf voll“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 40,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": 2,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-c",
+      "titel": "Beides",
+      "area": "MIND",
+      "grund": "Passt zu „Kopf voll“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 1,
+        "gegenanzeige": null,
+        "hinweis": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": 1,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Vier Suchen, ein Satz",
+   "satz": "Ich möchte abends malen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "skill",
+      "auf": "methode:malen/linie",
+      "titel": "Malen: Linie für Linie",
+      "area": "MIND",
+      "grund": "Passt zu „malen“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "linien",
+        "titel": "Linien ziehen",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "tisch",
+        "art": "hilft",
+        "area": "HOME",
+        "titel": "Ein fester Tisch",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [
+       "methode:malen/linie",
+       "methode:malen/form",
+       "methode:malen/farbe"
+      ],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "ablauf",
+      "auf": "ablauf:gestalten",
+      "titel": "Etwas gestalten: Drei Skizzen",
+      "area": "MIND",
+      "grund": "Passt zu „malen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 45,
+       "je": "mal"
+      },
+      "protokolle": [],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [
+       "malen"
+      ],
+      "hinweis": "Nichts muss fertig werden.",
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Aus jeder Suche zuerst das Beste",
+   "satz": "Mein Kopf voll und müde, ich will malen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:kopf-a",
+      "titel": "Kopf leeren",
+      "area": "MIND",
+      "grund": "Passt zu „Kopf voll“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 3,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "platz",
+        "art": "muss",
+        "area": "HOME",
+        "titel": "Ein Platz für Zettel",
+        "gesperrt": null
+       },
+       {
+        "id": "serie",
+        "art": "stoert",
+        "area": "RHYTHM",
+        "titel": "Serie am Abend",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "skill",
+      "auf": "methode:malen/linie",
+      "titel": "Malen: Linie für Linie",
+      "area": "MIND",
+      "grund": "Passt zu „malen“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "linien",
+        "titel": "Linien ziehen",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "tisch",
+        "art": "hilft",
+        "area": "HOME",
+        "titel": "Ein fester Tisch",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [
+       "methode:malen/linie",
+       "methode:malen/form",
+       "methode:malen/farbe"
+      ],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "ablauf",
+      "auf": "ablauf:gestalten",
+      "titel": "Etwas gestalten: Drei Skizzen",
+      "area": "MIND",
+      "grund": "Passt zu „malen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 45,
+       "je": "mal"
+      },
+      "protokolle": [],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [
+       "malen"
+      ],
+      "hinweis": "Nichts muss fertig werden.",
+      "warnungen": []
+     }
+    ],
+    "weitere": 4,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Ein Anliegen mit drei Wegen",
+   "satz": "Ich grübel viel",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:kopf-a",
+      "titel": "Kopf leeren",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 3,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "platz",
+        "art": "muss",
+        "area": "HOME",
+        "titel": "Ein Platz für Zettel",
+        "gesperrt": null
+       },
+       {
+        "id": "serie",
+        "art": "stoert",
+        "area": "RHYTHM",
+        "titel": "Serie am Abend",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-b",
+      "titel": "Abends gehen",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 40,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": 2,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-c",
+      "titel": "Beides",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 1,
+        "gegenanzeige": null,
+        "hinweis": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": 1,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Gesperrte Protokolle nehmen den Weg heraus",
+   "satz": "Ich grübel viel",
+   "lage": {
+    "gesperrt": {
+     "gehen": "Passt nicht bei: schwindel"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:kopf-a",
+      "titel": "Kopf leeren",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 3,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "platz",
+        "art": "muss",
+        "area": "HOME",
+        "titel": "Ein Platz für Zettel",
+        "gesperrt": null
+       },
+       {
+        "id": "serie",
+        "art": "stoert",
+        "area": "RHYTHM",
+        "titel": "Serie am Abend",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "weg:kopf-b",
+      "titel": "Abends gehen",
+      "grund": "Passt nicht bei: schwindel"
+     },
+     {
+      "auf": "weg:kopf-c",
+      "titel": "Beides",
+      "grund": "Passt nicht bei: schwindel"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Gesperrte Methode, die nächste rückt nach",
+   "satz": "Ich will zeichnen",
+   "lage": {
+    "gesperrt": {
+     "linien": "Erfunden"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "skill",
+      "auf": "methode:malen/form",
+      "titel": "Malen: Aus Formen",
+      "area": "MIND",
+      "grund": "Passt zu „zeichnen“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "formen",
+        "titel": "Formen sehen",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [
+       {
+        "auf": "protokoll:linien",
+        "art": "hilft",
+        "titel": "Linien ziehen"
+       }
+      ],
+      "methoden": [
+       "methode:malen/form",
+       "methode:malen/farbe"
+      ],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Alles gesperrt",
+   "satz": "Auf Händen stehen",
+   "lage": {
+    "gesperrt": {
+     "wand": "Passt nicht bei: handgelenk"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "skill:hand",
+      "titel": "Auf Händen stehen",
+      "grund": "Passt nicht bei: handgelenk"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Heilkunde bleibt zu",
+   "satz": "Mein Rücken zieht",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "weg:ruecken-a",
+      "titel": "Erfundene Übung",
+      "grund": "Heilkunde, bis zur Rechtsprüfung gesperrt"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Heilkunde auch über den Titel",
+   "satz": "warmes Fussbad bitte",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:fussbad",
+      "titel": "Warmes Fussbad",
+      "grund": "Heilkunde, bis zur Rechtsprüfung gesperrt"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Protokoll fehlt",
+   "satz": "Da ist eine Lücke",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "weg:luecke-a",
+      "titel": "Wartet",
+      "grund": "Ein Protokoll fehlt oder ist zurückgezogen"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Zurückgezogenes kommt nie",
+   "satz": "Altes Thema und Gartenarbeit",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Nicht freigegeben",
+   "satz": "Trompete",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [
+     "Noch nicht freigegeben",
+     "Trompete lernen"
+    ],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
+    "stand": "nicht_freigegeben"
+   }
+  },
+  {
+   "name": "Unbekannt erfindet nichts",
+   "satz": "Milch und Eier kaufen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Leerer Satz",
+   "satz": "",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Notfall geht vor",
+   "satz": "testnotfall und malen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [
+     "Erfunden: Ruf Hilfe."
+    ],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "notfall"
+   }
+  },
+  {
+   "name": "Vorsicht steht dabei",
+   "satz": "testtablette und malen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": "Erfunden: Frag zuerst nach.",
+    "vorschlaege": [
+     {
+      "art": "skill",
+      "auf": "methode:malen/linie",
+      "titel": "Malen: Linie für Linie",
+      "area": "MIND",
+      "grund": "Passt zu „malen“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "linien",
+        "titel": "Linien ziehen",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "tisch",
+        "art": "hilft",
+        "area": "HOME",
+        "titel": "Ein fester Tisch",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [
+       "methode:malen/linie",
+       "methode:malen/form",
+       "methode:malen/farbe"
+      ],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "ablauf",
+      "auf": "ablauf:gestalten",
+      "titel": "Etwas gestalten: Drei Skizzen",
+      "area": "MIND",
+      "grund": "Passt zu „malen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 45,
+       "je": "mal"
+      },
+      "protokolle": [],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [
+       "malen"
+      ],
+      "hinweis": "Nichts muss fertig werden.",
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Bedürfnis aus dem Satz",
+   "satz": "ich bin so müde",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "alternative",
+      "auf": "protokoll:hinlegen",
+      "titel": "Kurz hinlegen",
+      "area": "RHYTHM",
+      "grund": "Passt, wenn du Ausruhen suchst.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 15,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "hinlegen",
+        "titel": "Kurz hinlegen",
+        "dauer_min": 15,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "alternative",
+      "auf": "protokoll:pause",
+      "titel": "Pause am Fenster",
+      "area": "MIND",
+      "grund": "Passt, wenn du Ausruhen suchst.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 5,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "pause",
+        "titel": "Pause am Fenster",
+        "dauer_min": 5,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Bedürfnis angetippt, wenig Zeit",
+   "satz": "statt Handy",
+   "lage": {
+    "gesperrt": {},
+    "beduerfnis": "ausruhen",
+    "minuten": 10
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "alternative",
+      "auf": "protokoll:pause",
+      "titel": "Pause am Fenster",
+      "area": "MIND",
+      "grund": "Passt, wenn du Ausruhen suchst.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 5,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "pause",
+        "titel": "Pause am Fenster",
+        "dauer_min": 5,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Alternative gesperrt",
+   "satz": "Ich bin einsam",
+   "lage": {
+    "gesperrt": {
+     "still": "Nicht geprüft"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:still",
+      "titel": "Still sitzen",
+      "grund": "Nicht geprüft"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Titel eines Protokolls",
+   "satz": "Wandstand",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "protokoll",
+      "auf": "protokoll:wand",
+      "titel": "Wandstand",
+      "area": "MIND",
+      "grund": "Im Titel steht „wandstand“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 10,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "wand",
+        "titel": "Wandstand",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Handgelenk.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Füllworte im Titel zählen nicht",
+   "satz": "abends etwas machen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Ein Programm über Wochen",
+   "satz": "Ich will vier Wochen Ruhe",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „vier Wochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Programm und Weg zusammen",
+   "satz": "Ruhewochen, denn der Kopf ist voll und ich grübel",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „Ruhewochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-a",
+      "titel": "Kopf leeren",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": "einstieg",
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 3,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "platz",
+        "art": "muss",
+        "area": "HOME",
+        "titel": "Ein Platz für Zettel",
+        "gesperrt": null
+       },
+       {
+        "id": "serie",
+        "art": "stoert",
+        "area": "RHYTHM",
+        "titel": "Serie am Abend",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     },
+     {
+      "art": "weg",
+      "auf": "weg:kopf-b",
+      "titel": "Abends gehen",
+      "area": "MIND",
+      "grund": "Passt zu „grübel“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 40,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": 2,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 1,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Programm gesperrt durch eine spätere Etappe",
+   "satz": "ruhewochen",
+   "lage": {
+    "gesperrt": {
+     "gehen": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "grund": "Erfundener Grund"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Programm noch nicht freigegeben",
+   "satz": "wartewochen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [
+     "Erfunden: wartet"
+    ],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
+    "stand": "nicht_freigegeben"
+   }
+  },
+  {
+   "name": "Zurückgezogenes Programm kommt nie allein",
+   "satz": "alte ruhewochen alt",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „ruhewochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Nur ein Artikel passt",
+   "satz": "Ich suche Lesestoff und Stoffkunde",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-b",
+      "titel": "Erfunden: lesen-b",
+      "area": "MIND",
+      "minuten": 1
+     },
+     {
+      "auf": "artikel:lesen-a",
+      "titel": "Erfunden: lesen-a",
+      "area": "MIND",
+      "minuten": 2
+     }
+    ],
+    "text": "Dazu gibt es etwas zum Lesen.",
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Artikel neben einem Programm",
+   "satz": "ruhewochen",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "programm",
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "area": "MIND",
+      "grund": "Passt zu „ruhewochen“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       },
+       {
+        "id": "gehen",
+        "titel": "Kurze Runde gehen",
+        "dauer_min": 20,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Schwindel.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "protokoll:gehen",
+        "art": "hilft",
+        "area": "BODY",
+        "titel": "Kurze Runde gehen",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Artikel zu Heilkunde bleibt zu",
+   "satz": "Heilstoff",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Zurückgezogener Artikel kommt nie",
+   "satz": "Altstoff",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Artikel noch nicht freigegeben",
+   "satz": "Neustoff",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [
+     "Erfundener Entwurf"
+    ],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist aber noch nicht freigegeben.",
+    "stand": "nicht_freigegeben"
+   }
+  },
+  {
+   "name": "Luftanhalten nie über den Titel",
+   "satz": "Was ist mit Luftanhalten",
+   "lage": {
+    "gesperrt": {},
+    "energie": 5,
+    "sicher": [
+     "atem-wild"
+    ],
+    "im_weg": [
+     "atem-wild"
+    ]
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:atem-wild",
+      "titel": "Schnelles Atmen mit Luftanhalten",
+      "grund": "Nur als Teil eines gewählten Wegs und nach den Sicherheitsfragen"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Luftanhalten im Weg ohne Sicherheitsfragen",
+   "satz": "wachwerden",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "weg:wach-a",
+      "titel": "wach-a",
+      "grund": "Erst die Sicherheitsfragen beantworten"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Luftanhalten im Weg nach den Sicherheitsfragen",
+   "satz": "wachwerden",
+   "lage": {
+    "gesperrt": {},
+    "sicher": [
+     "atem-wild"
+    ]
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:wach-a",
+      "titel": "wach-a",
+      "area": "MIND",
+      "grund": "Passt zu „wachwerden“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "atem-wild",
+        "titel": "Schnelles Atmen mit Luftanhalten",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": [
+       "Erfunden: Erst zur Praxis."
+      ]
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Titel passt, Energie zu klein",
+   "satz": "Trampolin",
+   "lage": {
+    "gesperrt": {},
+    "energie": 2
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:springen",
+      "titel": "Trampolin springen",
+      "grund": "Passt gerade nicht zu deiner Energie oder Zeit"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Titel passt, Zeit zu kurz",
+   "satz": "Trampolin",
+   "lage": {
+    "gesperrt": {},
+    "energie": 4,
+    "minuten": 5
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:springen",
+      "titel": "Trampolin springen",
+      "grund": "Passt gerade nicht zu deiner Energie oder Zeit"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Titel passt, Energie und Zeit reichen",
+   "satz": "Trampolin",
+   "lage": {
+    "gesperrt": {},
+    "energie": 4,
+    "minuten": 10
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "protokoll",
+      "auf": "protokoll:springen",
+      "titel": "Trampolin springen",
+      "area": "MIND",
+      "grund": "Im Titel steht „trampolin“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 10,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "springen",
+        "titel": "Trampolin springen",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Gerade und nicht zählen nicht",
+   "satz": "Mein Drucker geht gerade nicht",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Nicht allein zählt nicht",
+   "satz": "Ich finde meinen Schlüssel nicht",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ],
+    "lesen": [],
+    "text": "Dazu kenne ich nichts.",
+    "stand": "unbekannt"
+   }
+  },
+  {
+   "name": "Eigene Stichworte beim Streit",
+   "satz": "Ich streite gerade mit meiner Partnerin",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "protokoll",
+      "auf": "protokoll:streit-pause",
+      "titel": "Wenn ein Streit laut wird",
+      "area": "MIND",
+      "grund": "Passt zu „streite“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 10,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "streit-pause",
+        "titel": "Wenn ein Streit laut wird",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": "Erfunden: nicht bei Gewalt.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Eigene Stichworte, wenn es zu viel ist",
+   "satz": "Mir ist gerade alles zu viel",
+   "lage": {
+    "gesperrt": {},
+    "energie": 1
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "protokoll",
+      "auf": "protokoll:zu-viel",
+      "titel": "Wenn gerade alles zu viel ist",
+      "area": "MIND",
+      "grund": "Passt zu „alles zu viel“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 5,
+       "je": "mal"
+      },
+      "protokolle": [
+       {
+        "id": "zu-viel",
+        "titel": "Wenn gerade alles zu viel ist",
+        "dauer_min": 5,
+        "pro_woche": null,
+        "gegenanzeige": null,
+        "hinweis": "Erfunden: Hol dir Hilfe."
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": "Erfunden: Hol dir Hilfe.",
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Eigene Stichworte, aber gesperrt",
+   "satz": "Streit",
+   "lage": {
+    "gesperrt": {
+     "streit-pause": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:streit-pause",
+      "titel": "Wenn ein Streit laut wird",
+      "grund": "Erfundener Grund"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Heilkunde in den Auswirkungen",
+   "satz": "badethema",
+   "lage": {
+    "gesperrt": {}
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:bad-hilft",
+      "titel": "bad-hilft",
+      "area": "MIND",
+      "grund": "Passt zu „badethema“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "dazu-baden",
+        "art": "hilft",
+        "area": "MIND",
+        "titel": "dazu-baden",
+        "gesperrt": "Heilkunde, bis zur Rechtsprüfung gesperrt"
+       },
+       {
+        "id": "dazu-gehen",
+        "art": "hilft",
+        "area": "MIND",
+        "titel": "dazu-gehen",
+        "gesperrt": null
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "weg:bad-muss",
+      "titel": "bad-muss",
+      "grund": "Heilkunde, bis zur Rechtsprüfung gesperrt"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Gesperrtes in den Auswirkungen",
+   "satz": "badethema",
+   "lage": {
+    "gesperrt": {
+     "gehen": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "weg",
+      "auf": "weg:bad-hilft",
+      "titel": "bad-hilft",
+      "area": "MIND",
+      "grund": "Passt zu „badethema“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 20,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "zettel",
+        "titel": "Zettel schreiben",
+        "dauer_min": 10,
+        "pro_woche": 2,
+        "gegenanzeige": null,
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [
+       {
+        "id": "dazu-baden",
+        "art": "hilft",
+        "area": "MIND",
+        "titel": "dazu-baden",
+        "gesperrt": "Heilkunde, bis zur Rechtsprüfung gesperrt"
+       },
+       {
+        "id": "dazu-gehen",
+        "art": "hilft",
+        "area": "MIND",
+        "titel": "dazu-gehen",
+        "gesperrt": "Erfundener Grund"
+       }
+      ],
+      "baut_auf": [],
+      "methoden": [],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": []
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "weg:bad-muss",
+      "titel": "bad-muss",
+      "grund": "Heilkunde, bis zur Rechtsprüfung gesperrt"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Spätere Stufe gesperrt, Warnungen am Skill",
+   "satz": "hände",
+   "lage": {
+    "gesperrt": {
+     "spaeter": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [
+     {
+      "art": "skill",
+      "auf": "methode:hand/wand",
+      "titel": "Auf Händen stehen: An der Wand",
+      "area": "MIND",
+      "grund": "Passt zu „hände“.",
+      "stufe": null,
+      "zeit": {
+       "minuten": 30,
+       "je": "woche"
+      },
+      "protokolle": [
+       {
+        "id": "wand",
+        "titel": "Wandstand",
+        "dauer_min": 10,
+        "pro_woche": null,
+        "gegenanzeige": "Nicht bei erfundenem Handgelenk.",
+        "hinweis": null
+       }
+      ],
+      "querbezuege": [],
+      "baut_auf": [],
+      "methoden": [
+       "methode:hand/wand"
+      ],
+      "skills": [],
+      "hinweis": null,
+      "warnungen": [
+       "Erfunden: Bei Schmerz zur Praxis.",
+       "Nicht geeignet: Bei Schwindel.",
+       "Langsam anfangen.",
+       "Später kommen Übungen, die für dich gesperrt sind: Einhändig balancieren."
+      ]
+     }
+    ],
+    "weitere": 0,
+    "gesperrt": [],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": null,
+    "stand": "treffer"
+   }
+  },
+  {
+   "name": "Skill gesperrt, seine Übungen nicht einzeln",
+   "satz": "Wandstand mit Händen, hände",
+   "lage": {
+    "gesperrt": {
+     "wand": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "skill:hand",
+      "titel": "Auf Händen stehen",
+      "grund": "Erfundener Grund"
+     },
+     {
+      "auf": "protokoll:wand",
+      "titel": "Wandstand",
+      "grund": "Erfundener Grund"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Übung aus gesperrtem Skill über den Titel",
+   "satz": "balancieren",
+   "lage": {
+    "gesperrt": {
+     "wand": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "protokoll:spaeter",
+      "titel": "Einhändig balancieren",
+      "grund": "Gehört zu etwas, das für dich gesperrt ist"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  },
+  {
+   "name": "Alternative aus gesperrtem Programm",
+   "satz": "ruhewochen, mir ist langweilig",
+   "lage": {
+    "gesperrt": {
+     "gehen": "Erfundener Grund"
+    }
+   },
+   "ergebnis": {
+    "notfall": [],
+    "vorsicht": null,
+    "vorschlaege": [],
+    "weitere": 0,
+    "gesperrt": [
+     {
+      "auf": "programm:ruhe-wochen",
+      "titel": "Erfunden: ruhe-wochen",
+      "grund": "Erfundener Grund"
+     },
+     {
+      "auf": "protokoll:zettel",
+      "titel": "Zettel schreiben",
+      "grund": "Gehört zu etwas, das für dich gesperrt ist"
+     }
+    ],
+    "offen": [],
+    "zur_wahl": [],
+    "lesen": [
+     {
+      "auf": "artikel:lesen-ruhe",
+      "titel": "Erfunden: lesen-ruhe",
+      "area": "MIND",
+      "minuten": 1
+     }
+    ],
+    "text": "Dazu gibt es etwas, es ist für dich gerade gesperrt.",
+    "stand": "gesperrt"
+   }
+  }
+ ]
+}

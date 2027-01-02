@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum gemeinsamen Repertoire, sinngemäß wiedergegeben.",
+          "quelle_id": "wikipedia-suzuki",
+          "text": "Alle Stücke auswendig zu behalten, gehört zur Methode."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht weiterspielen bei Schmerz oder Taubheit in Nacken, Schulter, Arm oder Hand. Hält das an, ärztlich klären.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "geige-repertoire",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "quelle": "Wikipedia: Suzuki method (https://en.wikipedia.org/wiki/Suzuki_method)",
+      "quellen": [
+        {
+          "id": "wikipedia-suzuki",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://en.wikipedia.org/wiki/Suzuki_method"
+          },
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Wikipedia: Suzuki method",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Wähl ein Lied, das du schon kannst.",
+        "Spiel es auswendig.",
+        "Achte nur auf eine Sache, zum Beispiel auf einen schönen Ton."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Alte Stücke wiederholen",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst mindestens ein Lied auswendig.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

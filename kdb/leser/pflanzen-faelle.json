@@ -1,0 +1,350 @@
+{
+ "hinweis": "Erfundene Pflanzen. Beide Fassungen müssen dasselbe liefern.",
+ "pflanzen": [
+  {
+   "id": "rot",
+   "art": "gemuese",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "saison": [
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": null,
+     "monate": [
+      5,
+      6
+     ]
+    },
+    {
+     "region": "DE",
+     "art": "lager",
+     "teil": null,
+     "monate": [
+      1,
+      5,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blau",
+   "art": "gemuese",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "saison": [
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": "Blüte",
+     "monate": [
+      6
+     ]
+    },
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": "Beere",
+     "monate": [
+      6,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gelb",
+   "art": "gemuese",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "saison": [
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": null,
+     "monate": [
+      6
+     ]
+    },
+    {
+     "region": "DE-BY",
+     "art": "saison",
+     "teil": null,
+     "monate": [
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wild",
+   "art": "wildpflanze",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "saison": [
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": "Blatt",
+     "monate": [
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alt",
+   "art": "gemuese",
+   "status": "zurueckgezogen",
+   "heilkunde_bezug": false,
+   "saison": [
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": null,
+     "monate": [
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heil",
+   "art": "gemuese",
+   "status": "geprueft",
+   "heilkunde_bezug": true,
+   "saison": [
+    {
+     "region": "DE",
+     "art": "saison",
+     "teil": null,
+     "monate": [
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ohne",
+   "art": "gemuese",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "saison": []
+  },
+  {
+   "id": "alpen",
+   "art": "gemuese",
+   "status": "geprueft",
+   "heilkunde_bezug": false,
+   "saison": [
+    {
+     "region": "AT",
+     "art": "saison",
+     "teil": null,
+     "monate": [
+      6
+     ]
+    }
+   ]
+  }
+ ],
+ "faelle": [
+  {
+   "name": "Alles im Juni, Wildes getrennt, Zurückgezogenes und Heilkunde fehlen",
+   "monat": 6,
+   "region": "DE",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "blau",
+      "teile": [
+       "Blüte",
+       "Beere"
+      ]
+     },
+     {
+      "id": "gelb",
+      "teile": []
+     },
+     {
+      "id": "rot",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": [
+     {
+      "id": "wild",
+      "teile": [
+       "Blatt"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Nur ein Teil hat Saison",
+   "monat": 9,
+   "region": "DE",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "blau",
+      "teile": [
+       "Beere"
+      ]
+     }
+    ],
+    "lager": [],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Winter kommt aus dem Lager",
+   "monat": 1,
+   "region": "DE",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [],
+    "lager": [
+     {
+      "id": "rot",
+      "teile": []
+     }
+    ],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Frisch geht vor Lager",
+   "monat": 5,
+   "region": "DE",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "rot",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Landesteil ohne eigene Angabe nimmt das Land",
+   "monat": 5,
+   "region": "DE-BY",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "rot",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Landesteil mit eigener Angabe ersetzt das Land",
+   "monat": 7,
+   "region": "DE-BY",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "gelb",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Im Juni gilt dort die eigene Angabe",
+   "monat": 6,
+   "region": "DE-BY",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "blau",
+      "teile": [
+       "Blüte",
+       "Beere"
+      ]
+     },
+     {
+      "id": "rot",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": [
+     {
+      "id": "wild",
+      "teile": [
+       "Blatt"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Anderes Land",
+   "monat": 6,
+   "region": "AT",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "alpen",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Unbekannte Region ist leer",
+   "monat": 6,
+   "region": "FR",
+   "gesperrt": [],
+   "ergebnis": {
+    "saison": [],
+    "lager": [],
+    "sammeln": []
+   }
+  },
+  {
+   "name": "Gesperrtes fehlt",
+   "monat": 6,
+   "region": "DE",
+   "gesperrt": [
+    "blau",
+    "wild"
+   ],
+   "ergebnis": {
+    "saison": [
+     {
+      "id": "gelb",
+      "teile": []
+     },
+     {
+      "id": "rot",
+      "teile": []
+     }
+    ],
+    "lager": [],
+    "sammeln": []
+   }
+  }
+ ]
+}

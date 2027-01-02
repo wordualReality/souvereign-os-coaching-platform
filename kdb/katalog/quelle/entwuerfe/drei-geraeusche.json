@@ -1,0 +1,92 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Ab 15:26 der Ablauf, ab 16:52 die Übung.",
+          "quelle_id": "newel-geraeusche",
+          "text": "Im Video wird die Übung angeleitet. Nach Ansicht des Sprechers merkst du dabei, dass du deine Aufmerksamkeit verschieben kannst, während die Gedanken weiterlaufen."
+        }
+      ],
+      "dauer_min": 3,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "ablenkung",
+          "beruhigung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Dreht sich das Grübeln über Wochen und stört Schlaf oder Arbeit: an eine psychotherapeutische Praxis abgeben.",
+          "erster_schritt": "Die Übung einmal zusammen machen.",
+          "fragen": [
+            "Welcher Gedanke kommt gerade immer wieder?",
+            "Was hast du bisher versucht, um ihn loszuwerden?",
+            "Welche Geräusche gibt es an deinem Platz?"
+          ],
+          "fundstelle": "Übung ab 15:26, Erfahrung eines Sprechers und keine Studie. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "newel-geraeusche",
+          "woran": "Die Person kann den Gedanken da lassen und trotzdem weitermachen.",
+          "worum": "Jemand will von einem Gedanken weg und sucht Ablenkung. Hier übt er, die Aufmerksamkeit selbst zu lenken."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "klaerend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "drei-geraeusche",
+      "modul": "ATTENTION_OS",
+      "quelle": "NewelOfKnowledge: you're not an overthinker, you've just never been taught this (https://www.youtube.com/watch?v=O1XtFvvR5H4)",
+      "quellen": [
+        {
+          "id": "newel-geraeusche",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.youtube.com/watch?v=O1XtFvvR5H4"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "NewelOfKnowledge: you're not an overthinker, you've just never been taught this",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Such drei Geräusche um dich herum.",
+        "Hör jedem etwa 20 Sekunden zu und lass die anderen.",
+        "Wechsle danach alle fünf Sekunden zum nächsten.",
+        "Kommen Gedanken, geh zum nächsten Geräusch."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Zwischen drei Geräuschen wechseln",
+      "version": "0.1.0",
+      "voraussetzung": "Nicht beim Fahren.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

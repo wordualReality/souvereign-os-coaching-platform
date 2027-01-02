@@ -1,0 +1,80 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnis zur Nähe: SMD −0,60 (−0,84 bis −0,36), Sicherheit niedrig.",
+          "quelle_id": "hollands-2019",
+          "text": "Dinge weiter wegzustellen senkte in 12 Versuchen mit 1098 Personen, wie viel davon gegessen wurde. Die Sicherheit der Ergebnisse ist niedrig."
+        },
+        {
+          "fundstelle": "Interview, sinngemäß wiedergegeben.",
+          "quelle_id": "wood-2026",
+          "text": "Wendy Wood forscht zu Gewohnheiten und rät, Gewünschtes leichter und Unerwünschtes schwerer zu machen. Ihr Beispiel sind Sportschuhe an der Tür."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "am Abend vor einem Vorhaben",
+      "heilkunde_bezug": false,
+      "hinweis": "Die Versuche betreffen Essen. Zur gepackten Tasche oder zu bereitgelegten Laufsachen haben wir keine eigene Studie gefunden.",
+      "id": "bereitlegen-am-vorabend",
+      "modul": "ROUTINE_CADENCE_OS",
+      "quelle": "Hollands, Carter, Anwer und andere: Altering the availability or proximity of food, alcohol, and tobacco products to change their selection and consumption. Cochrane Database of Systematic Reviews (2019, doi 10.1002/14651858.CD012573.pub3); Interview mit Wendy Wood über Gewohnheiten. Monitor on Psychology, American Psychological Association (2026, url https://www.apa.org/monitor/2026/01-02/wendy-wood-habits-behavior-change)",
+      "quellen": [
+        {
+          "id": "hollands-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD012573.pub3"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Hollands, Carter, Anwer und andere: Altering the availability or proximity of food, alcohol, and tobacco products to change their selection and consumption. Cochrane Database of Systematic Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "wood-2026",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apa.org/monitor/2026/01-02/wendy-wood-habits-behavior-change"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Interview mit Wendy Wood über Gewohnheiten. Monitor on Psychology, American Psychological Association",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nenn eine Sache, die du morgen tun willst.",
+        "Leg alles dafür an die Stelle, an der du anfängst.",
+        "Räum weg, was dort im Weg liegt.",
+        "Andersherum geht es auch: Was du seltener tun willst, kommt in einen anderen Raum."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Am Vorabend bereitlegen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

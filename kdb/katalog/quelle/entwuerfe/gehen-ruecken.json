@@ -1,0 +1,138 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract (701 Erwachsene, sechs Termine mit einer Fachperson): \"The median days to a recurrence was 208 days (95% CI 149-295) in the intervention group\"",
+          "quelle_id": "pocovi-2024",
+          "text": "Nach überstandenen Kreuzschmerzen dauerte es mit einem Gehprogramm und Schulung im Mittel 208 Tage bis zum Rückfall, ohne Behandlung 112 Tage."
+        },
+        {
+          "fundstelle": "Studienplan: \"reaching a minimum dosage of five times per week, for at least 30 min by the end of the programme.\"",
+          "quelle_id": "pocovi-2020",
+          "text": "Das Gehprogramm begann mit mindestens drei Tagen pro Woche. Ziel waren fünf Tage mit je 30 Minuten."
+        },
+        {
+          "fundstelle": "Abstract: \"there was a greater number of adverse events related to the lower extremities in the intervention group\"",
+          "quelle_id": "pocovi-2024",
+          "text": "In der Gruppe mit Gehprogramm gab es mehr Beschwerden an Beinen und Füßen, 100 statt 54."
+        },
+        {
+          "fundstelle": "Schlussfolgerung im Abstract: \"was slightly more effective than minimal/no intervention for treating chronic/recurrent LBP.\"",
+          "quelle_id": "pocovi-2022",
+          "text": "Bei bestehenden, langen oder wiederkehrenden Kreuzschmerzen war Gehen oder Laufen nur wenig besser als nichts zu tun."
+        },
+        {
+          "fundstelle": "Abstract, Gehen oder Laufen: \"less effective than alternate interventions in reducing pain in the short term.\"",
+          "gegenbeleg": true,
+          "quelle_id": "pocovi-2022",
+          "text": "Gegenbeleg: Andere Behandlungen senkten den Schmerz kurzfristig stärker als Gehen oder Laufen."
+        },
+        {
+          "fundstelle": "\"Mögliche Anzeichen sind Probleme beim Wasserlassen oder mit dem Stuhlgang, Taubheit im Genitalbereich\"; \"Bei solchen Beschwerden sollte man schnell zur Ärztin oder zum Arzt gehen oder ein Krankenhaus aufsuchen.\"",
+          "quelle_id": "iqwig-ruecken-2025",
+          "text": "Probleme mit Blase oder Stuhlgang, Taubheit im Genitalbereich, Lähmungen in den Beinen, Fieber oder unerklärlicher Gewichtsverlust sind Warnzeichen. Damit soll man schnell in eine Praxis oder ein Krankenhaus."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "C",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Taubheit im Genitalbereich oder am Gesäß, Problemen mit Blase oder Stuhlgang, Schwäche in den Beinen, Fieber, nach einem Unfall oder Sturz. Bei Beschwerden an Knie, Hüfte oder Fuß, bei Herz- oder Kreislauferkrankung und bei Schmerzen, die ins Bein ziehen, vorher ärztlich klären. Diese Angabe ist teils eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "dreimal pro Woche, langsam steigern",
+      "heilkunde_bezug": true,
+      "hinweis": "Am besten belegt ist Gehen, um nach überstandenen Kreuzschmerzen den nächsten Rückfall hinauszuschieben. Gegen bestehende Schmerzen hilft es nur wenig. Im Versuch gehörten Termine mit einer Fachperson dazu. Zehn Minuten sind ein Startwert. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gehen-ruecken",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "MOVEMENT_PHYSICAL_CAPACITY"
+          ],
+          "ersatz": null,
+          "id": "bequeme-schuhe",
+          "pflicht": false,
+          "titel": "Bequeme feste Schuhe"
+        }
+      ],
+      "modul": "MOVEMENT_OS",
+      "quelle": "Pocovi u. a.: Effectiveness and cost-effectiveness of an individualised, progressive walking and education intervention for the prevention of low back pain recurrence in Australia (WalkBack). The Lancet (2024, doi 10.1016/S0140-6736(24)00755-4); Pocovi u. a.: Effectiveness and cost-effectiveness of a progressive, individualised walking and education programme for prevention of low back pain recurrence in adults: study protocol for the WalkBack randomised controlled trial. BMJ Open (2020, doi 10.1136/bmjopen-2020-037149); Pocovi u. a.: Walking, Cycling, and Swimming for Nonspecific Low Back Pain: A Systematic Review With Meta-analysis. Journal of Orthopaedic and Sports Physical Therapy (2022, doi 10.2519/jospt.2022.10612); Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de (2025, url https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html)",
+      "quellen": [
+        {
+          "id": "pocovi-2024",
+          "jahr": 2024,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S0140-6736(24)00755-4"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Pocovi u. a.: Effectiveness and cost-effectiveness of an individualised, progressive walking and education intervention for the prevention of low back pain recurrence in Australia (WalkBack). The Lancet",
+          "typ": "rct"
+        },
+        {
+          "id": "pocovi-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1136/bmjopen-2020-037149"
+          },
+          "lizenz": "cc-by-nc",
+          "nutzung": "zusammenfassen",
+          "titel": "Pocovi u. a.: Effectiveness and cost-effectiveness of a progressive, individualised walking and education programme for prevention of low back pain recurrence in adults: study protocol for the WalkBack randomised controlled trial. BMJ Open",
+          "typ": "studie"
+        },
+        {
+          "id": "pocovi-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.2519/jospt.2022.10612"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Pocovi u. a.: Walking, Cycling, and Swimming for Nonspecific Low Back Pain: A Systematic Review With Meta-analysis. Journal of Orthopaedic and Sports Physical Therapy",
+          "typ": "review"
+        },
+        {
+          "id": "iqwig-ruecken-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.gesundheitsinformation.de/ruecken-und-kreuzschmerzen.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Institut für Qualität und Wirtschaftlichkeit im Gesundheitswesen: Rücken- und Kreuzschmerzen. gesundheitsinformation.de",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Geh zehn Minuten in einem Tempo, bei dem du noch reden kannst.",
+        "Beginne mit drei Tagen pro Woche.",
+        "Ging es gut, geh in der nächsten Woche einige Minuten länger.",
+        "Nähere dich in kleinen Schritten 30 Minuten an fünf Tagen.",
+        "Wird der Rücken oder ein Bein dabei deutlich schlechter, kürze oder pausiere und lass es abklären."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Gehen für den Rücken",
+      "version": "0.1.0",
+      "voraussetzung": "Eine Strecke zum Gehen, draußen oder drinnen",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

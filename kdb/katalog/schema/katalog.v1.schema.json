@@ -134,6 +134,15 @@
           "heikel": {
             "type": "boolean",
             "description": "true: Einträge brauchen Fachprüfer und Beratungssatz. Fehlt das Feld, gilt die Domain als heikel"
+          },
+          "frueher": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Frühere Namen nach einer Umbenennung. Der Schlüssel bleibt"
           }
         }
       }
@@ -176,6 +185,101 @@
             "type": "string",
             "minLength": 1,
             "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "frueher": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Frühere Namen nach einer Umbenennung. Der Schlüssel bleibt"
+          }
+        }
+      }
+    },
+    "subdomains": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Freiwillig (KDB-C02, KDB-NEU-14). Ebene unter den Modulen. Der Export für die Apps enthält nur bestaetigte",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "area",
+          "modul",
+          "eltern",
+          "verzeichnis",
+          "kennung",
+          "status"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "enum": [
+              "ADMIN",
+              "BODY",
+              "FINANCE",
+              "HOME",
+              "MIND",
+              "RELATIONSHIPS",
+              "RHYTHM",
+              "SPIRIT",
+              "WORK"
+            ]
+          },
+          "modul": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "description": "Hauptmodul. null heißt: hängt an der Area"
+          },
+          "eltern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "description": "Schlüssel der Subdomain darüber, null auf der ersten Ebene"
+          },
+          "verzeichnis": {
+            "enum": [
+              "mesh",
+              "kldb-2010",
+              "esvg-2010",
+              "coicop-2018"
+            ],
+            "description": "Amtliches Verzeichnis, aus dem der Eintrag stammt"
+          },
+          "kennung": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "vorschlag",
+              "bestaetigt"
+            ]
+          },
+          "frueher": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Frühere Namen nach einer Umbenennung. Der Schlüssel bleibt"
           }
         }
       }

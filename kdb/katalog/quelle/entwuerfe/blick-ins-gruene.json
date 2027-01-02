@@ -1,0 +1,110 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Mitteilung der Hochschule, Abschnitt zum Versuch, sinngemäß wiedergegeben.",
+          "quelle_id": "lee-2015",
+          "text": "150 Studierende machten in einer eintönigen Aufgabe weniger Fehler, nachdem sie 40 Sekunden ein Bild von einem grünen Dach gesehen hatten statt von einem Betondach."
+        },
+        {
+          "fundstelle": "Abstract: Energie d = .36, Müdigkeit d = .35.",
+          "quelle_id": "albulescu-2022",
+          "text": "In 22 Stichproben ging eine Kurzpause, zehn Minuten oder weniger, im Mittel mit etwas mehr Frische und weniger Müdigkeit einher. Für die Leistung fand sich über alle Aufgaben kein sicherer Gewinn."
+        }
+      ],
+      "dauer_min": 3,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "anregung",
+          "ausruhen"
+        ],
+        "bereitschaft_min": 1,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Einen festen Platz mit Blick nach draußen aussuchen.",
+          "fragen": [
+            "Wann am Tag greifst du nach etwas Neuem?",
+            "Was siehst du von deinem Platz aus?",
+            "Wie geht es dir nach zehn Minuten Handy, und wie nach einer Minute Fenster?"
+          ],
+          "fundstelle": "Versuch mit 150 Studierenden, gemessen wurde Aufmerksamkeit und nicht Erholung. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "lee-2015",
+          "woran": "Die Person schaut öfter erst aus dem Fenster und merkt, ob es gereicht hat.",
+          "worum": "Jemand sucht etwas Neues für die Augen und greift zum Handy. Ein kurzer Blick nach draußen ist auch ein Wechsel."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "allein"
+        ],
+        "wirkung": [
+          "erdend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": "Gemessen wurde die Aufmerksamkeit mit einem Bild, nicht die Erholung an einem echten Fenster.",
+      "id": "blick-ins-gruene",
+      "modul": "ATTENTION_OS",
+      "quelle": "Lee u. a.: 40-second green roof views sustain attention, Zusammenfassung der Universität Melbourne (2015, https://www.eurekalert.org/news-releases/761779); Albulescu u. a.: Give me a break! A systematic review and meta-analysis on micro-breaks. PLOS ONE (2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/)",
+      "quellen": [
+        {
+          "id": "lee-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.eurekalert.org/news-releases/761779"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Lee u. a.: 40-second green roof views sustain attention, Zusammenfassung der Universität Melbourne",
+          "typ": "webseite"
+        },
+        {
+          "id": "albulescu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Albulescu u. a.: Give me a break! A systematic review and meta-analysis on micro-breaks. PLOS ONE",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Leg das Handy weg.",
+        "Geh ans Fenster oder vor die Tür.",
+        "Such etwas Grünes: einen Baum, eine Wiese, eine Pflanze.",
+        "Schau es eine Minute lang an, ohne etwas daraus zu machen.",
+        "Geh dann zurück oder bleib noch kurz."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Kurz ins Grüne schauen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

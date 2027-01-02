@@ -1,0 +1,80 @@
+{
+  "artikel": [],
+  "schema": "artikel.v1",
+  "ungeprueft": [
+    {
+      "area": "RHYTHM",
+      "grund": "noch nicht freigegeben",
+      "id": "einschlafen-was-geprueft-ist",
+      "stichworte": [
+        "einschlafen",
+        "schlafhygiene",
+        "schlaftipps",
+        "handy vor dem schlafen"
+      ],
+      "titel": "Einschlafen: was geprüft ist"
+    },
+    {
+      "area": "RHYTHM",
+      "grund": "noch nicht freigegeben",
+      "id": "gewohnheit-entsteht",
+      "stichworte": [
+        "gewohnheit",
+        "routine aufbauen",
+        "wenn dann plan",
+        "dranbleiben"
+      ],
+      "titel": "Wie eine Gewohnheit entsteht"
+    },
+    {
+      "area": "MIND",
+      "grund": "noch nicht freigegeben",
+      "id": "pausen-und-aufmerksamkeit",
+      "stichworte": [
+        "pausen",
+        "kurze pause",
+        "konzentration laesst nach",
+        "handy in der pause"
+      ],
+      "titel": "Was kurze Pausen bringen"
+    },
+    {
+      "area": "BODY",
+      "grund": "noch nicht freigegeben",
+      "id": "schritte-am-tag",
+      "stichworte": [
+        "schritte am tag",
+        "10000 schritte",
+        "zehntausend schritte",
+        "spazieren gehen"
+      ],
+      "titel": "Wie viele Schritte am Tag"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "grund": "noch nicht freigegeben",
+      "id": "sich-melden",
+      "stichworte": [
+        "sich melden",
+        "alte freunde",
+        "kontakt aufnehmen",
+        "einsamkeit"
+      ],
+      "titel": "Warum sich melden leichter ist als gedacht"
+    },
+    {
+      "area": "WORK",
+      "grund": "noch nicht freigegeben",
+      "id": "unterbrechungen-im-kopf",
+      "stichworte": [
+        "unterbrechung",
+        "unterbrochen",
+        "multitasking",
+        "aufgabenwechsel",
+        "offene aufgaben"
+      ],
+      "titel": "Warum Unterbrechungen nachwirken"
+    }
+  ],
+  "version": "1.0.0"
+}

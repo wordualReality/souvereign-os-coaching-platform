@@ -1,0 +1,105 @@
+{
+  "protokolle": [
+    {
+      "angaben": {
+        "beschreibung": "Einer Person sagen, was sie für dich getan hat und was es dir gebracht hat.",
+        "grenzen": "Die Wirkung auf das Wohlbefinden ist im Schnitt klein.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "W"
+        ],
+        "zielzustand": "Die Person weiß, wofür du ihr dankst."
+      },
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract und Ergebnisteil: gesamt g = 0,19, Dank ausdrücken g = 0,15, gemischt g = 0,26.",
+          "quelle_id": "choi-2025",
+          "text": "Dankbarkeitsübungen hoben das Wohlbefinden in 145 Arbeiten etwas. Nur Dank auszudrücken wirkte schwächer als eine Mischung mehrerer Übungen."
+        },
+        {
+          "fundstelle": "Ergebnisteil zum Vergleich mit anderen Tätigkeiten, sinngemäß wiedergegeben.",
+          "quelle_id": "choi-2025",
+          "text": "Verglichen mit anderen schönen Beschäftigungen schnitt Dankbarkeit etwa gleich ab."
+        }
+      ],
+      "dauer_min": 5,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "verbindung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Einen Satz Dank im Gespräch formulieren.",
+          "fragen": [
+            "Wer hat dir diese Woche geholfen?",
+            "Weiß die Person das?",
+            "Wie sagst du es so, dass es zu dir passt?"
+          ],
+          "fundstelle": "Übersicht mit 145 Arbeiten, der Effekt ist klein. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "choi-2025",
+          "woran": "Die Person nennt von selbst Menschen, auf die sie zählen kann.",
+          "worum": "Jemand fühlt sich allein und übersieht, wer schon da ist."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "zu_zweit"
+        ],
+        "wirkung": [
+          "verbindend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "danke-sagen",
+      "modul": "FRIENDSHIP_OS",
+      "quelle": "Choi u. a.: Übersicht zu Dankbarkeitsübungen. PNAS (2025, https://pmc.ncbi.nlm.nih.gov/articles/PMC12280877/)",
+      "quellen": [
+        {
+          "id": "choi-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12280877/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Choi u. a.: Übersicht zu Dankbarkeitsübungen. PNAS",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Denk an etwas, das jemand für dich getan hat. Klein zählt auch.",
+        "Sag oder schreib der Person, was es war.",
+        "Sag dazu, was es dir gebracht hat."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Jemandem Danke sagen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

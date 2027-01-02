@@ -1,0 +1,91 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "Mitteilung der Hochschule, Abschnitt zum ersten Versuch, sinngemäß wiedergegeben.",
+          "quelle_id": "kumar-2020",
+          "text": "200 Personen meldeten sich bei alten Freunden. Nach einem Anruf fühlten sie sich stärker verbunden als nach einer E-Mail, und es war nicht peinlicher."
+        }
+      ],
+      "dauer_min": 10,
+      "einsatz": {
+        "akut_tauglich": true,
+        "beduerfnis": [
+          "verbindung"
+        ],
+        "bereitschaft_min": 2,
+        "betreuung": {
+          "abgeben": "Hält die Niedergeschlagenheit oder Angst länger als zwei Wochen an, oder spricht jemand davon, nicht mehr leben zu wollen: an eine ärztliche oder psychotherapeutische Praxis abgeben, im Notfall 112.",
+          "erster_schritt": "Einen Namen und eine Uhrzeit festlegen.",
+          "fragen": [
+            "Mit wem redest du, wenn es dir nicht gut geht?",
+            "Was befürchtest du bei einem Anruf?",
+            "Wann in der Woche passt ein kurzer Anruf?"
+          ],
+          "fundstelle": "Mitteilung der Hochschule zu zwei Versuchen, der Volltext ist nicht gelesen. Fragen und Ablauf sind eigene Formulierungen.",
+          "quelle_id": "kumar-2020",
+          "woran": "Die Person ruft von selbst an und fühlt sich danach weniger allein.",
+          "worum": "Jemand sucht Nähe und bekommt in sozialen Medien nur Bilder davon."
+        },
+        "nur_im_weg": false,
+        "ort": "ueberall",
+        "sozial": [
+          "zu_zweit"
+        ],
+        "wirkung": [
+          "verbindend"
+        ]
+      },
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "bei Bedarf",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "kurz-anrufen",
+      "modul": "FRIENDSHIP_OS",
+      "quelle": "Kumar, Epley: Mitteilung der University of Texas, Phone calls create stronger bonds than text-based communications (2020, https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications)",
+      "quellen": [
+        {
+          "id": "kumar-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Kumar, Epley: Mitteilung der University of Texas, Phone calls create stronger bonds than text-based communications",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Wähl einen Menschen, mit dem du gern sprichst.",
+        "Ruf an und sag gleich, dass du zehn Minuten hast.",
+        "Frag eine Sache, die dich wirklich interessiert.",
+        "Geht niemand dran, sprich eine kurze Nachricht."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Jemanden kurz anrufen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

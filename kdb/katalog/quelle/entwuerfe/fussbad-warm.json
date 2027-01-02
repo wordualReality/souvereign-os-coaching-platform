@@ -1,0 +1,113 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"1–2 h before bedtime for little as 10 min significant shortening of SOL.\"",
+          "quelle_id": "haghayegh-2019",
+          "text": "Wer ein bis zwei Stunden vor dem Zubettgehen warm badete oder duschte, schlief in den Studien schneller ein. Dafür genügten zehn Minuten."
+        },
+        {
+          "fundstelle": "Abstract: \"PBHWB of 40–42.5 °C was associated with both improved self-rated sleep quality and SE.\"",
+          "quelle_id": "haghayegh-2019",
+          "text": "Untersucht wurde Wasser mit 40 bis 42,5 Grad. Die Forschenden halten weitere Studien zu Zeitpunkt und Dauer für nötig."
+        },
+        {
+          "fundstelle": "\"Die Füße werden für 15 bis 20 Minuten in 37 bis 39 Grad warmes Wasser getaucht.\"",
+          "quelle_id": "dak-fussbad-2026",
+          "text": "Eine Krankenkasse nennt für ein warmes Fußbad 37 bis 39 Grad und 15 bis 20 Minuten."
+        },
+        {
+          "fundstelle": "Abschnitt warmes Fußbad, Hinweise zur Anwendung",
+          "quelle_id": "dak-fussbad-2026",
+          "text": "Sie rät davon ab bei Bluthochdruck, Herzerkrankungen, Krampfadern und Venenleiden."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": "C",
+        "stufe_cebm": 2
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Bluthochdruck, Herzerkrankung, Krampfadern oder anderen Venenleiden. Nicht bei Taubheit in den Füßen, Diabetes mit Nervenschäden, offenen Stellen, Fieber oder in der Schwangerschaft, ohne es vorher ärztlich zu klären. Diese Angabe ist teils eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "dreimal pro Woche am Abend",
+      "heilkunde_bezug": true,
+      "hinweis": "Belegt ist schnelleres Einschlafen nach warmem Duschen oder Baden. Ob ein Fußbad allein genauso wirkt, zeigt das nicht. Dass es ein Nieren-Yang auffüllt, ist nicht belegt. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "fussbad-warm",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES"
+          ],
+          "ersatz": "Ein sauberer Eimer oder die Badewanne",
+          "id": "fusswanne",
+          "pflicht": true,
+          "titel": "Große Schüssel oder Fußwanne"
+        },
+        {
+          "art": "geraet",
+          "domains": [
+            "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES"
+          ],
+          "ersatz": null,
+          "id": "wasserthermometer",
+          "pflicht": false,
+          "titel": "Wasserthermometer"
+        }
+      ],
+      "modul": "RECOVERY_ADAPTATION_OS",
+      "quelle": "Haghayegh u. a.: Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis. Sleep Medicine Reviews (2019, doi 10.1016/j.smrv.2019.04.008); DAK-Gesundheit: Fußbäder (2026, url https://www.dak.de/dak/gesundheit/koerper-seele/fussbaeder_136714)",
+      "quellen": [
+        {
+          "id": "haghayegh-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.smrv.2019.04.008"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Haghayegh u. a.: Before-bedtime passive body heating by warm shower or bath to improve sleep: A systematic review and meta-analysis. Sleep Medicine Reviews",
+          "typ": "review"
+        },
+        {
+          "id": "dak-fussbad-2026",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.dak.de/dak/gesundheit/koerper-seele/fussbaeder_136714"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "DAK-Gesundheit: Fußbäder",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Füll eine Schüssel mit warmem Wasser, 37 bis 39 Grad. Miss die Temperatur, wenn du kannst.",
+        "Stell beide Füße hinein und bleib 15 Minuten sitzen.",
+        "Hör sofort auf, wenn es brennt, dir schwindlig wird oder du Herzklopfen bekommst.",
+        "Trockne die Füße gut ab, auch zwischen den Zehen.",
+        "Zieh warme Socken an. Geh ein bis zwei Stunden später ins Bett."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Warmes Fußbad am Abend",
+      "version": "0.1.0",
+      "voraussetzung": "Du spürst an den Füßen, ob Wasser heiß ist",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}
