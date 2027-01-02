@@ -1,6 +1,6 @@
 {
   "schema": "stufen.v1",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "bereiche": [
     {
       "area": "BODY",
@@ -947,6 +947,41 @@
     },
     {
       "auf": "protokoll:akut-streit-pause",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:zeichnen-malen/linie-fuer-linie",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:zeichnen-malen/grundformen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:zeichnen-malen/gleich-malen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:zeichnen-blind-umriss",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:zeichnen-linie-fuer-linie",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:zeichnen-grundformen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:malen-eine-farbe",
       "stufe": "einstieg",
       "baut_auf": []
     }

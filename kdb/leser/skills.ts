@@ -17,7 +17,16 @@ export type Skill = {
 };
 // weg hat die Form eines Wegs aus wege.v1.
 export type SkillWeg = { skill: string; methode: string; stufe: string; einheiten_pro_woche: number; minuten_pro_woche: number; weg: Record<string, unknown> };
-export type SkillDatei = { schema: 'skills.v1'; version: string; skills: Skill[]; wege: SkillWeg[]; ungeprueft: { id: string; titel: string; stichworte: string[]; art: string; area: string; grund: string }[] };
+export type SkillDatei = { schema: 'skills.v1'; version: string; skills: Skill[]; wege: SkillWeg[]; ungeprueft: { id: string; titel: string; stichworte: string[]; art: string; area: string; grund: string }[];
+  // Seit P33. Ältere Dateien haben beide Felder nicht.
+  ablaeufe?: Ablauf[]; ablaeufe_ungeprueft?: { id: string; titel: string; stichworte: string[] }[] };
+// Ein Ablauf führt einmal von der Idee bis zu etwas Fertigem. Die Etappen kommen erst nach dem Versuch und nach einem Ja.
+export type Ablauf = {
+  id: string; titel: string; stichworte: string[]; area: string; modul: string; kurz: string; mittel: Mittel[];
+  versuch: { titel: string; minuten: number; schritte: string[]; mittel: string[]; fertig_wenn: string };
+  fruehzeichen: { traegt: string; traegt_nicht: string }; etappen: { id: string; titel: string; tun: string; fertig_wenn: string }[];
+  passende_skills: string[]; vorsicht: string; quellen: Quelle[]; belege: Beleg[]; version: string; status: 'entwurf' | 'geprueft' | 'zurueckgezogen';
+};
 
 const KURZ = 5; // Kürzere Stichworte zählen nur als ganzes Wort, wie bei den Anliegen.
 function rang(text: string, liste: { id: string; stichworte: string[] }[]): string[] {
@@ -43,4 +52,13 @@ export function angebot(skill: Skill, angeboten: string[], eigene: Omit<Methode,
   const kdb = skill.methoden.filter((m) => angeboten.includes(m.id));
   const belegt = new Set(skill.methoden.map((m) => m.id));
   return [...kdb, ...eigene.filter((m) => !belegt.has(m.id)).map((m) => ({ ...m, von: 'coach' as const }))];
+}
+const ZUR_WAHL = ['gestalten', 'bauen'];
+/** Ein Satz führt zum Ablauf, zum Skill oder zu beidem. Passt nichts, sagt die App „kenne ich nicht“ und bietet nur zur_wahl an. */
+export function sucheIdee(daten: SkillDatei, anfrage: string): { ablaeufe: string[]; skills: string[]; gesperrt: string[]; zur_wahl: string[] } {
+  const text = normal(anfrage), frei = (daten.ablaeufe ?? []).filter((a) => a.status !== 'zurueckgezogen');
+  const ablaeufe = rang(text, frei), skills = rang(text, daten.skills.filter((s) => s.status !== 'zurueckgezogen'));
+  const gesperrt = rang(text, [...(daten.ablaeufe_ungeprueft ?? []), ...daten.ungeprueft]);
+  const bekannt = ablaeufe.length + skills.length + gesperrt.length > 0;
+  return { ablaeufe, skills, gesperrt, zur_wahl: bekannt ? [] : ZUR_WAHL.filter((i) => frei.some((a) => a.id === i)) };
 }

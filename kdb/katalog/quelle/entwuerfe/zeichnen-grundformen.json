@@ -1,0 +1,85 @@
+{
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0",
+  "protokolle": [
+    {
+      "id": "zeichnen-grundformen",
+      "titel": "Ein Ding aus Grundformen zeichnen",
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "schritte": [
+        "Schau den Gegenstand an und such Kreis, Viereck und Dreieck darin.",
+        "Zeichne diese Formen leicht und in der richtigen Größe zueinander.",
+        "Zieh den Umriss darüber und lass die Hilfslinien weg, die du nicht brauchst.",
+        "Zeichne dasselbe Ding noch einmal aus dem Kopf."
+      ],
+      "dauer_min": 20,
+      "haeufigkeit": "wie im gewählten Weg",
+      "voraussetzung": "Keine.",
+      "gegenanzeige": null,
+      "hinweis": null,
+      "evidenzklasse": "erfahrung",
+      "quelle": "Kristen Kennedy, LibreTexts: Techniques for Drawing Shape (2025, https://human.libretexts.org/Courses/Coalinga_College/Drawing_Basics/02%3A_Part_II/2.03%3A_Chapter_5-_Drawing_Using_Basic_Shapes/2.3.04%3A_Techniques_for_Drawing_Shape)",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "stufe_cebm": null,
+        "note": null
+      },
+      "quellen": [
+        {
+          "id": "libretexts-formen",
+          "titel": "Kristen Kennedy, LibreTexts: Techniques for Drawing Shape",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://human.libretexts.org/Courses/Coalinga_College/Drawing_Basics/02%3A_Part_II/2.03%3A_Chapter_5-_Drawing_Using_Basic_Shapes/2.3.04%3A_Techniques_for_Drawing_Shape"
+          },
+          "jahr": 2025,
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "Erst grobe Formen, dann Einzelheiten: So stimmen Aufbau und Größen eher.",
+          "quelle_id": "libretexts-formen",
+          "fundstelle": "Abschnitt zu \"block in\", sinngemäß wiedergegeben."
+        }
+      ],
+      "heilkunde_bezug": false,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null,
+      "freigabe_art": null,
+      "stichprobe": null,
+      "zurueckgezogen_von": null,
+      "zurueckgezogen_am": null,
+      "rueckzug_grund": null,
+      "mittel": [
+        {
+          "id": "papier-und-bleistift",
+          "titel": "Papier und Bleistift",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von Karton und ein Kugelschreiber"
+        },
+        {
+          "id": "gegenstand",
+          "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": null
+        }
+      ]
+    }
+  ]
+}

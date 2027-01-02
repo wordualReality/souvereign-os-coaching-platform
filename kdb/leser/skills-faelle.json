@@ -82,6 +82,42 @@
     "area": "MIND",
     "grund": "noch nicht freigegeben"
    }
+  ],
+  "ablaeufe": [
+   {
+    "id": "gestalten",
+    "titel": "gestalten",
+    "stichworte": [
+     "malen",
+     "jonglier"
+    ],
+    "status": "geprueft"
+   },
+   {
+    "id": "bauen",
+    "titel": "bauen",
+    "stichworte": [
+     "eine app"
+    ],
+    "status": "geprueft"
+   },
+   {
+    "id": "test-alt-ablauf",
+    "titel": "test-alt-ablauf",
+    "stichworte": [
+     "altes"
+    ],
+    "status": "zurueckgezogen"
+   }
+  ],
+  "ablaeufe_ungeprueft": [
+   {
+    "id": "test-offen",
+    "titel": "test-offen",
+    "stichworte": [
+     "geschäftsidee"
+    ]
+   }
   ]
  },
  "suche": [
@@ -189,6 +225,112 @@
    "stufe": "sicher",
    "minuten": 60,
    "ergebnis": null
+  }
+ ],
+ "ideen": [
+  {
+   "anfrage": "Ich möchte MALEN",
+   "ergebnis": {
+    "ablaeufe": [
+     "gestalten"
+    ],
+    "skills": [],
+    "gesperrt": [],
+    "zur_wahl": []
+   }
+  },
+  {
+   "anfrage": "eine App bauen",
+   "ergebnis": {
+    "ablaeufe": [
+     "bauen"
+    ],
+    "skills": [],
+    "gesperrt": [],
+    "zur_wahl": []
+   }
+  },
+  {
+   "anfrage": "Bild vom Jonglieren malen",
+   "ergebnis": {
+    "ablaeufe": [
+     "gestalten"
+    ],
+    "skills": [
+     "test-wurf"
+    ],
+    "gesperrt": [],
+    "zur_wahl": []
+   }
+  },
+  {
+   "anfrage": "Handstand",
+   "ergebnis": {
+    "ablaeufe": [],
+    "skills": [
+     "test-stand"
+    ],
+    "gesperrt": [],
+    "zur_wahl": []
+   }
+  },
+  {
+   "anfrage": "Ich habe eine Geschäftsidee",
+   "ergebnis": {
+    "ablaeufe": [],
+    "skills": [],
+    "gesperrt": [
+     "test-offen"
+    ],
+    "zur_wahl": []
+   }
+  },
+  {
+   "anfrage": "Geige",
+   "ergebnis": {
+    "ablaeufe": [],
+    "skills": [],
+    "gesperrt": [
+     "test-geige"
+    ],
+    "zur_wahl": []
+   }
+  },
+  {
+   "anfrage": "altes",
+   "ergebnis": {
+    "ablaeufe": [],
+    "skills": [],
+    "gesperrt": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ]
+   }
+  },
+  {
+   "anfrage": "Mondrakete",
+   "ergebnis": {
+    "ablaeufe": [],
+    "skills": [],
+    "gesperrt": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ]
+   }
+  },
+  {
+   "anfrage": "",
+   "ergebnis": {
+    "ablaeufe": [],
+    "skills": [],
+    "gesperrt": [],
+    "zur_wahl": [
+     "gestalten",
+     "bauen"
+    ]
+   }
   }
  ]
 }

@@ -1,0 +1,85 @@
+{
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0",
+  "protokolle": [
+    {
+      "id": "zeichnen-blind-umriss",
+      "titel": "Umriss zeichnen, ohne aufs Papier zu schauen",
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "schritte": [
+        "Leg den Gegenstand vor dich und deck das Papier so ab, dass du es nicht siehst.",
+        "Setz den Stift an und fahr mit den Augen langsam den Rand entlang. Die Hand folgt im selben Tempo.",
+        "Zeichne eine Minute, dann drei Minuten.",
+        "Schau erst danach aufs Papier. Schief ist richtig, es geht ums Hinsehen."
+      ],
+      "dauer_min": 5,
+      "haeufigkeit": "wie im gewählten Weg",
+      "voraussetzung": "Keine.",
+      "gegenanzeige": null,
+      "hinweis": null,
+      "evidenzklasse": "erfahrung",
+      "quelle": "University of British Columbia, Landscape Drawing: Blind Contour Line Drawing (2021, https://blogs.ubc.ca/landscapedrawing/2021/09/03/blind-contour-line-drawing/)",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "stufe_cebm": null,
+        "note": null
+      },
+      "quellen": [
+        {
+          "id": "ubc-blind-contour",
+          "titel": "University of British Columbia, Landscape Drawing: Blind Contour Line Drawing",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://blogs.ubc.ca/landscapedrawing/2021/09/03/blind-contour-line-drawing/"
+          },
+          "jahr": 2021,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "Eine Hochschule übt das mit wachsender Zeit, von 30 Sekunden bis 10 Minuten, ohne aufs Blatt zu sehen.",
+          "quelle_id": "ubc-blind-contour",
+          "fundstelle": "Anleitung zu den vier Blättern, sinngemäß wiedergegeben."
+        }
+      ],
+      "heilkunde_bezug": false,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null,
+      "freigabe_art": null,
+      "stichprobe": null,
+      "zurueckgezogen_von": null,
+      "zurueckgezogen_am": null,
+      "rueckzug_grund": null,
+      "mittel": [
+        {
+          "id": "papier-und-bleistift",
+          "titel": "Papier und Bleistift",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von Karton und ein Kugelschreiber"
+        },
+        {
+          "id": "gegenstand",
+          "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": null
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,8 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 
 `skills.ts` liest `ausgabe/skills.json`: Skill suchen, Weg nach Methode, Startniveau und freien Minuten wählen, Angebot des Coaches mit seinen eigenen Methoden zusammenführen. `skills-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_skills.py`. Kopien in SOV und Arcava gibt es noch nicht. Beide Dateien gehören dort neben `anliegen.ts`.
 
+`sucheIdee` nimmt einen Satz und nennt Ablauf, Skill oder beides. Sind alle Listen leer, sagt die App „kenne ich nicht“ und bietet `zur_wahl` an. Notfallworte prüft die App vorher mit `anliegen.ts`.
+
 ## Alternativen
 
 `alternativen.ts` liest `einsatz` aus `protokolle.v1_1.json` und gibt zu Bedürfnis, Energie und Minuten höchstens drei Kennungen zurück. Eine leere Liste heißt: nichts Passendes, die App sagt das und merkt die Lücke vor. In `gesperrt` gehört alles, was die App für diesen Menschen sperrt. `betreuung` ist nur für Coaches. `alternativen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_alternativen.py`.
@@ -44,6 +46,7 @@ Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woh
 | Funktion | Woher die Angabe kommt | Fenster | Kostet | Bei Lücken |
 |---|---|---|---|---|
 | Skills | Haken im Plan, der Test nur am Ende einer Stufe | abends, statt einer anderen Frage | 20 Sekunden je Stufe | Stand bleibt, keine Erinnerung |
+| Abläufe | Mensch spricht oder tippt eine Idee, Mittel hakt er einmal ab | abends, höchstens eine Idee je Abend | 30 Sekunden nach dem Ja | Idee ruht, keine Erinnerung |
 | Alternativen | ein Tipp im Moment, wenn der Mensch selbst will | keins, höchstens eine Bewertung abends | 10 Sekunden | keine Nachfrage, Energie unbekannt zählt als niedrig |
 | Stufen | Haken und Kalender. Die Testfrage eines Grundpfeilers nur, wenn es keine Haken gibt | ein Vorschlag im Wochenrückblick | 10 Sekunden je Woche | „trägt noch nicht“ heißt dann „keine Daten“, kein Vorwurf |
 | Vorbereitung | steht am Protokoll, niemand gibt sie ein | abends, auf einer gemeinsamen Karte | 5 Sekunden zum Abhaken, das Vorbereiten selbst zählt nicht | ohne Vorhaben oder ohne Angabe keine Karte |

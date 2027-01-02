@@ -81,6 +81,46 @@
         }
       },
       "description": "Nur im Export"
+    },
+    "ablaeufe": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/ablauf"
+      },
+      "description": "Freiwillig (P33, Doc 110). Abläufe für Ideen. Ältere Dateien haben das Feld nicht"
+    },
+    "ablaeufe_ungeprueft": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titel",
+          "stichworte"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stichworte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      },
+      "description": "Nur im Export"
     }
   },
   "$defs": {
@@ -1499,6 +1539,220 @@
           ],
           "pattern": "\\S",
           "description": "Was es auch tut. null heißt: nichts genannt"
+        }
+      }
+    },
+    "ablauf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "stichworte",
+        "area",
+        "modul",
+        "kurz",
+        "mittel",
+        "versuch",
+        "fruehzeichen",
+        "etappen",
+        "passende_skills",
+        "vorsicht",
+        "quellen",
+        "belege",
+        "version",
+        "status",
+        "geprueft_von",
+        "geprueft_am"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "stichworte": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "uniqueItems": true
+        },
+        "area": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "modul": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kurz": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "mittel": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/mittel"
+          },
+          "description": "Was die Idee braucht: Dinge, Wissen, Zeit, Geld, Menschen. Zu Nötigem steht ein Ersatz, wenn es einen gibt"
+        },
+        "versuch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titel",
+            "minuten",
+            "schritte",
+            "mittel",
+            "fertig_wenn"
+          ],
+          "properties": {
+            "titel": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minuten": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 60
+            },
+            "schritte": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "mittel": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "uniqueItems": true,
+              "description": "Kennungen aus mittel. Alles andere wird erst später gebraucht"
+            },
+            "fertig_wenn": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "description": "Der kleinste Versuch, ein Termin"
+        },
+        "fruehzeichen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "traegt",
+            "traegt_nicht"
+          ],
+          "properties": {
+            "traegt": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "traegt_nicht": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "description": "Woran man nach dem Versuch merkt, ob die Idee trägt"
+        },
+        "etappen": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "titel",
+              "tun",
+              "fertig_wenn"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "titel": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "tun": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "fertig_wenn": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          },
+          "description": "Erst nach dem Versuch und nur, wenn der Mensch weitermachen will"
+        },
+        "passende_skills": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "uniqueItems": true
+        },
+        "vorsicht": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "quellen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/quelle"
+          }
+        },
+        "belege": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/beleg"
+          }
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
         }
       }
     }

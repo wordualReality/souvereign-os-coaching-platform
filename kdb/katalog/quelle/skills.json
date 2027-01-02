@@ -1,6 +1,6 @@
 {
   "schema": "skills.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "skills": [
     {
       "id": "handstand",
@@ -3650,6 +3650,1088 @@
       "geprueft_am": null,
       "fachfreigabe_von": null,
       "fachfreigabe_am": null
+    },
+    {
+      "id": "zeichnen-malen",
+      "titel": "Zeichnen und Malen",
+      "art": "skill",
+      "stichworte": [
+        "zeichnen",
+        "malen",
+        "skizzieren",
+        "aquarell",
+        "acrylfarbe"
+      ],
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "kurz": "Dinge so zeichnen und malen, dass man sie erkennt. Ein direkter Vergleich der Methoden wurde nicht gefunden, such dir die aus, die dir Spaß macht.",
+      "abklaeren": "Leg eine Unterlage hin und lüfte bei Farben mit starkem Geruch.",
+      "hinweis": "Die Zahlen an den Stufen sind Startwerte, keine belegten Grenzen.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "platz-zeichnen",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Ein fester Platz",
+          "text": "Liegen Papier und Stift offen da, fängt man leichter an.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "gemeinsam-zeichnen",
+          "area": "RELATIONSHIPS",
+          "modul": "FRIENDSHIP_OS",
+          "art": "hilft",
+          "titel": "Zu zweit zeichnen",
+          "text": "Zeichnen geht gut mit Freunden oder Kindern am selben Tisch.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "WORK",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele deiner Bilder erkennt ein anderer ohne Erklärung?",
+            "einheit": "Bilder",
+            "richtung": "hoch",
+            "ziel": 3
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele deiner Bilder erkennt ein anderer ohne Erklärung?",
+            "einheit": "Bilder",
+            "richtung": "hoch",
+            "ziel": 10
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele deiner Bilder erkennt ein anderer ohne Erklärung?",
+            "einheit": "Bilder",
+            "richtung": "hoch",
+            "ziel": 25
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "tchalenko-2009",
+          "titel": "Tchalenko: Segmentation and accuracy in copying and drawing: Experts and beginners. Vision Research",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.visres.2009.02.012"
+          },
+          "jahr": 2009,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "fan-2018",
+          "titel": "Fan, Yamins, Turk-Browne: Common Object Representations for Visual Production and Recognition. Cognitive Science",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/cogs.12676"
+          },
+          "jahr": 2018,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "ostrofsky-2016",
+          "titel": "Ostrofsky und andere: Face Inversion Impairs the Ability to Draw Long-Range, but Not Short-Range, Spatial Relationships. Empirical Studies of the Arts",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1177/0276237416634851"
+          },
+          "jahr": 2016,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "ubc-blind-contour",
+          "titel": "University of British Columbia, Landscape Drawing: Blind Contour Line Drawing",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://blogs.ubc.ca/landscapedrawing/2021/09/03/blind-contour-line-drawing/"
+          },
+          "jahr": 2021,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "libretexts-formen",
+          "titel": "Kristen Kennedy, LibreTexts: Techniques for Drawing Shape",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://human.libretexts.org/Courses/Coalinga_College/Drawing_Basics/02%3A_Part_II/2.03%3A_Chapter_5-_Drawing_Using_Basic_Shapes/2.3.04%3A_Techniques_for_Drawing_Shape"
+          },
+          "jahr": 2025,
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "sessions-painting",
+          "titel": "Sessions College, Painting I: Value Scale and Monochromatic Painting",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://documents.sessions.edu/eforms/courseware/coursedocuments/painting_i/exercise3.html"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "linie-fuer-linie",
+          "titel": "Linie für Linie abzeichnen",
+          "von": "kdb",
+          "unterschied": "Du schaust genau hin und zeichnest den Umriss in kurzen Stücken nach.",
+          "passt_fuer": "Wer etwas Echtes treffend abzeichnen will.",
+          "nicht_fuer": "Wer lieber aus dem Kopf zeichnet.",
+          "vorsicht": "Mach Pause, wenn Hand oder Nacken schmerzen.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2,
+            3
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "papier-und-bleistift",
+              "titel": "Papier und Bleistift",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": "Die Rückseite von Karton und ein Kugelschreiber"
+            },
+            {
+              "id": "gegenstand",
+              "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "zeichnen-blind-umriss",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "zeichnen-linie-fuer-linie",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Nur Geübte zerlegten eine Vorlage in einfache Linienstücke und zeichneten eins nach dem anderen ab. Alle Anfänger machten deutliche Fehler bei Größe und Form.",
+              "klasse": "FORSCHUNG",
+              "quelle": "tchalenko-2009",
+              "fundstelle": "Zusammenfassung, 16 Personen. Beobachtet wurde der Unterschied, nicht ob Üben ihn schließt."
+            },
+            {
+              "text": "Das Bild auf den Kopf zu stellen, ein bekannter Tipp, half Ungeübten nicht. Deshalb steht es hier nicht als Übung.",
+              "klasse": "FORSCHUNG",
+              "quelle": "ostrofsky-2016",
+              "fundstelle": "126 Studierende ohne Unterricht: \"at best, no effect\". Geprüft an Gesichtern."
+            }
+          ]
+        },
+        {
+          "id": "grundformen",
+          "titel": "Aus Grundformen aufbauen",
+          "von": "kdb",
+          "unterschied": "Du baust jedes Ding zuerst aus Kreis, Viereck und Dreieck und zeichnest dann die Einzelheiten.",
+          "passt_fuer": "Wer auch aus dem Kopf zeichnen will.",
+          "nicht_fuer": "Wer feine Umrisse und Schatten sucht.",
+          "vorsicht": "Mach Pause, wenn Hand oder Nacken schmerzen.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2,
+            3
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "papier-und-bleistift",
+              "titel": "Papier und Bleistift",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": "Die Rückseite von Karton und ein Kugelschreiber"
+            },
+            {
+              "id": "gegenstand",
+              "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "zeichnen-grundformen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Ein Lehrbuch rät, mit einfachen Formen anzufangen, damit Aufbau und Größen stimmen.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "libretexts-formen",
+              "fundstelle": "\"block in\" basic shapes to get the general composition and proportion right"
+            },
+            {
+              "text": "Wer dieselben Dinge mehrmals zeichnete, zeichnete genau diese danach besser erkennbar, andere Dinge nicht.",
+              "klasse": "FORSCHUNG",
+              "quelle": "fan-2018",
+              "fundstelle": "Hauptversuch mit 593 Personen am Bildschirm, bewertet von einem Computermodell. Grundformen wurden dort nicht geprüft."
+            }
+          ]
+        },
+        {
+          "id": "gleich-malen",
+          "titel": "Gleich mit einer Farbe malen",
+          "von": "kdb",
+          "unterschied": "Du malst von Anfang an, aber nur mit einer Farbe und Weiß, und achtest auf Hell und Dunkel.",
+          "passt_fuer": "Wer malen will und keine Lust auf Vorübungen mit dem Stift hat.",
+          "nicht_fuer": "Wer keinen Platz für nasse Farbe hat.",
+          "vorsicht": "Nimm wasserlösliche Farbe und halte sie von kleinen Kindern fern.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2,
+            3
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "eine-farbe-und-pinsel",
+              "titel": "Eine dunkle Farbe, Weiß und ein Pinsel",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": "Ein weicher Bleistift oder Kaffee als Farbe"
+            },
+            {
+              "id": "gegenstand",
+              "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            },
+            {
+              "id": "malpapier",
+              "titel": "Festes Papier oder Karton",
+              "art": "vorrat",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "malen-eine-farbe",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Ein Malkurs lässt Anfänger erst nur mit Schwarz und Weiß malen, vom Dunklen zum Hellen und über das ganze Bild hinweg.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "sessions-painting",
+              "fundstelle": "Übung 3, Ablauf sinngemäß wiedergegeben. Eine Studie dazu wurde nicht gefunden."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    }
+  ],
+  "ablaeufe": [
+    {
+      "id": "gestalten",
+      "titel": "Etwas gestalten",
+      "stichworte": [
+        "malen",
+        "gemälde",
+        "ein bild",
+        "zeichnung",
+        "lied schreiben",
+        "ein lied",
+        "songtext",
+        "gedicht",
+        "basteln",
+        "töpfern",
+        "etwas kreatives",
+        "kreativ",
+        "etwas gestalten",
+        "nähen",
+        "stricken"
+      ],
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "kurz": "Von der Idee zu einem Bild, Lied oder Gegenstand. Zuerst entsteht eine schnelle Skizze, kein fertiges Werk.",
+      "mittel": [
+        {
+          "id": "heft-und-stift",
+          "titel": "Heft und Stift",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von altem Papier oder eine Notiz im Handy"
+        },
+        {
+          "id": "werkzeug-zur-idee",
+          "titel": "Was zu deiner Idee gehört, zum Beispiel Farbe, Instrument oder Nadel",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "vorbild-ansehen",
+          "titel": "Ein Beispiel, das dir gefällt",
+          "art": "wissen",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "stunde-frei",
+          "titel": "Eine freie Stunde",
+          "art": "zeit",
+          "domains": [
+            "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES"
+          ],
+          "pflicht": true,
+          "ersatz": "Zweimal eine halbe Stunde"
+        }
+      ],
+      "versuch": {
+        "titel": "Drei kleine Skizzen",
+        "minuten": 45,
+        "schritte": [
+          "Schreib in einem Satz auf, was am Ende da sein soll.",
+          "Mach drei kleine Skizzen davon, jede anders, je zehn Minuten. Bei einem Lied drei kurze Melodien oder Textanfänge.",
+          "Leg sie nebeneinander und wähl die, zu der du zurückwillst."
+        ],
+        "mittel": [
+          "heft-und-stift",
+          "stunde-frei"
+        ],
+        "fertig_wenn": "Drei Skizzen liegen da, auch wenn keine gut ist."
+      },
+      "fruehzeichen": {
+        "traegt": "Eine Skizze ist da, und du willst an ihr weitermachen.",
+        "traegt_nicht": "Du schiebst schon die Skizze mehrmals auf. Dann darf die Idee ruhen."
+      },
+      "etappen": [
+        {
+          "id": "skizze",
+          "titel": "Skizze",
+          "tun": "Probier die gewählte Idee noch in zwei Varianten, bevor du dich festlegst.",
+          "fertig_wenn": "Du hast dich für eine Variante entschieden."
+        },
+        {
+          "id": "fassung",
+          "titel": "Erste Fassung",
+          "tun": "Mach sie einmal ganz, ohne unterwegs zu verbessern.",
+          "fertig_wenn": "Alles ist einmal da, auch das Unfertige."
+        },
+        {
+          "id": "fertig",
+          "titel": "Fertig machen",
+          "tun": "Ändere höchstens drei Dinge, die dich am meisten stören.",
+          "fertig_wenn": "Die drei Änderungen sind gemacht."
+        },
+        {
+          "id": "zeigen-oder-behalten",
+          "titel": "Zeigen oder behalten",
+          "tun": "Entscheide, ob du es jemandem zeigst oder für dich behältst. Beides ist ein Abschluss.",
+          "fertig_wenn": "Es hat einen Platz oder jemand hat es gesehen."
+        }
+      ],
+      "passende_skills": [
+        "zeichnen-malen"
+      ],
+      "vorsicht": "Lüfte bei Farben und Klebern mit starkem Geruch und lies die Hinweise auf der Packung.",
+      "quellen": [
+        {
+          "id": "dow-2010",
+          "titel": "Dow und andere: Parallel Prototyping Leads to Better Design Results, More Divergence, and Increased Self-Efficacy. ACM TOCHI",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1145/1879831.1879836"
+          },
+          "jahr": 2010,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "belege": [
+        {
+          "text": "Wer erst mehrere Entwürfe nebeneinander machte, kam zu besser bewerteten und vielfältigeren Ergebnissen als mit einem Entwurf nach dem anderen (33 Personen).",
+          "klasse": "FORSCHUNG",
+          "quelle": "dow-2010",
+          "fundstelle": "Ergebnisteil: Fachleute gaben 24,4 statt 21,7 von 50 Punkten. Geprüft an Werbebannern in einer Sitzung, nicht an Bildern oder Liedern."
+        },
+        {
+          "text": "Dabei stieg auch das Zutrauen in das eigene Können.",
+          "klasse": "FORSCHUNG",
+          "quelle": "dow-2010",
+          "fundstelle": "Ergebnisteil zur Selbstwirksamkeit: plus etwa 2,5 Punkte bei mehreren Entwürfen, plus etwa 0,4 nacheinander."
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null
+    },
+    {
+      "id": "bauen",
+      "titel": "Etwas bauen",
+      "stichworte": [
+        "eine app",
+        "app bauen",
+        "app umsetzen",
+        "app entwickeln",
+        "app programmieren",
+        "eigene app",
+        "webseite bauen",
+        "website bauen",
+        "eine webseite",
+        "eine website",
+        "software entwickeln",
+        "programmieren",
+        "prototyp",
+        "bauen",
+        "produkt weiterentwickeln",
+        "produkt entwickeln",
+        "erfindung",
+        "etwas erfinden"
+      ],
+      "area": "WORK",
+      "modul": "OFFERING_DEVELOPMENT_OS",
+      "kurz": "Von der Idee zu einer App, einem Gerät oder Möbelstück, das jemand benutzen kann. Zuerst auf Papier.",
+      "mittel": [
+        {
+          "id": "heft-und-stift",
+          "titel": "Heft und Stift",
+          "art": "geraet",
+          "domains": [
+            "PROFESSIONAL_PRESENCE_OFFERINGS"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von altem Papier oder eine Notiz im Handy"
+        },
+        {
+          "id": "testperson",
+          "titel": "Ein Mensch, der es benutzen würde",
+          "art": "mensch",
+          "domains": [
+            "PROFESSIONAL_PRESENCE_OFFERINGS"
+          ],
+          "pflicht": true,
+          "ersatz": "Jemand aus der Familie, der sich in die Lage versetzt"
+        },
+        {
+          "id": "bauwissen",
+          "titel": "Wissen, wie man es baut, zum Beispiel Programmieren oder Holzarbeit",
+          "art": "wissen",
+          "domains": [
+            "PROFESSIONAL_CAPABILITY_PRACTICE"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "bauwerkzeug",
+          "titel": "Rechner oder Werkzeug für die erste nutzbare Fassung",
+          "art": "technik",
+          "domains": [
+            "PROFESSIONAL_CAPABILITY_PRACTICE"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "stunde-frei",
+          "titel": "Eine freie Stunde",
+          "art": "zeit",
+          "domains": [
+            "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES"
+          ],
+          "pflicht": true,
+          "ersatz": "Zweimal eine halbe Stunde"
+        }
+      ],
+      "versuch": {
+        "titel": "Auf Papier bauen und einmal zeigen",
+        "minuten": 60,
+        "schritte": [
+          "Schreib das Problem in einem Satz auf: Wer hat es, und wann?",
+          "Zeichne die drei wichtigsten Ansichten oder Teile auf Papier.",
+          "Gib das Papier einem Menschen und bitte ihn, damit etwas zu erledigen.",
+          "Schau zu, ohne zu erklären. Notier, wo er hängen bleibt."
+        ],
+        "mittel": [
+          "heft-und-stift",
+          "testperson",
+          "stunde-frei"
+        ],
+        "fertig_wenn": "Ein Mensch hat die Skizze in der Hand gehabt, und du hast eine Stelle notiert, die hakt."
+      },
+      "fruehzeichen": {
+        "traegt": "Der Mensch kann mit der Skizze etwas anfangen und fragt, wann es das gibt.",
+        "traegt_nicht": "Du musst das Problem erst erklären. Dann ändere den Satz, nicht die Skizze."
+      },
+      "etappen": [
+        {
+          "id": "problem",
+          "titel": "Problem in einem Satz",
+          "tun": "Frag zwei weitere Menschen, ob sie das Problem kennen und was sie heute tun.",
+          "fertig_wenn": "Der Satz stimmt für mehr als einen Menschen."
+        },
+        {
+          "id": "skizze",
+          "titel": "Skizze verbessern",
+          "tun": "Ändere die Skizze an den Stellen, an denen jemand hängen blieb, und zeig sie noch einmal.",
+          "fertig_wenn": "Jemand kommt ohne deine Hilfe durch."
+        },
+        {
+          "id": "kleinste-fassung",
+          "titel": "Kleinste nutzbare Fassung",
+          "tun": "Bau nur den einen Teil, ohne den das Ganze nichts nützt.",
+          "fertig_wenn": "Ein Mensch hat damit etwas Echtes erledigt."
+        },
+        {
+          "id": "rueckmeldung",
+          "titel": "Rückmeldung",
+          "tun": "Lass nacheinander etwa fünf Menschen damit arbeiten und sammle, was sich wiederholt.",
+          "fertig_wenn": "Du kennst die drei häufigsten Hürden."
+        },
+        {
+          "id": "ausbau",
+          "titel": "Ausbau",
+          "tun": "Behebe die Hürden zuerst, danach kommt höchstens eine neue Funktion.",
+          "fertig_wenn": "Die drei Hürden sind weg."
+        }
+      ],
+      "passende_skills": [
+        "konzentriert-arbeiten"
+      ],
+      "vorsicht": "Nimm beim Testen keine echten persönlichen Daten anderer Menschen. Bei Strom, Gas und tragenden Teilen gehört eine Fachperson dazu.",
+      "quellen": [
+        {
+          "id": "dow-2009",
+          "titel": "Dow, Heddleston, Klemmer: The Efficacy of Prototyping Under Time Constraints. Creativity and Cognition",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1145/1640233.1640260"
+          },
+          "jahr": 2009,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "nielsen-2000",
+          "titel": "Jakob Nielsen: Why You Only Need to Test with 5 Users",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://nngroup.com/articles/why-you-only-need-to-test-with-5-users/"
+          },
+          "jahr": 2000,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "faulkner-2003",
+          "titel": "Faulkner: Beyond the five-user assumption. Behavior Research Methods",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3758/BF03195514"
+          },
+          "jahr": 2003,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "belege": [
+        {
+          "text": "Wer während des Bauens früh und mehrmals testete, hatte am Ende das bessere Ergebnis (28 Studierende).",
+          "klasse": "FORSCHUNG",
+          "quelle": "dow-2009",
+          "fundstelle": "Ergebnisteil: Fallhöhe im Schnitt 6,1 statt 3,3 Fuß. Geprüft an einem Schutz für ein rohes Ei, nicht an Apps."
+        },
+        {
+          "text": "Fünf Testpersonen sollen laut einem bekannten Praktiker schon die meisten Probleme zeigen.",
+          "klasse": "ERFAHRUNG",
+          "quelle": "nielsen-2000",
+          "fundstelle": "Modellrechnung: etwa 85 Prozent der Probleme mit fünf ähnlichen Nutzern."
+        },
+        {
+          "text": "Darauf ist kein Verlass: Je nach Gruppe fanden fünf Personen 99 oder nur 55 Prozent der Probleme.",
+          "klasse": "FORSCHUNG",
+          "quelle": "faulkner-2003",
+          "fundstelle": "Zusammenfassung, zufällige Fünfergruppen aus 60 Nutzern."
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null
+    },
+    {
+      "id": "geschaeftsidee-pruefen",
+      "titel": "Eine Geschäftsidee prüfen",
+      "stichworte": [
+        "geschäftsidee",
+        "business",
+        "selbstständig machen",
+        "selbständig machen",
+        "gründen",
+        "startup",
+        "start up",
+        "nebengewerbe",
+        "eigene firma",
+        "produkt verkaufen",
+        "dienstleistung anbieten"
+      ],
+      "area": "WORK",
+      "modul": "OPPORTUNITY_DEVELOPMENT_OS",
+      "kurz": "Herausfinden, ob es das Problem wirklich gibt, bevor Zeit und Geld hineinfließen. Auch ein Nein ist ein gutes Ergebnis.",
+      "mittel": [
+        {
+          "id": "heft-und-stift",
+          "titel": "Heft und Stift",
+          "art": "geraet",
+          "domains": [
+            "WORK_DIRECTION_ENGAGEMENT"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von altem Papier oder eine Notiz im Handy"
+        },
+        {
+          "id": "gespraechspartner",
+          "titel": "Fünf Menschen, die das Problem haben könnten",
+          "art": "mensch",
+          "domains": [
+            "WORK_DIRECTION_ENGAGEMENT"
+          ],
+          "pflicht": true,
+          "ersatz": "Für den Anfang ein Mensch, der andere kennt"
+        },
+        {
+          "id": "stunde-frei",
+          "titel": "Eine freie Stunde",
+          "art": "zeit",
+          "domains": [
+            "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES"
+          ],
+          "pflicht": true,
+          "ersatz": "Zweimal eine halbe Stunde"
+        },
+        {
+          "id": "geld-zum-testen",
+          "titel": "Ein kleiner Betrag für einen Test, den du verlieren kannst",
+          "art": "geld",
+          "domains": [
+            "WORK_DIRECTION_ENGAGEMENT"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "beratung-gruendung",
+          "titel": "Eine Gründungsberatung, sobald es um Verträge, Anmeldung oder Steuern geht",
+          "art": "fachperson",
+          "domains": [
+            "WORK_DIRECTION_ENGAGEMENT"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        }
+      ],
+      "versuch": {
+        "titel": "Ein Gespräch über das Problem",
+        "minuten": 60,
+        "schritte": [
+          "Schreib auf: Ich glaube, dass diese Menschen dieses Problem haben.",
+          "Schreib dazu, was du hören müsstest, damit du die Idee loslässt.",
+          "Sprich mit einem Menschen, der es haben könnte. Frag, wie er das Problem heute löst und wann es zuletzt vorkam.",
+          "Erzähl deine Idee erst am Ende oder gar nicht.",
+          "Notier wörtlich, was er von sich aus sagt."
+        ],
+        "mittel": [
+          "heft-und-stift",
+          "stunde-frei"
+        ],
+        "fertig_wenn": "Ein Gespräch ist geführt und steht auf einer Seite."
+      },
+      "fruehzeichen": {
+        "traegt": "Menschen schildern das Problem von sich aus und tun heute schon etwas dagegen.",
+        "traegt_nicht": "Es kommt nur Lob. Lob allein zählt nicht."
+      },
+      "etappen": [
+        {
+          "id": "wem-hilft-es",
+          "titel": "Wem hilft es?",
+          "tun": "Grenz die Gruppe ein, bis du fünf Menschen daraus nennen kannst.",
+          "fertig_wenn": "Fünf Namen stehen auf der Liste."
+        },
+        {
+          "id": "fuenf-gespraeche",
+          "titel": "Fünf Gespräche",
+          "tun": "Führ dasselbe Gespräch mit fünf Menschen und leg die Antworten nebeneinander.",
+          "fertig_wenn": "Du siehst, was sich wiederholt und was nicht."
+        },
+        {
+          "id": "kleines-angebot",
+          "titel": "Kleines Angebot",
+          "tun": "Biete eine einfache Fassung an, die du selbst leisten kannst, und schau, was die Menschen tun.",
+          "fertig_wenn": "Mindestens ein Mensch hat zugesagt oder klar abgelehnt."
+        },
+        {
+          "id": "zahlen",
+          "titel": "Zahlen prüfen",
+          "tun": "Stell Zeit und Kosten je Auftrag dem Preis gegenüber und lass es von einer Beratung ansehen.",
+          "fertig_wenn": "Du weißt, ab wann es sich nicht lohnt."
+        },
+        {
+          "id": "entscheiden",
+          "titel": "Entscheiden",
+          "tun": "Vergleiche mit dem, was du am Anfang aufgeschrieben hast: weiter, ändern oder loslassen.",
+          "fertig_wenn": "Die Entscheidung steht mit Grund da."
+        }
+      ],
+      "passende_skills": [],
+      "vorsicht": "Ob eine Idee Geld bringt, lässt sich hier nicht sagen. Das ist keine Rechts- oder Steuerberatung, und für einen Versuch nimmt niemand einen Kredit auf.",
+      "quellen": [
+        {
+          "id": "camuffo-2024",
+          "titel": "Camuffo und andere: A scientific approach to entrepreneurial decision-making. Strategic Management Journal",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/smj.3580"
+          },
+          "jahr": 2024,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "gruenderplattform-testen",
+          "titel": "Gründerplattform: Geschäftsidee testen",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://gruenderplattform.de/geschaeftsidee/geschaeftsidee-testen"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "gruenderplattform-befragen",
+          "titel": "Gründerplattform: Kunden befragen",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://gruenderplattform.de/ratgeber/kunden-befragen"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "belege": [
+        {
+          "text": "Wer seine Idee wie eine Vermutung mit klaren Tests prüfte, ließ schwache Ideen eher fallen (759 Firmen, vier Versuche).",
+          "klasse": "FORSCHUNG",
+          "quelle": "camuffo-2024",
+          "fundstelle": "Zusammenfassung: mehr beendete Ideen. Geprüft wurde ein Kurs für Gründer, nicht eine App."
+        },
+        {
+          "text": "Was Menschen tun, sagt mehr als das, was sie sagen.",
+          "klasse": "ERFAHRUNG",
+          "quelle": "gruenderplattform-testen",
+          "fundstelle": "„Worte sind weniger beweiskräftig als Taten.“"
+        },
+        {
+          "text": "Ein Ratgeber für Gründer empfiehlt je Schritt fünf Gespräche und die Frage, wie das Problem heute gelöst wird.",
+          "klasse": "ERFAHRUNG",
+          "quelle": "gruenderplattform-befragen",
+          "fundstelle": "Ablauf in drei Schritten mit je fünf Gesprächen, sinngemäß. Anders als hier stellt man dort auch früh die Idee vor."
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null
+    },
+    {
+      "id": "inhalt-veroeffentlichen",
+      "titel": "Einen Inhalt veröffentlichen",
+      "stichworte": [
+        "ein video",
+        "videoidee",
+        "video drehen",
+        "video machen",
+        "youtube video",
+        "youtube kanal",
+        "podcast",
+        "blog",
+        "blogartikel",
+        "einen artikel",
+        "artikel schreiben",
+        "newsletter",
+        "ein reel",
+        "ein beitrag",
+        "einen beitrag",
+        "social media beitrag",
+        "linkedin beitrag"
+      ],
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PUBLISHING_OS",
+      "kurz": "Vom Gedanken zu einem fertigen Video, Text oder Beitrag. Hochladen musst du selbst, in deinem eigenen Werkzeug.",
+      "mittel": [
+        {
+          "id": "heft-und-stift",
+          "titel": "Heft und Stift",
+          "art": "geraet",
+          "domains": [
+            "PROFESSIONAL_PRESENCE_OFFERINGS"
+          ],
+          "pflicht": true,
+          "ersatz": "Die Rückseite von altem Papier oder eine Notiz im Handy"
+        },
+        {
+          "id": "aufnahmegeraet",
+          "titel": "Handy zum Aufnehmen oder Schreiben",
+          "art": "technik",
+          "domains": [
+            "PROFESSIONAL_PRESENCE_OFFERINGS"
+          ],
+          "pflicht": true,
+          "ersatz": "Ein Rechner"
+        },
+        {
+          "id": "ruhiger-platz",
+          "titel": "Ein ruhiger Platz mit Tageslicht",
+          "art": "raum",
+          "domains": [
+            "PROFESSIONAL_PRESENCE_OFFERINGS"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "probepublikum",
+          "titel": "Ein Mensch, der es vorher ansieht",
+          "art": "mensch",
+          "domains": [
+            "PROFESSIONAL_PRESENCE_OFFERINGS"
+          ],
+          "pflicht": false,
+          "ersatz": null
+        },
+        {
+          "id": "stunde-frei",
+          "titel": "Eine freie Stunde",
+          "art": "zeit",
+          "domains": [
+            "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES"
+          ],
+          "pflicht": true,
+          "ersatz": "Zweimal eine halbe Stunde"
+        }
+      ],
+      "versuch": {
+        "titel": "Der Kern in einer Minute",
+        "minuten": 30,
+        "schritte": [
+          "Schreib einen Aufhänger mit höchstens acht Wörtern.",
+          "Schreib den Kern in einem Satz und drei Stichpunkte dazu.",
+          "Nimm eine Minute mit dem Handy auf oder schreib zehn Sätze.",
+          "Sieh es dir einmal an. Lade noch nichts hoch."
+        ],
+        "mittel": [
+          "heft-und-stift",
+          "aufnahmegeraet"
+        ],
+        "fertig_wenn": "Es gibt einen Kernsatz und eine Minute Aufnahme oder zehn Sätze."
+      },
+      "fruehzeichen": {
+        "traegt": "Der Kern passt in einen Satz, und du hast noch mehr dazu zu sagen.",
+        "traegt_nicht": "Du brauchst drei Sätze, um zu erklären, worum es geht. Dann teil die Idee."
+      },
+      "etappen": [
+        {
+          "id": "notiz",
+          "titel": "Notiz",
+          "tun": "Aufhänger, Kern, Stichpunkte und Schlagworte auf eine Seite.",
+          "fertig_wenn": "Ein anderer versteht die Seite ohne dich."
+        },
+        {
+          "id": "entwurf",
+          "titel": "Entwurf",
+          "tun": "Mach eine ganze Fassung am Stück. Streich danach, was nicht zum Kern gehört.",
+          "fertig_wenn": "Die Fassung ist ganz und kürzer als die erste."
+        },
+        {
+          "id": "rechte",
+          "titel": "Rechte klären",
+          "tun": "Prüf fremde Bilder und Musik und frag alle, die zu sehen oder zu hören sind.",
+          "fertig_wenn": "Für alles Fremde hast du eine Erlaubnis, oder es ist draußen."
+        },
+        {
+          "id": "fertig",
+          "titel": "Fertig",
+          "tun": "Zeig es einem Menschen und ändere höchstens drei Dinge.",
+          "fertig_wenn": "Du änderst nichts mehr."
+        },
+        {
+          "id": "uebergeben",
+          "titel": "Übergeben",
+          "tun": "Leg Datei und Notiz in dein eigenes Werkzeug und entscheide dort über das Hochladen.",
+          "fertig_wenn": "Beides liegt dort."
+        }
+      ],
+      "passende_skills": [
+        "vortragen"
+      ],
+      "vorsicht": "Was einmal online ist, lässt sich oft nicht ganz zurückholen. Zeig keine Kinder und keine fremden Menschen ohne Erlaubnis.",
+      "quellen": [
+        {
+          "id": "brame-2016",
+          "titel": "Brame: Effective Educational Videos. CBE Life Sciences Education",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1187/cbe.16-03-0125"
+          },
+          "jahr": 2016,
+          "lizenz": "cc-by-nc-sa",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "vz-nrw-bildrechte",
+          "titel": "Verbraucherzentrale NRW: Persönlichkeits- und Urheberrecht in sozialen Netzwerken",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.nrw/wissen/digitale-welt/soziale-netzwerke/nutzungsrechte-in-sozialen-netzwerken-persoenlichkeits-und-urheberrecht-10886"
+          },
+          "jahr": 2022,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "belege": [
+        {
+          "text": "Lernvideos unter sechs Minuten wurden meist fast ganz angesehen, bei neun bis zwölf Minuten etwa zur Hälfte.",
+          "klasse": "FORSCHUNG",
+          "quelle": "brame-2016",
+          "fundstelle": "Abschnitt zur Länge, nach Auswertung von Onlinekursen durch Guo 2014. Für andere Videos gilt das nicht ohne Weiteres."
+        },
+        {
+          "text": "Weglassen, was nicht zum Kern gehört, half beim Behalten.",
+          "klasse": "FORSCHUNG",
+          "quelle": "brame-2016",
+          "fundstelle": "Abschnitt „Weeding“, mit Verweis auf Ibrahim 2012."
+        },
+        {
+          "text": "Wer abgebildet ist, muss vorher gefragt werden. Auch fremde Bilder und Musik brauchen eine Erlaubnis, mit wenigen Ausnahmen.",
+          "klasse": "ERFAHRUNG",
+          "quelle": "vz-nrw-bildrechte",
+          "fundstelle": "Abschnitte zum Recht am eigenen Bild und zum Urheberrecht, Stand 10. Januar 2022."
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null
     }
   ]
 }

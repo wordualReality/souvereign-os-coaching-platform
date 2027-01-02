@@ -1,0 +1,104 @@
+{
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0",
+  "protokolle": [
+    {
+      "id": "malen-eine-farbe",
+      "titel": "Mit einer Farbe malen, hell und dunkel",
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "schritte": [
+        "Stell den Gegenstand neben eine Lampe oder ans Fenster.",
+        "Misch aus der dunklen Farbe und Weiß drei Töne: dunkel, mittel, hell.",
+        "Mal zuerst die dunkelste Stelle, dann die hellste.",
+        "Füll den Rest grob aus, über das ganze Bild hinweg. Vergleich dabei Ton mit Ton.",
+        "Setz zum Schluss wenige helle Punkte."
+      ],
+      "dauer_min": 40,
+      "haeufigkeit": "wie im gewählten Weg",
+      "voraussetzung": "Keine.",
+      "gegenanzeige": null,
+      "hinweis": null,
+      "evidenzklasse": "erfahrung",
+      "quelle": "Sessions College, Painting I: Value Scale and Monochromatic Painting (https://documents.sessions.edu/eforms/courseware/coursedocuments/painting_i/exercise3.html)",
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "stufe_cebm": null,
+        "note": null
+      },
+      "quellen": [
+        {
+          "id": "sessions-painting",
+          "titel": "Sessions College, Painting I: Value Scale and Monochromatic Painting",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://documents.sessions.edu/eforms/courseware/coursedocuments/painting_i/exercise3.html"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "Erst die dunkelste Stelle, dann die hellste, dann große Flächen im ganzen Bild: So beginnt ein Malkurs mit nur Schwarz und Weiß.",
+          "quelle_id": "sessions-painting",
+          "fundstelle": "Übung 3, Ablauf sinngemäß. Dort werden neun Töne gemischt, hier zum Anfangen drei."
+        }
+      ],
+      "heilkunde_bezug": false,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null,
+      "freigabe_art": null,
+      "stichprobe": null,
+      "zurueckgezogen_von": null,
+      "zurueckgezogen_am": null,
+      "rueckzug_grund": null,
+      "mittel": [
+        {
+          "id": "eine-farbe-und-pinsel",
+          "titel": "Eine dunkle Farbe, Weiß und ein Pinsel",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": "Ein weicher Bleistift oder Kaffee als Farbe"
+        },
+        {
+          "id": "gegenstand",
+          "titel": "Ein einfacher Gegenstand, zum Beispiel eine Tasse",
+          "art": "geraet",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": null
+        },
+        {
+          "id": "malpapier",
+          "titel": "Festes Papier oder Karton",
+          "art": "vorrat",
+          "domains": [
+            "CREATIVE_EXPRESSION_PLAY"
+          ],
+          "pflicht": true,
+          "ersatz": null
+        }
+      ],
+      "vorbereitung": {
+        "schritte": [
+          "Unterlage, Wasserglas und Lappen bereitstellen."
+        ],
+        "dauer_min": 5,
+        "vorlauf": "gleicher_tag",
+        "tage": null
+      }
+    }
+  ]
+}

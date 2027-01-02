@@ -1,4 +1,92 @@
 {
+  "ablaeufe": [],
+  "ablaeufe_ungeprueft": [
+    {
+      "id": "bauen",
+      "stichworte": [
+        "eine app",
+        "app bauen",
+        "app umsetzen",
+        "app entwickeln",
+        "app programmieren",
+        "eigene app",
+        "webseite bauen",
+        "website bauen",
+        "eine webseite",
+        "eine website",
+        "software entwickeln",
+        "programmieren",
+        "prototyp",
+        "bauen",
+        "produkt weiterentwickeln",
+        "produkt entwickeln",
+        "erfindung",
+        "etwas erfinden"
+      ],
+      "titel": "Etwas bauen"
+    },
+    {
+      "id": "geschaeftsidee-pruefen",
+      "stichworte": [
+        "geschäftsidee",
+        "business",
+        "selbstständig machen",
+        "selbständig machen",
+        "gründen",
+        "startup",
+        "start up",
+        "nebengewerbe",
+        "eigene firma",
+        "produkt verkaufen",
+        "dienstleistung anbieten"
+      ],
+      "titel": "Eine Geschäftsidee prüfen"
+    },
+    {
+      "id": "gestalten",
+      "stichworte": [
+        "malen",
+        "gemälde",
+        "ein bild",
+        "zeichnung",
+        "lied schreiben",
+        "ein lied",
+        "songtext",
+        "gedicht",
+        "basteln",
+        "töpfern",
+        "etwas kreatives",
+        "kreativ",
+        "etwas gestalten",
+        "nähen",
+        "stricken"
+      ],
+      "titel": "Etwas gestalten"
+    },
+    {
+      "id": "inhalt-veroeffentlichen",
+      "stichworte": [
+        "ein video",
+        "videoidee",
+        "video drehen",
+        "video machen",
+        "youtube video",
+        "youtube kanal",
+        "podcast",
+        "blog",
+        "blogartikel",
+        "einen artikel",
+        "artikel schreiben",
+        "newsletter",
+        "ein reel",
+        "ein beitrag",
+        "einen beitrag",
+        "social media beitrag",
+        "linkedin beitrag"
+      ],
+      "titel": "Einen Inhalt veröffentlichen"
+    }
+  ],
   "schema": "skills.v1",
   "skills": [],
   "ungeprueft": [
@@ -191,8 +279,22 @@
         "public speaking"
       ],
       "titel": "Vor anderen sprechen"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "zeichnen-malen",
+      "stichworte": [
+        "zeichnen",
+        "malen",
+        "skizzieren",
+        "aquarell",
+        "acrylfarbe"
+      ],
+      "titel": "Zeichnen und Malen"
     }
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
   "wege": []
 }

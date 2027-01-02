@@ -12,7 +12,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `ressourcen.json` | Videos, Bücher, Kurse und Seiten als Verweis, Form `ressourcen.v1` (KDB-C07) |
 | `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
 | `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
-| `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, Form `skills.v1` |
+| `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, dazu Abläufe für Ideen, Form `skills.v1` |
 | `stufen.json` | Stufe je Protokoll, Weg und Methode, Grundpfeiler je Lebensbereich, Form `stufen.v1` |
 | `manifest.json` | Version und SHA-256 je Datei |
 
@@ -127,6 +127,21 @@ python3 kdb/katalog/skills.py "Handstand" --mit-entwuerfen --methode wand-zuerst
 - Ist eine Technik nicht freigegeben, fehlt die ganze Methode und steht mit Namen in `methoden_offen`.
 - Eigene Methoden eines Coaches liegen in Arcava und heißen dort `von: "coach"`. Hier lehnt die Prüfung sie ab.
 - Fremde Kurstexte werden nicht übernommen, nur mit eigenen Worten und Quelle zusammengefasst.
+
+## Abläufe: von der Idee zum kleinen Versuch
+
+Ein Skill wird geübt, ein Ablauf führt einmal von der Idee bis zu etwas Fertigem. Es gibt vier: gestalten, bauen, Geschäftsidee prüfen, Inhalt veröffentlichen. Sie stehen in `quelle/skills.json` unter `ablaeufe`, mit denselben Mitteln und Quellen wie ein Skill. Das Feld ist freiwillig, ältere Dateien bleiben gültig.
+
+```bash
+python3 kdb/katalog/ablaeufe.py "Ich möchte malen" --mit-entwuerfen
+```
+
+- **Zuerst der Versuch**, höchstens 60 Minuten. `versuch.mittel` nennt nur, was dafür nötig ist. Die Etappen kommen erst danach und nur, wenn der Mensch weitermachen will.
+- `fruehzeichen` sagt, woran man merkt, ob die Idee trägt oder ruhen darf.
+- **Unbekanntes wird nicht geraten.** Passt nichts, ist alles leer und `zur_wahl` nennt gestalten und bauen, sofern sie freigegeben sind.
+- Kein Text verspricht Einnahmen oder Heilung. Grobe Fälle lehnt die Prüfung ab, den Rest liest ein Mensch. Heikle Bereiche sind für Abläufe zu.
+- Abläufe haben keine Stufe. Sonst würde die App sie von sich aus als nächsten Schritt vorschlagen.
+- Die Reihenfolge der Etappen ist ein Startvorschlag. Belegt sind nur die Sätze in `belege`.
 
 ## Videos nach verfügbarer Zeit
 

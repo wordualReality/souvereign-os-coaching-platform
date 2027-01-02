@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ablaeufe  # noqa: E402
 import anliegen as anl  # noqa: E402
 import regeln  # noqa: E402
 import tagesplan  # noqa: E402
@@ -178,7 +179,7 @@ def pruefe_skills(katalog, daten, protokolle, baeume=None, wo="skills.json"):
         return fehler
     fehler = [f"{wo}: {f} schreibt nur der Export" for f in ("wege", "ungeprueft") if f in daten]
     fehler += [f"{wo}: id {i} ist doppelt" for i in doppelte(s["id"] for s in daten["skills"])]
-    return fehler + [f"{wo}: {s['id']}: {text}" for s in daten["skills"] for text in skill_fehler(katalog, s, protokolle, baeume)]
+    return fehler + [f"{wo}: {s['id']}: {text}" for s in daten["skills"] for text in skill_fehler(katalog, s, protokolle, baeume)] + ablaeufe.pruefe_ablaeufe(katalog, daten, wo)
 
 
 def export_datei(daten, protokolle, katalog, mit_entwuerfen=False):
@@ -191,7 +192,7 @@ def export_datei(daten, protokolle, katalog, mit_entwuerfen=False):
         else:
             offen.append({**{f: s[f] for f in ("id", "titel", "stichworte", "art", "area")},
                           "grund": "noch nicht freigegeben" if s["status"] == "entwurf" else "wartet auf seine Protokolle"})
-    return {**daten, "skills": dabei, "wege": alle_wege(dabei, protokolle, katalog), "ungeprueft": offen}
+    return {**daten, **ablaeufe.export_felder(daten, mit_entwuerfen), "skills": dabei, "wege": alle_wege(dabei, protokolle, katalog), "ungeprueft": offen}
 
 
 def main(argv=None):
