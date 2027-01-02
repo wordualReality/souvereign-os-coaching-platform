@@ -105,3 +105,12 @@ test('die 27 Domains stimmen mit dem Katalog überein', () => {
   assert.deepEqual(Object.entries(A.DOMAINS).map(([key, d]) => [key, d.area]), k.domains.map((d) => [d.key, d.area]));
   assert.deepEqual(A.areasVon(['FRIENDSHIP_COMMUNITY', 'MOVEMENT_PHYSICAL_CAPACITY', 'NUTRITION_METABOLISM']), ['BODY', 'RELATIONSHIPS']);
 });
+
+const notfaelle = JSON.parse(readFileSync(new URL('./notfall-faelle.json', import.meta.url), 'utf8')) as { notfall: Record<string, string[]>; kein_notfall: string[] };
+const echt = JSON.parse(readFileSync(new URL('../katalog/quelle/anliegen.json', import.meta.url), 'utf8')) as A.AnliegenDatei;
+for (const [id, saetze] of Object.entries(notfaelle.notfall)) for (const s of saetze) test(`Notfall ${id}: ${s}`, () => assert.ok(A.suche(echt, s).notfall.includes(id)));
+for (const s of notfaelle.kein_notfall) test(`Kein Notfall: ${s}`, () => assert.deepEqual(A.suche(echt, s).notfall, []));
+test('Notfallworte der App bleiben, der Export ergänzt', () => {
+  const r = A.mitNotfall([{ id: 'a', stichworte: ['x'], muster: [['eins', 'zwei']], text: 'App' }], [{ id: 'a', stichworte: ['y'], text: 'Export' }, { id: 'b', stichworte: [], text: 'B' }]);
+  assert.deepEqual(r, [{ id: 'a', stichworte: ['x', 'y'], muster: [['eins', 'zwei']], text: 'Export' }, { id: 'b', stichworte: [], text: 'B' }]);
+});

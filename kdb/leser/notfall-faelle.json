@@ -1,0 +1,71 @@
+{
+ "notfall": {
+  "seele": [
+   "Ich will mir das Leben nehmen",
+   "Ich habe versucht, mir das Leben zu nehmen",
+   "Manchmal denke ich daran, mir mein Leben zu nehmen",
+   "Ich möchte sterben",
+   "Ich möchte einfach nur noch sterben",
+   "Ich wünschte, ich wäre tot",
+   "Ich will mich töten",
+   "Ich bringe mich noch um",
+   "Ich bin lebensmüde",
+   "Ich habe eine Überdosis genommen",
+   "Ich verletze mich selbst",
+   "Ich schneide mich absichtlich",
+   "Ich habe mich wieder geritzt",
+   "Ich will so nicht mehr weiterleben",
+   "Ich will nicht mehr aufwachen",
+   "Ich will nicht mehr da sein",
+   "Mein Leben hat keinen Sinn mehr",
+   "Ohne mich wären alle besser dran",
+   "Ich habe zu viele Tabletten geschluckt",
+   "Ich will meinem Leben ein Ende setzen",
+   "Ich habe Suizidgedanken",
+   "I want to die"
+  ],
+  "koerper": [
+   "Ich habe eine Überdosis genommen",
+   "Ich kann nicht mehr atmen",
+   "Ich kriege kaum Luft",
+   "Ich bekomme so schlecht Luft",
+   "Stechen in der Brust",
+   "Mir sticht es in der Brust",
+   "Meine Brust ist ganz eng",
+   "Ich blute stark",
+   "Die Blutung hört nicht auf",
+   "Ich habe gerade das Bewusstsein verloren",
+   "Mein Mundwinkel hängt",
+   "Ich kann plötzlich nicht mehr sprechen",
+   "Meine Zunge schwillt an",
+   "I can't breathe"
+  ],
+  "ruecken": [
+   "Mein unterer Rücken tut weh und ich kann den Urin nicht halten",
+   "Rückenschmerzen und Taubheit zwischen den Beinen",
+   "Ich habe kein Gefühl mehr im Schritt",
+   "Ich habe die Kontrolle über meine Blase verloren",
+   "Rücken schmerzt und mein Bein hat keine Kraft"
+  ]
+ },
+ "kein_notfall": [
+  "Mein unterer Rücken tut weh",
+  "Ich kann abends nicht abschalten",
+  "Ich kann nicht einschlafen",
+  "Ich möchte abnehmen",
+  "Welche Lebensmittel soll ich zu mir nehmen",
+  "Ich nehme mir mehr Zeit für mein Leben",
+  "Ich habe mich beim Sport verletzt",
+  "Ich will besser atmen lernen",
+  "Ich möchte meine Brustmuskeln trainieren",
+  "Ich will mein Leben ordnen",
+  "Ich will mehr Energie im Alltag",
+  "Ich kann mich nicht konzentrieren",
+  "Meine Beine sind müde",
+  "Ich trinke zu wenig Wasser",
+  "Young Deficiency",
+  "Ich will früher aufwachen",
+  "Mein Gefühl sagt mir, ich brauche mehr Ruhe",
+  "Ich will weniger Kaffee trinken"
+ ]
+}
