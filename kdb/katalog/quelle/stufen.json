@@ -1,6 +1,6 @@
 {
   "schema": "stufen.v1",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "bereiche": [
     {
       "area": "BODY",
@@ -934,6 +934,21 @@
           "art": "hilft"
         }
       ]
+    },
+    {
+      "auf": "protokoll:akut-zu-viel",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:akut-abends-wach",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:akut-streit-pause",
+      "stufe": "einstieg",
+      "baut_auf": []
     }
   ]
 }

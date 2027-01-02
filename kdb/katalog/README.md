@@ -143,6 +143,16 @@ python3 kdb/katalog/ressourcen.py 15 --ohne-geraete
 - Der Export enthält nur freigegebene und zurückgezogene Videos. Leser zeigen nur `status: geprueft` und nur bei `vorschlagen: true`, und sie wenden dieselbe Suche an wie `vorschlaege()`.
 - **Dieses Repository ist öffentlich.** Private Sammlungen kommen nach `quelle/ressourcen.privat.json`. Git ignoriert die Datei, der Export liest sie nicht, die Werkstatt zeigt sie auf dem eigenen Rechner.
 
+## Akut-Protokolle
+
+Drei Entwürfe für den Moment selbst (KDB-C08). Arcava trägt die Kennung im Feld „KDB-Protokoll“ ein:
+
+| Kennung | Wann |
+| --- | --- |
+| `akut-zu-viel` | Druck, Unruhe, Gedankenkreisen |
+| `akut-abends-wach` | spät noch wach, Grübeln |
+| `akut-streit-pause` | ein Streit wird laut |
+
 ## Gegenanzeigen als Sperren
 
 `gegenanzeige` im Protokoll ist Text für Menschen. Damit eine App selbst sperren kann, hält ein Mensch zusätzlich fest, bei welchen Beschwerden sie sperrt: `knie`, `handgelenk`, `schulter`, `huefte`, `laufen`, `ueberkopf`. Das sind genau die Sperren, nach denen SOV fragt. Alles andere, zum Beispiel eine Herzkrankheit, bekommt einen Schlüssel aus den Gesundheitsfragen (siehe unten). Die Regeln stehen in `sperren.py`:
