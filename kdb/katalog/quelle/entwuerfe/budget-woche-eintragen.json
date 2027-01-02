@@ -54,6 +54,15 @@
       "titel": "Ausgaben der Woche eintragen",
       "version": "0.1.0",
       "voraussetzung": "Du kennst deinen Betrag pro Woche.",
+      "vorbereitung": {
+        "dauer_min": 5,
+        "schritte": [
+          "Leg Belege und Zettel an eine Stelle.",
+          "Lade den Kontoauszug herunter."
+        ],
+        "tage": null,
+        "vorlauf": "vorabend"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }

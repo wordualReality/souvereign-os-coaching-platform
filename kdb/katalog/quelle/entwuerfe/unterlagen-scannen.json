@@ -72,6 +72,15 @@
       "titel": "Scannen und benennen",
       "version": "0.1.0",
       "voraussetzung": "Scanner oder Handy ist bereit.",
+      "vorbereitung": {
+        "dauer_min": 5,
+        "schritte": [
+          "Leg zehn Unterlagen auf einen Stapel und nimm die Klammern heraus.",
+          "Prüf, ob auf dem Gerät genug Platz ist."
+        ],
+        "tage": null,
+        "vorlauf": "gleicher_tag"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }

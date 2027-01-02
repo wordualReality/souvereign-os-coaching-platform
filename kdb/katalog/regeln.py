@@ -180,6 +180,17 @@ def einsatz_fehler(p):
     return fehler
 
 
+def vorbereitung_fehler(p):
+    """Was vorher zu tun ist (P27). Wer Tage Vorlauf braucht, ist im Moment nicht nutzbar."""
+    v = p.get("vorbereitung")
+    if v is None:
+        return []
+    fehler = [] if (v["vorlauf"] == "tage_vorher") == (v["tage"] is not None) else ["vorbereitung: tage gibt es genau bei tage_vorher"]
+    if v["vorlauf"] != "gleicher_tag" and (p.get("einsatz") or {}).get("akut_tauglich"):
+        fehler.append("vorbereitung: Was Vorlauf braucht, ist nicht akut_tauglich")
+    return fehler
+
+
 def nur_belegte_stufen(p):
     """Für den Export: Stufen ohne Quelle und Fundstelle bleiben in der Werkstatt."""
     if "leichtere_stufen" not in p:
@@ -258,7 +269,7 @@ def protokoll_fehler(katalog, p, v1_1):
     for q in p["quellen"]:
         fehler += quellen_fehler(q)
     fehler += aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
-    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", [])) + einsatz_fehler(p)
+    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", [])) + einsatz_fehler(p) + vorbereitung_fehler(p)
     if geprueft:
         fehler += _freigabe_fehler(p, heikel)
     return fehler

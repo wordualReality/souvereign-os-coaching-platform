@@ -1,6 +1,6 @@
 {
   "schema": "stufen.v1",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "bereiche": [
     {
       "area": "BODY",
@@ -849,6 +849,46 @@
       "auf": "weg:yin-auffuellen",
       "stufe": "einstieg",
       "baut_auf": []
+    },
+    {
+      "auf": "protokoll:bereitlegen-am-vorabend",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:hindernis-vorausdenken",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "protokoll:wenn-dann-satz",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:laufen-locker",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:vorkochen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:gewohnheit/umgebung-gestalten",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:gewohnheit/hindernisse-vorausdenken",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "methode:gewohnheit/wenn-dann",
+          "art": "hilft"
+        }
+      ]
     }
   ]
 }

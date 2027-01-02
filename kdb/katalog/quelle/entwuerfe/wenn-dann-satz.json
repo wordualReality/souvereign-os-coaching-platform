@@ -7,6 +7,11 @@
           "fundstelle": "Zusammenfassung: \"Implementation intention formation both enhanced the accessibility of specified opportunities\"",
           "quelle_id": "gollwitzer-2006",
           "text": "Ein Wenn-dann-Plan macht den passenden Moment leichter erkennbar."
+        },
+        {
+          "fundstelle": "Zusammenfassung: Effekte von d = 0,27 bis 0,66.",
+          "quelle_id": "sheeran-2025",
+          "text": "Die neue Übersicht mit 642 Tests bestätigt das. Es half mehr in der Form Wenn und Dann, bei Menschen, die es wirklich wollten, und wenn der Satz geübt wurde."
         }
       ],
       "dauer_min": 10,
@@ -27,7 +32,7 @@
       "hinweis": null,
       "id": "wenn-dann-satz",
       "modul": "ROUTINE_CADENCE_OS",
-      "quelle": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38 (2006, doi 10.1016/S0065-2601(06)38002-1)",
+      "quelle": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38 (2006, doi 10.1016/S0065-2601(06)38002-1); Sheeran, Listrom, Gollwitzer: The when and how of planning, meta-analysis of the scope and components of implementation intentions in 642 tests. European Review of Social Psychology 36 (2025, doi 10.1080/10463283.2024.2334563)",
       "quellen": [
         {
           "id": "gollwitzer-2006",
@@ -39,6 +44,18 @@
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen",
           "titel": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38",
+          "typ": "review"
+        },
+        {
+          "id": "sheeran-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1080/10463283.2024.2334563"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Sheeran, Listrom, Gollwitzer: The when and how of planning, meta-analysis of the scope and components of implementation intentions in 642 tests. European Review of Social Psychology 36",
           "typ": "review"
         }
       ],

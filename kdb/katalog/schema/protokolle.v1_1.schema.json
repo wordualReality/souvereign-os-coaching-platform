@@ -40,6 +40,12 @@
         "abgeben": {"type": "string", "pattern": "\\S", "description": "Wann der Coach abgibt und an wen"},
         "quelle_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}, "fundstelle": {"type": "string", "pattern": "\\S"}}}]}
     }},
+    "vorbereitung": {"type": "object", "additionalProperties": false, "required": ["schritte", "dauer_min", "vorlauf", "tage"], "description": "Freiwillig (P27, Doc 108). Was vorher zu tun ist. Dinge, die man braucht, stehen in mittel", "properties": {
+      "schritte": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "string", "pattern": "\\S"}},
+      "dauer_min": {"type": "integer", "minimum": 1},
+      "vorlauf": {"enum": ["vorabend", "gleicher_tag", "tage_vorher"]},
+      "tage": {"type": ["integer", "null"], "minimum": 1, "maximum": 30, "description": "Nur bei tage_vorher: wie viele Tage vorher, sonst null"}
+    }},
     "protokoll": {
       "type": "object",
       "additionalProperties": false,
@@ -285,6 +291,8 @@
         "leichtere_stufen": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "#/$defs/stufe" }, "description": "Freiwillig (KDB-C22). Der volle Ablauf steht in schritte. Ohne Beleg geht eine Stufe nicht in den Export" },
         "mittel": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/mittel" }, "description": "Freiwillig (KDB-C28). Dinge, Orte, Menschen, Wissen oder Geld, die das Protokoll braucht" },
         "einsatz": { "$ref": "#/$defs/einsatz" },
+        "vorbereitung": { "$ref": "#/$defs/vorbereitung" },
+        "danach_schwer": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["kochen", "denken", "bewegung", "atemuebung_mit_anstrengung", "gespraech", "einschlafen"] }, "description": "Freiwillig (P27). Was danach oft schwerfällt. Erfahrung, kein Beleg: Die App fragt beim Planen, sie sperrt nichts" },
         "rueckzug_grund": {
           "type": [
             "string",

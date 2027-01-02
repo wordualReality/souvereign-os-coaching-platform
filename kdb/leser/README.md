@@ -36,3 +36,14 @@ node --experimental-strip-types --test kdb/leser/*.test.ts
 | Den Stand eines Bereichs speichern und nie senken, Mensch und Coach dürfen ihn setzen | Erreichtes bleibt |
 
 Wer Wege nur aus `wege.json`, `skills.json` oder `anliegen.json` liest, merkt von alldem nichts. `stufen-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_stufen.py`.
+
+## App-Zeit
+
+Die KDB fragt nie selbst und verschickt nichts. Diese Zeilen sagen den Apps, woher eine Angabe kommt und wie viel Zeit sie kosten darf. Die Sekunden sind Schätzungen, gemessen wird in den Apps.
+
+| Funktion | Woher die Angabe kommt | Fenster | Kostet | Bei Lücken |
+|---|---|---|---|---|
+| Skills | Haken im Plan, der Test nur am Ende einer Stufe | abends, statt einer anderen Frage | 20 Sekunden je Stufe | Stand bleibt, keine Erinnerung |
+| Alternativen | ein Tipp im Moment, wenn der Mensch selbst will | keins, höchstens eine Bewertung abends | 10 Sekunden | keine Nachfrage, Energie unbekannt zählt als niedrig |
+| Stufen | Haken und Kalender. Die Testfrage eines Grundpfeilers nur, wenn es keine Haken gibt | ein Vorschlag im Wochenrückblick | 10 Sekunden je Woche | „trägt noch nicht“ heißt dann „keine Daten“, kein Vorwurf |
+| Vorbereitung | steht am Protokoll, niemand gibt sie ein | abends, auf einer gemeinsamen Karte | 5 Sekunden zum Abhaken, das Vorbereiten selbst zählt nicht | ohne Vorhaben oder ohne Angabe keine Karte |

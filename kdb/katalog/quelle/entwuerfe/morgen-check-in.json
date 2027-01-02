@@ -89,6 +89,15 @@
       "titel": "Morgen-Check-in",
       "version": "0.1.0",
       "voraussetzung": "Keine.",
+      "vorbereitung": {
+        "dauer_min": 2,
+        "schritte": [
+          "Leg Heft und Stift dorthin, wo du morgens zuerst sitzt.",
+          "Leg das Handy über Nacht in einen anderen Raum."
+        ],
+        "tage": null,
+        "vorlauf": "vorabend"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }

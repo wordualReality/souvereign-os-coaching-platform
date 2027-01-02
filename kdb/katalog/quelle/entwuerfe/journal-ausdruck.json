@@ -14,6 +14,10 @@
           "text": "Direkt danach fühlen sich viele eine Weile trauriger."
         }
       ],
+      "danach_schwer": [
+        "denken",
+        "gespraech"
+      ],
       "dauer_min": 20,
       "evidenz": {
         "herkunft": "erfahrung",
@@ -61,6 +65,15 @@
       "titel": "Zwanzig Minuten frei schreiben",
       "version": "0.1.0",
       "voraussetzung": "Du hast danach noch etwas Zeit für dich.",
+      "vorbereitung": {
+        "dauer_min": 2,
+        "schritte": [
+          "Leg Heft und Stift an den Platz, an dem du schreiben willst.",
+          "Stell den Wecker so, dass du danach noch etwas Zeit hast."
+        ],
+        "tage": null,
+        "vorlauf": "vorabend"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }

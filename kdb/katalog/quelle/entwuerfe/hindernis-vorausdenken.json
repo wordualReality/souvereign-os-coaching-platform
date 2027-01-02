@@ -1,0 +1,86 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Hedges g = 0,336 (0,229 bis 0,443), nach Ausgleich für fehlende Studien 0,242.",
+          "quelle_id": "wang-2021",
+          "text": "24 Vergleiche: Ziel und Hindernis durchzudenken und einen Wenn-dann-Satz zu machen half, Ziele zu erreichen. Der Effekt ist klein bis mittel."
+        },
+        {
+          "fundstelle": "g = 0,465 gegen 0,277.",
+          "quelle_id": "wang-2021",
+          "text": "Mit einem Menschen angeleitet wirkte es stärker als mit einer schriftlichen Anleitung allein."
+        },
+        {
+          "fundstelle": "Untergruppen: Unterschied p = 0,310. Nur online SMD 0,14 (−0,02 bis 0,31), im persönlichen Kontakt 0,41.",
+          "quelle_id": "peng-2022",
+          "text": "Gegenbeleg bei Bewegung: Hindernisse zusätzlich zu planen war nicht klar besser als Planen allein. Nur online war der Effekt klein und nicht gesichert."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "einmal je Vorhaben, nach einer Woche prüfen",
+      "heilkunde_bezug": false,
+      "hinweis": "Nur online geübt half Planen wenig und nicht gesichert. Im Gespräch mit einem Menschen war der Effekt größer.",
+      "id": "hindernis-vorausdenken",
+      "modul": "ROUTINE_CADENCE_OS",
+      "quelle": "Wang, Wang, Gai: A meta-analysis of the effects of mental contrasting with implementation intentions on goal attainment. Frontiers in Psychology 12 (2021, doi 10.3389/fpsyg.2021.565202); Peng, Othman, Yuan, Liang: The effectiveness of planning interventions for improving physical activity in the general population. International Journal of Environmental Research and Public Health 19 (2022, doi 10.3390/ijerph19127337)",
+      "quellen": [
+        {
+          "id": "wang-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2021.565202"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Wang, Wang, Gai: A meta-analysis of the effects of mental contrasting with implementation intentions on goal attainment. Frontiers in Psychology 12",
+          "typ": "review"
+        },
+        {
+          "id": "peng-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/ijerph19127337"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Peng, Othman, Yuan, Liang: The effectiveness of planning interventions for improving physical activity in the general population. International Journal of Environmental Research and Public Health 19",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreib auf, was du tun willst und was daran gut wäre.",
+        "Frag dich: Was in mir oder in meinem Tag kommt am ehesten dazwischen?",
+        "Schreib einen Satz: Wenn das passiert, dann tue ich dies.",
+        "Leg fest, was die kleinste Fassung für volle Tage ist.",
+        "Geh den Satz mit einem Menschen durch, dem du vertraust, wenn das möglich ist."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Das Hindernis vorausdenken",
+      "version": "0.1.0",
+      "voraussetzung": "Du weißt, was du willst.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -201,3 +201,12 @@ python3 kdb/katalog/stufen.py
 ```
 
 Der Befehl zeigt je Bereich und Stufe, was da ist und was fehlt.
+
+## Vorbereitung und was danach schwerfällt
+
+Zwei freiwillige Felder am Protokoll, im Export in `protokolle.v1_1.json`:
+
+- `vorbereitung`: höchstens drei Schritte, `dauer_min` und `vorlauf` (`vorabend`, `gleicher_tag` oder `tage_vorher` mit Zahl der Tage). Dinge, die man braucht, stehen nur in `mittel`. Was Vorlauf braucht, ist nicht `akut_tauglich`.
+- `danach_schwer`: Stichworte wie `kochen` oder `denken`. Das ist Erfahrung und kein Beleg. Die App fragt damit beim Planen nach und sperrt nichts.
+
+Fehlen die Felder, ändert sich für die Apps nichts. Dauert die Vorbereitung länger, etwa Einkaufen vor dem Vorkochen, gehört sie als eigener Block in den Plan und nicht auf die Karte am Vorabend.

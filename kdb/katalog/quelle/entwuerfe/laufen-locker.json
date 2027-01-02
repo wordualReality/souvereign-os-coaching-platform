@@ -1,0 +1,105 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Beobachtungsstudie über rund 15 Jahre: etwa 30 Prozent geringeres Risiko bei Läufern. Bei 30 bis 59 Minuten pro Woche Risikoverhältnis 0,72.",
+          "quelle_id": "lee-2014",
+          "text": "Wer in der Freizeit lief, starb in einer Langzeitstudie mit 55137 Erwachsenen seltener, auch bei nur 5 bis 10 Minuten am Tag und langsamem Tempo. Das zeigt einen Zusammenhang, keine Ursache."
+        },
+        {
+          "fundstelle": "Einzelne Studien: rund 30 bis 38 Verletzungen je 1000 Stunden bei Anfängern, 10 bis 30 bei Freizeitläufern. Die Arbeit fasst diese Zahlen nicht zusammen.",
+          "quelle_id": "kluitenberg-2015",
+          "text": "Wer neu anfängt, verletzt sich je Stunde Laufen eher häufiger als Geübte. Deshalb langsam steigern."
+        }
+      ],
+      "danach_schwer": [
+        "kochen",
+        "atemuebung_mit_anstrengung"
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Brustschmerz, Atemnot in Ruhe, Ohnmacht, Fieber oder frischer Verletzung. Bei Herzkrankheit, Bluthochdruck, Schwangerschaft, Beschwerden an Knie, Hüfte oder Fuß und nach langer Pause vorher ärztlich klären. Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "zwei bis drei Mal pro Woche, mit einem Tag Pause dazwischen",
+      "heilkunde_bezug": false,
+      "hinweis": "Der Wechsel von Laufen und Gehen und die Zeiten sind Startwerte aus Erfahrung. Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "laufen-locker",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "MOVEMENT_PHYSICAL_CAPACITY"
+          ],
+          "ersatz": "bequeme Sportschuhe",
+          "id": "laufschuhe",
+          "pflicht": true,
+          "titel": "Laufschuhe"
+        }
+      ],
+      "modul": "MOVEMENT_OS",
+      "quelle": "Lee, Pate, Lavie, Sui, Church, Blair: Leisure-time running reduces all-cause and cardiovascular mortality risk. Journal of the American College of Cardiology 64 (2014, doi 10.1016/j.jacc.2014.04.058); Kluitenberg, van Middelkoop, Diercks, van der Worp: What are the differences in injury proportions between different populations of runners? Sports Medicine 45 (2015, doi 10.1007/s40279-015-0331-x)",
+      "quellen": [
+        {
+          "id": "lee-2014",
+          "jahr": 2014,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.jacc.2014.04.058"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Lee, Pate, Lavie, Sui, Church, Blair: Leisure-time running reduces all-cause and cardiovascular mortality risk. Journal of the American College of Cardiology 64",
+          "typ": "studie"
+        },
+        {
+          "id": "kluitenberg-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s40279-015-0331-x"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Kluitenberg, van Middelkoop, Diercks, van der Worp: What are the differences in injury proportions between different populations of runners? Sports Medicine 45",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Geh fünf Minuten zum Aufwärmen.",
+        "Lauf eine Minute so langsam, dass du noch reden kannst.",
+        "Geh zwei Minuten. Wiederhol beides fünfmal.",
+        "Ist das drei Wochen lang leicht, lauf etwas länger am Stück."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Locker laufen und gehen im Wechsel",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst 30 Minuten ohne Beschwerden gehen.",
+      "vorbereitung": {
+        "dauer_min": 2,
+        "schritte": [
+          "Leg Schuhe, Socken und Kleidung neben das Bett oder an die Tür.",
+          "Schau nach dem Wetter und leg deine Strecke fest."
+        ],
+        "tage": null,
+        "vorlauf": "vorabend"
+      },
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -72,6 +72,15 @@
       "titel": "Eine Runde mit der Kette",
       "version": "0.1.0",
       "voraussetzung": "Du kannst zehn Minuten ruhig sitzen.",
+      "vorbereitung": {
+        "dauer_min": 1,
+        "schritte": [
+          "Leg die Kette auf deinen Platz.",
+          "Leg fest, wann du morgen zehn Minuten Ruhe hast."
+        ],
+        "tage": null,
+        "vorlauf": "vorabend"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }

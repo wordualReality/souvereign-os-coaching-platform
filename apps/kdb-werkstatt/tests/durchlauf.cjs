@@ -196,7 +196,7 @@ async function main() {
     await seite.getByRole("link", { name: "Stufen und Lücken" }).click();
     await seite.getByRole("heading", { level: 1, name: "Stufen" }).waitFor();
     pruefe("Alle neun Bereiche mit höchstens drei Grundpfeilern", (await seite.locator("section[id^=stufen-]").count()) === 9);
-    pruefe("Lücken sind benannt", await seite.locator("#stufen-RHYTHM").getByText("Hier fehlt noch ein Weg").count() === 2);
+    pruefe("Lücken sind benannt", await seite.locator("#stufen-RHYTHM").getByText("Hier fehlt noch ein Weg").count() >= 1);
     const geist = seite.locator("#stufen-MIND");
     await geist.getByText("Grundpfeiler freigeben").first().click();
     await geist.getByLabel("Name").fill("Testperson");

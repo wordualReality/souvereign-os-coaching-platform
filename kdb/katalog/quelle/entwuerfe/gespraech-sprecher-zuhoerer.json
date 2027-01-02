@@ -9,6 +9,10 @@
           "text": "Zuhören heißt hier: mit eigenen Worten wiedergeben, nicht widersprechen und nicht unterbrechen. Lösungen kommen später."
         }
       ],
+      "danach_schwer": [
+        "denken",
+        "einschlafen"
+      ],
       "dauer_min": 20,
       "evidenz": {
         "herkunft": "erfahrung",
@@ -55,6 +59,15 @@
       "titel": "Sprechen und zurücksagen",
       "version": "0.1.0",
       "voraussetzung": "Ihr habt 20 Minuten Ruhe.",
+      "vorbereitung": {
+        "dauer_min": 5,
+        "schritte": [
+          "Frag, wann es der anderen Person passt.",
+          "Schreib in einem Satz auf, worum es dir geht."
+        ],
+        "tage": 1,
+        "vorlauf": "tage_vorher"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }

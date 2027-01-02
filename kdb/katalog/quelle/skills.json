@@ -1777,6 +1777,78 @@
           "jahr": 2013,
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "sheeran-2025",
+          "titel": "Sheeran, Listrom, Gollwitzer: The when and how of planning, meta-analysis of the scope and components of implementation intentions in 642 tests. European Review of Social Psychology 36",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1080/10463283.2024.2334563"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "hollands-2019",
+          "titel": "Hollands, Carter, Anwer und andere: Altering the availability or proximity of food, alcohol, and tobacco products to change their selection and consumption. Cochrane Database of Systematic Reviews",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1002/14651858.CD012573.pub3"
+          },
+          "jahr": 2019,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "wood-2026",
+          "titel": "Interview mit Wendy Wood über Gewohnheiten. Monitor on Psychology, American Psychological Association",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apa.org/monitor/2026/01-02/wendy-wood-habits-behavior-change"
+          },
+          "jahr": 2026,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "clear-zusammenfassung",
+          "titel": "James Clear: Atomic Habits, Zusammenfassung des Autors auf seiner Seite",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://jamesclear.com/atomic-habits-summary"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "wang-2021",
+          "titel": "Wang, Wang, Gai: A meta-analysis of the effects of mental contrasting with implementation intentions on goal attainment. Frontiers in Psychology 12",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2021.565202"
+          },
+          "jahr": 2021,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "peng-2022",
+          "titel": "Peng, Othman, Yuan, Liang: The effectiveness of planning interventions for improving physical activity in the general population. International Journal of Environmental Research and Public Health 19",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/ijerph19127337"
+          },
+          "jahr": 2022,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
         }
       ],
       "methoden": [
@@ -1819,6 +1891,12 @@
               "klasse": "FORSCHUNG",
               "quelle": "gollwitzer-2006",
               "fundstelle": "\"implementation intentions had a positive effect of medium-to-large magnitude\""
+            },
+            {
+              "text": "Eine Übersicht mit 642 Tests fand kleine bis mittlere Effekte. Am besten half der geübte Satz mit Wenn und Dann bei Menschen, die es wirklich wollten.",
+              "klasse": "FORSCHUNG",
+              "quelle": "sheeran-2025",
+              "fundstelle": "Zusammenfassung: Effekte von d = 0,27 bis 0,66."
             }
           ]
         },
@@ -1866,6 +1944,107 @@
               "klasse": "FORSCHUNG",
               "quelle": "judah-2013",
               "fundstelle": "Zusammenfassung: explorative Studie mit 50 Teilnehmenden."
+            }
+          ]
+        },
+        {
+          "id": "umgebung-gestalten",
+          "titel": "Umgebung gestalten",
+          "von": "kdb",
+          "unterschied": "Du legst am Vorabend bereit, was du brauchst, und stellst weg, was stört.",
+          "passt_fuer": "Wenn du anfangen willst, aber am Suchen und Packen scheiterst.",
+          "nicht_fuer": "Wenn nicht die Dinge fehlen, sondern die Zeit.",
+          "vorsicht": "Bereite nur eine Sache je Abend vor.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            2,
+            4
+          ],
+          "tageszeit": "abends",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "bereitlegen-am-vorabend",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Was näher steht, wird eher genommen. Gezeigt ist das für Essen, und die Sicherheit der Ergebnisse ist niedrig.",
+              "klasse": "FORSCHUNG",
+              "quelle": "hollands-2019",
+              "fundstelle": "Nähe und Verzehr: SMD −0,60 (−0,84 bis −0,36), 12 Studien mit 1098 Personen."
+            },
+            {
+              "text": "Die Gewohnheitsforscherin Wendy Wood rät, Gewünschtes leichter zu machen, zum Beispiel mit Sportschuhen an der Tür.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "wood-2026",
+              "fundstelle": "Interview, sinngemäß wiedergegeben."
+            },
+            {
+              "text": "Das Buch Atomic Habits von James Clear sammelt ähnliche Ideen: Mach es sichtbar und mach es leicht. Das Buch ist eine Sammlung und selbst kein Beleg.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "clear-zusammenfassung",
+              "fundstelle": "Zusammenfassung des Autors, Abschnitt zu den vier Regeln. Die Seite nennt dazu keine Studien."
+            }
+          ]
+        },
+        {
+          "id": "hindernisse-vorausdenken",
+          "titel": "Hindernisse vorausdenken",
+          "von": "kdb",
+          "unterschied": "Du überlegst vorher, was dazwischenkommt, und legst deine Antwort darauf fest.",
+          "passt_fuer": "Wenn du weißt, was du willst, und es immer wieder am selben Punkt ausfällt.",
+          "nicht_fuer": "Wenn das Ziel gar nicht deins ist.",
+          "vorsicht": "Nur online wirkt es weniger. Sprich den Plan mit einem Menschen durch, am besten mit deinem Coach.",
+          "niveau": "mittel",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "hindernis-vorausdenken",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "wenn-dann-pruefen",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Ziel, Hindernis und Wenn-dann-Satz zusammen halfen klein bis mittel, Ziele zu erreichen.",
+              "klasse": "FORSCHUNG",
+              "quelle": "wang-2021",
+              "fundstelle": "g = 0,336 (0,229 bis 0,443), 24 Vergleiche. Nach Ausgleich für fehlende Studien 0,242."
+            },
+            {
+              "text": "Nur online wirkt es weniger: Bei Bewegung war der Effekt dort klein und nicht gesichert, im persönlichen Kontakt größer.",
+              "klasse": "FORSCHUNG",
+              "quelle": "peng-2022",
+              "fundstelle": "Nur online SMD 0,14 (−0,02 bis 0,31), im persönlichen Kontakt 0,41 (0,27 bis 0,55)."
+            },
+            {
+              "text": "Gegenbeleg: Hindernisse zusätzlich zu planen war bei Bewegung nicht klar besser als Planen allein.",
+              "klasse": "FORSCHUNG",
+              "quelle": "peng-2022",
+              "fundstelle": "Vergleich der Untergruppen: p = 0,310."
             }
           ]
         }

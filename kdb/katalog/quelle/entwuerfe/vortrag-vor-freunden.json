@@ -9,6 +9,9 @@
           "text": "Wer vor einem freundlichen Publikum geübt hatte, wirkte danach im echten Vortrag sicherer als nach einem ablehnenden Publikum."
         }
       ],
+      "danach_schwer": [
+        "gespraech"
+      ],
       "dauer_min": 20,
       "evidenz": {
         "herkunft": "forschung",
@@ -54,6 +57,15 @@
       "titel": "Vor zwei Freunden sprechen",
       "version": "0.1.0",
       "voraussetzung": "Ein bis drei Menschen haben Zeit.",
+      "vorbereitung": {
+        "dauer_min": 10,
+        "schritte": [
+          "Lade ein bis drei Menschen ein und nenn Ort und Uhrzeit.",
+          "Sag dazu, worum es geht und dass es nur zum Üben ist."
+        ],
+        "tage": 3,
+        "vorlauf": "tage_vorher"
+      },
       "zurueckgezogen_am": null,
       "zurueckgezogen_von": null
     }
