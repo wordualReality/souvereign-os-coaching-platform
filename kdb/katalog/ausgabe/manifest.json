@@ -1,5 +1,9 @@
 {
   "dateien": {
+    "anliegen.json": {
+      "sha256": "c46624030492da25d50815542811c4e4911a145570284fe36c6d910b9ef5900e",
+      "version": "1.0.0"
+    },
     "baeume.json": {
       "sha256": "d691831d78dec4b9de3e56f48f66a692536ceb3b5a8f3f444da106a4a81d8c47",
       "version": "1.0.1"
@@ -22,6 +26,10 @@
     },
     "ressourcen.json": {
       "sha256": "fcb7c7876317849dd08f2da218225e32b26ae841d734fbb3a14b8a41114776b6",
+      "version": "1.0.0"
+    },
+    "wege.json": {
+      "sha256": "fce2fc1aba6af16d4fa04986e05e1e24c0a1ab84688f887faa0c1148b8b9d564",
       "version": "1.0.0"
     }
   },

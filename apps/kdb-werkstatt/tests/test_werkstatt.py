@@ -401,6 +401,46 @@ class BaumTest(Basis):
         self.abgelehnt("Feld fehlt", self.a.exportiere)
 
 
+class AnfrageTest(Basis):
+    def eintrag(self, text, aid):
+        return next(d for d in self.a.anfrage(text)["anliegen"] if d["eintrag"]["id"] == aid)
+
+    def test_suche_mit_entwuerfen(self):
+        self.assertEqual([d["eintrag"]["id"] for d in self.a.anfrage("Young Deficiency")["anliegen"]], ["yang-mangel", "yin-mangel"])
+        self.assertEqual(len(self.a.anfrage("")["anliegen"]), 5)
+        self.assertEqual(self.a.anfrage("Tagesfokus")["protokolle"], ["beispiel-tagesfokus"])
+        r = self.a.anfrage("konzentriert, aber Atemnot")
+        self.assertIn("112", r["notfall"][0])
+        self.assertEqual(r["anliegen"], [])
+        self.abgelehnt("500", self.a.anfrage, "x" * 501)
+
+    def test_freigabe_braucht_zwei_menschen_und_den_gelesenen_stand(self):
+        # Hier fehlt das Protokoll fokusblock, deshalb mit dem Beispiel.
+        daten = kdb.lade(self.quelle / "anliegen.json")
+        a = next(a for a in daten["anliegen"] if a["id"] == "fokus-finden")
+        a["wege"][0]["protokolle"][0]["protokoll"] = "beispiel-tagesfokus"
+        a["wege"][0]["auswirkungen"].append({**a["wege"][0]["auswirkungen"][1], "id": "geist", "area": "MIND", "modul": "ATTENTION_OS"})
+        (self.quelle / "anliegen.json").write_bytes(kdb.als_bytes(daten))
+        d = self.eintrag("konzentriere", "fokus-finden")
+        fach = {"fach_name": "Fachperson", "fach_datum": TAG}
+        self.abgelehnt("Name fehlt", self.a.anliegen_freigabe, "fokus-finden", d["stand"], "Testperson", TAG)
+        self.abgelehnt("zwei verschiedene", self.a.anliegen_freigabe, "fokus-finden", d["stand"], "Fachperson", TAG, **fach)
+        self.abgelehnt("Nur ein Mensch", self.a.anliegen_freigabe, "fokus-finden", d["stand"], "Claude", TAG, **fach)
+        self.abgelehnt("inzwischen geändert", self.a.anliegen_freigabe, "fokus-finden", "alt", "Testperson", TAG, **fach)
+        self.assertEqual(self.a.anliegen_freigabe("fokus-finden", d["stand"], "Testperson", TAG, **fach)["version"], "1.0.0")
+
+        def im_export():
+            self.a.exportiere()
+            r = kdb.lade(self.a.ausgabe / "anliegen.json")
+            return [(x["id"], x["status"]) for x in r["anliegen"]]
+        self.assertEqual(im_export(), [])  # wartet auf das Protokoll
+        self.frei("beispiel-tagesfokus")
+        self.assertEqual(im_export(), [("fokus-finden", "geprueft")])
+        self.a.anliegen_rueckzug("fokus-finden", self.eintrag("konzentriere", "fokus-finden")["stand"])
+        self.assertEqual(im_export(), [("fokus-finden", "zurueckgezogen")])
+        self.abgelehnt("gibt es nicht", self.a.anliegen_rueckzug, "nix", "x")
+
+
 class VideoTest(Basis):
     VIDEO = {"id": "v", "titel": "Erfunden", "art": "video", "url": "https://example.org/v", "anbieter": "Erfunden", "start_sekunden": 0,
              "dauer_min": 12, "niveau": None, "ausruestung": None, "area": "MIND", "modul": "ATTENTION_OS", "weitere_module": [],

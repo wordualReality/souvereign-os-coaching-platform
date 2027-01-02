@@ -107,7 +107,7 @@ def claim_fehler(a, pflicht=False):
     return []
 
 
-def _aussagen_fehler(p, ernaehrung_pflicht):
+def aussagen_fehler(p, ernaehrung_pflicht):
     fehler, bekannt = [], [q["id"] for q in p["quellen"]]
     for qid in sorted({q for q in bekannt if bekannt.count(q) > 1}):
         fehler.append(f"Quelle {qid} ist doppelt")
@@ -124,6 +124,13 @@ def _aussagen_fehler(p, ernaehrung_pflicht):
 
 def stufe_belegt(stufe):
     return not leer(stufe["quelle_id"]) and not leer(stufe["fundstelle"])
+
+
+def mittel_fehler(liste):
+    """Jede Sache einmal, und ein Ersatz nur, wo etwas wirklich nötig ist."""
+    ids = [m["id"] for m in liste]
+    return ([f"Mittel {i} ist doppelt" for i in sorted({i for i in ids if ids.count(i) > 1})]
+            + [f"Mittel {m['id']}: ersatz gibt es nur bei pflicht" for m in liste if m["ersatz"] and not m["pflicht"]])
 
 
 def stufen_fehler(p):
@@ -226,8 +233,8 @@ def protokoll_fehler(katalog, p, v1_1):
     fehler += _evidenz_fehler(p)
     for q in p["quellen"]:
         fehler += quellen_fehler(q)
-    fehler += _aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
-    fehler += stufen_fehler(p)
+    fehler += aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
+    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", []))
     if geprueft:
         fehler += _freigabe_fehler(p, heikel)
     return fehler

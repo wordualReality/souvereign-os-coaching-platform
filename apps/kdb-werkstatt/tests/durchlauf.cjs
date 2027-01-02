@@ -144,10 +144,18 @@ async function main() {
     await seite.getByLabel("Schritt 1 entfernen", { exact: true }).click();
     pruefe("Nummern ziehen nach, wenn ein Schritt wegfällt", await mittel.getByLabel(/^2\. Trage dafür/).isChecked() && await mittel.getByLabel(/^3\. Schütze/).isChecked() && !(await mittel.getByLabel(/^4\. /).isChecked()));
     await seite.getByLabel("Schritt 1", { exact: true }).fill("Schreibe höchstens fünf Dinge auf.");
+    const noetig = seite.locator("#mittel");
+    await noetig.getByRole("button", { name: "Etwas Nötiges" }).click();
+    await noetig.getByLabel("Name").fill("Kleiner Zettelblock");
+    await noetig.getByLabel("Ersatz").fill("Die Rückseite eines Briefs");
+    if (!(await noetig.getByLabel("Cognition & Learning").isVisible())) await noetig.locator("summary").click();
+    await noetig.getByLabel("Cognition & Learning").check();
+    pruefe("Vorschau nennt, was man braucht", await seite.locator(".app").getByText("Kleiner Zettelblock (Die Rückseite eines Briefs geht auch)").isVisible());
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
+    pruefe("Was man braucht steht im Vergleich, mit allen Domains", /Kleiner Zettelblock.*: .*Cognition & Learning/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")));
     pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
     await bild("08_vergleich");
 
@@ -303,6 +311,20 @@ async function main() {
     await seite.getByLabel("Minuten").fill("0");
     await seite.getByRole("alert").filter({ hasText: "zwischen 1 und 600" }).waitFor();
     pruefe("Ungültige Zeit wird erklärt", true);
+
+    // Anfragen in eigenen Worten
+    await geh("anfragen", "Anfragen");
+    await seite.getByLabel("Was ist los?").fill("Young Deficiency");
+    await seite.getByRole("heading", { name: "Was davon meinst du?" }).waitFor();
+    pruefe("Gegensätze werden gefragt, nicht geraten", (await seite.locator("#treffer > details").count()) === 2);
+    await seite.getByLabel("Was ist los?").fill("Yin auffüllen");
+    await seite.getByRole("heading", { name: /^Yin auffüllen/ }).waitFor();
+    pruefe("Jeder der neun Bereiche hat eine Antwort", (await seite.locator("#treffer .block > .liste > li").count()) === 9 && !(await seite.getByText("Noch nicht geprüft", { exact: true }).count()));
+    pruefe("Die Einkaufsliste folgt dem Essensplan", await seite.getByText("Die Einkaufsliste folgt dem Essensplan.").isVisible());
+    await bild("15b_anfragen");
+    await seite.getByLabel("Was ist los?").fill("Ich will nicht mehr leben");
+    await seite.getByRole("alert").filter({ hasText: "112" }).waitFor();
+    pruefe("Im Notfall nur Hilfe", (await seite.locator("#treffer > details").count()) === 0);
 
     // Suche
     await geh("suche", "Suche");

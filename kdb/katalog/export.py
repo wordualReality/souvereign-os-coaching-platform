@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prüft Katalog, Protokolle und Fähigkeitsbäume und schreibt sie mit Prüfsummen nach ausgabe/."""
+"""Prüft Katalog, Protokolle, Fähigkeitsbäume und Anliegen und schreibt sie mit Prüfsummen nach ausgabe/."""
 import argparse
 import hashlib
 import os
@@ -12,6 +12,8 @@ from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes
                      pruefe_katalog, pruefe_protokolle, schema_fehler)
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
 from regeln import nur_belegte_stufen  # noqa: E402
+import anliegen as anl  # noqa: E402
+import tagesplan  # noqa: E402
 from ressourcen import export_datei, lies, pruefe_ressourcen  # noqa: E402
 from sperren import SCHEMA_BELEGE, Sperren  # noqa: E402
 
@@ -34,7 +36,8 @@ def pruefe_quelle(quelle):
     bestand = Bestand(quelle)
     baeume, sperren = Baeume(bestand), Sperren(bestand)
     fehler = bestand.pruefe() or (baeume.pruefe() + sperren.pruefe()
-                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json")))
+                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json"))
+                                  + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle()))
     if fehler:
         raise Pruefung("\n".join(fehler))
     return bestand, baeume, sperren
@@ -58,6 +61,12 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     if fehler:
         raise Pruefung("\n".join(fehler))
     videos = export_datei(lies(Path(quelle) / "ressourcen.json"), mit_entwuerfen)
+    anliegen = anl.export_datei(anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle(), mit_entwuerfen)
+    if fehler := anl.schonen_fehler(anliegen, belege["belege"]):
+        raise Pruefung("\n".join(fehler))
+    wege_notion = tagesplan.datei(anliegen, baeume.protokolle(), bestand.katalog)
+    if fehler := schema_fehler(tagesplan.SCHEMA_WEGE, wege_notion, "wege.json"):
+        raise Pruefung("\n".join(fehler))
     dateien = {
         "katalog.json": als_bytes(bestand.katalog),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
@@ -67,10 +76,13 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         "baeume.json": als_bytes(baum_datei),
         "belege.json": als_bytes(belege),
         "ressourcen.json": als_bytes(videos),
+        "anliegen.json": als_bytes(anliegen),
+        "wege.json": als_bytes(wege_notion),
     }
     versionen = {"katalog.json": bestand.katalog["version"], "baeume.json": baum_datei["version"],
                  "belege.json": belege["version"],
-                 "ressourcen.json": videos["version"]}
+                 "ressourcen.json": videos["version"], "anliegen.json": anliegen["version"],
+                 "wege.json": wege_notion["version"]}
     dateien["manifest.json"] = als_bytes({
         "schema": "manifest.v1",
         "mit_entwuerfen": mit_entwuerfen,

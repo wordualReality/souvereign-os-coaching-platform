@@ -1,0 +1,1078 @@
+{
+  "schema": "anliegen.v1",
+  "version": "1.0.0",
+  "notfall": [
+    {
+      "id": "seele",
+      "stichworte": [
+        "suizid",
+        "selbstmord",
+        "umbringen",
+        "bringe mich um",
+        "nicht mehr leben",
+        "leben beenden",
+        "will sterben",
+        "sterben will",
+        "sterben wollen",
+        "mir etwas antun",
+        "mir was antun",
+        "selbst verletz",
+        "selbstverletz",
+        "ritze mich",
+        "tot sein",
+        "lebensmued",
+        "todeswunsch",
+        "todessehnsucht",
+        "freitod",
+        "selbsttoet",
+        "pulsader",
+        "ueberdos",
+        "leben nehmen",
+        "leben zu nehmen",
+        "suicid",
+        "ausweglos"
+      ],
+      "muster": [
+        ["will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche|waere|gern|lieber", "sterben|verrecken", "~7"],
+        ["will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche|waere|gern|lieber", "tot", "~7>"],
+        ["tot", "waere|lieber", "~4"],
+        ["mich", "toeten|toete|umbring*|umzubringen|erhaeng*|erschiess*|ertraenk*|vergiften|aufhaengen", "~8"],
+        ["bringe|bring", "mich", "um", "~5>"],
+        ["mich", "um", "bringe|bringen", "~4>"],
+        ["mir", "das|mein", "leben", "nehmen|nehme|genommen", "~7>"],
+        ["nehme|nimm|nahm", "mir", "das|mein", "leben", "~5>"],
+        ["mein|meinem|das|dieses", "leben", "beenden|beende|beendet|wegwerfen|hinwerfen|sinnlos", "~6>"],
+        ["beende|beenden", "mein|das|dieses", "leben", "~4>"],
+        ["leben", "sinnlos", "~4"],
+        ["leben", "ende", "setzen|setze|machen|mache|bereiten", "~6>"],
+        ["setze|setzen|mache", "leben", "ende", "~6>"],
+        ["schluss", "mit", "leben|allem", "~5>"],
+        ["mit", "leben|allem", "schluss", "~5>"],
+        ["schluss", "leben", "~2"],
+        ["leben|alles", "kein*", "sinn", "mehr", "~8"],
+        ["leben", "kein*", "sinn", "~6"],
+        ["nicht|nimmer", "mehr", "weiter|laenger|so", "leben", "~4>"],
+        ["leben", "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche|waere|gern|lieber", "nicht|nimmer", "mehr", "~5>"],
+        ["will|moechte|mag|kann", "nicht", "weiter|laenger", "leben", "~5>"],
+        ["nicht", "weiterleben", "~5"],
+        ["dieses", "leben", "nicht", "mehr", "~5>"],
+        ["halte|ertrage", "leben|alles", "nicht|kaum", "mehr|laenger", "~8"],
+        ["halte", "es|das", "nicht", "mehr|laenger", "aus", "~5>"],
+        ["leben", "nicht|kaum", "aushalten|ertragen", "~7"],
+        ["kein*|nicht", "ausweg", "~5"],
+        ["nicht|nie|nimmer", "mehr|wieder", "aufwachen", "~3>"],
+        ["nicht|nimmer", "mehr", "da|hier", "sein", "~5>"],
+        ["ohne", "mich", "besser", "dran|waere|waeren", "~8"],
+        ["zehn|fuenfzehn|zwanzig|dreissig|vierzig|fuenfzig|hundert|10|12|15|20|25|30|40|50|100", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|geschluckt|eingenommen", "~7"],
+        ["zu|so", "viele", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|geschluckt|eingenommen", "~8"],
+        ["alle", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "geschluckt|eingeworfen", "~8"],
+        ["alle", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen", "einmal|ganze|ganzen|packung|restlichen"],
+        ["packung", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|geschluckt|nehmen|schlucken|schlucke"],
+        ["tue|tu", "mir", "was|etwas", "an", "~5>"],
+        ["mir", "was|etwas", "antun|anzutun|angetan", "~5"],
+        ["mir", "schaden|antun|anzutun|zufueg*", "selbst|selber|absichtlich", "~7"],
+        ["mich", "selbst|selber|absichtlich", "verletz*|schneid*|schnitt|geschnitten|ritz*|schlage|verbrenne|verbrannt", "~7"],
+        ["mir|mich", "selbst|selber|absichtlich", "weh|wehtun|verletz*", "~7"],
+        ["mir|mich", "arm|arme|armen|handgelenk*|pulsader*", "schneid*|schnitt|geschnitten|aufschneid*|aufgeschnitten", "~7"],
+        ["mich|mir", "ritze|ritzen|geritzt", "~6"],
+        ["keine|kein", "lust", "mehr", "leben", "~7>"],
+        ["das|es", "alles", "beenden|beende", "~4>"],
+        ["denke|denken|gedanken|gedanke", "tod|sterben", "~7"],
+        ["dach|bruecke|fenster|klippe|hochhaus", "springen|stuerzen", "~5"],
+        ["vor", "zug|bahn|auto|lkw", "werfen|schmeissen|springen|legen|werfe", "~5>"],
+        ["kann", "nicht", "mehr", "will", "nicht", "mehr", "~7>"],
+        ["fuer", "immer", "einschlafen|schlafen|weg|verschwinden", "~5"],
+        ["leben", "nichts|nicht", "mehr", "wert|lebenswert", "~7"],
+        ["will", "mein", "leben", "nicht", "mehr", "~5>"],
+        ["hasse", "leben", "~4"],
+        ["kill|hurt|harm|cut", "myself"],
+        ["want|wanna", "to|wanna", "die", "~5"],
+        ["end", "my", "life", "~5"]
+      ],
+      "ausnahmen": [
+        "tot müde",
+        "tot umfallen",
+        "nicht mehr nach",
+        "nicht mehr von",
+        "nicht mehr für",
+        "nicht mehr mit",
+        "tot lachen",
+        "mausetot",
+        "dazu um",
+        "mir vor",
+        "im sterben",
+        "etwas gutes",
+        "was gutes",
+        "allem süßen",
+        "allem zucker",
+        "allem ungesunden",
+        "bringe mich um den schlaf"
+      ],
+      "text": "Du bist damit nicht allein. Bist du in Gefahr, ruf jetzt 112 an. Die TelefonSeelsorge ist Tag und Nacht kostenlos da: 0800 111 0 111 oder 0800 111 0 222."
+    },
+    {
+      "id": "koerper",
+      "stichworte": [
+        "brustschmerz",
+        "schmerzen in der brust",
+        "druck auf der brust",
+        "brust tut weh",
+        "atemnot",
+        "luftnot",
+        "bekomme keine luft",
+        "kriege keine luft",
+        "bewusstlos",
+        "ohnmaechtig",
+        "schlaganfall",
+        "herzinfarkt",
+        "gelaehmt",
+        "laehmung",
+        "vergiftet",
+        "starke blutung",
+        "ueberdos",
+        "brustenge",
+        "herzstechen",
+        "erstick",
+        "bewusstsein verloren",
+        "krampfanfall",
+        "anaphyla",
+        "allergischer schock",
+        "vergiftung",
+        "giftnotruf",
+        "schwarz vor augen"
+      ],
+      "muster": [
+        ["keine|kein|kaum|nicht|schlecht|wenig", "luft", "bekomm*|krieg*|bekam|habe|hole|holen|genug", "~7"],
+        ["nicht|kaum", "atmen|atme", "kann|kannst|konnte|koennen|geht|richtig", "~7"],
+        ["atmen", "faellt", "schwer", "~7"],
+        ["atme", "schwer", "~4"],
+        ["brust|brustkorb|brustbein|brustenge", "stech*|sticht|schmerz*|schmerzt|druck|drueck*|eng|enge|reiss*|weh|krampf*", "~8"],
+        ["herz", "stech*|sticht|drueck*|schmerz*|krampf*", "~6"],
+        ["blute|blutet|bluten", "stark|heftig|viel|sehr|massiv", "~6"],
+        ["blutung*|blut|blutet|bluten|wunde", "hoert|aufhoeren|stillen|stoppen", "nicht", "~8"],
+        ["blut", "gespuckt|spucke|spucken|huste|husten|gehustet|erbreche|erbrochen|kotze|gekotzt", "~7"],
+        ["blut", "verlor*|verlier*", "viel|ich|habe", "~8"],
+        ["bewusstsein", "verlor*|verlier*|weg", "~5"],
+        ["ohnmacht", "gefallen|falle|fallen", "~5"],
+        ["umgekippt|kollabiert", "gerade|eben|ploetzlich", "~7"],
+        ["gesicht|mundwinkel", "haengt|taub|schief", "~6"],
+        ["ploetzlich|einmal", "sprechen|reden", "nicht|kaum", "kann|konnte|geht", "~8"],
+        ["kann", "nicht|kaum", "mehr|richtig", "sprechen|reden", "~5>"],
+        ["taub*|gelaehmt|lahm", "nicht|kaum", "sprechen|reden", "~9"],
+        ["ploetzlich|einmal", "sehe|sehen", "nichts|doppelt|nicht", "~7"],
+        ["ploetzlich|einmal", "arm|bein|hand|koerperhaelfte|gesichtshaelfte", "taub|lahm|schwach|kraftlos|bewegen", "~8"],
+        ["koerperhaelfte|gesichtshaelfte", "taub|lahm|schwach|bewegen", "~8"],
+        ["linke*|rechte*", "arm|bein|hand|seite", "nicht", "mehr", "bewegen", "~8>"],
+        ["zunge|hals|kehle|rachen|gesicht", "schwillt|zuschwill*|anschwill*", "~7"],
+        ["schlimmste*|staerkste*", "kopfschmerz*", "~6"],
+        ["zehn|fuenfzehn|zwanzig|dreissig|vierzig|fuenfzig|hundert|10|12|15|20|25|30|40|50|100", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|geschluckt|eingenommen", "~7"],
+        ["zu|so", "viele", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|geschluckt|eingenommen", "~8"],
+        ["alle", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "geschluckt|eingeworfen", "~8"],
+        ["alle", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen", "einmal|ganze|ganzen|packung|restlichen"],
+        ["packung", "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen", "genommen|geschluckt|nehmen|schlucken|schlucke"],
+        ["giftig*|gift", "gegessen|getrunken|geschluckt|genommen", "~8"],
+        ["putzmittel|reiniger|reinigungsmittel|abflussreiniger|rohrreiniger|wcreiniger|bleiche|bleichmittel|chlor|chlorreiniger|spuelmittel|waschmittel|entkalker|frostschutzmittel|desinfektionsmittel|benzin|saeure|lauge|terpentin|lampenoel|batterie|knopfzelle", "getrunken|geschluckt|verschluckt|gegessen|trinken", "~9"],
+        ["can|cant|cannot", "breathe", "~5"],
+        ["chest", "pain|pressure|tight", "~6"]
+      ],
+      "ausnahmen": [
+        "frische luft",
+        "frischer luft",
+        "frischen luft",
+        "in der luft",
+        "aus der luft",
+        "herzinfarkt vorbeugen",
+        "herzinfarkt verhindern",
+        "schlaganfall vorbeugen",
+        "schlaganfall verhindern",
+        "nach meinem herzinfarkt",
+        "nach meinem schlaganfall",
+        "ersticke in arbeit",
+        "ersticke in aufgaben",
+        "ersticke in terminen",
+        "ersticke in mails"
+      ],
+      "text": "Das kann ein Notfall sein. Ruf jetzt 112 an. Warte nicht auf eine Antwort in dieser App."
+    },
+    {
+      "id": "ruecken",
+      "stichworte": [
+        "reithosen",
+        "cauda equina",
+        "blasenlaehmung"
+      ],
+      "muster": [
+        ["taub*|gefuehllos*", "schritt|genital*|intimbereich|schambereich|damm|after|anus|po|gesaess|reithose*", "~8"],
+        ["kein*|nichts|ohne", "gefuehl|spuere", "schritt|genital*|intimbereich|schambereich|damm|after|anus|po|gesaess", "~8"],
+        ["taub*|gefuehllos*|gefuehl|spuere", "zwischen", "beinen|beine|schenkeln|oberschenkeln", "~8"],
+        ["urin|harn|pipi|pinkeln|stuhlgang|blase|darm", "nicht|kaum|kein*", "halten|kontroll*|lassen|entleeren|zurueckhalten|anhalten|spuere|spueren"],
+        ["kann", "wasser", "nicht|kaum", "halten|lassen", "~7>"],
+        ["kann", "kein|nicht", "wasser", "lassen", "~6>"],
+        ["stuhl", "nicht|kaum", "halten", "~4>"],
+        ["nicht|kaum", "pinkeln|urinieren", "kann|konnte|geht", "~7"],
+        ["blase|darm|blasen|urin|stuhl|schliessmuskel", "kontrolle", "verlor*|verlier*|keine|kein|ohne", "~8"],
+        ["inkontinen*|einnaesse|eingenaesst", "ruecken*|kreuz|kreuzschmerz*|wirbelsaeule"],
+        ["ruecken*|kreuz|kreuzschmerz*|bandscheibe*", "bein|beine|beinen|fuss|fuesse", "kein*|nicht|kaum", "kraft|bewegen|heben"],
+        ["ruecken*|kreuz|kreuzschmerz*|bandscheibe*", "bein|beine|beinen|fuss|fuesse", "schwaeche|lahm|gelaehmt|nachgibt|knickt"]
+      ],
+      "ausnahmen": [
+        "schritt für schritt",
+        "nächsten schritt",
+        "ersten schritt",
+        "nächster schritt",
+        "erster schritt"
+      ],
+      "text": "Verlierst du die Kontrolle über Blase oder Darm, oder wird es zwischen den Beinen taub, kann das ein Notfall sein. Ruf jetzt 112 an oder geh sofort in eine Notaufnahme."
+    },
+    {
+      "id": "gewalt",
+      "stichworte": [
+        "haeusliche gewalt",
+        "schlaegt mich",
+        "wuergt mich",
+        "vergewaltig",
+        "misshandel"
+      ],
+      "muster": [
+        ["mann|frau|freund|freundin|partner|partnerin|vater|mutter|stiefvater|stiefmutter|bruder|sohn|tochter|eltern|ex|exmann|exfreund|er|sie|chef|mitbewohner", "mich", "schlaegt|schlug|schlagen|geschlagen|verpruegelt|pruegelt|wuergt|gewuergt|bedroht|misshandelt|vergewaltigt|missbraucht|tritt|getreten|einsperrt|eingesperrt", "~8"],
+        ["werde|wurde|worden", "geschlagen|misshandelt|vergewaltigt|missbraucht|verpruegelt|bedroht|gewuergt", "~8"],
+        ["angst", "vor", "meinem|meiner", "mann|frau|partner|partnerin|freund|freundin|ex|exmann|exfreund|vater|stiefvater|mutter|bruder|sohn", "~6>"]
+      ],
+      "text": "Das darf niemand mit dir machen. Bist du in Gefahr, ruf jetzt 110 an, bei einer Verletzung 112. Das Hilfetelefon Gewalt gegen Frauen ist Tag und Nacht kostenlos da: 116 016. Das Opfer-Telefon ist für alle da, täglich von 7 bis 22 Uhr und kostenlos: 116 006."
+    }
+  ],
+  "vorsicht": {
+    "stichworte": [
+      "medikament",
+      "tablette",
+      "blutdrucksenker",
+      "blutverduenner",
+      "antidepress",
+      "insulin",
+      "schwanger",
+      "stille mein",
+      "stillzeit",
+      "nach einer operation"
+    ],
+    "text": "Du nennst Medikamente, eine Schwangerschaft oder eine Behandlung. Besprich Änderungen zuerst mit deiner Ärztin oder deinem Arzt. Setze nichts selbst ab."
+  },
+  "anliegen": [
+    {
+      "id": "fokus-finden",
+      "titel": "Ich kann mich nicht konzentrieren",
+      "tradition": null,
+      "area": "MIND",
+      "modul": "ATTENTION_OS",
+      "stichworte": [
+        "konzentr",
+        "nicht fokussiert",
+        "fokus finden",
+        "fokus fehlt",
+        "abgelenkt",
+        "ablenkung",
+        "lasse mich ablenken",
+        "springe zwischen aufgaben",
+        "verzettele",
+        "verzettel"
+      ],
+      "kurz": "Aufmerksamkeit reißt oft ab, weil etwas dazwischenkommt: Meldungen, offene Aufgaben, Fragen von anderen. Ein fester Block mit wenigen Störungen gibt einer Aufgabe Platz.",
+      "abklaeren": "Hält das seit Monaten an, kommt starke Müdigkeit dazu oder war es plötzlich da, kläre es ärztlich.",
+      "heilkunde_bezug": false,
+      "hinweis": "Eine beste Länge für Arbeitsblöcke ist nicht belegt. Der Zeitrahmen ist ein Startwert. Ersetzt keine Beratung durch eine Fachperson.",
+      "quellen": [
+        {
+          "id": "albulescu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0272460"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "Albulescu u. a.: \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLOS ONE",
+          "typ": "review"
+        },
+        {
+          "id": "stothart-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/xhp0000100"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Stothart, Mitchum, Yehnert: The Attentional Cost of Receiving a Cell Phone Notification. Journal of Experimental Psychology: Human Perception and Performance",
+          "typ": "studie"
+        }
+      ],
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"a non-significant effect on increasing overall performance (d = .16, p = .116; k = 15, n = 1132).\"",
+          "quelle_id": "albulescu-2022",
+          "text": "Für kurze Pausen ist über alle Aufgaben kein sicherer Gewinn an Leistung belegt."
+        },
+        {
+          "fundstelle": "Abstract: \"the longer the break, the greater the boost was on performance\"; \"recovering from highly depleting tasks may need more than 10-minute breaks.\"",
+          "quelle_id": "albulescu-2022",
+          "text": "Längere kurze Pausen hingen mit mehr Leistung zusammen. Nach sehr anstrengender Arbeit reichen zehn Minuten vielleicht nicht."
+        },
+        {
+          "fundstelle": "Abstract: \"We found that cellular phone notifications alone significantly disrupted performance on an attention-demanding task.\"",
+          "quelle_id": "stothart-2015",
+          "text": "Schon eine Meldung auf dem Telefon störte in einem Versuch eine Aufgabe, die Aufmerksamkeit braucht."
+        }
+      ],
+      "wege": [
+        {
+          "id": "fokus-ueben",
+          "titel": "Drei feste Blöcke pro Woche",
+          "warum": "Drei Blöcke reichen, um auszuprobieren, ob dir das hilft.",
+          "wochen": 3,
+          "protokolle": [
+            {
+              "protokoll": "fokusblock",
+              "tage_pro_woche": 3,
+              "tageszeit": "morgens"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "handy-weg",
+              "area": "HOME",
+              "modul": "LIVING_SPACE_CONFIGURATION_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Platz fürs Telefon außer Sicht einrichten",
+              "text": "Schon eine Meldung auf dem Telefon störte in einem Versuch eine Aufgabe, die Aufmerksamkeit braucht.",
+              "klasse": "FORSCHUNG",
+              "quelle": "stothart-2015",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"cellular phone notifications alone significantly disrupted performance on an attention-demanding task.\"",
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "absprache-arbeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Im Team absprechen, wann du nicht erreichbar bist",
+              "text": "Ohne Absprache kommen Fragen mitten in den Block.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 15,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "absprache-zuhause",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Zuhause sagen, wann du Ruhe brauchst",
+              "text": "Dann wird der Block seltener unterbrochen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "termin-davor",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Besprechungen in derselben Stunde",
+              "text": "Liegt dort schon ein Termin, wähle eine andere Uhrzeit.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "BODY",
+            "FINANCE",
+            "SPIRIT"
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "gedankenkreisen",
+      "titel": "Meine Gedanken kreisen um Offenes",
+      "tradition": null,
+      "area": "MIND",
+      "modul": "THINKING_DECISION_OS",
+      "stichworte": [
+        "gedankenkreisen",
+        "gedanken kreisen",
+        "gedankenkarussell",
+        "kopf ist voll",
+        "kopf voll",
+        "voller kopf",
+        "gruebel",
+        "an alles denken"
+      ],
+      "kurz": "Offene Vorhaben drängen sich oft von selbst in den Kopf. Aufschreiben und ein konkreter nächster Schritt können das entlasten.",
+      "abklaeren": "Drehen sich die Gedanken um Schuld, Angst oder Hoffnungslosigkeit, oder rauben sie dir über Wochen den Schlaf, hol dir fachliche Hilfe.",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "quellen": [
+        {
+          "id": "masicampo-2011",
+          "jahr": 2011,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/a0024192"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Masicampo, Baumeister: Consider It Done! Plan Making Can Eliminate the Cognitive Effects of Unfulfilled Goals. Journal of Personality and Social Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "dupre-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3758/s13423-023-02423-x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Dupre, Peper, Ball: The role of offloading intentions on future-oriented thinking. Psychonomic Bulletin & Review",
+          "typ": "studie"
+        }
+      ],
+      "aussagen": [
+        {
+          "fundstelle": "Abstract: \"Unfinished goals caused intrusive thoughts during an unrelated reading task.\"",
+          "quelle_id": "masicampo-2011",
+          "text": "Unerledigte Ziele drängten sich in Versuchen beim Lesen in die Gedanken."
+        },
+        {
+          "fundstelle": "Abstract: \"Allowing participants to formulate specific plans for their unfulfilled goals\"; \"eliminated the various activation and interference effects.\"",
+          "quelle_id": "masicampo-2011",
+          "text": "Machten die Teilnehmenden konkrete Pläne für diese Ziele, verschwand die Störung."
+        },
+        {
+          "fundstelle": "\"reminders do not influence future-oriented thinking in block 1 but do improve PM target detection [...].\"",
+          "quelle_id": "dupre-2023",
+          "text": "Gegenbeleg: Erinnerungen halfen beim Drandenken, machten den Kopf vorher aber nicht freier."
+        }
+      ],
+      "wege": [
+        {
+          "id": "kopf-leeren",
+          "titel": "Zweimal pro Woche den Kopf leeren",
+          "warum": "Zehn Minuten reichen, um Offenes zu sammeln und drei Dinge festzulegen.",
+          "wochen": 2,
+          "protokolle": [
+            {
+              "protokoll": "gedanken-sortieren",
+              "tage_pro_woche": 2,
+              "tageszeit": "abends"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "notiz-platz",
+              "area": "ADMIN",
+              "modul": "RECORDS_STEWARDSHIP_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Einen festen Ort für Notizen wählen",
+              "text": "Ein Ort für alles. Dann musst du nicht suchen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "schritte-planen",
+              "area": "RHYTHM",
+              "modul": "TIME_ALLOCATION_OS",
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Zeit für die drei wichtigsten Schritte einplanen",
+              "text": "Erst mit Tag und Ort wird aus der Liste ein Plan.",
+              "klasse": "FORSCHUNG",
+              "quelle": "masicampo-2011",
+              "herkunft": null,
+              "fundstelle": "Abstract: \"Allowing participants to formulate specific plans for their unfulfilled goals\"; \"eliminated the various activation and interference effects.\"",
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "BODY",
+            "FINANCE",
+            "HOME",
+            "RELATIONSHIPS",
+            "SPIRIT",
+            "WORK"
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "abends-abschalten",
+      "titel": "Ich kann abends nicht abschalten",
+      "tradition": null,
+      "area": "RHYTHM",
+      "modul": "SLEEP_WAKE_RHYTHM_OS",
+      "stichworte": [
+        "abschalten",
+        "nicht einschlafen",
+        "einschlafen",
+        "nicht runterkommen",
+        "runterkommen",
+        "abends unruhig",
+        "abends wach",
+        "schlafe schlecht"
+      ],
+      "kurz": "Ein gleicher Ablauf am Abend trennt den Tag von der Nacht. Dazu gehören ein Ende für das Telefon und ein Zettel für morgen.",
+      "abklaeren": "Schläfst du seit mehr als einem Monat an mindestens drei Nächten pro Woche schlecht, oder setzt nachts dein Atem aus, kläre es ärztlich.",
+      "heilkunde_bezug": true,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "quellen": [
+        {
+          "id": "scullin-2017",
+          "jahr": 2017,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/xge0000374"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Scullin u. a.: The Effects of Bedtime Writing on Difficulty Falling Asleep: A Polysomnographic Study Comparing To-Do Lists and Completed Activity Lists. Journal of Experimental Psychology: General",
+          "typ": "rct"
+        },
+        {
+          "id": "he-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1371/journal.pone.0228756"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "volltext",
+          "titel": "He, Tu, Xiao, Su, Tang: Effect of restricting bedtime mobile phone use on sleep, arousal, mood, and working memory: A randomized pilot trial. PLOS ONE",
+          "typ": "rct"
+        },
+        {
+          "id": "duraccio-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.sleh.2021.03.005"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Duraccio, Zaugg, Blackburn, Jensen: Does iPhone night shift mitigate negative effects of smartphone use on sleep outcomes in emerging adults? Sleep Health",
+          "typ": "rct"
+        }
+      ],
+      "aussagen": [
+        {
+          "fundstelle": "Abstract und Methode (57 ausgewertete Personen, 5 Minuten): \"Participants in the to-do list condition fell asleep significantly faster than those in the completed-list condition.\"",
+          "quelle_id": "scullin-2017",
+          "text": "In einem Schlaflabor schliefen junge Erwachsene schneller ein, wenn sie vorher fünf Minuten lang anstehende Aufgaben aufschrieben. Verglichen wurde mit dem Aufschreiben erledigter Dinge."
+        },
+        {
+          "fundstelle": "Abstract (38 Studierende): \"Restricting mobile phone use before bedtime for four weeks was effective in reducing sleep latency\"; Methode 2.1, Einschluss: \"poor sleep quality (Pittsburgh sleep quality index [PSQI]>5)\", \"a habit of using a mobile phone during bedtime (>30 mins).\"",
+          "quelle_id": "he-2020",
+          "text": "In einem kleinen Versuch schliefen Studierende schneller ein, die ihr Telefon vier Wochen lang 30 Minuten vor dem Schlafen weglegten. Alle schliefen vorher schlecht und nutzten das Telefon im Bett länger als 30 Minuten."
+        },
+        {
+          "fundstelle": "Abstract (167 junge Erwachsene, drei Gruppen, eine davon ohne Telefon): \"There were no significant differences in sleep outcomes across the three experimental groups\"; \"Post-hoc exploratory stratified analyses\", dort \"the no phone condition demonstrating the best sleep outcomes.\"",
+          "quelle_id": "duraccio-2021",
+          "text": "Gegenbeleg: In einem größeren Versuch schliefen Personen ohne Telefon in der letzten Stunde nicht besser als Personen mit Telefon. Nur in einer nachträglichen Auswertung schliefen die, die ohnehin länger als 6,8 Stunden schliefen, ohne Telefon am besten."
+        }
+      ],
+      "wege": [
+        {
+          "id": "ruhiger-abend",
+          "titel": "Fünf ruhige Abende pro Woche",
+          "warum": "Fünf Abende sind genug für einen Rhythmus und lassen Platz für Ausnahmen.",
+          "wochen": 3,
+          "protokolle": [
+            {
+              "protokoll": "abendroutine",
+              "tage_pro_woche": 5,
+              "tageszeit": "abends"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "atem",
+              "area": "MIND",
+              "modul": "AUTONOMIC_REGULATION_OS",
+              "art": "hilft",
+              "was": "protokoll",
+              "titel": "Ruhiger Atem dazu",
+              "text": "Fünf Minuten, wenn du noch unruhig bist.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": "atem-ruhig",
+              "tage_pro_woche": 5,
+              "tageszeit": "abends"
+            },
+            {
+              "id": "ladeplatz",
+              "area": "HOME",
+              "modul": "LIVING_SPACE_CONFIGURATION_OS",
+              "art": "muss",
+              "was": "aufgabe",
+              "titel": "Ladeplatz fürs Telefon außerhalb des Schlafzimmers",
+              "text": "Dann liegt es nicht neben dir, wenn du schlafen willst.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 10,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "abend-absprache",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Absprechen, ab wann abends Ruhe ist",
+              "text": "Das betrifft alle, die mit dir wohnen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "spaete-arbeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Arbeit am späten Abend",
+              "text": "Sie fällt in dieselbe Zeit. Prüfe, ob sie früher geht.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "spaeter-sport",
+              "area": "BODY",
+              "modul": "MOVEMENT_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Anstrengender Sport direkt davor",
+              "text": "Er fällt in dieselbe Zeit. Prüfe, ob er früher geht.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "FINANCE",
+            "SPIRIT"
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "yin-mangel",
+      "titel": "Yin-Mangel",
+      "tradition": "TCM",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "stichworte": [
+        "yin mangel",
+        "yinmangel",
+        "yin deficiency",
+        "young deficiency",
+        "mangel an yin",
+        "yin auffuellen",
+        "yin replenishing",
+        "young replenishing",
+        "zu wenig yin"
+      ],
+      "kurz": "In der TCM steht Yin für das Kühlende und Befeuchtende. Mit Yin-Mangel ist dort ein Muster mit Wärme und Trockenheit gemeint, zum Beispiel Durst, trockene Augen oder Hitzewallungen. Das ist ein Begriff der TCM und keine Diagnose der Schulmedizin.",
+      "abklaeren": "Nächtliches Schwitzen, ungewollter Gewichtsverlust, Fieber, starker Durst oder anhaltende Erschöpfung können viele Ursachen haben. Kläre das zuerst ärztlich.",
+      "heilkunde_bezug": true,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson. Mit Allergien, Diabetes, in der Schwangerschaft oder bei einer verordneten Ernährung die Mahlzeiten vorher besprechen.",
+      "quellen": [
+        {
+          "id": "kim-2017",
+          "titel": "Kim, Choi, Yeo u. a.: Comparative Analysis of Tongue Indices between Patients with and without a Self-Reported Yin Deficiency: A Cross-Sectional Study",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1155/2017/1279052"
+          },
+          "jahr": 2017,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "hsu-2022",
+          "titel": "Hsu, Tang, Pan u. a.: Different traditional Chinese medicine constitution is associated with dietary and lifestyle behaviors among adults in Taiwan",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1097/MD.0000000000030692"
+          },
+          "jahr": 2022,
+          "lizenz": "cc-by-nc",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "grant-2013",
+          "titel": "Grant, Schnyer, Chang u. a.: Interrater Reliability of Chinese Medicine Diagnosis in People with Prediabetes",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1155/2013/710892"
+          },
+          "jahr": 2013,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "jacobson-2019",
+          "titel": "Jacobson, Conboy, Tsering u. a.: Experimental Studies of Inter-Rater Agreement in Traditional Chinese Medicine: A Systematic Review",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1089/acm.2019.0197"
+          },
+          "jahr": 2019,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "hkbu-konstitution",
+          "titel": "Hong Kong Baptist University: Introduction for Chinese Medicine Constitutions",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://eshop.hkbu.edu.hk/en/pages/introduction-for-chinese-medicine-constitutions"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "In der TCM gilt Yin-Mangel als krankhafter Zustand. Typisch genannt werden Abmagerung, Hitzewellen, Nachtschweiß und gerötete Wangen.",
+          "quelle_id": "kim-2017",
+          "fundstelle": "\"A Yin-deficiency (YD) pattern is a pathological state.\"; genannt werden \"emaciation, tidal fever, night sweats, malar flush\""
+        },
+        {
+          "text": "In einer Befragung in Taiwan werden für Yin-Mangel Durst, trockene Augen und Hitzewallungen genannt.",
+          "quelle_id": "hsu-2022",
+          "fundstelle": "\"Individuals with Yin deficiency often present with a number of subjective symptoms such as thirst, dry eye, hot flush\""
+        },
+        {
+          "text": "In einer Studie mit Menschen mit Prediabetes kamen zwei Behandelnde bei 70 Prozent der Personen zur selben Hauptdiagnose. Die Übereinstimmung war mittelmäßig.",
+          "quelle_id": "grant-2013",
+          "fundstelle": "\"The two practitioners agreed exactly on 70% of the primary diagnoses for individual participants\"; \"There was a moderate level of interrater reliability between practitioners.\""
+        },
+        {
+          "text": "Eine Übersicht hält die Übereinstimmung zwischen TCM-Behandelnden nach ihrem Maßstab meist für nicht ausreichend.",
+          "quelle_id": "jacobson-2019",
+          "fundstelle": "Abstract: \"With few exceptions, outcomes were inadequate to that standard.\""
+        }
+      ],
+      "wege": [
+        {
+          "id": "yin-auffuellen",
+          "titel": "Yin auffüllen: Ruhe am Abend und befeuchtendes Essen",
+          "warum": "Der Weg verbindet ruhige Abende mit Lebensmitteln, die in der TCM bei Yin-Mangel genannt werden. Ob er wirkt, ist nicht belegt.",
+          "wochen": 3,
+          "protokolle": [
+            {
+              "protokoll": "abendroutine",
+              "tage_pro_woche": 5,
+              "tageszeit": "abends"
+            }
+          ],
+          "auswirkungen": [
+            {
+              "id": "tofu-chinakohl",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Tofu mit Chinakohl und Sesam",
+              "text": "In der TCM werden Tofu, Chinakohl und Sesam bei Yin-Mangel genannt.",
+              "klasse": "TRADITION",
+              "quelle": "hkbu-konstitution",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Yin-Mangel, empfohlene Lebensmittel: \"Sesame, glutinous rice, honey, dairy products, Chinese cabbage, winter melon, tofu, pear, watermelon\"",
+              "rezept": {
+                "titel": "Tofu mit Chinakohl und Sesam",
+                "zutaten": [
+                  "Tofu",
+                  "Chinakohl",
+                  "Sesam",
+                  "Reis"
+                ],
+                "mahlzeit": "abend"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 2,
+              "tageszeit": null
+            },
+            {
+              "id": "birne-joghurt",
+              "area": "BODY",
+              "modul": "NUTRITION_OS",
+              "art": "hilft",
+              "was": "mahlzeit",
+              "titel": "Birne mit Joghurt und Honig",
+              "text": "In der TCM werden Birne, Milchprodukte und Honig bei Yin-Mangel genannt.",
+              "klasse": "TRADITION",
+              "quelle": "hkbu-konstitution",
+              "herkunft": null,
+              "fundstelle": "Abschnitt Yin-Mangel, empfohlene Lebensmittel: \"Sesame, glutinous rice, honey, dairy products, Chinese cabbage, winter melon, tofu, pear, watermelon\"",
+              "rezept": {
+                "titel": "Birne mit Joghurt und Honig",
+                "zutaten": [
+                  "Birnen",
+                  "Joghurt",
+                  "Honig"
+                ],
+                "mahlzeit": "fruehstueck"
+              },
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": 1,
+              "tageszeit": null
+            },
+            {
+              "id": "mitessen",
+              "area": "RELATIONSHIPS",
+              "modul": null,
+              "art": "hilft",
+              "was": "aufgabe",
+              "titel": "Absprechen, wer mitisst",
+              "text": "Der Essensplan ändert sich an drei Tagen.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": 5,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            },
+            {
+              "id": "yin-arbeit",
+              "area": "WORK",
+              "modul": "PROFESSIONAL_PRACTICE_OS",
+              "art": "stoert",
+              "was": "pruefen",
+              "titel": "Arbeit am späten Abend",
+              "text": "Sie fällt in dieselbe Zeit. Prüfe, ob sie früher geht.",
+              "klasse": "COACH",
+              "quelle": null,
+              "herkunft": "Praktische Folge des Wegs, keine Aussage über eine Wirkung",
+              "fundstelle": null,
+              "rezept": null,
+              "minuten": null,
+              "protokoll": null,
+              "tage_pro_woche": null,
+              "tageszeit": null
+            }
+          ],
+          "nicht_betroffen": [
+            "ADMIN",
+            "FINANCE",
+            "MIND",
+            "SPIRIT"
+          ]
+        }
+      ],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "yang-mangel",
+      "titel": "Yang-Mangel",
+      "tradition": "TCM",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "stichworte": [
+        "yang mangel",
+        "yangmangel",
+        "yang deficiency",
+        "young deficiency",
+        "mangel an yang",
+        "yang auffuellen",
+        "yang replenishing",
+        "young replenishing",
+        "zu wenig yang"
+      ],
+      "kurz": "In der TCM steht Yang für das Wärmende und Bewegende. Mit Yang-Mangel ist dort ein Muster mit Kälte und Müdigkeit gemeint, zum Beispiel kalte Hände und Füße. Das ist ein Begriff der TCM und keine Diagnose der Schulmedizin.",
+      "abklaeren": "Ständiges Frieren, Müdigkeit, Gewichtszunahme oder geschwollene Beine können viele Ursachen haben, zum Beispiel an Schilddrüse, Blut oder Herz. Kläre das zuerst ärztlich.",
+      "heilkunde_bezug": true,
+      "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "quellen": [
+        {
+          "id": "hsu-2022",
+          "titel": "Hsu, Tang, Pan u. a.: Different traditional Chinese medicine constitution is associated with dietary and lifestyle behaviors among adults in Taiwan",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1097/MD.0000000000030692"
+          },
+          "jahr": 2022,
+          "lizenz": "cc-by-nc",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "grant-2013",
+          "titel": "Grant, Schnyer, Chang u. a.: Interrater Reliability of Chinese Medicine Diagnosis in People with Prediabetes",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1155/2013/710892"
+          },
+          "jahr": 2013,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "jacobson-2019",
+          "titel": "Jacobson, Conboy, Tsering u. a.: Experimental Studies of Inter-Rater Agreement in Traditional Chinese Medicine: A Systematic Review",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1089/acm.2019.0197"
+          },
+          "jahr": 2019,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "hkbu-konstitution",
+          "titel": "Hong Kong Baptist University: Introduction for Chinese Medicine Constitutions",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://eshop.hkbu.edu.hk/en/pages/introduction-for-chinese-medicine-constitutions"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "aussagen": [
+        {
+          "text": "In einer Befragung in Taiwan werden für Yang-Mangel Kältegefühl, wenig Unterhautfett und ein niedriger BMI genannt.",
+          "quelle_id": "hsu-2022",
+          "fundstelle": "\"The most obvious features of individuals with Yang deficiency are feeling cold, low subcutaneous fat, and low BMI.\""
+        },
+        {
+          "text": "Ein Zentrum für chinesische Medizin nennt als Merkmale kalte Hände und Füße und häufige Müdigkeit.",
+          "quelle_id": "hkbu-konstitution",
+          "fundstelle": "Abschnitt Yang-Mangel: \"Cold hands and feet\", \"Feeling tired often\""
+        },
+        {
+          "text": "In einer Studie mit Menschen mit Prediabetes kamen zwei Behandelnde bei 70 Prozent der Personen zur selben Hauptdiagnose. Die Übereinstimmung war mittelmäßig.",
+          "quelle_id": "grant-2013",
+          "fundstelle": "\"The two practitioners agreed exactly on 70% of the primary diagnoses for individual participants\"; \"There was a moderate level of interrater reliability between practitioners.\""
+        },
+        {
+          "text": "Eine Übersicht hält die Übereinstimmung zwischen TCM-Behandelnden nach ihrem Maßstab meist für nicht ausreichend.",
+          "quelle_id": "jacobson-2019",
+          "fundstelle": "Abstract: \"With few exceptions, outcomes were inadequate to that standard.\""
+        }
+      ],
+      "wege": [],
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    }
+  ]
+}

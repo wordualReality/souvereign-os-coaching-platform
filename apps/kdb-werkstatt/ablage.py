@@ -13,6 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "kdb" / "katalog"))
+import anliegen as anl  # noqa: E402
 import baeume as wege  # noqa: E402
 import bestand as kdb  # noqa: E402
 import export  # noqa: E402
@@ -202,6 +203,67 @@ class Ablage:
         treffer = ressourcen.vorschlaege(liste, minuten, area, None, niveau, [] if ohne_geraete else None, mit_entwuerfen=True)
         ohne_dauer = sum(r["dauer_min"] is None and r["vorschlagen"] for r in liste)
         return {"treffer": treffer, "gesamt": len(liste), "ohne_dauer": ohne_dauer, "defekt": fehler}
+
+    # Anliegen. Entwürfe stehen in quelle/anliegen.json, hier wird gesucht, geprüft und freigegeben.
+    def _anliegen(self, aid=None, stand=None):
+        bestand = self._bestand()
+        daten, protokolle = anl.lies(self.quelle / "anliegen.json"), anl.protokolle_von(bestand)
+        fehler = anl.pruefe_anliegen(bestand.katalog, daten, protokolle)
+        if fehler:
+            raise Abgelehnt(*fehler)
+        a = next((a for a in daten["anliegen"] if a["id"] == aid), None)
+        if aid is not None and a is None:
+            raise Abgelehnt("Dieses Anliegen gibt es nicht")
+        if aid is not None and stand != kdb.pruefsumme(a):
+            raise Abgelehnt("Der Eintrag wurde inzwischen geändert. Bitte neu laden und noch einmal lesen", konflikt=True)
+        return bestand.katalog, daten, protokolle, a
+
+    def anfrage(self, text):
+        """Was die Apps zu einer Anfrage zeigen würden, hier auch mit Entwürfen. Leerer Text zeigt alle."""
+        if not isinstance(text, str) or len(text) > 500:
+            raise Abgelehnt("Bitte höchstens 500 Zeichen eingeben")
+        with self.sperre:
+            katalog, daten, protokolle, _ = self._anliegen()
+        fund = anl.suche(daten, text, protokolle.values())
+        alle = {a["id"]: {"eintrag": a, "stand": kdb.pruefsumme(a), "heikel": anl.ist_heikel(katalog, a, protokolle),
+                          "betroffen": {w["id"]: sorted(anl.betroffene_areas(w, protokolle) | set(anl.bedarf(w, protokolle, katalog))) for w in a["wege"]},
+                          "bedarf": {w["id"]: anl.bedarf(w, protokolle, katalog) for w in a["wege"]},
+                          "mittel": {w["id"]: anl.mittel_von(w, protokolle) for w in a["wege"]},
+                          "schonen": {w["id"]: [gegenanzeigen.SPERREN[k][0] for k in w.get("schonen", [])] for w in a["wege"]},
+                          "wartet": [p for p in anl.genannte_protokolle(a) if (protokolle.get(p) or {}).get("status") != "geprueft"]}
+                for a in daten["anliegen"]}
+        ids = fund["treffer"] if text.strip() else list(alle)
+        return {"notfall": [n["text"] for n in daten["notfall"] if n["id"] in fund["notfall"]],
+                "vorsicht": daten["vorsicht"]["text"] if fund["vorsicht"] else None,
+                "anliegen": [alle[i] for i in ids if i in alle], "protokolle": [i.removeprefix("protokoll:") for i in ids if i not in alle]}
+
+    def _schreibe_anliegen(self, katalog, daten, protokolle, neu):
+        gross, mittel, klein = daten["version"].split(".")
+        daten = {**daten, "version": f"{gross}.{mittel}.{int(klein) + 1}", "anliegen": [neu if a["id"] == neu["id"] else a for a in daten["anliegen"]]}
+        fehler = anl.pruefe_anliegen(katalog, daten, protokolle)
+        if fehler:
+            raise Abgelehnt(*(f.removeprefix(f"anliegen.json: {neu['id']}: ") for f in fehler))
+        self._schreibe("anliegen.json", daten)
+        return {"id": neu["id"], "version": neu["version"]}
+
+    def anliegen_freigabe(self, aid, stand, name, datum, fach_name=None, fach_datum=None):
+        """Beide Namen in einem Schritt: So gilt die Fachfreigabe immer für genau den gelesenen Inhalt."""
+        with self.sperre:
+            katalog, daten, protokolle, a = self._anliegen(aid, stand)
+            if a["status"] != "entwurf":
+                raise Abgelehnt("Nur ein Entwurf lässt sich freigeben")
+            name, datum = _name_und_datum(name, datum)
+            fach = _name_und_datum(fach_name, fach_datum) if anl.ist_heikel(katalog, a, protokolle) else (None, None)
+            return self._schreibe_anliegen(katalog, daten, protokolle, {
+                **a, "status": "geprueft", "version": f"{int(a['version'].split('.')[0]) + 1}.0.0", "geprueft_von": name, "geprueft_am": datum,
+                "fachfreigabe_von": fach[0], "fachfreigabe_am": fach[1]})
+
+    def anliegen_rueckzug(self, aid, stand):
+        with self.sperre:
+            katalog, daten, protokolle, a = self._anliegen(aid, stand)
+            if a["status"] != "geprueft":
+                raise Abgelehnt("Nur ein freigegebenes Anliegen lässt sich zurückziehen")
+            return self._schreibe_anliegen(katalog, daten, protokolle, {**a, "status": "zurueckgezogen"})
 
     def protokoll(self, pid):
         with self.sperre:

@@ -10,6 +10,8 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
 | `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
 | `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
+| `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
+| `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -45,9 +47,30 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `baeume/revisionen/`, `baeume/fachfreigaben/` | Feste Stände und Fachfreigaben, schreibt nur die Werkstatt |
 | `sperren/ID/0001.json` | Prüfungen der Gegenanzeigen, werden nie geändert, schreibt nur die Werkstatt |
 | `ressourcen.json` | Videos zum Mitmachen |
+| `anliegen.json` | Anliegen mit Wegen, dazu Notfallworte |
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
 Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `heilkunde_bezug` braucht `geprueft` eine Fachfreigabe durch eine zweite Person, und der Hinweis enthält den Beratungssatz. Ohne Modul gilt ein Eintrag als heikel, sobald seine Area eine heikle Domain hat.
+
+## Wege für Notion
+
+`wege.json` rechnet die Wege aus, weil Notion keine Regeln wie „dreimal pro Woche“ auflöst. Richtung ist nur KDB nach Notion. Die Rechnung steht in `tagesplan.py` und ergibt dieselben Tage wie SOV und Arcava, das prüft ein Test.
+
+| Teil | Inhalt |
+|---|---|
+| `minuten_pro_woche`, `minuten_einmalig` | Zeit für die Protokolle je Woche und für nötige Aufgaben, ohne freiwillige Zugaben |
+| `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (16 Arten, Vorschlag, siehe Schema), `domains` (aus den 27, wofür der Weg sie braucht, nicht alles, wozu sie sonst noch taugt), `areas` (daraus abgeleitet), `pflicht`, `ersatz` |
+| `gewohnheiten` | Zum Abhaken: `titel`, `rhythmus` (`täglich`, `mehrmals pro Woche`, `wöchentlich`), `mal_pro_woche`, `zaehlt_wenn` (zählt als erledigt, wenn) und die `aenderung`, zu der sie gehört. Jedes Protokoll des Wegs hat mindestens eine |
+| `protokolle` | Die Anleitung zu jedem Protokoll des Wegs, jedes einmal: `schritte` in Reihenfolge (`nr`, `text`), `dauer_min`, `voraussetzung` und die `aenderungen`, zu denen es gehört. `gegenanzeige` und `hinweis` gehören sichtbar zu den Schritten. `protokoll` in `eintraege` nennt dieselbe `id` |
+| `sprache` | Sprachkarten, Rollen zur Auswahl: `rolle`, `satz`, fünf Wörter in `benutzen`, drei in `weglassen`, auf Wunsch `mantra` und `klang` mit `herkunft`. Die erste ist der Vorschlag, leer heißt keine |
+| `schonen` | Was in dieser Zeit ruhen soll: `id` (zum Beispiel `knie`), `titel` und ein `satz` für Menschen |
+| `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` (ein Satz, auch wenn der Weg dort nur etwas Nötiges braucht) und die Kennungen der `aenderungen` |
+| `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
+| `eintraege` | Ein Eintrag je Termin, Mahlzeit oder Aufgabe mit `tag` (1 ist der Montag, an dem der Weg beginnt), `uhrzeit`, `mahlzeit` (`fruehstueck`, `mittag`, `abend`, `snack`), `zutaten` und der `aenderung`, zu der er gehört |
+
+Ein vollständiges Muster mit erfundenen Daten steht in `tests/wege-beispiel.json`.
+
+`modul` ist ein Schlüssel aus `katalog.json` oder leer. Was ein Eintrag ersetzt, weiß nur der Plan des Menschen, deshalb fehlt ein Feld `vorher`. Mengen gibt es noch nicht. Wege mit `heilkunde_bezug` zeigt SOV nicht.
 
 ## Fähigkeitsbäume
 
@@ -66,6 +89,27 @@ Ein Protokoll kann bis zu zwei leichtere Stufen haben, `leichter` und `kleinste`
 - `schritte` nennt Nummern aus dem vollen Ablauf, die erste ist 1. Eine Stufe lässt nur weg, sie ergänzt nichts und wird mit jeder Stufe kürzer.
 - `pflicht` nennt Schritte, die nie wegfallen. Ein Pflichtschritt gilt in allen Stufen.
 - **Ohne Quelle und Fundstelle bleibt die Stufe offen.** Sie steht in der Werkstatt, aber nie im Export, auch nicht im Testexport.
+
+## Anliegen: von der Anfrage zum Weg
+
+Ein Anliegen verbindet eine Frage in eigenen Worten mit Erklärung, Belegen und höchstens drei Wegen. Jeder Weg nennt Protokolle, einen Zeitrahmen als Startwert und seine Auswirkungen in den anderen Areas.
+
+```bash
+python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuerfen
+```
+
+- **Die Suche rät nicht.** Passt mehreres, ist die Liste eine Rückfrage. Yin-Mangel und Yang-Mangel klingen diktiert fast gleich und meinen das Gegenteil.
+- **Notfallworte gehen vor.** Dann gibt es nur Hilfe und keine Vorschläge. Sie stehen auch im Export, wenn sonst nichts freigegeben ist.
+- **Notfall auch gebeugt und umgestellt.** Neben `stichworte` gibt es `muster`: Wortgruppen, die innerhalb von zehn Wörtern in beliebiger Reihenfolge vorkommen. `|` trennt gleichwertige Wörter, `*` steht für jede Endung. `~4` am Ende einer Gruppe verkleinert die Spanne auf vier Wörter, `~4>` verlangt dazu die Reihenfolge. `ausnahmen` sind feste Redewendungen ohne Not wie „tot müde“, sie werden vorher ausgeblendet. In den Apps zählen nur die Ausnahmen, die in der App selbst liegen. Lieber einmal zu oft Hilfe zeigen. Jeder gemeldete Satz kommt in `kdb/leser/notfall-faelle.json`, dort stehen auch harmlose Gegenbeispiele. Keine Liste ist vollständig, darum zeigen die Apps die Nummern auch ohne Treffer.
+- **Jede der neun Areas braucht eine Antwort**, sonst lässt sich ein Weg nicht freigeben. Ein Weg trifft immer `RHYTHM`, eine Mahlzeit über die Einkaufsliste immer `HOME`.
+- `muss`, `hilft` und `stoert` bedeuten dasselbe wie in den Fähigkeitsbäumen. `stoert` ändert nichts, es warnt.
+- `mittel` steht am besten am Protokoll, dann gilt es für jeden Weg und jedes Ziel damit. Gleiche Sache heißt gleiche `id`. Kosten in Euro gibt es noch nicht, unbekannt heißt nicht kostenlos.
+- `sprache` trägt bis zu drei Sprachkarten. Nur allgemeine Rollen, keine echten Personen. Eine Wirkung auf den Körper lehnt die Prüfung dort ab, sie gehört mit Quelle in `aussagen`.
+- `schonen` darf nichts nennen, was ein Protokoll des Wegs selbst belastet. Das prüft der Export.
+- Eine Wirkung von Lebensmitteln steht nie an der Mahlzeit. Sie gehört mit Claim-Kennung in `aussagen`.
+- Nicht Freigegebenes geht nur mit Titel und Stichworten in `ungeprueft` hinaus. So kann die App ehrlich sagen, dass es den Begriff gibt.
+
+SOV und Arcava nutzen dieselbe Logik aus [`kdb/leser`](../leser/README.md).
 
 ## Videos nach verfügbarer Zeit
 

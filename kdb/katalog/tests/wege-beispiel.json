@@ -1,0 +1,523 @@
+{
+ "hinweis": "Alles erfunden, nur zum Testen und als Muster für Notion.",
+ "protokolle": {
+  "erfunden-lockern": {
+   "id": "erfunden-lockern",
+   "titel": "Rücken lockern auf der Matte",
+   "area": "BODY",
+   "modul": null,
+   "dauer_min": 20,
+   "status": "geprueft",
+   "mittel": [
+    {
+     "id": "matte",
+     "titel": "Matte",
+     "art": "geraet",
+     "domains": [
+      "MOVEMENT_PHYSICAL_CAPACITY"
+     ],
+     "pflicht": true,
+     "ersatz": null
+    }
+   ],
+   "version": "1.0.0",
+   "voraussetzung": "Platz für eine Matte",
+   "schritte": [
+    "Leg die Matte aus und leg dich auf den Rücken.",
+    "Stell die Füße auf und atme ein paar Mal ruhig.",
+    "Lass beide Knie langsam nach rechts und links sinken, zehn Mal.",
+    "Roll dich auf die Seite und steh langsam auf."
+   ],
+   "gegenanzeige": "Erfunden: Bei starken Schmerzen nicht üben, sondern erst klären lassen.",
+   "hinweis": "Erfunden: nur zum Testen. Ersetzt keine Beratung durch eine Fachperson."
+  }
+ },
+ "anliegen": {
+  "id": "erfunden-ruecken",
+  "titel": "Mein unterer Rücken schmerzt",
+  "tradition": null,
+  "area": "BODY",
+  "modul": "MOVEMENT_OS",
+  "stichworte": [
+   "unterer ruecken"
+  ],
+  "kurz": "Erfundene Erklärung.",
+  "abklaeren": "Erfunden: Hält es an, kläre es ärztlich.",
+  "heilkunde_bezug": false,
+  "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+  "quellen": [],
+  "aussagen": [],
+  "wege": [
+   {
+    "id": "auf-der-matte",
+    "titel": "Auf der Matte aufbauen",
+    "warum": "Erfundener Grund.",
+    "wochen": 2,
+    "protokolle": [
+     {
+      "protokoll": "erfunden-lockern",
+      "tage_pro_woche": 4,
+      "tageszeit": "morgens"
+     }
+    ],
+    "auswirkungen": [
+     {
+      "id": "bildschirm",
+      "area": "WORK",
+      "modul": null,
+      "art": "muss",
+      "was": "aufgabe",
+      "titel": "Bildschirm höher stellen",
+      "text": "Erfundener Grund.",
+      "klasse": "COACH",
+      "quelle": null,
+      "herkunft": "Erfunden",
+      "fundstelle": null,
+      "rezept": null,
+      "minuten": 10,
+      "protokoll": null,
+      "tage_pro_woche": null,
+      "tageszeit": null
+     }
+    ],
+    "nicht_betroffen": [
+     "MIND",
+     "RELATIONSHIPS",
+     "FINANCE",
+     "ADMIN",
+     "SPIRIT"
+    ],
+    "schonen": [
+     "ueberkopf"
+    ],
+    "mittel": [
+     {
+      "id": "ruhige-ecke",
+      "titel": "Ein freier Platz am Boden",
+      "art": "raum",
+      "domains": [
+       "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE"
+      ],
+      "pflicht": true,
+      "ersatz": "Im Flur"
+     }
+    ],
+    "gewohnheiten": [
+     {
+      "id": "aufstehen",
+      "gehoert_zu": "bildschirm",
+      "titel": "Jede Stunde kurz aufstehen",
+      "mal_pro_woche": 5,
+      "zaehlt_wenn": "Du bist an dem Tag viermal aufgestanden."
+     }
+    ],
+    "sprache": [
+     {
+      "id": "gaertner",
+      "rolle": "Jemand, der einen Garten pflegt",
+      "satz": "Ich kümmere mich jeden Tag ein wenig.",
+      "benutzen": [
+       "pflegen",
+       "ruhig",
+       "Schritt",
+       "genug",
+       "wachsen"
+      ],
+      "weglassen": [
+       "müssen",
+       "kaputt",
+       "sofort"
+      ],
+      "mantra": {
+       "titel": "Ein wenig, jeden Tag.",
+       "herkunft": "Erfunden"
+      },
+      "klang": null
+     },
+     {
+      "id": "handwerkerin",
+      "rolle": "Jemand, der ein Haus instand hält",
+      "satz": "Ich baue auf, was mich trägt.",
+      "benutzen": [
+       "aufbauen",
+       "tragen",
+       "sauber",
+       "Maß",
+       "fertig"
+      ],
+      "weglassen": [
+       "irgendwie",
+       "nie",
+       "schwach"
+      ],
+      "mantra": null,
+      "klang": {
+       "titel": "Regen auf einem Dach",
+       "herkunft": "Erfunden"
+      }
+     }
+    ]
+   }
+  ],
+  "version": "1.0.0",
+  "status": "entwurf",
+  "geprueft_von": null,
+  "geprueft_am": null,
+  "fachfreigabe_von": null,
+  "fachfreigabe_am": null
+ },
+ "wege": {
+  "schema": "wege.v1",
+  "version": "1.0.0",
+  "wege": [
+   {
+    "id": "auf-der-matte",
+    "anliegen": "erfunden-ruecken",
+    "titel": "Auf der Matte aufbauen",
+    "warum": "Erfundener Grund.",
+    "wochen": 2,
+    "anlass": "Mein unterer Rücken schmerzt",
+    "kurz": "Erfundene Erklärung.",
+    "abklaeren": "Erfunden: Hält es an, kläre es ärztlich.",
+    "hinweis": "Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+    "tradition": null,
+    "heilkunde_bezug": false,
+    "version": "1.0.0",
+    "quellen": [],
+    "minuten_pro_woche": 80,
+    "minuten_einmalig": 10,
+    "mittel": [
+     {
+      "id": "ruhige-ecke",
+      "titel": "Ein freier Platz am Boden",
+      "art": "raum",
+      "domains": [
+       "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE"
+      ],
+      "pflicht": true,
+      "ersatz": "Im Flur",
+      "areas": [
+       "HOME"
+      ]
+     },
+     {
+      "id": "matte",
+      "titel": "Matte",
+      "art": "geraet",
+      "domains": [
+       "MOVEMENT_PHYSICAL_CAPACITY"
+      ],
+      "pflicht": true,
+      "ersatz": null,
+      "areas": [
+       "BODY"
+      ]
+     }
+    ],
+    "schonen": [
+     {
+      "id": "ueberkopf",
+      "titel": "Kopf nach unten",
+      "satz": "Übungen mit dem Kopf nach unten, zum Beispiel Kopfstand oder Handstand, ruhen in dieser Zeit."
+     }
+    ],
+    "gewohnheiten": [
+     {
+      "id": "erfunden-lockern",
+      "aenderung": "protokoll:erfunden-lockern",
+      "titel": "Rücken lockern auf der Matte",
+      "rhythmus": "mehrmals pro Woche",
+      "mal_pro_woche": 4,
+      "zaehlt_wenn": "Der Ablauf ist an diesem Tag einmal gemacht."
+     },
+     {
+      "id": "aufstehen",
+      "aenderung": "bildschirm",
+      "titel": "Jede Stunde kurz aufstehen",
+      "rhythmus": "mehrmals pro Woche",
+      "mal_pro_woche": 5,
+      "zaehlt_wenn": "Du bist an dem Tag viermal aufgestanden."
+     }
+    ],
+    "sprache": [
+     {
+      "id": "gaertner",
+      "rolle": "Jemand, der einen Garten pflegt",
+      "satz": "Ich kümmere mich jeden Tag ein wenig.",
+      "benutzen": [
+       "pflegen",
+       "ruhig",
+       "Schritt",
+       "genug",
+       "wachsen"
+      ],
+      "weglassen": [
+       "müssen",
+       "kaputt",
+       "sofort"
+      ],
+      "mantra": {
+       "titel": "Ein wenig, jeden Tag.",
+       "herkunft": "Erfunden"
+      },
+      "klang": null
+     },
+     {
+      "id": "handwerkerin",
+      "rolle": "Jemand, der ein Haus instand hält",
+      "satz": "Ich baue auf, was mich trägt.",
+      "benutzen": [
+       "aufbauen",
+       "tragen",
+       "sauber",
+       "Maß",
+       "fertig"
+      ],
+      "weglassen": [
+       "irgendwie",
+       "nie",
+       "schwach"
+      ],
+      "mantra": null,
+      "klang": {
+       "titel": "Regen auf einem Dach",
+       "herkunft": "Erfunden"
+      }
+     }
+    ],
+    "protokolle": [
+     {
+      "id": "erfunden-lockern",
+      "aenderungen": [
+       "protokoll:erfunden-lockern"
+      ],
+      "schritte": [
+       {
+        "nr": 1,
+        "text": "Leg die Matte aus und leg dich auf den Rücken."
+       },
+       {
+        "nr": 2,
+        "text": "Stell die Füße auf und atme ein paar Mal ruhig."
+       },
+       {
+        "nr": 3,
+        "text": "Lass beide Knie langsam nach rechts und links sinken, zehn Mal."
+       },
+       {
+        "nr": 4,
+        "text": "Roll dich auf die Seite und steh langsam auf."
+       }
+      ],
+      "titel": "Rücken lockern auf der Matte",
+      "version": "1.0.0",
+      "dauer_min": 20,
+      "voraussetzung": "Platz für eine Matte",
+      "gegenanzeige": "Erfunden: Bei starken Schmerzen nicht üben, sondern erst klären lassen.",
+      "hinweis": "Erfunden: nur zum Testen. Ersetzt keine Beratung durch eine Fachperson."
+     }
+    ],
+    "bereiche": [
+     {
+      "area": "BODY",
+      "art": "braucht",
+      "folge": "Dafür brauchst du: Matte.",
+      "aenderungen": [
+       "protokoll:erfunden-lockern"
+      ],
+      "antwort": "betroffen"
+     },
+     {
+      "area": "MIND",
+      "art": null,
+      "folge": null,
+      "aenderungen": [],
+      "antwort": "nicht_betroffen"
+     },
+     {
+      "area": "RHYTHM",
+      "art": null,
+      "folge": "Der Weg braucht 80 Minuten pro Woche.",
+      "aenderungen": [],
+      "antwort": "betroffen"
+     },
+     {
+      "area": "RELATIONSHIPS",
+      "art": null,
+      "folge": null,
+      "aenderungen": [],
+      "antwort": "nicht_betroffen"
+     },
+     {
+      "area": "HOME",
+      "art": null,
+      "folge": "Dafür brauchst du: Ein freier Platz am Boden.",
+      "aenderungen": [],
+      "antwort": "betroffen"
+     },
+     {
+      "area": "WORK",
+      "art": "braucht",
+      "folge": null,
+      "aenderungen": [
+       "bildschirm"
+      ],
+      "antwort": "betroffen"
+     },
+     {
+      "area": "FINANCE",
+      "art": null,
+      "folge": null,
+      "aenderungen": [],
+      "antwort": "nicht_betroffen"
+     },
+     {
+      "area": "ADMIN",
+      "art": null,
+      "folge": null,
+      "aenderungen": [],
+      "antwort": "nicht_betroffen"
+     },
+     {
+      "area": "SPIRIT",
+      "art": null,
+      "folge": null,
+      "aenderungen": [],
+      "antwort": "nicht_betroffen"
+     }
+    ],
+    "aenderungen": [
+     {
+      "id": "protokoll:erfunden-lockern",
+      "area": "BODY",
+      "modul": null,
+      "art": "braucht",
+      "titel": "Rücken lockern auf der Matte",
+      "grund": "Erfundener Grund.",
+      "klasse": null,
+      "quelle": null,
+      "fundstelle": null,
+      "herkunft": null,
+      "vorbelegt": true,
+      "aendert": true
+     },
+     {
+      "id": "bildschirm",
+      "area": "WORK",
+      "modul": null,
+      "art": "braucht",
+      "titel": "Bildschirm höher stellen",
+      "grund": "Erfundener Grund.",
+      "klasse": "COACH",
+      "quelle": null,
+      "fundstelle": null,
+      "herkunft": "Erfunden",
+      "vorbelegt": true,
+      "aendert": true
+     }
+    ],
+    "eintraege": [
+     {
+      "tag": 1,
+      "aenderung": "bildschirm",
+      "was": "aufgabe",
+      "mahlzeit": null,
+      "titel": "Bildschirm höher stellen",
+      "uhrzeit": null,
+      "minuten": 10,
+      "zutaten": null,
+      "protokoll": null
+     },
+     {
+      "tag": 1,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 2,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 4,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 5,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 8,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 9,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 11,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     },
+     {
+      "tag": 12,
+      "aenderung": "protokoll:erfunden-lockern",
+      "was": "termin",
+      "mahlzeit": null,
+      "titel": "Rücken lockern auf der Matte",
+      "uhrzeit": "08:00",
+      "minuten": 20,
+      "zutaten": null,
+      "protokoll": "erfunden-lockern"
+     }
+    ]
+   }
+  ]
+ }
+}
