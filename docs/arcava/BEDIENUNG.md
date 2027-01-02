@@ -1,14 +1,14 @@
 # Arcava Studio: Bedienung
 
-Stand 01.01.2027. Teil A ist für den Coach, Teil B für den Klienten. Starten: [BETRIEBSHANDBUCH.md](BETRIEBSHANDBUCH.md).
+Stand 02.01.2027. Teil A ist für den Coach, Teil B für den Klienten. Starten: [BETRIEBSHANDBUCH.md](BETRIEBSHANDBUCH.md).
 
 ## In zehn Minuten einmal durch
 
-1. `http://localhost:3100/coach` öffnen und "Mein Profil" ausfüllen.
+1. `http://localhost:3100/coach` öffnen, Konto anlegen und "Mein Profil" ausfüllen.
 2. Unter "Klienten" einen Test-Klienten anlegen.
 3. Unter "Journeys" eine Journey anlegen, eine Phase und zwei Schritte eintragen, veröffentlichen.
 4. Den Klienten öffnen, Reiter "Journey", die Journey zuweisen.
-5. Im Reiter "Überblick" auf "Als Klient ansehen" gehen und das Assessment ausfüllen.
+5. Im Reiter "Überblick" einen Anmeldelink erstellen, in einem anderen Browser oder privaten Fenster öffnen und das Assessment ausfüllen.
 6. Als Klient einen Schritt abhaken, bewerten, eine Reflexion teilen und eine Frage zum Schritt stellen.
 7. Zurück beim Coach den Reiter "Aktivität" öffnen. Alles aus Punkt 6 steht dort.
 
@@ -17,22 +17,31 @@ Stand 01.01.2027. Teil A ist für den Coach, Teil B für den Klienten. Starten: 
 ### Der erste Start
 Arcava zeigt dir die ersten Schritte: Profil, erster Klient, Link schicken. Das Profil kannst du mit "Später ausfüllen" überspringen. Die Liste verschwindet, sobald alles erledigt ist oder du sie wegtippst.
 
+### Anmelden und Team
+- Beim allerersten Start legst du das erste Konto an, es verwaltet die Praxis. Nach fünf falschen Kennwörtern ist die Anmeldung 15 Minuten gesperrt.
+- Unter **Team** lädst du weitere Coaches ein, setzt den Haupt-Coach und siehst mögliche doppelte Klienten.
+- Du siehst nur deine eigenen Klienten und die, die du vertrittst. Eine Vertretung trägst du beim Klienten im Überblick ein, auf Wunsch mit letztem Tag.
+
 ### Klienten
 Die Liste zeigt Fortschritt, neue Nachrichten und wer dich heute braucht. Filter grenzen sie ein.
-Jeder Klient hat einen persönlichen Link. Schick ihn nur dieser Person, er ersetzt das Passwort.
+Im Überblick erstellst du einen Anmeldelink und schickst ihn dem Klienten. Er gilt einmal und sieben Tage. Öffne ihn nicht selbst.
 
 | Reiter | Was du dort tust |
 |---|---|
-| Überblick | Link kopieren, nächsten Schritt sehen, Akut-Nutzungen und übergebene Gesprächsseite lesen |
-| Assessment | Antworten lesen. Bereiche, die der Klient nicht teilt, sind verborgen |
+| Überblick | Anmeldelink erstellen, Vertretung eintragen, nächsten Schritt sehen, Akut-Nutzungen und übergebene Gesprächsseite lesen |
+| Assessment | Antworten lesen. Bereiche, die der Klient nicht teilt, sind verborgen. Hat er seinen Stand aus SOV geteilt, steht er oben |
 | Ziele | Je Bereich Stufe wählen (Alarm, Stabil, Wachstum), Ziele festlegen, freigeben. Die Freigabe erzeugt die erste Journey |
 | Journey | Journey zuweisen, Fortschritt je Schritt, auf neue Version umstellen, geteilte Reflexionen und Fragen am Schritt beantworten |
-| Aktivität | Alles in zeitlicher Folge, mit Filter nach Schritten, Reflexionen, Nachrichten, Akut, Rahmen und Gespräche |
+| Aktivität | Verlauf je Lebensbereich über acht Wochen, darunter alles in zeitlicher Folge, mit Filter nach Schritten, Reflexionen, Nachrichten, Akut, Rahmen und Gespräche |
 | Nachrichten | Chat. Fragen zu einem Schritt tragen dessen Namen |
 | Notizen | Nur für dich |
 
 ### Journeys bauen
 - Eine Journey besteht aus Phasen, eine Phase aus Schritten. Jeder Schritt hat eine Häufigkeit und auf Wunsch Minuten und Video.
+- Die Anleitung schreibst du mit einer Zeile je Punkt, darunter eine Aufgabe zum Schluss. Der Lebensbereich ordnet den Schritt im Verlauf ein.
+- **Aus der KDB einfügen** legt ein freigegebenes Protokoll als Schritt an. Er trägt "KDB-Protokoll" und entweder die Gegenanzeige, "keine Gegenanzeige" oder "Gegenanzeigen noch nicht geprüft".
+- **Gegenanzeigen:** Passt eine zu Angaben eines Klienten, hält Arcava vor dem Veröffentlichen, Zuweisen oder Umstellen an. Klär es, ändere den Schritt oder bestätige, dass du geprüft hast. "Nachfragen" heißt: Der App fehlen Angaben. Selbst geschriebene Schritte prüft sie nicht.
+- Zieht die KDB eine Quelle zurück, steht das auf deiner Startseite und beim Klienten.
 - Du arbeitest immer im Entwurf. Klienten sehen erst die veröffentlichte Version.
 - Änderungen speichern sich selbst. Fällt das Netz aus, bleibt deine Eingabe im Browser und steht nach dem Neuladen wieder da. Ist derselbe Entwurf in zwei Fenstern offen, überschreibt keines das andere. Bei einem Widerspruch fragt die App dich.
 - Eine neue Version ändert bei laufenden Klienten nichts, bis du sie im Reiter "Journey" umstellst.
@@ -53,7 +62,7 @@ Unter **Selbst etwas suchen** fragst du für einen Klienten. Kennt die KDB ein T
 ### Was du nicht siehst
 Steht an einem Schritt "nicht geteilt", hat der Klient dir diesen Fortschritt entzogen. Zeitpunkt, Bewertung und Verlauf sind dann überall weg, auch rückwirkend. Gezählt werden nur geteilte Schritte.
 Private Reflexionen und nicht übergebene Gesprächsseiten zeigt dir dein Bereich nicht. Er sagt dir auch nicht, dass es sie gibt.
-Bitte öffne mit "Als Klient ansehen" nur Test-Klienten. Dort steht alles, was der Klient sieht, auch Privates.
+Zieht ein Klient seine Antworten zurück, sind sie beim nächsten Laden weg. Vereinbarte Ziele bleiben.
 
 ### Akut-Protokolle
 Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, siehst du es beim nächsten Öffnen. Eine Benachrichtigung gibt es nicht.
@@ -66,7 +75,10 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 - **Später weitermachen:** Deine Antworten sind gesichert, du landest auf deinem Tag. "Weitermachen" bringt dich an dieselbe Stelle zurück.
 - **Dein erster Tag:** Solange dein Coach noch keine Journey zugewiesen hat, siehst du, was du selbst zuerst angehen willst.
 
-- **Dein Link** führt direkt zu dir. Gib ihn nicht weiter.
+- **Dein Anmeldelink** kommt von deinem Coach und gilt einmal. Danach bleibt dein Gerät angemeldet. Unter "Deine Geräte" siehst du alle und meldest sie ab.
+- **Was dein Coach sieht** zeigt alles Geteilte auf einer Seite. Du schaltest Antworten je Bereich ab oder ziehst alle zurück.
+- **Stand aus SOV:** Speichere in SOV "Stand an Coach geben" als Datei und lade sie auf dieser Seite. Du siehst erst eine Vorschau und hakst an, was dein Coach sehen darf. Arcava übernimmt nur, was du in SOV freigegeben hast.
+- **Material und Profil** sammelt Videos und Unterlagen aus deiner Journey. E-Mail, Wohnort und Zeitzone änderst du dort selbst.
 - **Beim ersten Mal** beantwortest du ein paar Fragen. Du entscheidest je Lebensbereich, ob dein Coach die Antworten sieht. Voreingestellt ist Teilen.
 - **Als Nächstes** zeigt den einen Schritt, der jetzt dran ist. Abhaken, dann sagen: leicht, passend oder zu viel. Tägliche und wöchentliche Schritte kommen von selbst wieder.
 - **Deine Ziele** zeigt deine bestätigten Ziele, sobald dein Coach sie freigegeben hat.

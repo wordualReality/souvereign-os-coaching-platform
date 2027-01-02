@@ -1,3 +1,5 @@
+import { PROBLEME } from "./katalog.ts";
+import { PROFIL_PROBLEME } from "./profile.ts";
 import type { Assessment, CoachProfil, Store } from "./store";
 
 // Wer darf was sehen und ändern (ARC-C43, ARC-C54, ARC-C56). Reine Regeln ohne Datenzugriff.
@@ -11,7 +13,7 @@ export type Betreuung = { client_id: string; coach: string; vertretung: { coach:
 
 /** Alles, was an einem Klienten hängt. Eine neue Liste mit client_id gehört hierher, der Test prüft das. */
 export const JE_KLIENT = ["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages",
-  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen"] as const;
+  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe"] as const;
 type Zeile = { client_id: string };
 
 /** Ohne Eintrag gehört ein Klient dem ersten Konto. So bleiben Ablagen von vor der Anmeldung lesbar. */
@@ -35,7 +37,7 @@ export type Sicht = { daten: Store; fremdeJourneys: Set<string> };
 
 /** Zeilen eines betreuten Klienten, die der Coach trotzdem nicht bekommt: private Reflexionen und nicht übergebene Gesprächsseiten. */
 const privat = (liste: string, z: object, schreiben?: boolean) =>
-  (schreiben && liste === "assessments" && ohneFreigabe(z as Assessment)) || (liste === "step_reflections" && (z as { visibility: string }).visibility !== "coach") || (liste === "session_preps" && (z as { status: string }).status === "entwurf");
+  (schreiben && (liste === "sov_importe" || (liste === "assessments" && ohneFreigabe(z as Assessment)))) || (liste === "step_reflections" && (z as { visibility: string }).visibility !== "coach") || (liste === "session_preps" && (z as { status: string }).status === "entwurf");
 
 export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Sicht {
   const coach = wer.art === "coach";
@@ -123,5 +125,11 @@ export function assessmentFuerCoach(a: Assessment, leer: (clientId: string) => A
     e1: { ...leer(a.client_id).e1, zeitzone: a.e1?.zeitzone ?? "Europe/Berlin" } };
   const areas = { ...a.areas };
   for (const [k, v] of Object.entries(areas)) if (!v.teilen) areas[k as keyof typeof areas] = { ...v, g1: "", g2: "", g3: "", g4: "", g5: "", selbstphase: "", last: null, impulse: {} };
-  return { ...a, areas };
+  const frei = (area: string) => areas[area as keyof typeof areas]?.teilen !== false;
+  const sichtbar = (id: string) => frei([...PROBLEME, ...PROFIL_PROBLEME].find(p => p.id === id)?.area ?? "");
+  const alarm = a.zweig_alarm && { probleme: a.zweig_alarm.probleme.filter(sichtbar), top: a.zweig_alarm.top.filter(sichtbar),
+    erleichterung: Object.fromEntries(Object.entries(a.zweig_alarm.erleichterung).filter(([id]) => sichtbar(id))) };
+  const ziel = a.zweig_ziel && !frei(a.zweig_ziel.area) ? { ...leer(a.client_id).zweig_ziel } : a.zweig_ziel;
+  const e2 = a.e2 && !a.e0?.gesundheitsdaten ? { ...a.e2, beschwerden: "", warnzeichen: "", behandlung: "" } : a.e2;
+  return { ...a, areas, e2, zweig_alarm: alarm, zweig_ziel: ziel };
 }

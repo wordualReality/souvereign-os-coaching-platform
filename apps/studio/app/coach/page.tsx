@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { KlientAnlegen } from "./KlientAnlegen";
 import { ErsteSchritte } from "./ErsteSchritte";
 import { assignedPrograms, progressFor } from "@/lib/store";
+import { rueckzuege } from "@/lib/kdb/rueckzug";
 import { coachLies } from "@/lib/zugriff";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import {
@@ -50,11 +51,13 @@ export default async function CoachHome({
   const braucht = s.clients
     .map(c => ({ client: c, gruende: gruendeHeute(s, c.id, jetzt) }))
     .filter(x => x.gruende.length > 0);
+  const weg = await rueckzuege(s);
   const sichtbar = s.clients.filter(c => passtFilter(s, c.id, filter, jetzt));
 
   return (
     <div>
       <ErsteSchritte s={s} />
+      {weg.length > 0 && <section className="warn" data-testid="quelle-zurueckgezogen" style={{ marginBottom: "1.25rem" }}><strong>Die KDB hat Quellen zurückgezogen.</strong> Betroffen: {weg.map((x, i) => <span key={x.clientId + x.wo}>{i > 0 && ", "}<Link href={"/coach/clients/" + x.clientId + "?tab=" + (x.anfrage ? "anfragen" : "journey")}>{s.clients.find(c => c.id === x.clientId)?.name}</Link> („{x.wo}“)</span>)}</section>}
       <section className={"card " + styles.heute} aria-labelledby="heute" data-testid="braucht-heute">
         <div className={styles.heuteKopf}>
           <h1 id="heute">Braucht dich heute</h1>

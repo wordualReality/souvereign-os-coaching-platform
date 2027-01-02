@@ -15,10 +15,12 @@ Architektur: [ARCHITEKTUR.md](../../docs/arcava/ARCHITEKTUR.md)
     npm run build && npm start      # http://localhost:3100, nur auf diesem Rechner
     npm run start:wlan              # im WLAN, für den Test am Handy, nur mit Testdaten
 
-Daten liegen in `apps/studio/data/store.json` (nicht im Git).
+Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in `apps/studio/data/store.json`, Konten und Anmeldungen in `data/store.json.zugang.json` (beide nicht im Git).
 
 ## Bildschirme
 
+- `/anmelden` Konto einrichten und anmelden, `/coach/team` Konten, Haupt-Coach, mögliche doppelte Klienten, `/k/[token]/geraete` angemeldete Geräte des Klienten
+- `/k/[token]/profil` Material aus der Journey, Coach und eigene Angaben
 - `/coach` Klienten, Fortschritt, neue Nachrichten, Klient anlegen
 - `/coach/programs` Journeys: Bibliothek mit Version und Entwurf, neue Journey anlegen
 - `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen, Zeitbudget pro Woche mit Warnung. Änderungen speichern sich selbst. Was noch nicht auf dem Server ist, bleibt im Browser liegen und steht nach Neuladen, Absturz oder ohne Netz wieder da
@@ -32,7 +34,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 - `/k/[token]/essen` Essensplan je Tag und Mahlzeit, Einkaufsliste
 - `/k/[token]/fortschritt` Meilensteine, Stand je Phase, erledigte Schritte
 - `/k/[token]/reflexionen` alle eigenen Reflexionen, teilen, wieder privat machen, löschen
-- `/k/[token]/teilen` was der Coach vom Fortschritt sieht, je Schritt widerrufen oder wieder teilen
+- `/k/[token]/teilen` was der Coach sieht: Antworten je Bereich, Stand aus SOV laden und freigeben, Fortschritt je Schritt
 - `/k/[token]/gespraech` Seite „Zum Mitbringen“ für das nächste Gespräch, privat bis zur Übergabe
 
 ## Durchklick-Test
@@ -47,7 +49,11 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     ARCAVA_STUDIO_DATA=/tmp/alltag.json node e2e/alltag.mjs ./screens     # ebenso, Port 3114
     ARCAVA_STUDIO_DATA=/tmp/teilen.json node e2e/teilen.mjs ./screens     # ebenso, Port 3118
     ARCAVA_STUDIO_DATA=/tmp/material.json node e2e/material.mjs ./screens   # ebenso, Port 3119
+    ARCAVA_STUDIO_DATA=/tmp/zugang.json node e2e/zugang.mjs ./screens     # ebenso, Port 3120
+    ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/bereiche.json node e2e/bereiche.mjs ./screens   # ebenso, Port 3121, Server mit ARCAVA_KDB. Die erfundene KDB wird dabei verändert
     node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
+
+Die Durchläufe melden sich über `e2e/anmelden.mjs` an. Auch `flow.mjs` braucht dafür `ARCAVA_STUDIO_DATA`. Auf anderen Systemen als dem Mac zeigt `CHROME_PATH` auf Chrome.
 
 ## Wiederkehrende Schritte
 
@@ -58,8 +64,7 @@ Der Fortschritt in der Journey zählt einen Schritt, sobald er einmal gemacht is
 
 ## Bewusst noch nicht drin
 
-Login (Klient kommt über geheimen Link, Coach-Bereich ist offen, also nur lokal
-betreiben), Anbindung echter KDB-Protokolle (bisher nur Kennung kdb_ref), Hosting.
+Hosting, verschlüsselte Ablage, Mailversand (Links gibt der Coach selbst weiter).
 Datenmodell-Namen folgen `database/migrations/001` (client_profiles, assignments,
 step_completions, messages), damit später auf Postgres umgestellt werden kann.
 

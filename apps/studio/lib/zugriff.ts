@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { heute } from "./anfrage";
 import { aendereInSicht, assessmentFuerCoach, betreuungVon, sichtFuer, type Betreuung } from "./sicht";
+import { sovFuerCoach } from "./sovimport";
 import { emptyAssessment, read, write, type Store } from "./store";
 import { findeSitzung, liesZugang, TAGE, type Konto } from "./zugang";
 
@@ -46,7 +47,7 @@ export async function coachNoetig(): Promise<Angemeldet> {
 export async function coachLies(): Promise<Store> {
   const { konto, erstes } = await coachNoetig();
   const { daten } = sichtFuer(await read(), { wer: { art: "coach", id: konto.id }, erstes, tag: heute() });
-  return { ...daten, assessments: daten.assessments.map(a => assessmentFuerCoach(a, emptyAssessment)) };
+  return { ...daten, sov_importe: daten.sov_importe.flatMap(x => sovFuerCoach(x) ?? []), assessments: daten.assessments.map(a => assessmentFuerCoach(a, emptyAssessment)) };
 }
 export async function coachSchreibt<T>(change: (s: Store) => T): Promise<T> {
   const { konto, erstes } = await coachNoetig();

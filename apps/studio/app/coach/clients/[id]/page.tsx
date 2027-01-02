@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addCoachNote, assignProgram, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
+import { addCoachNote, assignProgram, upgradeAssignment, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import { Aktivitaet } from "./Aktivitaet";
 import { Anfragen, type AnfragenSuche } from "./Anfragen";
 import { Gespraech } from "./Gespraech";
@@ -16,6 +16,11 @@ import { abschluesseFuer } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer } from "@/lib/rhythmus";
 import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
 import { Zugang } from "./Zugang";
+import { Sov } from "./Sov";
+import { Gegenanzeigen } from "../../Gegenanzeigen";
+import { VerlaufJeBereich } from "@/app/Verlauf";
+import { abgleichFuer } from "@/lib/gegenanzeige";
+import { rueckzuege } from "@/lib/kdb/rueckzug";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +86,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string } & AnfragenSuche> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string } & AnfragenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -98,6 +103,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const altOb = s.onboarding_sessions.find(o => o.client_id === c.id);
   const RL: Record<string, string> = { leicht: "leicht", passend: "passend", zu_viel: "zu viel" };
   const statusText = !a ? "nicht begonnen" : a.status === "in_arbeit" ? "in Arbeit" : a.status === "abgeschlossen" ? "abgeschickt, wartet auf Auswertung" : "freigegeben";
+  const sov = s.sov_importe.find(x => x.client_id === c.id), weg = (await rueckzuege(s)).filter(x => x.clientId === c.id);
+  const gegen = sp.gegen ? s.programs.find(p => p.id === sp.gegen) : undefined, gegenZeilen = gegen ? abgleichFuer(s, c.id, gegen.steps) : [];
   const sichtbar = (k: K.AreaKey) => Boolean(a && a.areas[k].teilen);
   const kap = a ? Math.floor((a.e4.wochenzeit_min ?? 0) * (1 - K.KAPAZITAET_PUFFER)) : 0;
   const aktivMin = a ? a.ziele.filter(z => z.entscheidung === "aktiv").reduce((n, z) => n + z.zeit_pro_woche_min, 0) : 0;
@@ -125,6 +132,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       </nav>
       {sp.fehler && Object.hasOwn(FEHLER, sp.fehler) && <p className="warn" role="alert" data-testid="fehler">{FEHLER[sp.fehler]}</p>}
 
+      {weg.length > 0 && <p className="warn" role="status" data-testid="quelle-zurueckgezogen">Die KDB hat eine Quelle zurückgezogen: {weg.map(x => "„" + x.wo + "“").join(", ")}. {vor} sieht einen Hinweis. Ersetz den Schritt oder beende den Weg.</p>}
+      {tab === "assessment" && sov && <Sov sov={sov} vorname={vor} />}
       {tab === "ueberblick" && (
         <div className="grid">
           <section className="card">
@@ -177,7 +186,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       )}
 
       {tab === "assessment" && (
-        !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : (
+        !a ? <p className="empty">{vor} hat das Assessment noch nicht begonnen. Der Link im Überblick startet es.</p> : a.freigabe_widerrufen ? <p className="empty" data-testid="widerrufen">{vor} teilt die Antworten gerade nicht mit dir. Sprich es an, wenn du sie brauchst.</p> : (
           <>
             {a.status === "in_arbeit" && <p className="warn">Noch in Arbeit. Du siehst den Zwischenstand.</p>}
             <section className="card" data-testid="einstieg" style={{ marginBottom: "1.25rem" }}>
@@ -350,6 +359,17 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {tab === "journey" && (
         <section className="card">
           <h2>Journey und Programme</h2>
+          {gegen && gegenZeilen.length > 0 && (
+            <div id="gegenanzeigen" className="card" data-testid="gegenanzeigen" style={{ marginBottom: "1rem" }}>
+              <h3>Erst prüfen: {gegen.title}</h3>
+              <Gegenanzeigen zeilen={gegenZeilen} />
+              <form action={ap.some(x => x.program.id === gegen.id) ? upgradeAssignment : assignProgram} className="row" style={{ marginTop: ".8rem" }}>
+                <input type="hidden" name="client_id" value={c.id} /><input type="hidden" name="program_id" value={gegen.id} /><input type="hidden" name="geprueft" value="1" />
+                <button type="submit" style={{ flex: "0 1 auto" }} data-testid="geprueft">Geprüft, {ap.some(x => x.program.id === gegen.id) ? "umstellen" : "zuweisen"}</button>
+                <Link href={"/coach/clients/" + c.id + "?tab=journey"}>Abbrechen</Link>
+              </form>
+            </div>
+          )}
           {ap.length === 0 && <p className="empty">Noch keine Journey. Sie entsteht mit der Freigabe im Reiter Ziele, oder du weist ein Programm zu.</p>}
           {ap.map(({ program }) => {
             const neueste = s.programs.find(p => p.id === program.id)?.version ?? program.version;
@@ -369,6 +389,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                     return <li key={st.id} data-testid="klient-schritt"><span>{st.title}<span className="muted">{oft || st.minutes ? " · " : ""}{[oft && kadenzText(st.cadence), st.minutes && st.minutes + " Min"].filter(Boolean).join(", ")}{oft && comp ? " · diese Woche an " + tageText(r.woche.filter(t => t.gemacht).length) + ", insgesamt an " + tageText(r.tage) : ""}</span></span><span className="pill">{comp ? (oft ? "zuletzt " : "erledigt ") + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
                   })}
                 </ul>
+                <Gegenanzeigen zeilen={abgleichFuer(s, c.id, program.steps)} />
                 <SchrittBegleitung s={s} clientId={c.id} vorname={vor} program={program} />
                 <Link href={"/coach/programs/" + program.id}>Journey bearbeiten und Version umstellen</Link>
               </div>
@@ -388,6 +409,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
 
       {tab === "anfragen" && <Anfragen s={s} clientId={c.id} vorname={vor} sp={sp} />}
 
+      {tab === "aktivitaet" && <VerlaufJeBereich s={s} clientId={c.id} programme={ap.map(x => nurGeteilte(s.steps_nicht_geteilt, c.id, x.program))} />}
       {tab === "aktivitaet" && <Aktivitaet s={s} clientId={c.id} vorname={vor} art={sp.art} />}
 
       {tab === "nachrichten" && (

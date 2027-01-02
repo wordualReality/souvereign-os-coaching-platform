@@ -201,3 +201,19 @@ Kennungen nach der Liste aller Capabilities vom 01.01.2027. Geprüft mit erfunde
 | ARC-NEU-01 | Pull Request 32 vom 22.12.2026 übernommen: tägliche und wöchentliche Schritte kommen wieder, der Entwurf speichert sich selbst, zwei Fenster überschreiben sich nicht. Neu dabei: Auch das Zeitbudget ist so gesichert | GEBAUT (`e2e/alltag.mjs`, `e2e/rhythmus.mjs`) |
 | ARC-NEU-02, ARC-C54 | Klient widerruft den Fortschritt je Schritt, rückwirkend und auch für frühere Schritte. Der Coach sieht danach weder Zeitpunkt noch Bewertung noch Reflexion, in keiner Ansicht und in keinem Hinweis | TEIL (`e2e/teilen.mjs`; Schutz durch Anmeldung OFFEN) |
 | ARC-NEU-02 | Der Coach zieht Material zurück, mit Grund und wieder aufhebbar. Der Klient bekommt den Link sofort nicht mehr, auch in alten Versionen und im Akut-Protokoll | GEBAUT (`e2e/material.mjs`) |
+
+## 15 Stand Zugang und Übernahme aus SOV (02.01.2027)
+
+Etappe 2 aus PB-ARCAVA-20270101-02. Geprüft lokal mit erfundenen Daten, `e2e/zugang.mjs` (37 Prüfungen), `e2e/bereiche.mjs` (38) und `npm test`. Die Abschnitte oben bleiben unverändert, hier steht der Zuwachs. Die unabhängige Abnahme steht aus.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C43, ARC-C54 | Anmeldung für Coach, Verwaltung und Klient mit Einmallink, Geräte abmeldbar | GEBAUT (Mailversand OFFEN) |
+| ARC-C56, ARC-NEU-15 | Coach sieht nur eigene Klienten und Journeys, Haupt-Coach, Vertretung mit Enddatum, mögliche doppelte Klienten | GEBAUT |
+| ARC-C07, ARC-C65, SOV-C29, PK-8 | Klient lädt seinen Stand aus SOV, Vorschau, Auswahl je Bereich, nur Zusammenfassung. Widerruf je Bereich und für alle Antworten wirkt sofort | TEIL (Import per Datei, der Fragebogen in Arcava bleibt daneben; Coach-Bild zurück nach SOV OFFEN) |
+| ARC-C13, ARC-C55 | Schritt aus der KDB mit Kennzeichen, Abgleich mit Assessment und SOV, Halt vor Veröffentlichen, Zuweisen und Umstellen | GEBAUT (nur KDB-Schritte, Abgleich über Stichwörter) |
+| ARC-C24 | Material und Profil beim Klienten, eigene Angaben änderbar | GEBAUT |
+| ARC-C25 | Anleitung als Liste und eigene Aufgabe je Schritt | GEBAUT |
+| ARC-C26 | Verlauf je Bereich über acht Wochen für Klient und Coach | GEBAUT |
+| ARC-C44 | Fehlerseite, unbekannte Adresse, Ladehinweis, kein Zugriff | GEBAUT |
+| ARC-NEU-11 | Zurückgezogene KDB-Quelle: Hinweis am Schritt, am laufenden Weg und beim Coach | GEBAUT |

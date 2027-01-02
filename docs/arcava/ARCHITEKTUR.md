@@ -1,15 +1,17 @@
 # Arcava Studio: Architektur
 
-Stand 30.12.2026. Beschreibt `apps/studio`. Der ältere Kern unter `apps/web`, `packages` und `database` ist ein eigener Strang.
+Stand 02.01.2027. Beschreibt `apps/studio`. Der ältere Kern unter `apps/web`, `packages` und `database` ist ein eigener Strang.
 Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 
 ## Schichten
 
     Browser
       app/coach/...      Coach-Bereich, Server-Komponenten
-      app/k/[token]/...  Klientenansicht, Zugang nur über den Link
+      app/k/[token]/...  Klientenansicht, Zugang nur mit angemeldetem Gerät
           |  Formulare
       app/actions.ts     alle Schreibvorgänge (Server Actions)
+          |
+      lib/zugriff.ts     prüft die Anmeldung, gibt nur den erlaubten Ausschnitt heraus
           |
       lib/*.ts           Regeln ohne Datenzugriff, dadurch einzeln testbar
           |
@@ -17,7 +19,8 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
           |
       data/store.json
 
-- Seiten lesen über `read()`, geschrieben wird nur in `actions.ts` über `write()`.
+- Seiten lesen über `coachLies()` oder `klientLies(token)`, Aktionen schreiben über `coachSchreibt()` oder `klientSchreibt()`. `read()` und `write()` nutzt in `app/` niemand, `tests/zugriff.test.ts` prüft das.
+- Die Zugriffsschicht schneidet vor dem Lesen alles Fremde heraus und mischt beim Schreiben nur den erlaubten Ausschnitt zurück, wie Zeilenrechte in einer Datenbank. Eine neue Liste mit `client_id` gehört in `JE_KLIENT` (`lib/sicht.ts`), sonst schlägt der Test an.
 - `write()` reiht Schreibvorgänge ein und ersetzt die Datei in einem Zug. Das gilt je Prozess, deshalb nur ein Server je Datei.
 - Fast alles funktioniert als gewöhnliches Formular.
 
@@ -25,6 +28,13 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 
 | Datei | Wofür |
 |---|---|
+| `zugang.ts` | Konten, Kennwörter (scrypt), Sitzungen, Einmallinks, Sperre nach fünf Fehlversuchen |
+| `sicht.ts`, `zugriff.ts` | Wer welchen Ausschnitt sieht und ändert, Haupt-Coach und Vertretung |
+| `doppelt.ts` | Mögliche doppelte Klienten |
+| `sovimport.ts` | Liest den Stand aus SOV, übernimmt nur aufgezählte Felder aus freigegebenen Bereichen |
+| `gegenanzeige.ts` | Gleicht Gegenanzeigen von KDB-Schritten mit den Angaben des Klienten ab |
+| `kdb/rueckzug.ts` | Findet Schritte und Wege, deren Quelle die KDB zurückgezogen hat |
+| `verlauf.ts` | Tage je Woche und Lebensbereich |
 | `einstieg.ts` | Reihenfolge der Assessment-Seiten, erster Tag aus den eigenen Antworten |
 | `journey.ts` | Entwurf, Prüfung, Phasen und Schritte |
 | `fortschritt.ts` | Nächste Aktion, Stand je Phase, Meilensteine |
@@ -48,6 +58,10 @@ Die Namen folgen `database/migrations/001`, damit ein späterer Umzug auf Postgr
 
 - `clients` mit `access_token` (Klientenlink), `coach_profile`, `coach_notes`
 - `programs` ist die neueste veröffentlichte Fassung, `journey_versions` jede veröffentlichte Fassung (wird nie geändert), `journey_drafts` höchstens ein Entwurf je Journey
+- Konten, Sitzungen und Einmallinks liegen getrennt in `<ablage>.zugang.json`
+- `betreuung` hält je Klient Haupt-Coach und Vertretung, `journey_besitzer` den Coach je Journey, `coach_profile_weitere` die Profile weiterer Coaches
+- `sov_importe` je Klient höchstens ein Stand aus SOV mit Auswahl, was geteilt ist
+- Ein Schritt kann `aufgabe`, `area` und `kdb` tragen. `kdb` ist eine Kopie von Kennung, Gegenanzeige, Hinweis und Prüfstand
 - `assignments` bindet einen Klienten an eine feste Version
 - `steps_nicht_geteilt` hält je Klient und Schritt den Widerruf fest (`lib/teilen.ts`). Ohne Eintrag ist der Fortschritt geteilt
 - `material_zurueckgezogen` hält zurückgezogene Links fest (`lib/material.ts`). Versionen bleiben unverändert
@@ -68,17 +82,18 @@ Neue Felder sind immer optional oder bekommen in `read()` einen Standard. So ble
 | Gesprächsseite | Entwurf | erst nach dem Übergeben, über `uebergebeneSeiten` |
 | Fortschritt je Schritt (Abschluss, Bewertung) | geteilt, je Schritt widerrufbar | nur wenn geteilt, über `coachSicht`. Sonst steht dort „nicht geteilt“ |
 | Zurückgezogenes Material | | der Klient bekommt weder Link noch Video, nur den Hinweis und den Grund. Klientenseiten zeigen Material nur über `Material.tsx` |
-| Bereich im Assessment | geteilt, je Bereich abschaltbar | nur wenn geteilt |
+| Bereich im Assessment | geteilt, je Bereich abschaltbar | nur wenn geteilt, jederzeit widerrufbar, auch alle Antworten auf einmal |
+| Stand aus SOV | nicht da | nur Bereiche, die in SOV freigegeben und in Arcava angehakt sind. Alles andere wird nicht gespeichert. Widerruf wirkt beim nächsten Laden der Seite |
 | Anfrage mit Notfallworten | wird nicht gespeichert | nie, der Klient sieht sofort die Hilfe |
 | Essensplan und Einkauf | privat | nie. Der Coach sieht nur Gerichte, die er selbst vorgeschlagen hat |
 | Vom Coach Gestrichenes | verborgen | der Klient bekommt es nicht geschickt |
 | Ziele beim Klienten | verborgen | Klient sieht sie nach Freigabe, ohne interne Felder und ohne Stufe |
 
-**Regel für neue Coach-Seiten:** `step_reflections` und `session_preps` nie direkt lesen, immer über diese beiden Funktionen. Die Ablage selbst lädt eine Coach-Seite mit `coachSicht(await read())`, dann fehlen Abschlüsse aus nicht geteilten Schritten überall. Anteile rechnet sie mit `nurGeteilte`, sonst sähe ein nicht geteilter Schritt wie ein offener aus. `e2e/teilen.mjs` prüft das auf allen Reitern. `e2e/begleitung.mjs` prüft, dass ein privater Text in keiner Antwort an den Coach steht.
+**Regel für neue Coach-Seiten:** `step_reflections` und `session_preps` nie direkt lesen, immer über diese beiden Funktionen. Die Ablage selbst lädt eine Coach-Seite mit `coachLies()`, das enthält `coachSicht`, dann fehlen Abschlüsse aus nicht geteilten Schritten überall. Anteile rechnet sie mit `nurGeteilte`, sonst sähe ein nicht geteilter Schritt wie ein offener aus. `e2e/teilen.mjs` prüft das auf allen Reitern. `e2e/begleitung.mjs` prüft, dass ein privater Text in keiner Antwort an den Coach steht.
 Jede Aktion des Klienten sucht den Datensatz zusätzlich über seinen Link. Eine fremde Kennung ändert nichts.
 **Alte Fenster:** Das Formular "Zum Mitbringen" schickt Kennung und Stand (`updated_at`) der gezeigten Seite mit. Passt beides nicht zur gespeicherten Seite, schreibt `wendeGespraechAn` keinen Text und gibt ihn dem Klienten zurück. Nur Zurücknehmen gilt trotzdem, weil der Coach danach weniger sieht. Felder, die das Formular nicht zeigte, bleiben unverändert.
 
-Das ist Trennung in der Anzeige, kein Zugriffsschutz. Den gibt es erst mit Anmeldung.
+Die Trennung gilt auf dem Server. Die Ablage selbst ist unverschlüsselt, wer die Datei öffnen kann, liest alles.
 
 ## Festlegungen ohne Vorgabe
 
@@ -89,6 +104,12 @@ Diese Punkte standen in keiner Quelle. Sie sind Lesarten von PRODUKTBAU und leic
 - Der Fortschritt je Schritt ist ohne Zutun geteilt, wie vorher auch. Ein Widerruf gilt rückwirkend und macht geteilte Reflexionen zu diesem Schritt privat. Nachrichten an den Coach bleiben.
 - Der Coach erfährt, dass ein Schritt nicht geteilt ist. Sonst hielte er ihn für offen.
 - "Material zurückziehen" meint den Coach, der einen Link zurückzieht. Das gilt je Link für alle Klienten und alle Versionen. Schritt und Anleitung bleiben.
+- Den Anmeldelink eines Klienten könnte technisch auch der Coach öffnen. Der Klient sieht jedes angemeldete Gerät und kann es abmelden.
+- Ziele, die Coach und Klient schon vereinbart haben, bleiben nach einem Widerruf der Antworten sichtbar.
+- Der Import aus SOV ersetzt den Fragebogen in Arcava nicht, er steht daneben.
+- Passt eine Gegenanzeige zu einer Angabe, halten Veröffentlichen, Zuweisen und Umstellen an, bis der Coach "Geprüft" bestätigt. Die App sperrt nicht und gibt nie Entwarnung: Fehlen Angaben, steht dort "nachfragen".
+- Ohne Heilkunde-Fachrichtung nennt ein Treffer die Beschwerde nicht.
+- Zieht die KDB eine Quelle zurück, bleibt der Schritt mit Hinweis stehen. Ist die KDB nicht erreichbar, sagt die App dazu nichts.
 - Der Coach erfährt nicht, dass es private Reflexionen gibt.
 - Das Stichwort "Darüber möchte ich noch nicht sprechen" geht mit der Gesprächsseite an den Coach. Ein Hinweis am Feld sagt das.
 - Der Klient sieht seine Stufe (Alarm, Stabil, Wachstum) an den Zielen nicht.
@@ -114,8 +135,8 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 
 ## Bekannte Lücken
 
-- Widerruft ein Klient die Einwilligung, sieht der Coach frühere Antworten weiter. Nachrichten und andere Aktionen prüfen die Einwilligung nicht selbst, nur die Seiten tun es
-- Anmeldung, Rechte, Hosting, Löschen von Klienten
-- Gegenanzeigen-Prüfung (ARC-C55): bei Anfragen sichtbar, Schritte einer Journey haben weiter keine Verbindung zur KDB. In der echten KDB ist bisher nur ein Protokoll und kein Anliegen freigegeben
+- Nachrichten und andere Aktionen prüfen die Einwilligung nicht selbst, nur die Seiten tun es
+- Hosting, Verschlüsselung, Löschen von Klienten
+- Gegenanzeigen prüft die App nur bei Schritten aus der KDB. Selbst geschriebene Schritte kennt sie nicht. In der echten KDB ist bisher nur ein Protokoll und kein Anliegen freigegeben
 - Termine aus dem eigenen Kalender des Klienten kennt Arcava nicht
 - Hinweis auf eine übergebene Gesprächsseite in der Klientenliste, Formular für den Wochenrückblick

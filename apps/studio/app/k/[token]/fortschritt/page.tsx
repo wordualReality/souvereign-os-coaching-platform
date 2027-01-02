@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { assignedPrograms, zeitFuer } from "@/lib/store";
 import { klientLies } from "@/lib/zugriff";
 import { fortschrittFuerKlient } from "@/lib/fortschritt";
+import { VerlaufJeBereich } from "@/app/Verlauf";
 import styles from "../klient.module.css";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +86,7 @@ export default async function FortschrittSeite({ params }: { params: Promise<{ t
             )}
           </section>
         ))}
+        {ap.length > 0 && <VerlaufJeBereich s={s} clientId={c.id} programme={ap.map(x => x.program)} />}
       </main>
     </>
   );

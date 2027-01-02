@@ -8,7 +8,7 @@ export function ErsteSchritte({ s }: { s: Store }) {
   const schritte = [
     { id: "profil", titel: "Profil ausfüllen", text: "Deine Fachrichtung legt fest, was du vergeben kannst.", href: "/coach/profil", da: !!s.coach_profile },
     { id: "klient", titel: "Ersten Klienten anlegen", text: "Ein Name reicht.", href: "/coach#n", da: !!c },
-    { id: "link", titel: "Link schicken", text: "Er steht im Überblick des Klienten. Erledigt, sobald dein Klient anfängt.", href: klient, da: s.assessments.some(a => a.e0.einwilligung) },
+    { id: "link", titel: "Link schicken", text: "Du erstellst ihn im Überblick des Klienten. Erledigt, sobald dein Klient anfängt.", href: klient, da: s.assessments.some(a => a.e0.einwilligung) },
     { id: "journey", titel: "Erste Journey freigeben", text: "Antworten lesen, Ziele prüfen, freigeben.", href: c ? klient + "?tab=ziele" : klient, da: false },
   ];
   const jetzt = schritte.find(x => !x.da)!;

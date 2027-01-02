@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, zeitFuer,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
-import { coachSchreibt, klientSchreibt } from "@/lib/zugriff";
+import { coachLies, coachSchreibt, klientLies, klientSchreibt } from "@/lib/zugriff";
 import { pruefeJourney } from "@/lib/journey";
 import { eintragId } from "@/lib/eingabe";
 import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
@@ -19,6 +19,10 @@ import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
 import { doppelteFuer } from "@/lib/doppelt";
+import { abgleichFuer, hatTreffer } from "@/lib/gegenanzeige";
+import { kdbLesen } from "@/lib/kdb/lesen";
+import { gueltigeZone } from "@/lib/rhythmus";
+import { liesSov, uebernimmSov, type SovStand } from "@/lib/sovimport";
 import { emptyAssessment, schritteFuer, SCHRITTE, type Assessment, type Ziel } from "@/lib/store";
 
 
@@ -152,14 +156,17 @@ export async function movePhase(form: FormData) {
   });
 }
 
-function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id"> | null {
+const bereichAus = (form: FormData) => K.AREAS.find(a => a.key === text(form, "area"))?.key ?? "";
+
+function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id" | "kdb"> | null {
   const phaseId = text(form, "phase_id");
   if (!phases.some(x => x.id === phaseId)) return null;
   const minutes = Number(text(form, "minutes"));
   const cadence = text(form, "cadence") as Kadenz;
   return { title: text(form, "title"), body: text(form, "body"), video_url: text(form, "video_url") || null, phase_id: phaseId,
     minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
-    cadence: KADENZEN.some(k => k.v === cadence) ? cadence : "einmalig" };
+    cadence: KADENZEN.some(k => k.v === cadence) ? cadence : "einmalig",
+    aufgabe: text(form, "aufgabe"), area: bereichAus(form) };
 }
 
 export async function addStep(form: FormData) {
@@ -172,7 +179,7 @@ export async function addStep(form: FormData) {
 }
 
 const schrittWerte = (st: Step): Werte => ({ title: st.title, body: st.body, video_url: st.video_url ?? "", cadence: st.cadence,
-  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id });
+  minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id, aufgabe: st.aufgabe ?? "", area: st.area ?? "" });
 
 export async function saveStep(form: FormData) {
   return speichereStelle(form, d => d.steps.find(x => x.id === text(form, "step_id")), schrittWerte, (st, d) => {
@@ -180,6 +187,18 @@ export async function saveStep(form: FormData) {
     if (!felder) return false;
     Object.assign(st, felder);
   });
+}
+
+/** Fügt ein freigegebenes KDB-Protokoll als Schritt ein (ARC-C55). Gesperrtes lässt sich auch mit einer selbst gebauten Anfrage nicht wählen. */
+export async function addKdbStep(form: FormData) {
+  const phaseId = text(form, "phase_id"), programId = text(form, "program_id");
+  const p = (await kdbLesen(P.darfHeilkunde((await coachLies()).coach_profile?.fachrichtungen ?? []))).protokolle.find(x => x.id === text(form, "protokoll") && !x.gesperrt);
+  if (p) await aendereEntwurf(form, d => {
+    if (!d.phases.some(x => x.id === phaseId)) return false;
+    d.steps.push({ id: newId(), title: p.titel, body: p.schritte.join("\n"), video_url: null, minutes: p.dauer_min || null, phase_id: phaseId, cadence: "taeglich",
+      aufgabe: "", area: K.AREAS.find(a => a.key === p.area.toLowerCase())?.key ?? "", kdb: { id: p.id, titel: p.titel, gegenanzeige: p.gegenanzeige, hinweis: p.hinweis, belegt: !p.gegenanzeige_offen } });
+  });
+  redirect(journeyPfad(programId) + "#phase-" + phaseId);
 }
 
 export async function removeStep(form: FormData) {
@@ -222,11 +241,13 @@ function legeVersionAn(s: Store, id: string, version: number, inhalt: JourneyInh
 
 /** Prüft den Entwurf und legt daraus die nächste Version an. Bei Befunden bleibt alles, wie es ist. */
 export async function publishDraft(form: FormData) {
-  const id = text(form, "program_id");
+  const id = text(form, "program_id"), sicht = await coachLies(), entwurf = sicht.journey_drafts.find(x => x.journey_id === id);
+  const treffer = entwurf && sicht.assignments.some(a => a.program_id === id && hatTreffer(abgleichFuer(sicht, a.client_id, entwurf.steps)));
   const ergebnis = await coachSchreibt(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
     if (!d) return "ohne_entwurf";
     if (pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url))).length) return "befunde";
+    if (treffer && form.get("geprueft") !== "1") return "gegenanzeigen";
     const kopf = s.programs.find(p => p.id === id);
     const version = (kopf?.version ?? 0) + 1;
     legeVersionAn(s, id, version, d);
@@ -235,7 +256,7 @@ export async function publishDraft(form: FormData) {
     s.journey_drafts = s.journey_drafts.filter(x => x.journey_id !== id);
     return "ok";
   });
-  redirect(journeyPfad(id) + (ergebnis === "befunde" ? "?pruefung=1#pruefung" : ergebnis === "ok" ? "?veroeffentlicht=1" : ""));
+  redirect(journeyPfad(id) + (ergebnis === "befunde" ? "?pruefung=1#pruefung" : ergebnis === "gegenanzeigen" ? "?gegen=1#gegenanzeigen" : ergebnis === "ok" ? "?veroeffentlicht=1" : ""));
 }
 
 /** Vorlage klonen: eigener Entwurf mit neuen IDs, ohne Verbindung zu Klienten und Fortschritt der Vorlage. */
@@ -256,14 +277,23 @@ export async function cloneProgram(form: FormData) {
   redirect(ok ? journeyPfad(id) : "/coach/programs");
 }
 
+/** Passt eine Gegenanzeige zu Angaben des Klienten, sieht der Coach sie erst und bestätigt dann bewusst (ARC-C55). */
+async function haltBeiTreffer(form: FormData, clientId: string, programId: string) {
+  if (form.get("geprueft") === "1") return;
+  const s = await coachLies(), p = s.programs.find(x => x.id === programId);
+  if (p && hatTreffer(abgleichFuer(s, clientId, p.steps))) redirect("/coach/clients/" + clientId + "?tab=journey&gegen=" + encodeURIComponent(programId) + "#gegenanzeigen");
+}
+
 /** Coach stellt einen Klienten auf die neueste Version um. Erledigte Schritte bleiben, weil Journey- und Schritt-IDs gleich sind. */
 export async function upgradeAssignment(form: FormData) {
-  const programId = text(form, "program_id");
+  const programId = text(form, "program_id"), clientId = text(form, "client_id");
+  await haltBeiTreffer(form, clientId, programId);
   await coachSchreibt(s => {
     const p = s.programs.find(x => x.id === programId);
-    const a = s.assignments.find(x => x.client_id === text(form, "client_id") && x.program_id === programId);
+    const a = s.assignments.find(x => x.client_id === clientId && x.program_id === programId);
     if (p && a) a.version = p.version;
   });
+  if (form.get("geprueft") === "1") redirect("/coach/clients/" + clientId + "?tab=journey");
   revalidatePath(journeyPfad(programId));
 }
 
@@ -271,12 +301,14 @@ export async function assignProgram(form: FormData) {
   const clientId = text(form, "client_id");
   const programId = text(form, "program_id");
   if (!programId) return;
+  await haltBeiTreffer(form, clientId, programId);
   await coachSchreibt(s => {
     const p = s.programs.find(x => x.id === programId);
     if (!p || !s.clients.some(c => c.id === clientId)) return;
     if (s.assignments.some(a => a.client_id === clientId && a.program_id === programId)) return;
     s.assignments.push({ id: newId(), client_id: clientId, program_id: programId, version: p.version, assigned_at: now() });
   });
+  if (form.get("geprueft") === "1") redirect("/coach/clients/" + clientId + "?tab=journey");
   revalidatePath("/coach/clients/" + clientId);
 }
 
@@ -343,6 +375,59 @@ export async function setStepSharing(form: FormData) {
     if (bekannt) setzeTeilen(s, c.id, programId, stepId, teilen === "1", now());
   });
   revalidatePath("/k/" + token, "layout");
+}
+
+// Freigaben des Klienten (ARC-C54, ARC-C65): gelten ab dem nächsten Aufruf des Coaches.
+
+/** Ein Lebensbereich, die Gesundheitsangaben oder der ganze Fragebogen. */
+export async function setzeFreigabe(form: FormData) {
+  const token = text(form, "token"), was = text(form, "was"), an = form.get("an") === "1";
+  await klientSchreibt(token, s => {
+    const a = s.assessments[0];
+    if (!a) return;
+    if (was === "alles") a.freigabe_widerrufen = an ? null : now();
+    else if (was === "gesundheit") a.e0.gesundheitsdaten = an;
+    else if (Object.hasOwn(a.areas, was)) a.areas[was as K.AreaKey].teilen = an;
+  });
+  revalidatePath("/k/" + token + "/teilen");
+}
+
+/** Der Klient pflegt seine Angaben selbst (ARC-C24). Name und Anliegen ändert der Coach. */
+export async function speichereEigeneAngaben(form: FormData) {
+  const token = text(form, "token"), email = text(form, "email").slice(0, 200), zone = text(form, "zeitzone");
+  await klientSchreibt(token, s => {
+    s.clients[0].email = email;
+    const a = s.assessments[0];
+    if (a) { a.e1.wohnort = text(form, "wohnort").slice(0, 200); if (gueltigeZone(zone) === zone) a.e1.zeitzone = zone; }
+  });
+  redirect("/k/" + token + "/profil?ok=1");
+}
+
+export type SovErgebnis = { fehler?: string; stand?: SovStand; datei?: string; fertig?: boolean } | null;
+
+/** Erst Vorschau, dann Auswahl. Gespeichert wird nichts, bevor der Klient bestätigt. */
+export async function importiereSov(_vorher: SovErgebnis, form: FormData): Promise<SovErgebnis> {
+  const token = text(form, "token"), f = form.get("datei");
+  await klientLies(token);
+  const roh = f instanceof File ? (f.size > 500_000 ? "" : await f.text()) : String(f ?? "");
+  const r = liesSov(roh);
+  if ("fehler" in r) return r;
+  if (form.get("bestaetigt") !== "1") return { stand: r.stand, datei: roh };
+  await klientSchreibt(token, s => { s.sov_importe = uebernimmSov(s.sov_importe, s.clients[0].id, r.stand, form.getAll("bereich").map(String), form.get("allgemein") === "1", now()); });
+  revalidatePath("/k/" + token + "/teilen");
+  return { fertig: true };
+}
+
+export async function setzeSovTeilen(form: FormData) {
+  const token = text(form, "token"), was = text(form, "was"), an = form.get("an") === "1";
+  await klientSchreibt(token, s => {
+    const x = s.sov_importe[0];
+    if (!x) return;
+    if (was === "loeschen") s.sov_importe = [];
+    else if (was === "allgemein") x.allgemein = an;
+    else if (Object.hasOwn(x.bereiche, was)) x.geteilt = an ? [...new Set([...x.geteilt, was as K.AreaKey])] : x.geteilt.filter(k => k !== was);
+  });
+  revalidatePath("/k/" + token + "/teilen");
 }
 
 export async function sendClientMessage(form: FormData) {
@@ -816,7 +901,7 @@ export async function freigebenAssessment(form: FormData) {
       return p.id;
     };
     const steps: Step[] = sortiert.map(z => ({
-      id: newId(), title: z.ziel, phase_id: phaseFuer(z), cadence: "taeglich",
+      id: newId(), title: z.ziel, phase_id: phaseFuer(z), cadence: "taeglich", area: z.area,
       body: [K.AREAS.find(x => x.key === z.area)!.label + " · Phase " + (a.coach[z.area].phase || "offen"), z.warum && "Warum: " + z.warum, z.unterstuetzung && "Unterstützung: " + z.unterstuetzung].filter(Boolean).join("\n"),
       video_url: null, minutes: z.zeit_pro_woche_min ? Math.max(1, Math.round(z.zeit_pro_woche_min / 7)) : null,
     }));

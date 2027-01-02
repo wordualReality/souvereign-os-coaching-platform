@@ -135,7 +135,7 @@ export async function gibAnfrageFrei(_vorher: Antwort, form: FormData): Promise<
   const protokolle = kdb.protokolle.map(({ gegenanzeige_offen: _, ...p }): VorschlagProtokoll => p);
   const eins = a ? null : protokolle.find(p => p.id === w.protokolle[0].protokoll)!;
   const fehler = await coachSchreibt(s => gibFrei(s.kdb_anfragen.find(x => x.id === text(form, "anfrage_id") && x.client_id === clientId), {
-    titel: w.titel, kurz: a?.kurz ?? "", abklaeren: a?.abklaeren ?? "", hinweis: a?.hinweis ?? eins?.hinweis ?? null, tradition: a?.tradition ?? null, quellen: a?.quellen ?? [],
+    ...(a ? { anliegen_id: a.id } : {}), titel: w.titel, kurz: a?.kurz ?? "", abklaeren: a?.abklaeren ?? "", hinweis: a?.hinweis ?? eins?.hinweis ?? null, tradition: a?.tradition ?? null, quellen: a?.quellen ?? [],
     weg: w, plan, protokolle, nachricht: text(form, "nachricht", 1500) }, form.getAll("behalten").map(String), now(), datum));
   if (fehler) return { fehler };
   revalidatePath("/k/[token]", "layout");

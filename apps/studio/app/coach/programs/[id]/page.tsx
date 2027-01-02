@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
+  addKdbStep, addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
   saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
 } from "../../../actions";
 import { KADENZEN, kadenzText, progressFor, programInVersion, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
@@ -9,6 +9,11 @@ import { coachLies, coachNoetig } from "@/lib/zugriff";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import { rueckzugFuer } from "@/lib/material";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
+import { AREAS } from "@/lib/katalog";
+import { abgleichFuer } from "@/lib/gegenanzeige";
+import { kdbLesen, type KdbProtokoll } from "@/lib/kdb/lesen";
+import { darfHeilkunde } from "@/lib/profile";
+import { Gegenanzeigen, KdbKennzeichen } from "../../Gegenanzeigen";
 import { Video } from "../../../video";
 import { Zeitbudget } from "./Zeitbudget";
 import { EntwurfFormular, VeroeffentlichenFormular, VerwerfenFormular } from "./EntwurfFormular";
@@ -45,11 +50,13 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
   return (
     <>
       <label>Titel<input name="title" required defaultValue={st?.title} placeholder="z. B. Bestandsaufnahme" /></label>
-      <label>Anleitung<textarea name="body" defaultValue={st?.body} placeholder="Was soll der Klient tun?" /></label>
+      <label>Anleitung<textarea name="body" defaultValue={st?.body} placeholder="Was soll der Klient tun? Eine Zeile je Punkt" /></label>
+      <label>Aufgabe zum Schluss<textarea name="aufgabe" defaultValue={st?.aufgabe ?? ""} placeholder="z. B. Schreib einen Satz auf, was dir leichtfiel." /></label>
       <label>Link zu Video oder Material<input name="video_url" inputMode="url" defaultValue={st?.video_url ?? ""} placeholder="https://youtu.be/..." /></label>
       <div className={styles.felder}>
         <label>Wie oft<select name="cadence" defaultValue={st?.cadence ?? "einmalig"}>{KADENZEN.map(k => <option key={k.v} value={k.v}>{k.l}</option>)}</select></label>
         <label>Dauer in Minuten<input name="minutes" type="number" min="1" defaultValue={st?.minutes ?? ""} placeholder="15" /></label>
+        <label>Lebensbereich<select name="area" defaultValue={st?.area ?? ""}><option value="">Ohne</option>{AREAS.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></label>
         {st
           ? <label>Phase<select name="phase_id" defaultValue={phaseId}>{phases.map((ph, i) => <option key={ph.id} value={ph.id}>{ph.title || "Phase " + (i + 1)}</option>)}</select></label>
           : <input type="hidden" name="phase_id" value={phaseId} />}
@@ -63,6 +70,8 @@ function SchrittInhalt({ s, st }: { s: Store; st: Step }) {
   return (
     <>
       {st.body && <p className={styles.text}>{st.body}</p>}
+      {st.aufgabe && <p className={styles.text}><strong>Aufgabe:</strong> {st.aufgabe}</p>}
+      {st.kdb && <KdbKennzeichen kdb={st.kdb} />}
       {(art === "video" || art === "material") && <Video url={st.video_url} title={st.title} />}
       {rueckzugFuer(s.material_zurueckgezogen, st.video_url) && <p className="muted"><span className="pill S">zurückgezogen</span> Klienten sehen dieses Material nicht.</p>}
     </>
@@ -81,7 +90,7 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
 }
 
 /** Bearbeitbarer Entwurf. Änderungen speichern sich selbst, neue Phasen und Schritte merkt sich der Browser bis zum Hinzufügen. */
-function Entwurf({ s, d, zeigeFehler }: { s: Store; d: JourneyDraft; zeigeFehler: boolean }) {
+function Entwurf({ s, d, zeigeFehler, protokolle }: { s: Store; d: JourneyDraft; zeigeFehler: boolean; protokolle: KdbProtokoll[] }) {
   const id = d.journey_id;
   const befunde = pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url)));
   const an = (ort: Befund["ort"], bid: string) => (zeigeFehler ? befunde.filter(b => b.ort === ort && b.id === bid) : []);
@@ -159,6 +168,15 @@ function Entwurf({ s, d, zeigeFehler }: { s: Store; d: JourneyDraft; zeigeFehler
                 <button type="submit">Schritt hinzufügen</button>
               </EntwurfFormular>
             </details>
+            <details className={styles.auf} data-testid="aus-kdb">
+              <summary>Aus der KDB einfügen</summary>
+              {protokolle.length === 0 ? <p className="muted">In der KDB ist für deine Fachrichtung gerade nichts freigegeben.</p> : (
+                <form action={addKdbStep} className="stack"><Id id={id} /><input type="hidden" name="phase_id" value={ph.id} />
+                  <label>Protokoll<select name="protokoll" required defaultValue=""><option value="" disabled>Protokoll wählen</option>{protokolle.map(p => <option key={p.id} value={p.id}>{p.titel}, {p.dauer_min} Min</option>)}</select></label>
+                  <button type="submit">Einfügen</button>
+                </form>
+              )}
+            </details>
           </section>
         );
       })}
@@ -225,7 +243,7 @@ function Klienten({ s, kopf }: { s: Store; kopf: Program }) {
 }
 
 export default async function JourneyPage({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ version?: string; pruefung?: string; veroeffentlicht?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ version?: string; pruefung?: string; veroeffentlicht?: string; gegen?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -238,6 +256,8 @@ export default async function JourneyPage({ params, searchParams }: {
   const zeigt = gewaehlt ?? d;
   if (!zeigt) notFound();
   const { konto } = await coachNoetig(), meine = s.journey_besitzer[id] === konto.id;
+  const protokolle = gewaehlt ? [] : (await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? []))).protokolle.filter(p => !p.gesperrt);
+  const abgleiche = s.assignments.filter(a => a.program_id === id).map(a => ({ client: s.clients.find(c => c.id === a.client_id)!, zeilen: abgleichFuer(s, a.client_id, zeigt.steps) })).filter(x => x.zeilen.length);
   const naechste = (kopf?.version ?? 0) + 1;
   return (
     <>
@@ -271,8 +291,15 @@ export default async function JourneyPage({ params, searchParams }: {
         </div>
         {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">{meine ? "Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist." : "Diese Journey gehört einem anderen Coach. Du siehst sie, weil du einen Klienten damit betreust. Zum Ändern kannst du sie klonen."}</p>}
       </section>
+      {abgleiche.length > 0 && (
+        <section id="gegenanzeigen" className="card" data-testid="gegenanzeigen" style={{ marginBottom: "1.25rem" }}>
+          <h2>Gegenanzeigen bei deinen Klienten</h2>
+          {abgleiche.map(x => <div key={x.client.id}><h3>{x.client.name}</h3><Gegenanzeigen zeilen={x.zeilen} /></div>)}
+          {sp.gegen && !gewaehlt && <form action={publishDraft} style={{ marginTop: "1rem" }}><p>Noch nicht veröffentlicht. Klär die Treffer, ändere den Schritt oder bestätige, dass du sie geprüft hast.</p><Id id={id} /><input type="hidden" name="geprueft" value="1" /><button type="submit" data-testid="geprueft">Geprüft, trotzdem veröffentlichen</button></form>}
+        </section>
+      )}
       <div className={styles.layout}>
-        {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} />}
+        {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} protokolle={protokolle} />}
         <aside className={styles.spalte}>
           <Zeitbudget id={id} j={zeigt} bearbeitbar={!gewaehlt} />
           {versionen.length > 0 && (

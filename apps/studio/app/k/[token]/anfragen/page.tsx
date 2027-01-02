@@ -9,6 +9,8 @@ import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
 import { AREAS, newId } from "@/lib/store";
+import { rueckzuege } from "@/lib/kdb/rueckzug";
+import { QuelleWeg } from "../Anleitung";
 import { klientLies } from "@/lib/zugriff";
 import styles from "../../../anfrage.module.css";
 import klient from "../klient.module.css";
@@ -23,6 +25,7 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
   const { token } = await params, sp = await searchParams, s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
+  const weg = await rueckzuege(s);
   const datum = heute(), meine = fuerKlient(s.kdb_anfragen, c.id);
   const assessment = s.assessments.find(x => x.client_id === c.id), bestand = bestandFuer(s, c.id, datum, freieWochenzeit(assessment, KAPAZITAET_PUFFER));
   const ziele = bestaetigteZiele(assessment), hat = vorratFuer(s.kdb_anfragen, c.id, null).hat;
@@ -81,6 +84,7 @@ export default async function Anfragen({ params, searchParams }: { params: Promi
           return (
             <section key={a.id} className="card" data-testid="laeuft">
               <h2>{v.titel}</h2>
+              {weg.some(x => x.anfrage === a.id) && <QuelleWeg />}
               <p>{vorbei ? "Der Zeitraum ist seit dem " + tag(planEnde(u.plan)) + " vorbei. Wie war es?" : "Vom " + tag(u.plan.start) + " bis " + tag(planEnde(u.plan)) + "."} {b.dran > 0 && b.erledigt + " von " + b.dran + " Terminen abgehakt."}</p>
               <ul className={styles.liste}>{u.serien.map(x => <li key={x.protokoll}><strong>{x.titel}</strong><br /><span className="muted">{tageText(x.tage)}, {x.uhrzeit} Uhr, {x.minuten} Minuten</span></li>)}</ul>
               {u.pausiert && <p className={styles.folge} data-testid="pausiert">Auf später, solange der Weg läuft: {u.pausiert.map(z => z.ziel).join(", ")}.</p>}

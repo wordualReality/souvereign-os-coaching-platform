@@ -11,6 +11,8 @@ import { assignedPrograms, kadenzText, newId, progressFor, zeitFuer, type Step }
 import { klientLies } from "@/lib/zugriff";
 import { abschluesseFuer, faelligerSchritt, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer, tagVon } from "@/lib/rhythmus";
+import { Anleitung, QuelleWeg } from "./Anleitung";
+import { rueckzuege } from "@/lib/kdb/rueckzug";
 import { Material } from "./Material";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import { NeuerTag } from "./NeuerTag";
@@ -44,6 +46,8 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
   const zeit = zeitFuer(s, c.id);
   const next = naechsteAktion(ap, s.step_completions, c.id, zeit);
   const wiederkehrend = hatWiederkehrende(ap);
+  const weg = new Set((await rueckzuege(s)).filter(x => !x.anfrage).map(x => x.id));
+  const jetzt = next && ap.find(x => x.program.id === next.programId)?.program.steps.find(st => st.id === next.stepId);
   const fortschrittHref = "/k/" + token + "/fortschritt";
   return (
     <>
@@ -66,7 +70,8 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
                   <span className="pill">{kadenzText(next.cadence)}</span>
                   {next.minutes != null && <span className="pill">{next.minutes} Min</span>}
                 </div>
-                {next.body && <p>{next.body}</p>}
+                {jetzt && <Anleitung st={jetzt} />}
+                {jetzt?.kdb && weg.has(jetzt.kdb.id) && <QuelleWeg />}
                 <form action={setStepDone}>
                   <input type="hidden" name="token" value={token} />
                   <input type="hidden" name="program_id" value={next.programId} />
@@ -99,7 +104,8 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
                 return (
                   <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
                     <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
-                    {st.body && <p>{st.body}</p>}
+                    <Anleitung st={st} />
+                    {st.kdb && weg.has(st.kdb.id) && <QuelleWeg />}
                     <Material s={s} url={st.video_url} title={st.title} />
                     {istWiederkehrend(st.cadence) && <Woche cadence={st.cadence} r={r} />}
                     {isDone && !r.ruecknehmbar ? (

@@ -3,6 +3,7 @@ import { schrittTitel } from "@/lib/aktivitaet";
 import { assignedPrograms } from "@/lib/store";
 import { klientLies } from "@/lib/zugriff";
 import { teilenZeilen } from "@/lib/teilen";
+import { Freigaben } from "./Freigaben";
 import { TeilenKnopf } from "../Teilen";
 import styles from "../klient.module.css";
 
@@ -27,6 +28,8 @@ export default async function TeilenSeite({ params }: { params: Promise<{ token:
       <main className={"shell " + styles.fortschrittSeite}>
         <h1>Was dein Coach sieht</h1>
         <p className="muted">Bei geteilten Schritten sieht dein Coach, wann du sie gemacht hast und wie du sie bewertest. Du kannst das bei jedem Schritt jederzeit ändern. Was dein Coach schon gelesen hat, kennt er danach trotzdem.</p>
+        <Freigaben s={s} token={token} />
+        <h2 id="schritte" style={{ marginTop: "1.5rem" }}>Deine Schritte</h2>
         {zeilen.length === 0 ? (
           <p className="empty" data-testid="keine-schritte">Noch keine Schritte. Dein Coach stellt dir die ersten zusammen.</p>
         ) : (
