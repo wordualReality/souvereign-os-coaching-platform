@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { finishAcute, startAcute } from "../../../actions";
-import { read } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import { Material } from "../Material";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function Acute({ params, searchParams }: {
 }) {
   const { token } = await params;
   const { use, fertig } = await searchParams;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const u = use ? s.acute_uses.find(x => x.id === use && x.client_id === c.id) : undefined;

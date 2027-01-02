@@ -3,6 +3,7 @@
 // Server auf Port 3112, Chrome unter /Applications/Google Chrome.app
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-dashboard-shots";
 const dataFile = process.env.ARCAVA_STUDIO_DATA;
@@ -139,10 +140,10 @@ const ok = (c, m) => {
   console.log("OK: " + m);
 };
 
-const b = await chromium.launch({
+const b = angemeldet(await chromium.launch({
   executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   args: ["--no-sandbox"],
-});
+}), dataFile);
 const coach = await b.newPage({ viewport: { width: 1280, height: 900 } });
 const shot = (p, name) => p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
 

@@ -1,6 +1,7 @@
 // E2E Fortschritt und nächste Aktion. Server auf Port 3111, eigene Datenablage.
 // Aufruf: ARCAVA_STUDIO_DATA=<Datenablage des Servers> node e2e/fortschritt.mjs <screenshot-ordner>
 import { chromium } from "playwright-core";
+import { angemeldet, klientAdresse } from "./anmelden.mjs";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const out = process.argv[2] || "/tmp/arcava-fortschritt-shots";
@@ -9,10 +10,10 @@ const dataFile = process.env.ARCAVA_STUDIO_DATA;
 if (!dataFile) { console.error("FAIL: ARCAVA_STUDIO_DATA fehlt"); process.exit(1); }
 mkdirSync(out, { recursive: true });
 
-const b = await chromium.launch({
+const b = angemeldet(await chromium.launch({
   executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   args: ["--no-sandbox"],
-});
+}), dataFile);
 let n = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); process.exit(1); } n++; console.log("OK: " + m); };
 const shot = (p, name) => p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
@@ -44,7 +45,7 @@ async function klientAnlegen(name) {
   await coach.click("text=Klient anlegen >> nth=-1");
   await coach.waitForURL(/\/coach\/clients\//);
   const url = coach.url().split("?")[0];
-  const link = (await coach.textContent("[data-testid=client-link]")).trim();
+  const link = klientAdresse(coach.url(), dataFile);
   return { url, link };
 }
 
@@ -190,10 +191,10 @@ ok(await k.isVisible("[data-testid=fortschritt-anteil] >> text=100 %"), "Fortsch
 ok((await k.getAttribute("[data-testid=meilenstein-100]", "data-erreicht")) === "ja", "Meilenstein 100 Prozent ist erreicht");
 
 const falsch = await b.newPage({ viewport: { width: 390, height: 844 } });
-const antwort = await falsch.goto(base + "/k/kein-gueltiger-token");
-ok(antwort && antwort.status() === 404, "Falscher Link liefert Seite nicht gefunden");
-const antwortF = await falsch.goto(base + "/k/kein-gueltiger-token/fortschritt");
-ok(antwortF && antwortF.status() === 404, "Falscher Fortschrittslink liefert Seite nicht gefunden");
+for (const pf of ["", "/fortschritt"]) {
+  await falsch.goto(base + "/k/kein-gueltiger-token" + pf);
+  ok(await falsch.isVisible("[data-testid=klient-nicht-angemeldet]"), "Falsche Adresse führt zur Anmeldung" + pf);
+}
 
 const leer = await klientAnlegen("Tom Weber");
 const t = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });

@@ -1,6 +1,6 @@
 import { gibMaterialWiederFrei, zieheMaterial } from "../../actions";
 import { materialZeilen } from "@/lib/material";
-import { read } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 import styles from "../programs/journey.module.css";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const datum = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
 
 export default async function MaterialSeite() {
-  const zeilen = materialZeilen(await read());
+  const zeilen = materialZeilen(await coachLies());
   return (
     <section className="card" aria-labelledby="m">
       <h1 id="m">Material</h1>

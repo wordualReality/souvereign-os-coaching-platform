@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "../actions";
+import { KlientAnlegen } from "./KlientAnlegen";
 import { ErsteSchritte } from "./ErsteSchritte";
-import { assignedPrograms, progressFor, read } from "@/lib/store";
+import { assignedPrograms, progressFor } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import {
   assessmentOffen,
@@ -40,7 +41,7 @@ export default async function CoachHome({
 }: {
   searchParams: Promise<{ filter?: string | string[]; spaeter?: string }>;
 }) {
-  const s = coachSicht(await read());
+  const s = coachSicht(await coachLies());
   const sp = await searchParams;
   // Beim ersten Start zuerst das Profil (75A v1.2 P1), auf Wunsch später. Mit dem ersten Klienten gibt es keinen Umweg mehr.
   if (!s.coach_profile && !s.clients.length && !sp.spaeter) redirect("/coach/profil");
@@ -147,12 +148,7 @@ export default async function CoachHome({
         </section>
         <section className="card" aria-labelledby="n">
           <h2 id="n">Klient anlegen</h2>
-          <form action={createClient} className="stack">
-            <label>Name<input name="name" required placeholder="z. B. Lena Hoffmann" /></label>
-            <label>E-Mail<input name="email" type="email" placeholder="optional" /></label>
-            <label>Anliegen in einem Satz<textarea name="goal" placeholder="Was will die Person in 8 Wochen anders haben?" /></label>
-            <button type="submit">Klient anlegen</button>
-          </form>
+          <KlientAnlegen />
         </section>
       </div>
     </div>

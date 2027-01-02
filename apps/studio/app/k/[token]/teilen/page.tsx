@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { schrittTitel } from "@/lib/aktivitaet";
-import { assignedPrograms, read } from "@/lib/store";
+import { assignedPrograms } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import { teilenZeilen } from "@/lib/teilen";
 import { TeilenKnopf } from "../Teilen";
 import styles from "../klient.module.css";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 /** Was der Coach vom Fortschritt sieht, je Schritt. Auch Schritte früherer Versionen, damit nichts Geteiltes ohne Widerruf bleibt. */
 export default async function TeilenSeite({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const zeilen = teilenZeilen(s, c.id, assignedPrograms(s, c.id).map(x => x.program),

@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, write, zeitFuer,
+import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, zeitFuer,
   type AreaKey, type JourneyDraft, type JourneyInhalt, type Kadenz, type Phase, type Rating, type Step, type Store } from "@/lib/store";
+import { coachSchreibt, klientSchreibt } from "@/lib/zugriff";
 import { pruefeJourney } from "@/lib/journey";
 import { eintragId } from "@/lib/eingabe";
 import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
@@ -17,19 +18,27 @@ import { abschluesseFuer } from "@/lib/fortschritt";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
+import { doppelteFuer } from "@/lib/doppelt";
 import { emptyAssessment, schritteFuer, SCHRITTE, type Assessment, type Ziel } from "@/lib/store";
 
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
-export async function createClient(form: FormData) {
-  const name = text(form, "name");
-  if (!name) return;
+export type AnlegenErgebnis = { doppelt: { id: string; name: string; grund: string }[]; eingabe: { name: string; email: string; goal: string } } | null;
+
+/** Legt einen Klienten an. Gibt es die Person bei diesem Coach schon, entscheidet der Coach (ARC-NEU-15). */
+export async function createClient(_vorher: AnlegenErgebnis, form: FormData): Promise<AnlegenErgebnis> {
+  const eingabe = { name: text(form, "name"), email: text(form, "email"), goal: text(form, "goal") }, { name } = eingabe;
+  if (!name) return null;
   const id = newId();
-  await write(s => {
+  const doppelt = await coachSchreibt(s => {
+    const da = form.get("trotzdem") === "1" ? [] : doppelteFuer(s.clients, eingabe);
+    if (da.length) return da;
     s.clients.push({ id, name, email: text(form, "email"), goal: text(form, "goal"),
       access_token: newToken(), created_at: now() });
+    return [];
   });
+  if (doppelt.length) return { doppelt, eingabe };
   redirect("/coach/clients/" + id);
 }
 
@@ -44,7 +53,7 @@ export async function createProgram(form: FormData) {
   const title = text(form, "title");
   if (!title) return;
   const id = newId();
-  await write(s => {
+  await coachSchreibt(s => {
     s.journey_drafts.push({ journey_id: id, base_version: null, cloned_from: null, title, description: text(form, "description"),
       phases: [{ id: newId(), title: "Phase 1", goal: "" }], steps: [], created_at: now(), updated_at: now() });
   });
@@ -57,7 +66,7 @@ export async function createProgram(form: FormData) {
  */
 async function aendereEntwurf(form: FormData, change: (d: JourneyDraft) => boolean | void): Promise<boolean> {
   const id = text(form, "program_id");
-  const ok = await write(s => {
+  const ok = await coachSchreibt(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
     if (!d || change(d) === false) return false;
     d.steps = schritteSortiert(d);
@@ -190,7 +199,7 @@ export async function moveStep(form: FormData) {
 /** Bearbeiten einer veröffentlichten Journey: neuer Entwurf auf Basis der neuesten Version. */
 export async function startDraft(form: FormData) {
   const id = text(form, "program_id");
-  await write(s => {
+  await coachSchreibt(s => {
     const p = s.programs.find(x => x.id === id);
     if (!p || s.journey_drafts.some(x => x.journey_id === id)) return;
     s.journey_drafts.push({ journey_id: id, base_version: p.version, cloned_from: null, ...inhaltKopie(p), created_at: now(), updated_at: now() });
@@ -200,7 +209,7 @@ export async function startDraft(form: FormData) {
 
 export async function discardDraft(form: FormData) {
   const id = text(form, "program_id");
-  const bleibt = await write(s => {
+  const bleibt = await coachSchreibt(s => {
     s.journey_drafts = s.journey_drafts.filter(x => x.journey_id !== id);
     return s.programs.some(p => p.id === id);
   });
@@ -214,7 +223,7 @@ function legeVersionAn(s: Store, id: string, version: number, inhalt: JourneyInh
 /** Prüft den Entwurf und legt daraus die nächste Version an. Bei Befunden bleibt alles, wie es ist. */
 export async function publishDraft(form: FormData) {
   const id = text(form, "program_id");
-  const ergebnis = await write(s => {
+  const ergebnis = await coachSchreibt(s => {
     const d = s.journey_drafts.find(x => x.journey_id === id);
     if (!d) return "ohne_entwurf";
     if (pruefeJourney(d, url => Boolean(rueckzugFuer(s.material_zurueckgezogen, url))).length) return "befunde";
@@ -233,7 +242,7 @@ export async function publishDraft(form: FormData) {
 export async function cloneProgram(form: FormData) {
   const quelle = text(form, "program_id");
   const id = newId();
-  const ok = await write(s => {
+  const ok = await coachSchreibt(s => {
     const v = s.journey_versions.find(x => x.journey_id === quelle && x.version === Number(text(form, "version")));
     if (!v) return false;
     const phasen = new Map(v.phases.map(ph => [ph.id, newId()]));
@@ -250,7 +259,7 @@ export async function cloneProgram(form: FormData) {
 /** Coach stellt einen Klienten auf die neueste Version um. Erledigte Schritte bleiben, weil Journey- und Schritt-IDs gleich sind. */
 export async function upgradeAssignment(form: FormData) {
   const programId = text(form, "program_id");
-  await write(s => {
+  await coachSchreibt(s => {
     const p = s.programs.find(x => x.id === programId);
     const a = s.assignments.find(x => x.client_id === text(form, "client_id") && x.program_id === programId);
     if (p && a) a.version = p.version;
@@ -262,7 +271,7 @@ export async function assignProgram(form: FormData) {
   const clientId = text(form, "client_id");
   const programId = text(form, "program_id");
   if (!programId) return;
-  await write(s => {
+  await coachSchreibt(s => {
     const p = s.programs.find(x => x.id === programId);
     if (!p || !s.clients.some(c => c.id === clientId)) return;
     if (s.assignments.some(a => a.client_id === clientId && a.program_id === programId)) return;
@@ -283,7 +292,7 @@ export async function sendCoachMessage(form: FormData) {
   const clientId = text(form, "client_id");
   const body = text(form, "body");
   if (!body) return;
-  await write(s => {
+  await coachSchreibt(s => {
     const id = eintragId(s.messages, clientId, text(form, "eingabe_id"), body, newId());
     if (!id || !s.clients.some(c => c.id === clientId)) return;
     s.messages.push({ id, client_id: clientId, author: "coach", body, sent_at: now(), step: schrittBezug(s, clientId, form) });
@@ -303,7 +312,7 @@ export async function setStepDone(form: FormData) {
   const stepId = text(form, "step_id");
   const done = text(form, "done");
   if (done !== "1" && done !== "0") return;
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
     const st = a && programInVersion(s, programId, a.version)?.steps.find(x => x.id === stepId);
@@ -326,7 +335,7 @@ export async function setStepSharing(form: FormData) {
   const stepId = text(form, "step_id");
   const teilen = text(form, "teilen");
   if (teilen !== "1" && teilen !== "0") return;
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c) return;
     const a = s.assignments.find(x => x.client_id === c.id && x.program_id === programId);
@@ -340,7 +349,7 @@ export async function sendClientMessage(form: FormData) {
   const token = text(form, "token");
   const body = text(form, "body");
   if (!body) return;
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const id = c && eintragId(s.messages, c.id, text(form, "eingabe_id"), body, newId());
     if (!id) return;
@@ -354,7 +363,7 @@ export async function addReflection(form: FormData) {
   const token = text(form, "token");
   const body = text(form, "body");
   if (!body) return;
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const st = c && schrittBezug(s, c.id, form);
     const id = st && eintragId(s.step_reflections, c.id, text(form, "eingabe_id"), body, newId());
@@ -367,7 +376,7 @@ export async function addReflection(form: FormData) {
 
 async function aendereReflexion(form: FormData, change: (s: Store, i: number) => void) {
   const token = text(form, "token");
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const i = c ? s.step_reflections.findIndex(r => r.id === text(form, "reflection_id") && r.client_id === c.id) : -1;
     if (i >= 0) change(s, i);
@@ -387,7 +396,7 @@ export async function deleteReflection(form: FormData) {
 export async function saveSessionPrep(vorher: GespraechErgebnis | null, form: FormData): Promise<GespraechErgebnis | null> {
   const token = text(form, "token");
   const wert = (k: string) => (form.has(k) ? text(form, k) : null);
-  const ergebnis = await write(s => {
+  const ergebnis = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     return c ? wendeGespraechAn(s.session_preps, c.id, { id: wert("prep_id"), stand: wert("prep_stand"), aktion: text(form, "aktion"), wert }, now(), newId()) : null;
   });
@@ -407,7 +416,7 @@ export async function rateStep(form: FormData) {
   const token = text(form, "token");
   const rating = text(form, "rating") as Rating;
   if (!["leicht", "passend", "zu_viel"].includes(rating)) return;
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     // Bewertet wird genau der Abschluss, den die Seite gezeigt hat. Andere Tage behalten ihre Bewertung.
     const comp = c && abschluesseFuer(s.step_completions, c.id, text(form, "program_id"), text(form, "step_id"))
@@ -427,7 +436,7 @@ export async function completeOnboarding(form: FormData) {
   }));
   const keys = new Set<string>(AREAS.map(a => a.key));
   const focus = form.getAll("focus").map(String).filter(k => keys.has(k)).slice(0, 3) as AreaKey[];
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c) return;
     s.onboarding_sessions = s.onboarding_sessions.filter(o => o.client_id !== c.id);
@@ -440,7 +449,7 @@ export async function completeOnboarding(form: FormData) {
 
 export async function resetOnboarding(form: FormData) {
   const clientId = text(form, "client_id");
-  await write(s => { s.onboarding_sessions = s.onboarding_sessions.filter(o => o.client_id !== clientId); });
+  await coachSchreibt(s => { s.onboarding_sessions = s.onboarding_sessions.filter(o => o.client_id !== clientId); });
   revalidatePath("/coach/clients/" + clientId);
 }
 
@@ -449,7 +458,7 @@ export async function saveProtocol(form: FormData) {
   if (!title) return;
   const id = text(form, "id") || newId();
   const steps = text(form, "steps").split("\n").map(x => x.trim()).filter(Boolean);
-  await write(s => {
+  await coachSchreibt(s => {
     const p = { id, title, when: text(form, "when"), steps, video_url: text(form, "video_url") || null,
       kdb_ref: text(form, "kdb_ref") || null };
     const i = s.acute_protocols.findIndex(x => x.id === id);
@@ -460,18 +469,18 @@ export async function saveProtocol(form: FormData) {
 
 export async function deleteProtocol(form: FormData) {
   const id = text(form, "id");
-  await write(s => { s.acute_protocols = s.acute_protocols.filter(p => p.id !== id); });
+  await coachSchreibt(s => { s.acute_protocols = s.acute_protocols.filter(p => p.id !== id); });
   revalidatePath("/coach/akut");
 }
 
 /** Material zurückziehen (ARC-NEU-02). Versionen bleiben unverändert, der Klient bekommt den Link nicht mehr. */
 export async function zieheMaterial(form: FormData) {
-  await write(s => zieheMaterialZurueck(s.material_zurueckgezogen, text(form, "url"), text(form, "grund").slice(0, 200), now()));
+  await coachSchreibt(s => zieheMaterialZurueck(s.material_zurueckgezogen, text(form, "url"), text(form, "grund").slice(0, 200), now()));
   revalidatePath("/", "layout");
 }
 
 export async function gibMaterialWiederFrei(form: FormData) {
-  await write(s => { s.material_zurueckgezogen = gibMaterialFrei(s.material_zurueckgezogen, text(form, "url")); });
+  await coachSchreibt(s => { s.material_zurueckgezogen = gibMaterialFrei(s.material_zurueckgezogen, text(form, "url")); });
   revalidatePath("/", "layout");
 }
 
@@ -479,7 +488,7 @@ export async function startAcute(form: FormData) {
   const token = text(form, "token");
   const protocolId = text(form, "protocol_id");
   const id = newId();
-  const ok = await write(s => {
+  const ok = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c || !s.acute_protocols.some(p => p.id === protocolId)) return false;
     s.acute_uses.push({ id, client_id: c.id, protocol_id: protocolId, started_at: now(),
@@ -492,7 +501,7 @@ export async function startAcute(form: FormData) {
 export async function finishAcute(form: FormData) {
   const token = text(form, "token");
   const useId = text(form, "use_id");
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const u = c && s.acute_uses.find(x => x.id === useId && x.client_id === c.id);
     if (u) { u.after = clamp(form.get("after"), 0, 10); u.note = text(form, "note"); }
@@ -502,7 +511,7 @@ export async function finishAcute(form: FormData) {
 
 export async function markAcuteSeen(form: FormData) {
   const clientId = text(form, "client_id");
-  await write(s => { s.acute_uses.forEach(u => { if (u.client_id === clientId) u.seen_by_coach = true; }); });
+  await coachSchreibt(s => { s.acute_uses.forEach(u => { if (u.client_id === clientId) u.seen_by_coach = true; }); });
   revalidatePath("/coach/clients/" + clientId);
 }
 
@@ -531,7 +540,7 @@ export async function saveAssessmentStep(form: FormData) {
   const key = text(form, "schritt_key");
   const richtung = text(form, "richtung"); // weiter | zurueck | ueberspringen | spaeter | abschicken | vollversion | kurz
   let fehler = "";
-  const ok = await write(s => {
+  const ok = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     if (!c) return false;
     // Ohne Einwilligung wird nichts gespeichert, auch kein leerer Bogen.
@@ -715,7 +724,7 @@ function zieleAusZweig(a: Assessment) {
 export async function gotoAssessmentStep(form: FormData) {
   const token = text(form, "token");
   const key = text(form, "schritt_key");
-  await write(s => {
+  await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const a = c && s.assessments.find(x => x.client_id === c.id);
     if (a && a.status === "in_arbeit" && schritteFuer(a, P.fachFragenFuer(s.coach_profile?.fachrichtungen ?? []).length > 0).includes(key) && (key === "e0" || a.e0.einwilligung)) a.schritt_key = key;
@@ -727,7 +736,7 @@ export async function gotoAssessmentStep(form: FormData) {
 export async function saveCoachArea(form: FormData) {
   const clientId = text(form, "client_id");
   const ak = text(form, "area") as K.AreaKey;
-  await write(s => {
+  await coachSchreibt(s => {
     const a = s.assessments.find(x => x.client_id === clientId);
     if (!a || !a.coach[ak]) return;
     const ph = text(form, "phase");
@@ -753,7 +762,7 @@ export async function saveZiel(form: FormData) {
   const ziel = text(form, "ziel");
   const area = text(form, "area") as K.AreaKey;
   if (!ziel) redirect("/coach/clients/" + clientId + "?tab=ziele&fehler=leer#area-" + area);
-  const fehler = await write(s => {
+  const fehler = await coachSchreibt(s => {
     const a = s.assessments.find(x => x.client_id === clientId);
     if (!a || !a.coach[area]) return "status";
     const ent = text(form, "entscheidung");
@@ -785,7 +794,7 @@ export async function freigebenAssessment(form: FormData) {
   const clientId = text(form, "client_id");
   const pid = newId();
   let fehler = "";
-  await write(s => {
+  await coachSchreibt(s => {
     const a = s.assessments.find(x => x.client_id === clientId);
     const c = s.clients.find(x => x.id === clientId);
     if (!a || !c || a.status === "in_arbeit") { fehler = "status"; return; }
@@ -812,6 +821,8 @@ export async function freigebenAssessment(form: FormData) {
       video_url: null, minutes: z.zeit_pro_woche_min ? Math.max(1, Math.round(z.zeit_pro_woche_min / 7)) : null,
     }));
     const inhalt: JourneyInhalt = { title: "Journey v1 für " + c.name.split(" ")[0], description: "Aus dem Assessment vom " + new Date(a.completed_at ?? now()).toLocaleDateString("de-DE") + ", freigegeben vom Coach.", phases: phasen, steps };
+    const b = s.betreuung.find(x => x.client_id === clientId);
+    if (b) s.journey_besitzer[pid] = b.coach;
     s.programs.push({ id: pid, created_at: now(), version: 1, ...inhaltKopie(inhalt) });
     legeVersionAn(s, pid, 1, inhalt);
     s.assignments.push({ id: newId(), client_id: clientId, program_id: pid, version: 1, assigned_at: now() });
@@ -823,7 +834,7 @@ export async function freigebenAssessment(form: FormData) {
 /** Coach öffnet das Assessment erneut für den Klienten (keine Daten werden gelöscht). */
 export async function reopenAssessment(form: FormData) {
   const clientId = text(form, "client_id");
-  await write(s => {
+  await coachSchreibt(s => {
     const a = s.assessments.find(x => x.client_id === clientId);
     if (a && a.status === "abgeschlossen") { a.status = "in_arbeit"; a.schritt_key = "fertig"; a.schritt = SCHRITTE.length - 1; a.updated_at = now(); }
   });
@@ -835,7 +846,7 @@ export async function addCoachNote(form: FormData) {
   const clientId = text(form, "client_id");
   const body = text(form, "body");
   if (!body) return;
-  await write(s => { s.coach_notes.push({ id: newId(), client_id: clientId, body, created_at: now() }); });
+  await coachSchreibt(s => { s.coach_notes.push({ id: newId(), client_id: clientId, body, created_at: now() }); });
   redirect("/coach/clients/" + clientId + "?tab=notizen");
 }
 
@@ -843,7 +854,7 @@ export async function addCoachNote(form: FormData) {
 export async function saveCoachProfil(form: FormData) {
   const fr = form.getAll("fachrichtung").map(String).filter(x => P.FACHRICHTUNGEN.some(f => f.v === x)) as P.Fachrichtung[];
   if (!fr.length) redirect("/coach/profil?fehler=fach");
-  await write(s => {
+  await coachSchreibt(s => {
     s.coach_profile = { name: text(form, "name"), praxis: text(form, "praxis"), fachrichtungen: fr,
       zielgruppen: form.getAll("zielgruppe").map(String), zielgruppe_text: text(form, "zielgruppe_text"),
       methoden: text(form, "methoden"), tabellen_version: P.PROFIL_VERSION, updated_at: now() };

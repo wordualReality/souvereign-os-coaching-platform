@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createProgram } from "../../actions";
-import { read } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 import styles from "./journey.module.css";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const zahl = (n: number, eins: string, viele: string) => n + " " + (n === 1 ? eins : viele);
 
 export default async function Journeys() {
-  const s = await read();
+  const s = await coachLies();
   // Eine Zeile je Journey. Gibt es nur einen Entwurf, zählt sein Inhalt, sonst die neueste Version.
   const zeilen = [
     ...s.programs.map(p => ({ id: p.id, inhalt: p, version: p.version, entwurf: s.journey_drafts.some(d => d.journey_id === p.id) })),

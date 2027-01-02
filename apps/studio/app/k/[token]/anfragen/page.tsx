@@ -7,7 +7,8 @@ import { abgelaufen, bestandFuer, bilanz, essenVon, freieWochenzeit, fuerKlient,
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
-import { AREAS, newId, read } from "@/lib/store";
+import { AREAS, newId } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import styles from "../../../anfrage.module.css";
 import klient from "../klient.module.css";
 
@@ -18,7 +19,7 @@ const tag = (d: string) => d.slice(0, 10).split("-").reverse().join(".");
 const STAND: Record<KdbAnfrage["status"], string> = { neu: "wartet auf deinen Coach", freigegeben: "Vorschlag da", abgelehnt: "ohne Weg", uebernommen: "läuft", beendet: "beendet", zurueckgezogen: "zurückgezogen" };
 
 export default async function Anfragen({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ hilfe?: string; gesendet?: string; uebernommen?: string; beendet?: string }> }) {
-  const { token } = await params, sp = await searchParams, s = await read();
+  const { token } = await params, sp = await searchParams, s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const datum = heute(), meine = fuerKlient(s.kdb_anfragen, c.id);

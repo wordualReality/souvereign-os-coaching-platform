@@ -3,6 +3,7 @@
 // Server auf Port 3114 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-alltag-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3114";
@@ -32,7 +33,7 @@ const start = () => ({
 const verschiebe = tage => { const d = lies(); for (const c of d.step_completions) c.completed_at = new Date(Date.parse(c.completed_at) - tage * TAG).toISOString(); schreib(d); };
 schreib(start());
 
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] });
+const b = angemeldet(await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] }), dataFile);
 const k = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const coachKontext = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 const coach = await coachKontext.newPage();

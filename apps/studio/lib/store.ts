@@ -6,6 +6,7 @@ import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import { gueltigeZone, type Zeit } from "./rhythmus";
 import type { NichtGeteilt } from "./teilen";
 import type { ZurueckgezogenesMaterial } from "./material";
+import type { Betreuung } from "./sicht";
 import { leeresPersonProfile, type Fachrichtung, type PersonProfile } from "./profile";
 
 // Namen folgen dem Arcava-Schema (database/migrations/001): client_profiles,
@@ -175,7 +176,13 @@ export type Store = {
   acute_uses: AcuteUse[];
   assessments: Assessment[];
   coach_notes: CoachNote[];
+  /** Profil des ersten Kontos. Weitere Coaches stehen nach Konto in coach_profile_weitere. */
   coach_profile: CoachProfil | null;
+  coach_profile_weitere: Record<string, CoachProfil>;
+  /** Haupt-Coach und Vertretung (ARC-C56). Ohne Eintrag betreut das erste Konto. */
+  betreuung: Betreuung[];
+  /** Journey nach Konto. Ohne Eintrag gehört sie dem ersten Konto. */
+  journey_besitzer: Record<string, string>;
   kdb_anfragen: KdbAnfrage[];
   essen: Essen[];
   kdb_luecken: KdbLuecke[];
@@ -210,6 +217,8 @@ export type Assessment = {
   schritt: number;
   started_at: string; updated_at: string; completed_at: string | null; freigegeben_at: string | null;
   journey_program_id: string | null;
+  /** Zeitpunkt, zu dem der Klient die ganze Freigabe zurückgezogen hat. */
+  freigabe_widerrufen?: string | null;
   e0: { rolle: string; einwilligung: boolean; gesundheitsdaten: boolean; teilen_standard: boolean };
   e1: { wohnort: string; zeitzone: string; kaelte: string; hitze: string };
   e2: {
@@ -322,7 +331,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, kdb_anfragen: [], essen: [], kdb_luecken: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

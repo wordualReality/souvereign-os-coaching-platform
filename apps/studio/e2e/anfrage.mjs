@@ -3,6 +3,7 @@
 // dann ARCAVA_STUDIO_DATA=<dieselbe Datei> node e2e/anfrage.mjs <screenshot-ordner>. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-anfrage-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3116";
@@ -29,7 +30,7 @@ const ablage = fach => writeFileSync(dataFile, JSON.stringify({
 }));
 ablage(["personal_trainer"]);
 
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] });
+const b = angemeldet(await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] }), dataFile);
 const seite = (width, height) => b.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
 const k = await seite(390, 844), coach = await seite(1280, 900);
 k.setDefaultTimeout(8000); coach.setDefaultTimeout(8000);
@@ -130,6 +131,7 @@ await bild(k, "08-klient-weg-laeuft");
 // 5 Im Alltag: Kalender, Haken, Essen, Einkauf
 const ics = await (await k.request.get(base + "/k/tok-lena/kalender/" + lies().kdb_anfragen[0].id)).text();
 ok(ics.includes("RRULE:FREQ=WEEKLY") && ics.includes("SUMMARY:Abendruhe") && ics.includes("T211500"), "Kalenderdatei mit Serie");
+await k.context().vorbereiten(base + "/k/tok-tom");
 ok((await k.request.get(base + "/k/tok-tom/kalender/" + lies().kdb_anfragen[0].id)).status() === 404, "Fremder Link bekommt den Kalender nicht");
 await k.goto(base + "/k/tok-lena");
 await k.click(T("termin-heute") + " button");

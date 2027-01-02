@@ -1,6 +1,6 @@
 import { saveCoachProfil } from "../../actions";
 import * as P from "@/lib/profile";
-import { read } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 import { AREAS } from "@/lib/katalog";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // P1 Coach-Profil, Doc 75A v1.2. Die Fachrichtung legt fest, was der Coach aus der KDB vergeben kann.
 export default async function CoachProfil({ searchParams }: { searchParams: Promise<{ fehler?: string; gespeichert?: string }> }) {
   const sp = await searchParams;
-  const s = await read();
+  const s = await coachLies();
   const p = s.coach_profile;
   const fr = p?.fachrichtungen ?? [];
   const fragen = P.fachFragenFuer(fr);

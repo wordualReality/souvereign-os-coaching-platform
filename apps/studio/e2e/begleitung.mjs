@@ -3,6 +3,7 @@
 // Server auf Port 3115 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-begleitung-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3115";
@@ -34,7 +35,7 @@ writeFileSync(dataFile, JSON.stringify({
   coach_profile: { name: "Mara Berger", praxis: "Studio", fachrichtungen: ["personal_trainer"], zielgruppen: [], zielgruppe_text: "", methoden: "", tabellen_version: "test", updated_at: t },
 }));
 
-const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] });
+const b = angemeldet(await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--no-sandbox"] }), dataFile);
 const seite = (width, height) => b.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
 const k = await seite(390, 844), coach = await seite(1280, 900);
 k.setDefaultTimeout(8000); coach.setDefaultTimeout(8000);

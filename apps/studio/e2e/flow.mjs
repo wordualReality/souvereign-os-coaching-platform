@@ -1,8 +1,10 @@
 // E2E: Coach-Profil und Einstieg nach Doc 75A v1.2, Vollversion nach Doc 75 v2.0 / Methode 05. Klient 390 px, Coach Desktop.
 // Aufruf: node e2e/flow.mjs <screenshot-ordner>   (Server auf Port 3100, leere Datenablage)
 import { chromium } from "playwright-core";
+import { angemeldet, klientAdresse } from "./anmelden.mjs";
 const out = process.argv[2], base = "http://localhost:3100";
-const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const dataFile = process.env.ARCAVA_STUDIO_DATA;
+const b = angemeldet(await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] }), dataFile);
 const coach = await b.newPage({ viewport: { width: 1280, height: 900 } });
 // Kein Text läuft aus einer Kachel, einem Chip oder einer Taste, und keine Seite scrollt quer (Aydin 19.12.: "Text lief aus den Kacheln").
 const ueberlauf = [];
@@ -53,7 +55,7 @@ await coach.click("text=Klient anlegen >> nth=-1"); await coach.waitForURL(/\/co
 const coachUrl = coach.url().split("?")[0];
 ok(await coach.isVisible("h1:has-text('Lena Hoffmann')"), "Klientin angelegt");
 ok(await coach.isVisible("text=Assessment: nicht begonnen"), "Status nicht begonnen");
-const link = (await coach.textContent("[data-testid=client-link]")).trim();
+const link = klientAdresse(coach.url(), dataFile);
 
 // Klientin: Etappe 0
 const k = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
@@ -265,7 +267,7 @@ await coach.goto(base + "/coach");
 await coach.fill("input[name=name]", "Tom Weber");
 await coach.click("text=Klient anlegen >> nth=-1"); await coach.waitForURL(/\/coach\/clients\//);
 const tomUrl = coach.url().split("?")[0];
-const tomLink = (await coach.textContent("[data-testid=client-link]")).trim();
+const tomLink = klientAdresse(coach.url(), dataFile);
 await k.goto(tomLink); await k.waitForURL(/assessment/);
 await k.check("input[name=einwilligung]"); await weiter();
 await k.fill("textarea[name=satz]", "Ich bin Elektriker auf der Baustelle und arbeite Schicht.");

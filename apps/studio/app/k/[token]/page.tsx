@@ -7,7 +7,8 @@ import { FuerDich } from "./FuerDich";
 import { SchrittNotizen } from "./SchrittNotizen";
 import { SchrittTeilen } from "./Teilen";
 import { istGeteilt } from "@/lib/teilen";
-import { assignedPrograms, kadenzText, newId, progressFor, read, zeitFuer, type Step } from "@/lib/store";
+import { assignedPrograms, kadenzText, newId, progressFor, zeitFuer, type Step } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import { abschluesseFuer, faelligerSchritt, hatGliederung, hatSchritte, hatWiederkehrende, naechsteAktion, phasenFuer, type PhasenStand } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer, tagVon } from "@/lib/rhythmus";
 import { Material } from "./Material";
@@ -27,7 +28,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: 
 
 export default async function ClientHome({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ umsehen?: string }> }) {
   const { token } = await params;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const ap = assignedPrograms(s, c.id);

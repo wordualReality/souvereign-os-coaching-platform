@@ -29,6 +29,8 @@ export function FuerDich({ token, ziele }: { token: string; ziele: KlientZiel[] 
         <ul className={styles.liste}>
           <li><a href={"/k/" + token + "/gespraech"}>Nächstes Gespräch vorbereiten</a><span className="muted">Was läuft, wo du hängst, was du klären willst.</span></li>
           <li><a href={"/k/" + token + "/reflexionen"}>Deine Reflexionen</a><span className="muted">Lesen, teilen, löschen.</span></li>
+          <li><a href={"/k/" + token + "/teilen"}>Was dein Coach sieht</a><span className="muted">Freigaben ansehen und ändern.</span></li>
+          <li><a href={"/k/" + token + "/geraete"}>Deine Geräte</a><span className="muted">Anmeldungen ansehen, weiteres Gerät hinzufügen.</span></li>
         </ul>
       </section>
     </div>

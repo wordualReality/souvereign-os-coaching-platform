@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { deleteReflection, setReflectionVisibility } from "../../../actions";
 import { eigeneReflexionen } from "@/lib/reflexion";
-import { read } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import styles from "../klient.module.css";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: 
 /** Alle Reflexionen des Klienten, auch zu Schritten früherer Versionen. Hier ändert er die Sichtbarkeit und löscht. */
 export default async function Reflexionen({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const liste = eigeneReflexionen(s.step_reflections, c.id);

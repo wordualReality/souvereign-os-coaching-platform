@@ -4,7 +4,8 @@ import {
   addPhase, addStep, cloneProgram, discardDraft, movePhase, moveStep, publishDraft, removePhase, removeStep,
   saveJourneyDraft, savePhase, saveStep, startDraft, upgradeAssignment,
 } from "../../../actions";
-import { KADENZEN, kadenzText, progressFor, programInVersion, read, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { KADENZEN, kadenzText, progressFor, programInVersion, type JourneyDraft, type JourneyInhalt, type Phase, type Program, type Step, type Store } from "@/lib/store";
+import { coachLies, coachNoetig } from "@/lib/zugriff";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
 import { rueckzugFuer } from "@/lib/material";
 import { linkArt, pruefeJourney, type Befund } from "@/lib/journey";
@@ -228,7 +229,7 @@ export default async function JourneyPage({ params, searchParams }: {
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const s = coachSicht(await read());
+  const s = coachSicht(await coachLies());
   const kopf = s.programs.find(x => x.id === id);
   const d = s.journey_drafts.find(x => x.journey_id === id);
   const versionen = s.journey_versions.filter(v => v.journey_id === id).sort((a, b) => b.version - a.version);
@@ -236,6 +237,7 @@ export default async function JourneyPage({ params, searchParams }: {
   if ((!kopf && !d) || (sp.version && !gewaehlt)) notFound();
   const zeigt = gewaehlt ?? d;
   if (!zeigt) notFound();
+  const { konto } = await coachNoetig(), meine = s.journey_besitzer[id] === konto.id;
   const naechste = (kopf?.version ?? 0) + 1;
   return (
     <>
@@ -257,7 +259,7 @@ export default async function JourneyPage({ params, searchParams }: {
                 ? <Link className="btn" href={"/coach/programs/" + id}>Zum Entwurf</Link>
                 : gewaehlt.version < naechste - 1
                 ? <Link className="btn" href={"/coach/programs/" + id}>Zur neuesten Version</Link>
-                : <form action={startDraft}><Id id={id} /><button type="submit">Bearbeiten</button></form>}
+                : meine && <form action={startDraft}><Id id={id} /><button type="submit">Bearbeiten</button></form>}
               <form action={cloneProgram}>
                 <Id id={id} /><input type="hidden" name="version" value={gewaehlt.version} />
                 <button type="submit" className="ghost">Als Vorlage klonen</button>
@@ -267,7 +269,7 @@ export default async function JourneyPage({ params, searchParams }: {
             <VeroeffentlichenFormular action={publishDraft} journeyId={id} />
           )}
         </div>
-        {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist.</p>}
+        {gewaehlt && !d && gewaehlt.version === naechste - 1 && <p className="muted">{meine ? "Bearbeiten öffnet einen neuen Entwurf. Diese Version bleibt, wie sie ist." : "Diese Journey gehört einem anderen Coach. Du siehst sie, weil du einen Klienten damit betreust. Zum Ändern kannst du sie klonen."}</p>}
       </section>
       <div className={styles.layout}>
         {gewaehlt ? <VersionAnsicht s={s} j={gewaehlt} /> : <Entwurf s={s} d={d!} zeigeFehler={sp.pruefung === "1"} />}

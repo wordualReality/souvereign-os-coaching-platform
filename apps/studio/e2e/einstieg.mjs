@@ -2,9 +2,10 @@
 // Aufruf: BASE=http://localhost:3117 node e2e/einstieg.mjs <ordner> <store.json>   (Server mit leerer Ablage ARCAVA_STUDIO_DATA=<store.json>)
 import { readFileSync, mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet, klientAdresse } from "./anmelden.mjs";
 const [out, ablage] = process.argv.slice(2), base = process.env.BASE ?? "http://localhost:3117";
 mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const b = angemeldet(await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome", args: ["--no-sandbox"] }), ablage);
 let n = 0, bild = 0;
 const ok = (c, m) => { if (!c) { console.error("FAIL: " + m); process.exit(1); } n++; console.log("OK: " + m); };
 const daten = () => JSON.parse(readFileSync(ablage, "utf8")); // fehlt die Datei, läuft der Test gegen den falschen Server
@@ -21,7 +22,7 @@ const weiter = p => druck(p, "button[value=weiter]"), skip = p => druck(p, "[dat
 const anlegen = async name => {
   await coach.goto(base + "/coach"); await coach.fill("input[name=name]", name);
   await coach.click("button:has-text('Klient anlegen')"); await coach.waitForURL(/\/coach\/clients\//);
-  return { url: coach.url().split("?")[0], link: (await coach.textContent("[data-testid=client-link]")).trim() };
+  return { url: coach.url().split("?")[0], link: klientAdresse(coach.url(), ablage) };
 };
 
 // 1 Coach: leere App bis zum Link

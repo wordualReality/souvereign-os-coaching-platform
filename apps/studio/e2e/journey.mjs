@@ -3,6 +3,7 @@
 // Server auf Port 3113 mit derselben Datenablage. Die Datei wird überschrieben, nur Testdaten verwenden.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 
 const out = process.argv[2] || "/tmp/arcava-journey-shots";
 const base = process.env.ARCAVA_STUDIO_URL || "http://localhost:3113";
@@ -31,10 +32,10 @@ const setzeAlt = () => writeFileSync(dataFile, JSON.stringify({
 }));
 setzeAlt();
 
-const b = await chromium.launch({
+const b = angemeldet(await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   args: ["--no-sandbox"],
-});
+}), dataFile);
 const seite = (width, height, dpr = 2) => b.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
 const coach = await seite(1280, 900);
 const k = await seite(390, 844);

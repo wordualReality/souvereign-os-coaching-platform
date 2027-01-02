@@ -1,5 +1,6 @@
 import { deleteProtocol, saveProtocol } from "../../actions";
-import { read, type AcuteProtocol } from "@/lib/store";
+import { type AcuteProtocol } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ function ProtocolForm({ p }: { p?: AcuteProtocol }) {
 }
 
 export default async function AcutePage() {
-  const s = await read();
+  const s = await coachLies();
   return (
     <div className="grid">
       <section>

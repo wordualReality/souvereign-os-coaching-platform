@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { addCoachNote, assignProgram, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import { Aktivitaet } from "./Aktivitaet";
@@ -10,10 +9,12 @@ import { uebergebeneSeiten } from "@/lib/gespraech";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { AREAS as ALT_AREAS, assignedPrograms, kadenzText, newId, progressFor, read, zeitFuer, type Assessment, type Ziel } from "@/lib/store";
+import { AREAS as ALT_AREAS, assignedPrograms, kadenzText, newId, progressFor, zeitFuer, type Assessment, type Ziel } from "@/lib/store";
+import { coachLies } from "@/lib/zugriff";
 import { abschluesseFuer } from "@/lib/fortschritt";
 import { istWiederkehrend, rhythmusFuer } from "@/lib/rhythmus";
 import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
+import { Zugang } from "./Zugang";
 
 export const dynamic = "force-dynamic";
 
@@ -79,12 +80,10 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
-  const s = coachSicht(await read());
+  const s = coachSicht(await coachLies());
   const c = s.clients.find(x => x.id === id);
   if (!c) notFound();
   const vor = c.name.split(" ")[0];
-  const h = await headers();
-  const link = (h.get("x-forwarded-proto") ?? "http") + "://" + (h.get("host") ?? "localhost:3100") + "/k/" + c.access_token;
   const ap = assignedPrograms(s, c.id);
   const open = s.programs.filter(p => !ap.some(x => x.program.id === p.id));
   const msgs = s.messages.filter(m => m.client_id === c.id);
@@ -126,9 +125,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           <section className="card">
             {c.email && <p className="muted">{c.email}</p>}
             {c.goal && <p><strong>Anliegen:</strong> {c.goal}</p>}
-            <p className="muted">Persönlicher Link für den Klienten:</p>
-            <p className="copy" data-testid="client-link">{link}</p>
-            <a className="btn" href={"/k/" + c.access_token} target="_blank" rel="noreferrer">Als Klient ansehen</a>
+            <Zugang client={c} betreuung={s.betreuung.find(b => b.client_id === c.id)!} />
             <h2 style={{ marginTop: "1.25rem" }}>Nächster Schritt</h2>
             <p>{!a || a.status === "in_arbeit" ? vor + " füllt das Assessment aus" + (a ? " (zuletzt " + fmt(a.updated_at) + ")." : ". Schick den Link.")
               : a.status === "abgeschlossen" ? (a.ausgangslage === "alarm" ? "Drei Akutprobleme prüfen und Woche 1 im Reiter Ziele freigeben." : "Assessment auswerten: Ziele prüfen, bei ausführlicher Fassung Phase je Bereich setzen, freigeben.")

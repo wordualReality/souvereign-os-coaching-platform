@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
-import { assignedPrograms, read, zeitFuer } from "@/lib/store";
+import { assignedPrograms, zeitFuer } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 import { fortschrittFuerKlient } from "@/lib/fortschritt";
 import styles from "../klient.module.css";
 
@@ -10,7 +11,7 @@ const BEWERTUNG: Record<string, string> = { leicht: "Leicht", passend: "Passend"
 
 export default async function FortschrittSeite({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const assessment = s.assessments.find(x => x.client_id === c.id);

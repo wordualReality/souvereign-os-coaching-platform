@@ -1,5 +1,6 @@
 // Material zurückziehen (ARC-NEU-02). Aufruf siehe README. Überschreibt ARCAVA_STUDIO_DATA.
 import { chromium } from "playwright-core";
+import { angemeldet } from "./anmelden.mjs";
 import { promises as fs } from "node:fs";
 const B = "http://localhost:3119", AUS = process.argv[2] ?? "e2e-bilder", DATA = process.env.ARCAVA_STUDIO_DATA;
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -18,9 +19,9 @@ await fs.writeFile(DATA, JSON.stringify({
   assignments: [{ id: "a", client_id: "c1", program_id: "j", version: 1, assigned_at: t }], assessments: [assessment],
   coach_profile: { name: "Coach", praxis: "", fachrichtungen: ["coaching"], zielgruppen: [], zielgruppe_text: "", methoden: "", tabellen_version: "", updated_at: t },
 }));
-const html = async p => (await fetch(B + p)).text();
-const br = await chromium.launch({ executablePath: CHROME });
+const br = angemeldet(await chromium.launch({ executablePath: CHROME }), DATA);
 const p = await br.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const html = async pf => { await p.context().vorbereiten(B + pf); return (await p.request.get(B + pf)).text(); };
 const zeile = url => p.locator('[data-testid="material"]', { hasText: url });
 const ziehe = async (url, grund) => {
   await zeile(url).locator("summary").click();

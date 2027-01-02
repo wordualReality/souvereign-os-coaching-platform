@@ -4,7 +4,8 @@ import { schrittLabel } from "@/lib/einstieg";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
-import { emptyAssessment, read, schritteFuer } from "@/lib/store";
+import { emptyAssessment, schritteFuer } from "@/lib/store";
+import { klientLies } from "@/lib/zugriff";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ function Chips({ name, options, value, multi }: { name: string; options: readonl
 export default async function AssessmentPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ fehler?: string; rolle?: string; teilen?: string; gesund?: string }> }) {
   const { token } = await params;
   const sp = await searchParams, fehler = sp.fehler;
-  const s = await read();
+  const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
   if (!c) notFound();
   const a = s.assessments.find(x => x.client_id === c.id) ?? emptyAssessment(c.id);
