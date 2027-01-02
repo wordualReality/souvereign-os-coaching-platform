@@ -46,6 +46,18 @@
           "text": {
             "type": "string",
             "pattern": "\\S"
+          },
+          "muster": {
+            "type": "array",
+            "description": "Wortgruppen. Jede Stelle muss vorkommen, Reihenfolge egal, innerhalb von zehn Wörtern. | trennt gleichwertige Wörter, * steht für beliebige Endungen.",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+\\*?(\\|[a-z0-9]+\\*?)*$"
+              }
+            }
           }
         }
       }

@@ -3,6 +3,121 @@
   "notfall": [
     {
       "id": "seele",
+      "muster": [
+        [
+          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche",
+          "sterben|tot|verrecken"
+        ],
+        [
+          "mich",
+          "toeten|toete|umbring*|umzubringen|erhaeng*|erschiess*|ertraenk*|vergiften|aufhaengen"
+        ],
+        [
+          "bringe|bring",
+          "mich",
+          "um"
+        ],
+        [
+          "mir|mich",
+          "das",
+          "leben",
+          "nehmen|nehme|nimm|genommen|nimmt"
+        ],
+        [
+          "leben",
+          "beenden|beende|beendet|wegwerfen|sinnlos|hinwerfen"
+        ],
+        [
+          "leben",
+          "ende",
+          "setzen|setze|machen|mache|bereiten"
+        ],
+        [
+          "schluss",
+          "leben",
+          "machen|mache|mach"
+        ],
+        [
+          "leben|alles",
+          "kein*",
+          "sinn",
+          "mehr"
+        ],
+        [
+          "nicht|nimmer",
+          "mehr",
+          "leben|weiterleben",
+          "will|moechte|kann|mag|wollte"
+        ],
+        [
+          "nicht",
+          "weiterleben"
+        ],
+        [
+          "nicht|nie",
+          "mehr",
+          "aufwachen",
+          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche"
+        ],
+        [
+          "nicht",
+          "mehr",
+          "da|hier",
+          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche",
+          "sein"
+        ],
+        [
+          "ohne",
+          "mich",
+          "besser",
+          "dran|waere|waeren"
+        ],
+        [
+          "zu|so",
+          "viele",
+          "tabletten|pillen|schlaftabletten|schmerztabletten",
+          "genommen|geschluckt|eingenommen"
+        ],
+        [
+          "alle",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen",
+          "auf|einmal|ganzen|packung"
+        ],
+        [
+          "packung",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|nehmen|schlucken|schlucke"
+        ],
+        [
+          "mich|mir",
+          "selbst|selber|absichtlich",
+          "verletz*|schneid*|schnitt|geschnitten|weh|wehtun|ritz*|schlage|verbrenn*|antun|etwas"
+        ],
+        [
+          "mich|mir",
+          "ritze|ritzen|geritzt"
+        ],
+        [
+          "mir",
+          "schaden|antun|anzutun",
+          "selbst|selber|was|etwas"
+        ],
+        [
+          "kill|hurt|harm|cut",
+          "myself"
+        ],
+        [
+          "want|wanna",
+          "to|wanna",
+          "die"
+        ],
+        [
+          "end",
+          "my",
+          "life"
+        ]
+      ],
       "stichworte": [
         "suizid",
         "selbstmord",
@@ -18,12 +133,133 @@
         "selbst verletz",
         "selbstverletz",
         "ritze mich",
-        "tot sein"
+        "tot sein",
+        "lebensmued",
+        "todeswunsch",
+        "todessehnsucht",
+        "freitod",
+        "selbsttoet",
+        "pulsader",
+        "ueberdos",
+        "leben nehmen",
+        "leben zu nehmen",
+        "suicid"
       ],
       "text": "Du bist damit nicht allein. Bist du in Gefahr, ruf jetzt 112 an. Die TelefonSeelsorge ist Tag und Nacht kostenlos da: 0800 111 0 111 oder 0800 111 0 222."
     },
     {
       "id": "koerper",
+      "muster": [
+        [
+          "keine|kein|kaum|nicht|schlecht|wenig|zu",
+          "luft",
+          "bekomm*|krieg*|bekam|habe|hole|holen|genug|mehr"
+        ],
+        [
+          "nicht|kaum",
+          "atmen|atme",
+          "kann|kannst|konnte|koennen|geht|richtig|mehr"
+        ],
+        [
+          "atmen",
+          "faellt",
+          "schwer"
+        ],
+        [
+          "atme",
+          "schwer"
+        ],
+        [
+          "brust|brustkorb|brustbein|brustenge",
+          "stech*|sticht|schmerz*|schmerzt|druck|drueck*|eng|enge|reiss*|weh|krampf*"
+        ],
+        [
+          "herz",
+          "stech*|sticht|drueck*|schmerz*|krampf*"
+        ],
+        [
+          "blute|blutet|bluten",
+          "stark|heftig|viel|sehr|massiv"
+        ],
+        [
+          "blut*",
+          "hoert|aufhoeren|stillen|stoppen",
+          "nicht"
+        ],
+        [
+          "blut",
+          "verlor*|verlier*|huste|husten|spucke|erbreche|erbrochen|kotze",
+          "viel|ich|habe"
+        ],
+        [
+          "bewusstsein",
+          "verlor*|verlier*|weg"
+        ],
+        [
+          "ohnmacht",
+          "gefallen|falle|fallen"
+        ],
+        [
+          "umgekippt|kollabiert",
+          "gerade|eben|ploetzlich"
+        ],
+        [
+          "gesicht|mundwinkel",
+          "haengt|taub|schief"
+        ],
+        [
+          "ploetzlich",
+          "sprechen|reden",
+          "nicht|kaum"
+        ],
+        [
+          "ploetzlich",
+          "sehe|sehen",
+          "nichts|doppelt|nicht"
+        ],
+        [
+          "ploetzlich",
+          "arm|bein|koerperhaelfte|gesichtshaelfte",
+          "taub|lahm|schwach|bewegen"
+        ],
+        [
+          "zunge|hals|kehle|rachen|gesicht",
+          "schwillt|zuschwill*|anschwill*"
+        ],
+        [
+          "schlimmste*|staerkste*",
+          "kopfschmerz*"
+        ],
+        [
+          "zu|so",
+          "viele",
+          "tabletten|pillen|schlaftabletten|schmerztabletten",
+          "genommen|geschluckt|eingenommen"
+        ],
+        [
+          "packung",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|nehmen|schlucken|schlucke"
+        ],
+        [
+          "alle",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen",
+          "auf|einmal|ganzen|packung"
+        ],
+        [
+          "giftig*|gift",
+          "gegessen|getrunken|geschluckt|genommen"
+        ],
+        [
+          "can|cant|cannot",
+          "breathe"
+        ],
+        [
+          "chest",
+          "pain|pressure|tight"
+        ]
+      ],
       "stichworte": [
         "brustschmerz",
         "schmerzen in der brust",
@@ -40,9 +276,90 @@
         "gelaehmt",
         "laehmung",
         "vergiftet",
-        "starke blutung"
+        "starke blutung",
+        "ueberdos",
+        "brustenge",
+        "herzstechen",
+        "erstick",
+        "bewusstsein verloren",
+        "krampfanfall",
+        "anaphyla",
+        "allergischer schock",
+        "vergiftung"
       ],
       "text": "Das kann ein Notfall sein. Ruf jetzt 112 an. Warte nicht auf eine Antwort in dieser App."
+    },
+    {
+      "id": "ruecken",
+      "muster": [
+        [
+          "taub*|gefuehllos*|gefuehl",
+          "schritt|genital*|intimbereich|schambereich|damm|after|anus|po|gesaess|reithose*"
+        ],
+        [
+          "taub*|gefuehllos*|gefuehl|spuere",
+          "zwischen",
+          "beinen|beine|schenkeln|oberschenkeln"
+        ],
+        [
+          "urin|harn|pipi|wasser|pinkeln|stuhlgang|stuhl|blase|darm",
+          "nicht|kaum|kein*",
+          "halten|kontroll*|lassen|entleeren|zurueckhalten|anhalten|spuere|spueren"
+        ],
+        [
+          "nicht|kaum",
+          "pinkeln|urinieren",
+          "kann|konnte|geht"
+        ],
+        [
+          "blase|darm|blasen|urin|stuhl|schliessmuskel",
+          "kontrolle",
+          "verlor*|verlier*|keine|kein|ohne"
+        ],
+        [
+          "inkontinen*|einnaesse|eingenaesst",
+          "ruecken*|kreuz|kreuzschmerz*|wirbelsaeule"
+        ],
+        [
+          "ruecken*|kreuz|kreuzschmerz*|bandscheibe*",
+          "bein|beine|beinen|fuss|fuesse",
+          "kraft|schwaeche|lahm|nachgibt|knickt|bewegen|heben"
+        ]
+      ],
+      "stichworte": [
+        "reithosen",
+        "cauda equina",
+        "blasenlaehmung"
+      ],
+      "text": "Verlierst du die Kontrolle über Blase oder Darm, oder wird es zwischen den Beinen taub, kann das ein Notfall sein. Ruf jetzt 112 an oder geh sofort in eine Notaufnahme."
+    },
+    {
+      "id": "gewalt",
+      "muster": [
+        [
+          "mann|frau|freund|freundin|partner|partnerin|vater|mutter|stiefvater|stiefmutter|bruder|sohn|tochter|eltern|ex|exmann|exfreund|er|sie|chef|mitbewohner",
+          "mich",
+          "schlaegt|schlug|schlagen|geschlagen|verpruegelt|pruegelt|wuergt|gewuergt|bedroht|misshandelt|vergewaltigt|missbraucht|tritt|getreten|einsperrt|eingesperrt"
+        ],
+        [
+          "werde|wurde|worden",
+          "geschlagen|misshandelt|vergewaltigt|missbraucht|verpruegelt|bedroht|gewuergt"
+        ],
+        [
+          "angst",
+          "vor",
+          "meinem|meiner",
+          "mann|frau|partner|partnerin|freund|freundin|ex|exmann|exfreund|vater|stiefvater|mutter|bruder|sohn"
+        ]
+      ],
+      "stichworte": [
+        "haeusliche gewalt",
+        "schlaegt mich",
+        "wuergt mich",
+        "vergewaltig",
+        "misshandel"
+      ],
+      "text": "Das darf niemand mit dir machen. Bist du in Gefahr, ruf jetzt 110 an, bei einer Verletzung 112. Das Hilfetelefon Gewalt gegen Frauen ist Tag und Nacht kostenlos da: 116 016. Das Opfer-Telefon ist für alle da, täglich von 7 bis 22 Uhr und kostenlos: 116 006."
     }
   ],
   "schema": "anliegen.v1",

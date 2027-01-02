@@ -242,6 +242,16 @@ console.log(JSON.stringify(r));"""
         self.assertEqual(set(r["ungeprueft"][0]), {"id", "titel", "stichworte", "tradition", "grund"})
         self.assertEqual(anliegen.schema_fehler("anliegen.v1", r, "x"), [])
 
+    def test_notfall_wird_auch_gebeugt_und_umgestellt_erkannt(self):
+        f = json.loads((BASIS.parent / "leser/notfall-faelle.json").read_text())
+        for kennung, saetze in f["notfall"].items():
+            for satz in saetze:
+                with self.subTest(satz):
+                    self.assertIn(kennung, anliegen.suche(ECHT, satz)["notfall"])
+        for satz in f["kein_notfall"]:
+            with self.subTest(satz):
+                self.assertEqual(anliegen.suche(ECHT, satz)["notfall"], [])
+
     def test_notfallworte_stehen_immer_im_export(self):
         with tempfile.TemporaryDirectory() as ordner:
             self.assertEqual(anliegen.lies(Path(ordner) / "fehlt.json")["notfall"], ECHT["notfall"])

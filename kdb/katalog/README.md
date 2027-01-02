@@ -103,6 +103,7 @@ python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuer
 
 - **Die Suche rät nicht.** Passt mehreres, ist die Liste eine Rückfrage. Yin-Mangel und Yang-Mangel klingen diktiert fast gleich und meinen das Gegenteil.
 - **Notfallworte gehen vor.** Dann gibt es nur Hilfe und keine Vorschläge. Sie stehen auch im Export, wenn sonst nichts freigegeben ist.
+- **Notfall auch gebeugt und umgestellt.** Neben `stichworte` gibt es `muster`: Wortgruppen, die innerhalb von zehn Wörtern in beliebiger Reihenfolge vorkommen. `|` trennt gleichwertige Wörter, `*` steht für jede Endung. Lieber einmal zu oft Hilfe zeigen. Jeder gemeldete Satz kommt in `kdb/leser/notfall-faelle.json`, dort stehen auch harmlose Gegenbeispiele. Keine Liste ist vollständig, darum zeigen die Apps die Nummern auch ohne Treffer.
 - **Jede der neun Areas braucht eine Antwort**, sonst lässt sich ein Weg nicht freigeben. Ein Weg trifft immer `RHYTHM`, eine Mahlzeit über die Einkaufsliste immer `HOME`.
 - `muss`, `hilft` und `stoert` bedeuten dasselbe wie in den Fähigkeitsbäumen. `stoert` ändert nichts, es warnt.
 - `mittel` steht am besten am Protokoll, dann gilt es für jeden Weg und jedes Ziel damit. Gleiche Sache heißt gleiche `id`. Kosten in Euro gibt es noch nicht, unbekannt heißt nicht kostenlos.

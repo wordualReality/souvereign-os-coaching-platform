@@ -33,10 +33,23 @@ def _treffer(text, stichworte):
     return [w for w in worte if w and f" {w}{' ' if len(w) < KURZ else ''}" in f" {text} "]
 
 
+FENSTER = 10  # So viele Wörter darf eine Wortgruppe höchstens umspannen.
+
+
+def ist_notfall(text, n):
+    """Stichwort oder Wortgruppe. Reihenfolge und Beugung sind egal, lieber einmal zu oft."""
+    def passt(wort, stelle):
+        return any(wort.startswith(s[:-1]) if s.endswith("*") else wort == s for s in stelle.split("|"))
+    worte = text.split(" ")
+    return bool(_treffer(text, n["stichworte"])) or any(
+        all(any(passt(w, stelle) for w in worte[i:i + FENSTER]) for stelle in m)
+        for m in n.get("muster", []) for i in range(len(worte)))
+
+
 def suche(daten, anfrage, protokolle=()):
     """Notfall geht vor. Passt mehreres, entscheidet der Mensch: Die Liste ist eine Rückfrage, keine Diagnose."""
     text = normal(anfrage)
-    notfall = [n["id"] for n in daten["notfall"] if _treffer(text, n["stichworte"])]
+    notfall = [n["id"] for n in daten["notfall"] if ist_notfall(text, n)]
     if notfall:
         return {"notfall": notfall, "vorsicht": False, "treffer": [], "gesperrt": []}
 

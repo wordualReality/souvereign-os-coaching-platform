@@ -12,3 +12,13 @@ test('Ältere Dateien ohne Abläufe und ohne Stufen laden weiter', () => {
   assert.deepEqual(r.vorschlaege.map((v) => [v.art, v.auf, v.stufe]), [['skill', 'methode:malen/farbe', null]]);
   assert.deepEqual(auskunft({ ...daten, skills, stufen: [] } as Daten, 'xyz', { gesperrt: {} }).zur_wahl, []);
 });
+
+const notfaelle = JSON.parse(readFileSync(new URL('./notfall-faelle.json', import.meta.url), 'utf8')) as { notfall: Record<string, string[]>; kein_notfall: string[] };
+const echt: Daten = { ...daten, anliegen: JSON.parse(readFileSync(new URL('../katalog/ausgabe/anliegen.json', import.meta.url), 'utf8')) };
+test('Notfall zeigt Hilfe und nie Vorschläge', () => {
+  for (const s of Object.values(notfaelle.notfall).flat()) {
+    const r = auskunft(echt, s, { gesperrt: {} });
+    assert.deepEqual([r.stand, r.vorschlaege, r.notfall.length > 0], ['notfall', [], true], s);
+  }
+  for (const s of notfaelle.kein_notfall) assert.deepEqual(auskunft(echt, s, { gesperrt: {} }).notfall, [], s);
+});

@@ -33,7 +33,7 @@ export type Anliegen = {
 };
 export type Ungeprueft = { id: string; titel: string; stichworte: string[]; tradition: string | null; grund: string };
 export type AnliegenDatei = {
-  schema: 'anliegen.v1'; version: string; notfall: { id: string; stichworte: string[]; text: string }[];
+  schema: 'anliegen.v1'; version: string; notfall: Notfall[];
   vorsicht: { stichworte: string[]; text: string }; anliegen: Anliegen[]; ungeprueft?: Ungeprueft[];
 };
 // Was die App von einem Protokoll wissen muss. gesperrt nennt den Grund, null heißt frei.
@@ -115,12 +115,30 @@ function rang(text: string, liste: { id: string; stichworte: string[] }[]): stri
   return liste.map((e) => ({ id: e.id, w: passende(text, e.stichworte) })).filter((e) => e.w.length)
     .sort((a, b) => b.w.length - a.w.length || laengstes(b.w) - laengstes(a.w) || (a.id < b.id ? -1 : 1)).map((e) => e.id);
 }
+// Ein Mensch in Not beugt und stellt Wörter um. Darum zählen hier auch Wortgruppen, lieber einmal zu oft.
+export type Notfall = { id: string; stichworte: string[]; muster?: string[][]; text: string };
+const FENSTER = 10; // So viele Wörter dürfen eine Gruppe höchstens umspannen.
+/** Steht immer da, wenn die Suche nichts findet. Keine Liste kennt jeden Satz. */
+export const HILFE = 'Ist es dringend, ruf 112 an. Zum Reden ist die TelefonSeelsorge Tag und Nacht kostenlos da: 0800 111 0 111.';
+const wieMuster = (wort: string, stelle: string) => stelle.split('|').some((s) => (s.endsWith('*') ? wort.startsWith(s.slice(0, -1)) : wort === s));
+export function istNotfall(text: string, n: Notfall): boolean {
+  if (passende(text, n.stichworte).length) return true;
+  const worte = text.split(' ');
+  return (n.muster ?? []).some((m) => worte.some((_, i) => m.every((stelle) => worte.slice(i, i + FENSTER).some((w) => wieMuster(w, stelle)))));
+}
+/** Export und App zusammen: Was die App kennt, fällt nie weg, auch wenn der Export weniger nennt. */
+export function mitNotfall(app: Notfall[], andere: Notfall[]): Notfall[] {
+  return [...app.map((n) => {
+    const x = andere.find((y) => y.id === n.id), muster = new Map([...(n.muster ?? []), ...(x?.muster ?? [])].map((m) => [m.join(' '), m]));
+    return x ? { ...x, stichworte: [...new Set([...n.stichworte, ...x.stichworte])], muster: [...muster.values()] } : n;
+  }), ...andere.filter((x) => !app.some((n) => n.id === x.id))];
+}
 export type Fund = { notfall: string[]; vorsicht: boolean; treffer: string[]; gesperrt: string[] };
 
 /** Notfall geht vor. Passt mehreres, ist die Liste eine Rückfrage an den Menschen, keine Diagnose. */
 export function suche(daten: AnliegenDatei, anfrage: string, protokolle: { id: string; titel: string }[] = []): Fund {
   const text = normal(anfrage);
-  const notfall = daten.notfall.filter((n) => passende(text, n.stichworte).length).map((n) => n.id);
+  const notfall = daten.notfall.filter((n) => istNotfall(text, n)).map((n) => n.id);
   if (notfall.length) return { notfall, vorsicht: false, treffer: [], gesperrt: [] };
   let treffer = rang(text, daten.anliegen.filter((a) => a.status !== 'zurueckgezogen'));
   if (!treffer.length) {

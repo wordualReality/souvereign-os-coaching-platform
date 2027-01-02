@@ -27,6 +27,18 @@ class AuskunftTest(unittest.TestCase):
             with self.subTest(f["name"]):
                 self.assertEqual(A.auskunft(FAELLE["daten"], f["satz"], f["lage"]), f["ergebnis"])
 
+    def test_notfall_zeigt_hilfe_und_nie_vorschlaege(self):
+        """Dieselben Sätze wie bei den Anliegen, hier auf dem ganzen Weg durch die Auskunft."""
+        saetze = json.loads((BASIS.parent / "leser/notfall-faelle.json").read_text("utf-8"))
+        for daten in (self.test, self.echt):
+            for satz in [s for liste in saetze["notfall"].values() for s in liste]:
+                with self.subTest(satz):
+                    r = A.auskunft(daten, satz, {"gesperrt": {}})
+                    self.assertEqual((r["stand"], r["vorschlaege"], bool(r["notfall"])), ("notfall", [], True))
+            for satz in saetze["kein_notfall"]:
+                with self.subTest(satz):
+                    self.assertEqual(A.auskunft(daten, satz, {"gesperrt": {}})["notfall"], [])
+
     def test_faelle_sagen_was_sie_sollen(self):
         """Von Hand geschrieben, damit nicht nur beide Fassungen dasselbe Falsche tun."""
         r = {f["name"]: f["ergebnis"] for f in FAELLE["faelle"]}
