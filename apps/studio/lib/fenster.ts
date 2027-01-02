@@ -12,6 +12,7 @@ import { rueckfrage, type Reiz } from "./reize.ts";
 import { MAX_PUNKTE, punktText, type Punkt } from "./vorbereitung.ts";
 import type { KdbAnfrage } from "./anfrage";
 import type { KlientZiel } from "./gespraech";
+import type { MeldungWahl } from "./meldung";
 import type { Program, Step, StepCompletion } from "./store";
 
 export const HOECHSTENS = 3;
@@ -21,12 +22,14 @@ export const WAHL = [{ v: "beide", l: "Morgens und abends" }, { v: "morgens", l:
 export type Wahl = (typeof WAHL)[number]["v"];
 
 /** Nur für den Klienten. stumm sind Fragen, die er nicht mehr sehen will. Der Coach erfährt davon nichts. */
-export type FensterWahl = { client_id: string; fenster: Wahl; stumm: string[]; erinnerung: { was: string; um: string } | null };
+export type FensterWahl = { client_id: string; fenster: Wahl; stumm: string[]; erinnerung: { was: string; um: string } | null; /** Die gesammelte Meldung. Fehlt, solange der Klient nichts geändert hat. */ meldung?: MeldungWahl };
 /** frage ist die Kennung, text der Wortlaut zum Zeitpunkt der Antwort. wert leer heißt: übergangen. */
 export type FensterAntwort = { id: string; client_id: string; tag: string; fenster: Fenster; frage: string; text: string; wert: string; am: string };
 export type CoachFrage = { id: string; client_id: string; text: string; fenster: Fenster; art: "satz" | "janein"; created_at: string; beendet_am: string | null };
 export const MAX_COACHFRAGEN = 3;
-export const GENUG = "genug", ERINNERUNG = "erinnerung";
+export const GENUG = "genug", ERINNERUNG = "erinnerung", MELDUNG = "meldung";
+/** Vermerke, dass etwas gesehen wurde. Sie zählen nicht als Frage. */
+export const istVermerk = (frage: string) => frage === ERINNERUNG || frage === MELDUNG;
 export const istCoachfrage = (frage: string) => frage.startsWith("coach:");
 
 /** Reihenfolge, wenn es eng wird. Sicherheit steht davor und läuft nicht über dieses Budget. */
@@ -90,6 +93,8 @@ export const QUELLEN: ((l: Lage) => Kandidat[])[] = [vorbereiten, getan, zustand
 
 export const standardWahl = (clientId: string): FensterWahl => ({ client_id: clientId, fenster: "beide", stumm: [], erinnerung: null });
 const stunde = (z: Zeit) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: z.zone, hour: "2-digit", hourCycle: "h23" }).format(z.jetzt));
+/** Von 22 bis 7 Uhr meldet sich nichts von selbst, auch die eigene Erinnerung nicht. */
+export const nachts = (z: Zeit) => stunde(z) >= 22 || stunde(z) < 7;
 export function fensterJetzt(z: Zeit, wahl: Wahl): Fenster | null {
   const h = stunde(z), f = h >= 4 && h < 12 ? "morgens" : h >= 17 ? "abends" : null;
   return f && (wahl === "beide" || wahl === f) ? f : null;
@@ -97,7 +102,7 @@ export function fensterJetzt(z: Zeit, wahl: Wahl): Fenster | null {
 
 /** Was jetzt gefragt wird. Beantwortetes und Übergangenes zählt mit, deshalb rückt nie eine vierte Frage nach. */
 export function fragenJetzt(l: Lage, stumm: string[] = [], quellen = QUELLEN): Kandidat[] {
-  const heute = l.antworten.filter(a => a.tag === l.tag && a.fenster === l.fenster && a.frage !== ERINNERUNG);
+  const heute = l.antworten.filter(a => a.tag === l.tag && a.fenster === l.fenster && !istVermerk(a.frage));
   if (heute.some(a => a.frage === GENUG)) return [];
   const weg = new Set([...heute.map(a => a.frage), ...stumm]);
   return quellen.flatMap(q => q(l)).filter(k => k.fenster.includes(l.fenster) && !weg.has(k.frage)).sort((a, b) => a.rang - b.rang).slice(0, Math.max(0, HOECHSTENS - heute.length));
@@ -112,7 +117,7 @@ export function leseAntwort(k: Kandidat, werte: string[]): string | null {
 
 /** Zwei Stunden ab der gewählten Zeit, einmal am Tag. Sie fragt, statt zu mahnen. */
 export function erinnerungJetzt(w: FensterWahl, z: Zeit, antworten: FensterAntwort[]): string | null {
-  if (!w.erinnerung) return null;
+  if (!w.erinnerung || nachts(z)) return null;
   const tag = tagVon(z.jetzt, z.zone), [h, m] = w.erinnerung.um.split(":").map(Number);
   const [jh, jm] = new Intl.DateTimeFormat("en-GB", { timeZone: z.zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(z.jetzt).split(":").map(Number);
   const seit = jh * 60 + jm - (h * 60 + m);

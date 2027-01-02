@@ -106,7 +106,7 @@ ok(await karte("Wochenrückblick").locator("button:has-text('Als erledigt markie
 
 // 4 Hinweis für den Coach, wenn jemand nach dem ersten Durchgang aufhört
 await coach.goto(base + "/coach");
-ok(await coach.locator("text=/Seit \\d+ Tagen keine Aktivität/").count() > 0, "Coach sieht, dass der tägliche Schritt liegen bleibt");
+ok(await coach.locator("text=/Seit \\d+ Tagen keine Daten/").count() > 0, "Coach sieht, dass der tägliche Schritt liegen bleibt");
 
 // 5 Entwurf: Autospeichern
 const seite = base + "/coach/programs/p-1";

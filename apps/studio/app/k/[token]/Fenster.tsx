@@ -1,6 +1,7 @@
 import { beantworte, erinnerungGesehen } from "@/app/fenster-actions";
-import { erinnerungJetzt, HOECHSTENS, istCoachfrage } from "@/lib/fenster";
+import { erinnerungJetzt, HOECHSTENS, istCoachfrage, istVermerk } from "@/lib/fenster";
 import { fensterFuer } from "@/lib/fensterlage";
+import { meldungFuer } from "@/lib/meldunglage";
 import { zeitFuer, type Store } from "@/lib/store";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import styles from "./klient.module.css";
@@ -11,9 +12,11 @@ const SICHT = { privat: "Nur für dich. Dein Coach sieht das nicht.", coach: "Di
 export function Fenster({ s, clientId, token }: { s: Store; clientId: string; token: string }) {
   const f = fensterFuer(s, clientId), k = f?.fragen[0], w = s.fenster_wahl.find(x => x.client_id === clientId);
   const pause = w && erinnerungJetzt(w, zeitFuer(s, clientId), s.fenster_antworten), T = <input type="hidden" name="token" value={token} />;
-  const schon = f ? f.lage.antworten.filter(a => a.tag === f.lage.tag && a.fenster === f.lage.fenster && a.frage !== "erinnerung").length : 0;
+  const schon = f ? f.lage.antworten.filter(a => a.tag === f.lage.tag && a.fenster === f.lage.fenster && !istVermerk(a.frage)).length : 0;
+  const meldung = meldungFuer(s, clientId);
   return (
     <>
+      {meldung && <section className={"card " + styles.kurz} role="status" data-testid="meldung"><p className={styles.schrittTitel}>{meldung}</p><div className={styles.kurzFuss}><form action={erinnerungGesehen}>{T}<input type="hidden" name="art" value="meldung" /><button type="submit" className={styles.knopf}>Gesehen</button></form><a href={"/k/" + token + "/fragen#meldung"}>Ändern oder abschalten</a></div></section>}
       {pause && <section className={"card " + styles.kurz} data-testid="erinnerung"><p className={styles.schrittTitel}>{pause}?</p><p className="muted">Das wolltest du dich um diese Zeit selbst fragen.</p><form action={erinnerungGesehen}>{T}<button type="submit" className={styles.knopf}>Danke, passt</button></form></section>}
       {f && k && (
         <section id="kurz" className={"card " + styles.kurz} aria-labelledby="kurz-titel" data-testid="fenster" data-frage={k.frage} data-rest={f.fragen.length}>

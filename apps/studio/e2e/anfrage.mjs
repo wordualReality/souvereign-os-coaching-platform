@@ -65,7 +65,7 @@ ok(await k.locator(T("angekommen") + " a[href='tel:112']").count() === 1 && awai
 ok(!(await k.content()).includes("Yin-Mangel"), "Klientin sieht noch keinen Vorschlag");
 await bild(k, "02-klient-anfrage-gesendet");
 await coach.goto(base + "/coach");
-ok(await coach.locator(T("grund-anfrage")).count() === 1, "Dashboard nennt die neue Anfrage");
+ok(await coach.locator(T("diese-woche") + " [data-art=anfrage]").count() === 1, "Dashboard nennt die neue Anfrage");
 await coach.goto(ANFRAGEN);
 ok(await coach.locator(T("gesperrt-test-yin")).count() === 1 && await coach.locator("[data-testid^=treffer-]").count() === 0, "Ohne Heilkunde-Fachrichtung gesperrt, mit Grund");
 await coach.goto(ANFRAGEN + "&anliegen=test-yin&weg=yin-auffuellen");

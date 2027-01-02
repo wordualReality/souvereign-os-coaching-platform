@@ -39,7 +39,7 @@ const ERLEDIGT: Record<Step["cadence"], string> = { einmalig: "Erledigt ✓", ta
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
 
-export default async function ClientHome({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ umsehen?: string; hilfe?: string; schwer?: string }> }) {
+export default async function ClientHome({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ umsehen?: string; hilfe?: string; da?: string; schwer?: string }> }) {
   const { token } = await params, sp = await searchParams;
   const s = await klientLies(token);
   const c = s.clients.find(x => x.access_token === token);
@@ -79,7 +79,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
         <a className="btn akut" href={"/k/" + token + "/akut"}>Akut</a>
       </nav>
       <main className="shell">
-        {sp.hilfe && <Hilfe ids={sp.hilfe} texte={(await kdbLesen(false)).daten.notfall} coach={false} />}
+        {sp.hilfe && <Hilfe ids={sp.hilfe} texte={(await kdbLesen(false)).daten.notfall} coach={false} da={sp.da} />}
         {sp.schwer && <section className="card" role="status" data-testid="schwer" style={{ marginBottom: "1.25rem" }}><p><strong>Das klingt schwer.</strong> Unter <a href={"/k/" + token + "/akut"}>Akut</a> findest du etwas für jetzt. Zum Reden, rund um die Uhr und kostenlos: <a href="tel:08001110111">0800 111 0 111</a>. In Gefahr: <a href="tel:112">112</a>.</p><p className="muted" style={{ margin: 0 }}>Dein Coach sieht diese Antwort nicht. Möchtest du, dass er es weiß, schreib ihm weiter unten.</p></section>}
         {ap.length > 0 && (
           <section className={"card " + styles.naechstes} data-testid="als-naechstes" aria-labelledby="als-naechstes">
@@ -204,6 +204,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
               <input type="hidden" name="eingabe_id" value={newId()} />
               <input type="hidden" name="token" value={token} />
               <textarea name="body" required placeholder="Frage oder kurze Rückmeldung" />
+              <p className="muted" style={{ margin: 0 }}>Sprechen geht auch: mit dem Mikrofon auf deiner Handytastatur.</p>
               <button type="submit" className={styles.knopf}>Senden</button>
             </form>
           </section>

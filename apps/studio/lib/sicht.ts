@@ -14,7 +14,7 @@ export type Betreuung = { client_id: string; coach: string; vertretung: { coach:
 
 /** Alles, was an einem Klienten hängt. Eine neue Liste mit client_id gehört hierher, der Test prüft das. */
 export const JE_KLIENT = ["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages",
-  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "stand_einwaende", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen", "reize", "reiz_wahl", "betreuung_entscheidungen", "schritt_anpassungen", "vorbereitet", "muster"] as const;
+  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "stand_einwaende", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen", "reize", "reiz_wahl", "betreuung_entscheidungen", "schritt_anpassungen", "vorbereitet", "muster", "woche_erledigt"] as const;
 type Zeile = { client_id: string };
 
 /** Ohne Eintrag gehört ein Klient dem ersten Konto. So bleiben Ablagen von vor der Anmeldung lesbar. */
@@ -32,7 +32,7 @@ export function profilVon(s: Pick<Store, "coach_profile" | "coach_profile_weiter
 }
 
 /** Gehört dem Coach. Von einer Einstufung liest der Klient die Stufe, nie den Grund und nicht den Namen (P26 Punkt 5). */
-const NUR_COACH = new Set<string>(["coach_notes", "einstufungen", "betreuung_entscheidungen"]);
+const NUR_COACH = new Set<string>(["coach_notes", "einstufungen", "betreuung_entscheidungen", "woche_erledigt"]);
 
 type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt auch ein Assessment, dessen Freigabe der Klient zurückgezogen hat. */ schreiben?: boolean };
 

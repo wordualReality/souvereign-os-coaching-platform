@@ -65,6 +65,9 @@ Oben im Reiter Überblick stehen vier Antworten: wo er steht, was sich seit dem 
 ### Methoden anbieten
 Unter „Methoden“ suchst du einen Skill, zum Beispiel Handstand, vergleichst die Methoden und hakst an, womit du arbeitest. Darunter trägst du eigene Methoden ein, auch zu Themen, die die KDB nicht kennt. Im Reiter Journey des Klienten bietest du unter „Etwas lernen“ eine Methode fest an oder mehrere zur Wahl. Danach legst du mit einem Tipp den Journey-Entwurf an, änderst ihn und weist ihn zu.
 
+### Heute und diese Woche
+„Braucht dich heute“ zeigt nur Dringendes: Notfallworte, Akut-Nutzung und ein Gespräch am selben Tag. Bei Notfallworten ruf an und tipp danach auf „Ich habe mich gemeldet“. „Diese Woche“ nennt je Klient, bei dem etwas auffällt, einen Satz und einen Vorschlag. „Erledigt“ nimmt den Punkt weg. Alle anderen stehen darunter in einer Zeile.
+
 ### Kurze Fragen vorschlagen
 Im Reiter Nachrichten schlägst du bis zu drei kurze Fragen vor, für morgens oder abends. Der Klient bekommt insgesamt höchstens drei je Fenster. Deine kommen dran, wenn neben dem Tag und dem Befinden Platz ist. Du siehst nur die Antworten auf deine Fragen. Ohne Antwort steht dort „keine Daten“.
 
@@ -82,7 +85,7 @@ Unter "Material" stehen alle Links aus Journeys und Akut-Protokollen. **Zurückz
 
 ### Anfragen und Vorschläge aus der KDB
 
-1. Fragt ein Klient etwas an, steht er unter "Braucht dich heute". Öffne ihn und geh auf **Anfragen**.
+1. Fragt ein Klient etwas an, steht er unter "Diese Woche". Öffne ihn und geh auf **Anfragen**.
 2. Passt mehreres, fragt die App, was gemeint ist. Tippe beim passenden Weg auf **Auswirkungen ansehen**.
 3. Lies Gegenanzeigen und Auswirkungen. Nimm den Haken weg, wo etwas nicht passt. Lege Start, Wochen, Tage und Uhrzeit fest.
 4. **Freigeben.** Erst jetzt sieht der Klient den Vorschlag.
@@ -128,6 +131,9 @@ Unter Fortschritt siehst du auch, was dir hilft, wie es dir ging und wo du stehs
 
 ### Eine Methode wählen
 Stellt dir dein Coach mehrere Methoden zur Wahl, steht das auf deiner Startseite. Du vergleichst sie und wählst eine. Wechseln kannst du, bis dein Coach daraus die Journey anlegt. Eigene Methoden deines Coaches sind als solche gekennzeichnet.
+
+### Eine Meldung am Tag
+Was neu ist, steht gesammelt in einer Meldung auf deiner Startseite, höchstens einmal am Tag und nie zwischen 22 und 7 Uhr. Uhrzeit, Ton und Abschalten findest du unter „Kurze Fragen“.
 
 ### Kurze Fragen morgens und abends
 Auf der Startseite stehen morgens und abends höchstens drei kurze Fragen, eine nach der anderen. „Reicht für heute“ beendet sie. Lässt du etwas aus, passiert nichts. Unter „Kurze Fragen“ stellst du ein, ob die App morgens, abends, beides oder gar nicht fragt. Dort legst du auch eine eigene Frage für einen festen Moment fest, zum Beispiel für die Arbeitspause. Bei jeder Frage steht, ob dein Coach die Antwort sieht.

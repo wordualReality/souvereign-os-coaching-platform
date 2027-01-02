@@ -213,6 +213,7 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 ## Notfallworte vor freiem Text
 
 - `notfallIn` in `lib/kdb/erst.ts` steht vor jedem Speichern von freiem Text, auf den die App antwortet. Es nutzt die Liste aus `anliegen.ts` und geht auch ohne erreichbare KDB.
+- Nachricht, Reflexion und Gesprächsseite werden trotzdem gespeichert, denn sie richten sich an den Coach oder sind eigene Notizen. Die Hilfe steht zusätzlich sofort da, und `krise` am Eintrag löst beim Coach den Krisenhinweis aus, sobald er den Text sehen darf. Aus privaten Texten erfährt er nichts.
 - `tests/notfall.test.ts` schickt alle Sätze aus `notfall-faelle.json` durch diesen Weg und durch die Skillsuche. Liste und Regeln kommen unverändert aus Pull Request 43.
 
 ## Überblick für Coaches und Stand in Worten (P23, P26 Punkt 5 und 6)
@@ -230,3 +231,14 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - `lib/muster.ts` rechnet über acht Wochen, nur mit den Daten des Klienten. Ausfallen kann nur, was einen festen Tag hatte: tägliche Schritte und übernommene Termine.
 - Ein Muster braucht drei Ausfälle mit dem anderen Vorhaben, mindestens jedes zweite Mal und 40 Prozentpunkte Abstand zu mindestens drei anderen Tagen. Tage ohne jede Spur zählen nicht. Dass nur eines der beiden Vorhaben eingetragen ist, belegt einen Vergleichstag nicht, sonst entstünden Scheinmuster.
 - `muster[]` hält die Antwort des Klienten mit den Zahlen von damals. Der Coach bekommt die Zeile nur mit `geteilt`, nie nach einem Widerruf, und nicht, wenn einer der beiden Schritte nicht geteilt ist.
+
+## Ruhige Meldungen und Wochenübersicht (P32 Punkte 2 bis 5)
+
+- `lib/meldung.ts` entscheidet als einzige Stelle, ob, wann und mit welchen Worten sich die App meldet. `tests/meldung.test.ts` spielt 30 Tage mit vollen und leeren Daten durch: höchstens eine gesammelte Meldung und die eigene Erinnerung, nachts keine, keine erwähnt Fehlendes.
+- Der Versand ist offen. Heute steht die Meldung auf der Startseite des Klienten. Vorschlag: zuerst E-Mail, weil sie auf jedem Gerät ankommt, ohne dass der Klient die App auf den Startbildschirm legt. Beides braucht einen Dienst und damit eine Freigabe. Ein Versand ruft `meldungFuer` auf und trägt danach den Vermerk `meldung` in `fenster_antworten` ein.
+- Die Wahl steht in `fenster_wahl[].meldung`. Ohne eigene Wahl gelten Ton und Tageszeit aus dem Einstieg, soweit sie vorliegen, sonst sanft und 18 Uhr.
+- Lesarten ohne Vorgabe: Nachts heißt 22 bis 7 Uhr, auch für die eigene Erinnerung. „Lieber selbst“ meldet nur eine Nachricht vom Coach. Ist das Fenster erledigt, entfällt die Meldung auch dann, wenn der Coach geschrieben hat, denn der Klient war gerade da. Eine Pause sind sieben Tage ohne Eintrag.
+- `gruendeHeute` in `lib/risiko.ts` nennt nur Dringendes: Krisenhinweis, ungesehene oder gehäufte Akut-Nutzung, Gespräch am selben Tag. Ein Krisenhinweis bleibt, bis der Coach „Ich habe mich gemeldet“ tippt. Eine Antwort allein nimmt ihn nicht weg.
+- `lib/auffaellig.ts` füllt „Diese Woche“: je Klient ein Satz und ein Vorschlag, der wichtigste Punkt zuerst. Alle anderen stehen gesammelt unter „Läuft“, „Keine Daten“ oder „Erledigt“. `woche_erledigt[]` gehört nur dem Coach.
+- Lesarten ohne Vorgabe: Ein erledigter Punkt kommt wieder, wenn etwas Neues dazukommt, bei ausbleibenden Daten nach sieben Tagen. Ein Abbruch fällt früh auf, wenn in der letzten vollen Woche anteilig höchstens halb so viel eingetragen ist wie in der davor und dort mindestens drei Mal.
+- Gesprochen wird über das Mikrofon der Handytastatur. Ein Test sperrt Spracherkennung und Mikrofonzugriff im Code.

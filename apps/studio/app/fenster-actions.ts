@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { schliesseSchrittAb } from "@/lib/abschluss";
 import { setzeHaken } from "@/lib/anfrage";
-import { ERINNERUNG, GENUG, leseAntwort, leseUhr, MAX_COACHFRAGEN, standardWahl, WAHL, type FensterWahl } from "@/lib/fenster";
+import { ERINNERUNG, GENUG, MELDUNG, leseAntwort, leseUhr, MAX_COACHFRAGEN, standardWahl, WAHL, type FensterWahl } from "@/lib/fenster";
 import { fensterFuer } from "@/lib/fensterlage";
 import { abschluesseFuer } from "@/lib/fortschritt";
 import { notfallIn } from "@/lib/kdb/erst";
+import { fensterDer, TOENE } from "@/lib/meldung";
+import { meldungWahlFuer } from "@/lib/meldunglage";
 import { aus, BEWERTUNG, ERFUELLT } from "@/lib/reize";
 import { rhythmusFuer, tagVon } from "@/lib/rhythmus";
 import { newId, now, programInVersion, zeitFuer, type Rating, type Store } from "@/lib/store";
@@ -64,13 +66,16 @@ const wahlFuer = (s: Store, clientId: string): FensterWahl => {
 
 export async function speichereFensterWahl(form: FormData) {
   const token = text(form, "token", 200), fenster = WAHL.find(w => w.v === text(form, "fenster"))?.v, was = text(form, "was_brauchst", 120), um = leseUhr(text(form, "um"));
+  const ton = TOENE.find(x => x.v === text(form, "ton"))?.v, meldungUm = leseUhr(text(form, "meldung_um")), tags = (u: string) => u >= "07:00" && u < "22:00";
   await klientSchreibt(token, s => {
     const w = wahlFuer(s, s.clients[0].id);
     if (fenster) w.fenster = fenster;
-    w.erinnerung = was && um ? { was, um } : null;
+    w.erinnerung = was && um && tags(um) ? { was, um } : null;
+    const bisher = meldungWahlFuer(s, s.clients[0].id);
+    if (ton) w.meldung = { an: form.get("meldung") === "an", um: meldungUm && tags(meldungUm) ? meldungUm : bisher.um, ton };
   });
   fertig(token);
-  redirect(daheim(token) + "/fragen?ok=" + (was && !um ? "zeit" : "1"));
+  redirect(daheim(token) + "/fragen?ok=" + (was && !um ? "zeit" : (um && !tags(um)) || (meldungUm && !tags(meldungUm)) ? "nacht" : "1"));
 }
 
 export async function wiederFragen(form: FormData) {
@@ -79,11 +84,12 @@ export async function wiederFragen(form: FormData) {
   fertig(token);
 }
 
+/** „Gesehen“ an der eigenen Erinnerung oder an der gesammelten Meldung. Danach kommt sie heute nicht mehr. */
 export async function erinnerungGesehen(form: FormData) {
-  const token = text(form, "token", 200);
+  const token = text(form, "token", 200), frage = text(form, "art") === MELDUNG ? MELDUNG : ERINNERUNG;
   await klientSchreibt(token, s => {
     const c = s.clients[0], z = zeitFuer(s, c.id);
-    s.fenster_antworten.push({ id: newId(), client_id: c.id, tag: tagVon(z.jetzt, z.zone), fenster: "morgens", frage: ERINNERUNG, text: "", wert: "", am: now() });
+    s.fenster_antworten.push({ id: newId(), client_id: c.id, tag: tagVon(z.jetzt, z.zone), fenster: frage === MELDUNG ? fensterDer(meldungWahlFuer(s, c.id)) : "morgens", frage, text: "", wert: "", am: now() });
   });
   fertig(token);
 }

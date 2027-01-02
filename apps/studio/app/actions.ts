@@ -11,7 +11,7 @@ import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, s
 import { coachLies, coachNoetig, coachSchreibt, klientLies, klientSchreibt } from "@/lib/zugriff";
 import { pruefeJourney } from "@/lib/journey";
 import { eintragId } from "@/lib/eingabe";
-import { wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
+import { NACH_FELDER, NICHT_SPRECHEN, offeneSeite, VOR_FELDER, wendeGespraechAn, type GespraechErgebnis } from "@/lib/gespraech";
 import { leseBudget } from "@/lib/zeitbudget";
 import { antwortAus, gefragteBereiche, leseStufe, pfeilerFuer } from "@/lib/stand";
 import { leseSichtbarkeit } from "@/lib/reflexion";
@@ -20,6 +20,7 @@ import { gibMaterialFrei, rueckzugFuer, zieheMaterialZurueck } from "@/lib/mater
 import { gleich, type SpeicherErgebnis, type Werte } from "@/lib/merkzettel";
 import { rhythmusFuer } from "@/lib/rhythmus";
 import { abschluesseFuer } from "@/lib/fortschritt";
+import { notfallIn } from "@/lib/kdb/erst";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -499,13 +500,22 @@ export async function sendClientMessage(form: FormData) {
   const token = text(form, "token");
   const body = text(form, "body");
   if (!body) return;
+  const ein = hatEinwilligung((await klientLies(token)).assessments[0]), not = await notfallIn(body);
+  // Ohne Einwilligung wird nichts gespeichert. Die Hilfe kommt trotzdem zuerst.
+  if (!ein) zeigeHilfe(token, not);
   await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const id = c && eintragId(s.messages, c.id, text(form, "eingabe_id"), body, newId());
     if (!id) return;
-    s.messages.push({ id, client_id: c.id, author: "client", body, sent_at: now(), step: schrittBezug(s, c.id, form) });
+    s.messages.push({ id, client_id: c.id, author: "client", body, sent_at: now(), step: schrittBezug(s, c.id, form), ...(not.length ? { krise: true } : {}) });
   });
   revalidatePath("/k/" + token);
+  zeigeHilfe(token, not, "nachricht");
+}
+
+/** Texte an den Coach und eigene Notizen werden gespeichert. Stehen Notfallworte darin, kommt die Hilfe zusätzlich und sofort. */
+function zeigeHilfe(token: string, not: string[], da?: "nachricht" | "reflexion") {
+  if (not.length) redirect("/k/" + encodeURIComponent(token) + "?hilfe=" + not.join(",") + (da ? "&da=" + da : ""));
 }
 
 // Reflexion je Schritt (ARC-C25, ARC-C54). Nur der Klient legt an, ändert und löscht.
@@ -513,15 +523,19 @@ export async function addReflection(form: FormData) {
   const token = text(form, "token");
   const body = text(form, "body");
   if (!body) return;
+  const ein = hatEinwilligung((await klientLies(token)).assessments[0]), not = await notfallIn(body);
+  // Ohne Einwilligung wird nichts gespeichert. Die Hilfe kommt trotzdem zuerst.
+  if (!ein) zeigeHilfe(token, not);
   await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
     const st = c && schrittBezug(s, c.id, form);
     const id = st && eintragId(s.step_reflections, c.id, text(form, "eingabe_id"), body, newId());
     if (!id) return;
     s.step_reflections.push({ id, client_id: c.id, program_id: st.program_id, step_id: st.step_id, step_title: st.title, body,
-      visibility: leseSichtbarkeit(form.get("visibility")), created_at: now(), updated_at: now() });
+      visibility: leseSichtbarkeit(form.get("visibility")), created_at: now(), updated_at: now(), ...(not.length ? { krise: true } : {}) });
   });
   revalidatePath("/k/" + token);
+  zeigeHilfe(token, not, "reflexion");
 }
 
 async function aendereReflexion(form: FormData, change: (s: Store, i: number) => void) {
@@ -546,11 +560,21 @@ export async function deleteReflection(form: FormData) {
 export async function saveSessionPrep(vorher: GespraechErgebnis | null, form: FormData): Promise<GespraechErgebnis | null> {
   const token = text(form, "token");
   const wert = (k: string) => (form.has(k) ? text(form, k) : null);
+  // Geprüft wird, was neu dazukam. Sonst käme die Hilfe bei jedem weiteren Speichern derselben Seite.
+  const sicht = await klientLies(token), bisher = offeneSeite(sicht.session_preps, sicht.clients[0]?.id);
+  const not = await notfallIn(...[...VOR_FELDER, NICHT_SPRECHEN, ...NACH_FELDER].map(f => wert(f.k) ?? "").filter((v, i, l) => v && !Object.values(bisher ?? {}).includes(v) && l.indexOf(v) === i));
+  const zeit = now();
   const ergebnis = await klientSchreibt(token, s => {
     const c = s.clients.find(x => x.access_token === token);
-    return c ? wendeGespraechAn(s.session_preps, c.id, { id: wert("prep_id"), stand: wert("prep_stand"), aktion: text(form, "aktion"), wert }, now(), newId()) : null;
+    if (!c) return null;
+    const vorige = offeneSeite(s.session_preps, c.id)?.id, neu = newId();
+    const e = wendeGespraechAn(s.session_preps, c.id, { id: wert("prep_id"), stand: wert("prep_stand"), aktion: text(form, "aktion"), wert }, zeit, neu);
+    const seite = not.length && !e.meldung.startsWith("konflikt") ? s.session_preps.find(p => p.id === (vorige ?? neu)) : undefined;
+    if (seite) seite.krise = zeit;
+    return e;
   });
   if (!ergebnis) return null;
+  if (not.length) ergebnis.hilfe = (await kdbLesen(false)).daten.notfall.filter(n => not.includes(n.id));
   revalidatePath("/k/" + token, "layout");
   // Früher nicht gespeicherter Text bleibt stehen, bis der Klient ihn ausblendet.
   const alt = (vorher?.reste ?? []).filter(r => !ergebnis.reste.some(x => x.l === r.l && x.v === r.v));

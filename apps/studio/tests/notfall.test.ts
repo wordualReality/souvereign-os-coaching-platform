@@ -28,6 +28,12 @@ test("Innehalten, Nachtrag, kurze Fragen und „Das sehe ich anders“ prüfen v
     const ab = quelle(datei).slice(a ? quelle(datei).indexOf("function " + a) : quelle(datei).indexOf('"use server"')), pruefung = ab.search(/await (erstHilfe|notfallIn)\(/), speichern = ab.indexOf("await klientSchreibt(");
     assert.ok(pruefung >= 0 && (pruefung < speichern || datei === "fenster-actions.ts"), datei + " " + a);
   }
+  // Nachricht, Reflexion und Gesprächsseite werden trotzdem gespeichert. Erkannt wird vorher, die Hilfe kommt danach sofort.
+  const q = quelle("actions.ts");
+  for (const a of ["sendClientMessage", "addReflection", "saveSessionPrep"]) {
+    const ab = q.slice(q.indexOf("function " + a)), ende = ab.slice(0, ab.indexOf("\n}\n")), pruefung = ende.indexOf("await notfallIn("), speichern = ende.indexOf("await klientSchreibt(");
+    assert.ok(pruefung > 0 && pruefung < speichern && /zeigeHilfe\(token, not, |ergebnis\.hilfe = /.test(ende.slice(speichern)), a);
+  }
   // Wer die Suche direkt aufruft, soll es bewusst tun: nur die Anfrage selbst braucht das ganze Ergebnis.
   for (const f of readdirSync(new URL("../app/", import.meta.url)).filter(x => x.endsWith("-actions.ts") && x !== "anfrage-actions.ts")) assert.ok(!/[^\w]suche\(/.test(quelle(f)), f);
 });

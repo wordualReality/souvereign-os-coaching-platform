@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { loescheAntwort, speichereFensterWahl, wiederFragen } from "@/app/fenster-actions";
 import { antwortText, istCoachfrage, standardWahl, WAHL } from "@/lib/fenster";
+import { TOENE } from "@/lib/meldung";
+import { meldungWahlFuer } from "@/lib/meldunglage";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { klientLies } from "@/lib/zugriff";
 import styles from "../klient.module.css";
@@ -13,7 +15,7 @@ const VORSCHLAEGE = ["Brauche ich gerade eine Pause", "Habe ich genug getrunken"
 export default async function Fragen({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ ok?: string }> }) {
   const { token } = await params, { ok } = await searchParams, s = await klientLies(token), c = s.clients[0];
   if (!c) notFound();
-  const w = s.fenster_wahl[0] ?? standardWahl(c.id), T = <input type="hidden" name="token" value={token} />;
+  const w = s.fenster_wahl[0] ?? standardWahl(c.id), m = meldungWahlFuer(s, c.id), T = <input type="hidden" name="token" value={token} />;
   const ziele = bestaetigteZiele(s.assessments[0]), name = (f: string) => s.fenster_fragen.find(x => "coach:" + x.id === f)?.text ?? ziele.find(z => "ziel:" + z.id === f)?.ziel;
   const antworten = s.fenster_antworten.filter(a => a.wert).sort((a, b) => b.am.localeCompare(a.am)).slice(0, 30);
   return (
@@ -23,15 +25,21 @@ export default async function Fragen({ params, searchParams }: { params: Promise
         <section className="card">
           <h1>Kurze Fragen</h1>
           <p className="muted">Höchstens drei auf einmal. Lässt du etwas aus, passiert nichts.</p>
-          {ok && <p role="status" className="pill">{ok === "zeit" ? "Gespeichert. Für die Erinnerung fehlt noch die Uhrzeit." : "Gespeichert"}</p>}
-          <form action={speichereFensterWahl} className="stack" key={w.fenster + JSON.stringify(w.erinnerung)}>
+          {ok && <p role="status" className="pill">{ok === "zeit" ? "Gespeichert. Für die Erinnerung fehlt noch die Uhrzeit." : ok === "nacht" ? "Gespeichert, aber ohne die Uhrzeit. Zwischen 22 und 7 Uhr meldet sich die App nicht." : "Gespeichert"}</p>}
+          <form action={speichereFensterWahl} className="stack" key={w.fenster + JSON.stringify([w.erinnerung, m])}>
             {T}
             <fieldset className="area"><legend>Wann darf die App fragen?</legend>{WAHL.map(x => <label key={x.v} className="choice"><input type="radio" name="fenster" value={x.v} defaultChecked={w.fenster === x.v} />{x.l}</label>)}</fieldset>
             <fieldset className="area"><legend>Eine eigene Frage zu einem festen Moment</legend>
               <p className="muted" style={{ margin: 0 }}>Zum Beispiel in der Arbeitspause. Sie erscheint hier in der App, zwei Stunden lang. Lass das Feld leer, wenn du keine willst.</p>
               <label>Was willst du dich fragen?<input name="was_brauchst" maxLength={120} defaultValue={w.erinnerung?.was} list="vorschlaege" autoComplete="off" /></label>
               <datalist id="vorschlaege">{VORSCHLAEGE.map(v => <option key={v} value={v} />)}</datalist>
-              <label>Um<input name="um" type="time" defaultValue={w.erinnerung?.um} /></label>
+              <label>Um<input name="um" type="time" min="07:00" max="21:59" defaultValue={w.erinnerung?.um} /></label>
+            </fieldset>
+            <fieldset className="area" id="meldung"><legend>Eine Meldung am Tag</legend>
+              <p className="muted" style={{ margin: 0 }}>Alles Neue kommt zusammen in einer Meldung, höchstens einmal am Tag. Hast du die Fragen schon beantwortet, entfällt sie. Sie steht auf deiner Startseite.</p>
+              <label className="choice"><input type="checkbox" name="meldung" value="an" defaultChecked={m.an} />Meldung zeigen</label>
+              <label>Ab<input name="meldung_um" type="time" min="07:00" max="21:59" required defaultValue={m.um} /></label>
+              {TOENE.map(x => <label key={x.v} className="choice"><input type="radio" name="ton" value={x.v} defaultChecked={m.ton === x.v} />{x.l}</label>)}
             </fieldset>
             <button type="submit" className={styles.knopf}>Speichern</button>
           </form>

@@ -53,7 +53,7 @@ export type Aktion = (typeof AKTIONEN)[number];
 /** Text, der nicht gespeichert wurde. Die Seite zeigt ihn wieder an, damit nichts verloren geht. */
 export type Rest = { l: string; v: string };
 export type Meldung = "gespeichert" | "uebergeben" | "zurueckgenommen" | "abgeschlossen" | "konflikt_geteilt" | "konflikt_geaendert" | "konflikt_abgeschlossen";
-export type GespraechErgebnis = { meldung: Meldung; reste: Rest[] };
+export type GespraechErgebnis = { meldung: Meldung; reste: Rest[]; /** Notfallworte im neuen Text: Hilfe steht sofort da, gespeichert ist trotzdem. */ hilfe?: { id: string; text: string }[] };
 /** Was ein Formular mitschickt. id und stand sagen, welche Seite es zeigte, leer heißt: noch keine. wert gibt null für Felder, die es nicht zeigte. */
 export type Eingabe = { id: string | null; stand: string | null; aktion: string; wert: (k: string) => string | null };
 

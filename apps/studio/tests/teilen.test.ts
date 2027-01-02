@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { coachSicht, istGeteilt, nurGeteilte, setzeTeilen, teilenZeilen, type NichtGeteilt } from "../lib/teilen.ts";
-import { hatOffeneSchritte, risikoSaetze } from "../lib/risiko.ts";
+import { hatOffeneSchritte } from "../lib/risiko.ts";
+import { punkteFuer } from "../lib/auffaellig.ts";
 import type { Program, StepCompletion, StepReflection } from "../lib/store";
 
 const t = "2026-12-20T08:00:00Z";
@@ -47,10 +48,10 @@ test("Ein nicht geteilter Schritt löst beim Coach keinen Hinweis auf Stillstand
   const daten = { clients: [], programs: [programm], assignments: [{ client_id: "k1", program_id: "p", assigned_at: t }], messages: [], acute_uses: [], assessments: [],
     step_completions: [abschluss("k1", "a")], steps_nicht_geteilt: [] as NichtGeteilt[] };
   const jetzt = new Date("2026-12-31T08:00:00Z");
-  assert.equal(risikoSaetze(daten, "k1", jetzt).length, 1);
+  assert.equal(punkteFuer(daten, "k1", [], { jetzt, zone: "Europe/Berlin" }).length, 1);
   daten.steps_nicht_geteilt = [{ client_id: "k1", program_id: "p", step_id: "b", seit: t }];
   assert.equal(hatOffeneSchritte(daten, "k1", jetzt), false);
-  assert.deepEqual(risikoSaetze(daten, "k1", jetzt), []);
+  assert.deepEqual(punkteFuer(daten, "k1", [], { jetzt, zone: "Europe/Berlin" }), []);
 });
 
 test("Die Übersicht nennt auch gemachte Schritte, die nicht mehr in der Journey stehen", () => {

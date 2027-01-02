@@ -24,11 +24,14 @@ const MS_PRO_TAG = 24 * 60 * 60 * 1000;
 
 export type FilterWert = "alle" | "braucht" | "assessment" | "phase-s";
 
-export type GrundArt = "akut" | "assessment" | "anfrage" | "nachricht" | "risiko";
+/** Nur Dringendes (Doc 109, P32 Punkt 4). Alles andere steht in der Wochenübersicht, siehe auffaellig.ts. */
+export type GrundArt = "krise" | "akut" | "termin" | "risiko";
 
 export type Grund = {
   art: GrundArt;
   text: string;
+  /** Nur bei einem Krisenhinweis: Er bleibt stehen, bis der Coach ihn abhakt. */
+  schluessel?: string;
 };
 
 export type RisikoKlient = { id: string; created_at: string };
@@ -49,13 +52,14 @@ export type RisikoAbschluss = {
   rating?: string | null;
 };
 
-export type RisikoNachricht = { client_id: string; author: string; sent_at: string };
+export type RisikoNachricht = { client_id: string; author: string; sent_at: string; krise?: boolean };
 
 export type RisikoAkut = { client_id: string; started_at: string; seen_by_coach: boolean };
 
 export type RisikoAssessment = {
   client_id: string;
   status: string;
+  completed_at?: string | null;
   coach?: Record<string, { phase?: string }>;
   e0?: { widerrufen_am?: string | null };
 };
@@ -71,7 +75,11 @@ export type RisikoDaten = {
   messages: RisikoNachricht[];
   acute_uses: RisikoAkut[];
   assessments: RisikoAssessment[];
-  kdb_anfragen?: { client_id: string; von: string; status: string }[];
+  kdb_anfragen?: { id: string; client_id: string; von: string; status: string }[];
+  /** Kommen schon beschnitten an: nur geteilte Reflexionen und übergebene Seiten. */
+  step_reflections?: { id: string; client_id: string; krise?: boolean; step_title: string }[];
+  session_preps?: { id: string; client_id: string; status: string; updated_at: string; naechstes_am: string; krise?: string | null }[];
+  woche_erledigt?: { client_id: string; schluessel: string }[];
 };
 
 const FILTER_ERLAUBT = new Set<FilterWert>(["alle", "braucht", "assessment", "phase-s"]);
@@ -147,46 +155,34 @@ export function akutImFenster(daten: RisikoDaten, clientId: string, jetzt: Date)
   return daten.acute_uses.filter(u => u.client_id === clientId && zeit(u.started_at) >= von);
 }
 
-export function risikoSaetze(daten: RisikoDaten, clientId: string, jetzt: Date): string[] {
-  const saetze: string[] = [];
-  const letzte = letzteAktivitaetIso(daten, clientId);
-  if (letzte && hatOffeneSchritte(daten, clientId, jetzt)) {
-    const tage = ganzeTageSeit(jetzt, letzte);
-    if (tage >= TAGE_OHNE_AKTIVITAET) saetze.push("Seit " + tage + " Tagen keine Aktivität");
-  }
-  const bewertet = letzteBewerteteSchritte(daten, clientId);
-  const zuViel = bewertet.filter(c => c.rating === "zu_viel").length;
-  if (zuViel >= ZU_VIEL_SCHWELLE) {
-    saetze.push(zuViel + " der letzten " + bewertet.length + " bewerteten Schritte als zu viel");
-  }
-  const akut = akutImFenster(daten, clientId, jetzt).length;
-  if (akut >= AKUT_ANZAHL_SCHWELLE) {
-    saetze.push(akut + " Akut-Nutzungen in den letzten " + AKUT_FENSTER_TAGE + " Tagen");
-  }
-  return saetze;
+/** null, solange unter den zuletzt bewerteten Schritten zu wenige zu viel waren. stand ist die jüngste Bewertung. */
+export function bewertetZuViel(daten: RisikoDaten, clientId: string): { n: number; von: number; stand: string } | null {
+  const bewertet = letzteBewerteteSchritte(daten, clientId), n = bewertet.filter(c => c.rating === "zu_viel").length;
+  return n >= ZU_VIEL_SCHWELLE ? { n, von: bewertet.length, stand: bewertet.at(-1)!.completed_at } : null;
 }
 
-/** Gründe in der Reihenfolge: ungesehene Akut-Nutzung, abgeschicktes Assessment, neue Anfrage, letzte Nachricht vom Klienten, Risikohinweis. */
+/** Texte an den Coach mit Notfallworten, die er noch nicht abgehakt hat. Beim Speichern erkannt, siehe krise in store.ts. */
+function krisen(daten: RisikoDaten, clientId: string): Grund[] {
+  const meine = <T extends { client_id: string }>(l: T[] | undefined) => (l ?? []).filter(x => x.client_id === clientId);
+  return [
+    ...meine(daten.messages).filter(m => m.krise && m.author === "client").map(m => ({ wo: "in einer Nachricht", schluessel: "krise:nachricht:" + m.sent_at })),
+    ...meine(daten.step_reflections).filter(r => r.krise).map(r => ({ wo: "in einer geteilten Reflexion zu „" + r.step_title + "“", schluessel: "krise:reflexion:" + r.id })),
+    ...meine(daten.session_preps).filter(p => p.krise).map(p => ({ wo: "auf der Seite für euer Gespräch", schluessel: "krise:gespraech:" + p.id + ":" + p.krise })),
+  ].filter(k => !meine(daten.woche_erledigt).some(x => x.schluessel === k.schluessel))
+    .map(k => ({ art: "krise" as const, text: "Notfallworte " + k.wo + ". Ruf jetzt an.", schluessel: k.schluessel }));
+}
+
+/** Nur was heute sein muss: Krisenhinweis, ungesehene Akut-Nutzung, gehäufte Akut-Nutzung, Termin am selben Tag. */
 export function gruendeHeute(daten: RisikoDaten, clientId: string, jetzt: Date): Grund[] {
-  const gruende: Grund[] = [];
-  // Nach einem Widerruf fehlen dem Coach die Daten. Daraus darf kein Hinweis „keine Aktivität“ werden.
-  if (daten.assessments.find(a => a.client_id === clientId)?.e0?.widerrufen_am) return gruende;
-  if (daten.acute_uses.some(u => u.client_id === clientId && !u.seen_by_coach)) {
-    gruende.push({ art: "akut", text: "Akut genutzt, noch nicht gesehen" });
-  }
-  const assessment = daten.assessments.find(a => a.client_id === clientId);
-  if (assessment?.status === "abgeschlossen") {
-    gruende.push({ art: "assessment", text: "Assessment abgeschickt" });
-  }
-  if (daten.kdb_anfragen?.some(a => a.client_id === clientId && a.von === "client" && a.status === "neu")) {
-    gruende.push({ art: "anfrage", text: "Neue Anfrage, wartet auf deinen Vorschlag" });
-  }
-  const letzteNachricht = daten.messages.filter(m => m.client_id === clientId).at(-1);
-  if (letzteNachricht?.author === "client") {
-    gruende.push({ art: "nachricht", text: "Letzte Nachricht vom Klienten" });
-  }
-  for (const text of risikoSaetze(daten, clientId, jetzt)) {
-    gruende.push({ art: "risiko", text });
+  const gruende: Grund[] = krisen(daten, clientId);
+  const heute = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(jetzt);
+  const termin = daten.session_preps?.some(p => p.client_id === clientId && p.status !== "entwurf" && p.naechstes_am === heute);
+  const akutNeu = daten.acute_uses.some(u => u.client_id === clientId && !u.seen_by_coach), akut = akutImFenster(daten, clientId, jetzt).length;
+  // Nach einem Widerruf bekommt der Coach keine Auswertung mehr, auch keine aus Akut-Nutzungen.
+  if (!daten.assessments.find(a => a.client_id === clientId)?.e0?.widerrufen_am) {
+    if (akutNeu) gruende.push({ art: "akut", text: "Akut genutzt, noch nicht gesehen" });
+    if (akut >= AKUT_ANZAHL_SCHWELLE) gruende.push({ art: "risiko", text: akut + " Akut-Nutzungen in den letzten " + AKUT_FENSTER_TAGE + " Tagen" });
+    if (termin) gruende.push({ art: "termin", text: "Heute ist euer Gespräch" });
   }
   return gruende;
 }

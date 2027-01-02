@@ -52,7 +52,7 @@ await reiter("journey");
 ok((await zeile("Licht dimmen").textContent()).includes("zu viel"), "Vorher sieht der Coach Zeitpunkt und Bewertung");
 await coach.goto(base + "/coach");
 ok((await coach.textContent("[data-testid=klient-lena]")).includes("1/2 erledigt"), "Vorher: 1 von 2 in der Klientenliste");
-ok((await coach.textContent("[data-testid=braucht-heute]")).includes("als zu viel"), "Vorher: Hinweis auf zu viel");
+ok((await coach.textContent("[data-testid=diese-woche]")).includes("waren zu viel"), "Vorher: Hinweis auf zu viel");
 
 // 2 Widerruf am Schritt
 await k.goto(base + "/k/tok-lena");
@@ -79,7 +79,7 @@ for (const tab of ["ueberblick", "assessment", "ziele", "journey", "anfragen", "
 }
 await coach.goto(base + "/coach");
 ok((await coach.textContent("[data-testid=klient-lena]")).includes("0/1 erledigt"), "Klientenliste zählt nur geteilte Schritte");
-ok(!(await coach.textContent("[data-testid=braucht-heute]")).includes("als zu viel"), "Der Hinweis auf zu viel ist weg");
+ok(!(await coach.textContent("[data-testid=diese-woche]")).includes("waren zu viel"), "Der Hinweis auf zu viel ist weg");
 ok((await coach.textContent("[data-testid=klient-tom]")).includes("1/2 erledigt"), "Bei Tom ändert sich nichts");
 await coach.goto(base + "/coach/programs/p");
 ok((await coach.textContent("[data-testid=klienten]")).includes("0 von 1 geteilten Schritten erledigt"), "Journey-Seite zählt nur geteilte Schritte");

@@ -158,3 +158,12 @@
 .jeJourney li { padding: .7rem 0; border-top: 1px solid var(--line); }
 .jeJourney li:first-child { border-top: 0; }
 .jeJourney p { margin: .15rem 0 0; }
+
+.wochenZeile { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; justify-content: space-between; }
+.wochenZeile > div { flex: 1 1 16rem; min-width: 0; }
+.wochenZeile p { margin: 0.3rem 0 0; overflow-wrap: anywhere; }
+.wochenZeile button, .krise button { min-height: 2.75rem; }
+.namen { margin: 0.9rem 0 0; overflow-wrap: anywhere; }
+.krise { border: 2px solid var(--warn); border-radius: 12px; padding: 0.7rem 0.8rem; }
+.krise .grundText { font-weight: 700; }
+.krise form { margin-top: 0.6rem; }

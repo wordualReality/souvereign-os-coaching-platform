@@ -4,6 +4,7 @@ import path from "node:path";
 import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
 import type { MusterAntwort } from "./muster";
+import type { WocheErledigt } from "./auffaellig";
 import type { SchrittAnpassung, Vorbereitet, Vorbereitung, WennDann } from "./vorbereitung";
 import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import type { CoachFrage, FensterAntwort, FensterWahl } from "./fenster";
@@ -162,6 +163,8 @@ export type Message = {
   sent_at: string;
   /** Schrittbezug (ARC-C62). Der Titel steht mit drin, damit er auch nach einer neuen Version stimmt. */
   step?: { program_id: string; step_id: string; title: string } | null;
+  /** Beim Senden standen Notfallworte darin (Doc 109, P32 Punkt 4). Der Coach sieht sofort einen Krisenhinweis. */
+  krise?: boolean;
 };
 
 /** Seite „Zum Mitbringen“ für das Gespräch. entwurf sieht nur der Klient, ab geteilt auch der Coach. */
@@ -175,6 +178,8 @@ export type SessionPrep = {
   /** Datum JJJJ-MM-TT oder leer. */
   naechstes_am: string;
   created_at: string; updated_at: string; shared_at: string | null;
+  /** Zeitpunkt, zu dem zuletzt neue Notfallworte gespeichert wurden. */
+  krise?: string | null;
 };
 
 /** Reflexion des Klienten zu einem Schritt (ARC-C25). privat ist Standard, der Coach sieht nur „coach“ (ARC-C54). */
@@ -188,6 +193,7 @@ export type StepReflection = {
   visibility: "privat" | "coach";
   created_at: string;
   updated_at: string;
+  krise?: boolean;
 };
 
 export type Store = {
@@ -240,6 +246,8 @@ export type Store = {
   schritt_anpassungen: SchrittAnpassung[];
   vorbereitet: Vorbereitet[];
   muster: MusterAntwort[];
+  /** Was der Coach in „Diese Woche“ oder bei einem Krisenhinweis abgehakt hat. Der Klient sieht das nie. Fehlt in Ablagen vor dem 03.01.2027. */
+  woche_erledigt: WocheErledigt[];
   /** Höchstens eine Angabe je Klient, nur für ihn selbst. */
   freie_zeit: FreieZeit[];
   /** Stand aus der SOV-App, höchstens einer je Klient. */
@@ -396,7 +404,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], stand_einwaende: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [], reize: [], reiz_wahl: [], betreuung_entscheidungen: [], schritt_anpassungen: [], vorbereitet: [], muster: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], stand_einwaende: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [], reize: [], reiz_wahl: [], betreuung_entscheidungen: [], schritt_anpassungen: [], vorbereitet: [], muster: [], woche_erledigt: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

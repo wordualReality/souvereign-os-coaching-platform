@@ -14,6 +14,10 @@ import {
   phaseS,
   type GrundArt,
 } from "@/lib/risiko";
+import { hakeWocheAb } from "@/app/woche-actions";
+import { ErledigtKnopf } from "@/app/k/[token]/ErledigtKnopf";
+import { wochenbild } from "@/lib/auffaellig";
+import { Woche } from "./Woche";
 import { journeyZeilen } from "@/lib/lage";
 import { geteilteJourneys } from "@/lib/ueberblick";
 import styles from "./dashboard.module.css";
@@ -28,11 +32,10 @@ const FILTER: { wert: ReturnType<typeof leseFilter>; label: string; zeichen: str
 ];
 
 const GRUND_ZEICHEN: Record<GrundArt, string> = {
+  krise: "!",
   akut: "▲",
-  assessment: "▣",
-  anfrage: "?",
-  nachricht: "✉",
-  risiko: "◷",
+  risiko: "▲",
+  termin: "◷",
 };
 
 function GrundZeichen({ art }: { art: GrundArt }) {
@@ -55,6 +58,7 @@ export default async function CoachHome({
     .filter(x => x.gruende.length > 0);
   const weg = await rueckzuege(s);
   const zeilen = journeyZeilen(s.clients.flatMap(client => geteilteJourneys(s, client.id).map(journey => ({ client, journey, ganz: journey.ganz, zeit: zeitFuer(s, client.id) }))), s.step_completions);
+  const woche = wochenbild(s.clients, s, id => geteilteJourneys(s, id), id => zeitFuer(s, id), s.woche_erledigt);
   const sichtbar = s.clients.filter(c => passtFilter(s, c.id, filter, jetzt));
 
   return (
@@ -85,9 +89,10 @@ export default async function CoachHome({
                 </Link>
                 <ul className={styles.gruende}>
                   {gruende.map((g, i) => (
-                    <li key={g.art + i} className={styles.grund + (g.art === "risiko" ? " " + styles.grundRisiko : "")} data-testid={"grund-" + g.art}>
-                      <GrundZeichen art={g.art} />
+                    <li key={g.art + i} className={g.art === "krise" ? styles.krise : styles.grund + (g.art === "risiko" ? " " + styles.grundRisiko : "")} data-testid={"grund-" + g.art}>
+                      {g.art !== "krise" && <GrundZeichen art={g.art} />}
                       <span className={styles.grundText}>{g.text}</span>
+                      {g.schluessel && <form action={hakeWocheAb}><input type="hidden" name="client_id" value={client.id} /><input type="hidden" name="schluessel" value={g.schluessel} /><ErledigtKnopf stand={g.schluessel} className="">Ich habe mich gemeldet</ErledigtKnopf></form>}
                     </li>
                   ))}
                 </ul>
@@ -97,6 +102,7 @@ export default async function CoachHome({
         )}
       </section>
 
+      {s.clients.length > 0 && <Woche bild={woche} />}
       {zeilen.length > 0 && <section className="card" aria-labelledby="je-journey" data-testid="je-journey" style={{ marginBottom: "1.25rem" }}>
         <h2 id="je-journey">Laufende Journeys</h2>
         <ul className={styles.jeJourney}>{zeilen.map(z => (

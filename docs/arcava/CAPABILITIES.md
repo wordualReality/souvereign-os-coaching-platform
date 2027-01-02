@@ -38,7 +38,7 @@ Gültigkeit: GILT, GILT_MIT_ÄNDERUNG (Abschnitt 8), ABGELÖST (Abschnitt 8).
 | ARC-C18 (B-015) | Nachrichten: Postfach, Chat je Klient, strukturierte Intervention | CS-014, CS-015, CL-010 | K1 Chat, K2 Postfach | TEIL (Chat GEBAUT, VERIFIED) | GILT |
 | ARC-C19 | Sprach- und Videonachricht im Chat | Aydin 18.12. | K2 | OFFEN | GILT |
 | ARC-C20 | Telefon, FaceTime, WhatsApp aus dem Klient-Detail starten (Link) | Projekt B (5) | K2 | OFFEN | GILT |
-| ARC-C21 (B-028) | Risikosignal: Abbruch erkennen (keine Aktivität, viel „zu viel“, häufig Akut) | CS-018; 75 v2.0 NEU-A6 [D0354] | K1 einfach, K2 Muster | TEIL (Akut-Hinweis) | GILT_MIT_ÄNDERUNG (übernimmt Rolle aus ARC-C67) |
+| ARC-C21 (B-028) | Risikosignal: Abbruch erkennen (keine Aktivität, viel „zu viel“, häufig Akut) | CS-018; 75 v2.0 NEU-A6 [D0354] | K1 einfach, K2 Muster | GEBAUT (Abschnitte 23 und 24) | GILT_MIT_ÄNDERUNG (übernimmt Rolle aus ARC-C67) |
 | ARC-C22 | Akut-Bereich: Akut-Protokolle, Stärke vorher und nachher, Notiz, Krisennummern | Coordinator-Auftrag 18.12. | K1 | GEBAUT (VERIFIED, KDB nur Kennung) | GILT |
 | ARC-C23 (B-018) | Coach mobil | B-018 | K2 | OFFEN | GILT |
 
@@ -317,3 +317,15 @@ Auftrag P29 Punkte 1, 3 und 4 aus Doc 108. Geprüft lokal mit erfundenen Daten, 
 | Eigene Fassung des Klienten | GEBAUT | Nur auf eigenen Wunsch |
 | Muster mit beiden Zahlen, Freigabe für den Coach | GEBAUT | Ein Tipp, nur auf eigenen Wunsch |
 | „Was kam dir zuletzt dazwischen?“ in der Gesprächsvorbereitung | GEBAUT | Ein Satz vor dem Gespräch |
+
+## 24 Stand ruhige Meldungen und Wochenübersicht (02.01.2027)
+
+Auftrag P32 Punkte 2 bis 5 aus Doc 109. Geprüft lokal mit erfundenen Daten, `tests/meldung.test.ts`, `tests/auffaellig.test.ts` und `e2e/woche.mjs` (29 Prüfungen, zehn Testklienten mit drei Auffälligkeiten). Nicht geprüft ist, ob eine fremde Person dafür höchstens 20 Minuten braucht. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Höchstens eine gesammelte Meldung am Tag, Ton nach Wahl, abschaltbar | GEBAUT, VERSAND FEHLT | Ein Satz, ein Tipp |
+| Coach-Wochenübersicht mit Satz, Vorschlag und „Erledigt“ | GEBAUT | Keine für Klienten |
+| „Braucht dich heute“ nur mit Dringendem | GEBAUT | Keine für Klienten |
+| Hilfe und Krisenhinweis bei Notfallworten in Nachricht, Reflexion und Gesprächsseite | GEBAUT | Nur im Notfall, zählt nicht ins Budget |
+| Diktieren nur über die Handytastatur | GEBAUT | Verkürzt das Tippen |
