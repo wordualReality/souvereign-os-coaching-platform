@@ -1,5 +1,5 @@
 .formular { margin-top: 1rem; }
-.formular button, .formular input:not([type=checkbox]) { min-height: 44px; }
+.formular button, .formular input:not([type=checkbox], [type=radio]) { min-height: 44px; }
 .formular h3 { margin: .8rem 0 0; }
 .formular p { margin: 0; }
 .termin { display: grid; gap: .6rem; }

@@ -3,7 +3,7 @@ import { gibAnfrageFrei, lehneAnfrageAb, merkeLuecke, stelleAnfrageFuerKlient } 
 import { Hilfe, Quellen } from "../../../AnfrageTeile";
 import { Wahl } from "../../../Wahl";
 import { mittelVon, nachPassung, planEnde, planStart, suche, tageText, tagNach, wegAusProtokoll } from "@/lib/anliegen";
-import { bestandFuer, bilanz, freieWochenzeit, fuerKlient, heute, noetig, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
+import { bestandFuer, bilanz, freieWochenzeit, fuerKlient, heute, karteVon, noetig, vorratFuer, type KdbAnfrage } from "@/lib/anfrage";
 import { bestaetigteZiele } from "@/lib/gespraech";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
 import { kdbLesen } from "@/lib/kdb/lesen";
@@ -122,6 +122,7 @@ export async function Anfragen({ s, clientId, vorname, sp }: { s: Store; clientI
                 <span className={styles.absatz}><strong>{a.vorschlag?.titel ?? a.body}</strong>{a.vorschlag && <><br /><span className="muted">„{a.body}“</span></>}
                   {u && <><br />{u.serien.map(x => x.titel + ": " + tageText(x.tage) + ", " + x.uhrzeit + " Uhr").join("; ")}<br /><span className="muted">{tag(u.plan.start)} bis {tag(planEnde(u.plan))}, {b!.erledigt} von {b!.dran} Terminen abgehakt{a.bewertung && ", Rückmeldung: " + GEFUEHL[a.bewertung]}</span></>}
                   {u?.pausiert && <><br /><span className="muted">{a.status === "uebernommen" ? "Auf später gestellt, solange der Weg läuft: " : "War solange auf später: "}{u.pausiert.map(z => z.ziel).join(", ")}</span></>}
+                  {karteVon(a) && <><br /><span className="muted" data-testid="gewaehlte-rolle">Rolle: {karteVon(a)!.rolle}. Wörter, die passen: {karteVon(a)!.benutzen.join(", ")}</span></>}
                   {fehltIn(a).length > 0 && <><br /><span className={styles.warnung} data-testid="fehlt-mittel">{vorname} hat nicht: {fehltIn(a).join(", ")}</span></>}
                   {u && u.nicht_gewaehlt.length > 0 && <><br /><span className="muted">Nicht gewählt: {u.nicht_gewaehlt.join(", ")}</span></>}
                   {a.vorschlag && a.vorschlag.weggelassen.length > 0 && <><br /><span className="muted">Von dir gestrichen: {a.vorschlag.weggelassen.join(", ")}</span></>}

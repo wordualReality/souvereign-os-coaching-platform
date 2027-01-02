@@ -164,6 +164,16 @@ Gebaut und im E2E geprüft (apps/studio/e2e/flow.mjs, 56 von 56 grün):
 OFFEN: LLM-Vorschlag für das Personenprofil (braucht API-Schlüssel), Inhalte der KDB-Familien, Admin-Dashboard, Notion-Anbindung,
 Klienten-Web-Dashboard, tägliche Kurzabfrage und 7-Tage-Mustervorschlag (75A §3), Bestätigung des Guna-Vorschlags durch den Klienten.
 
+## 11a Stand Einstieg (01.01.2027)
+
+Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
+| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
+| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
+
 ## 12 Stand Anfrage bis Kalender (01.01.2027)
 
 Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prüfungen). Die Zeilen oben bleiben unverändert, hier steht der Zuwachs.
@@ -178,13 +188,5 @@ Gebaut in `apps/studio`, geprüft mit erfundener KDB (`e2e/anfrage.mjs`, 77 Prü
 | neu | Liste "Fehlt in der KDB" ohne Person | GEBAUT (Anzeige in der KDB-Werkstatt OFFEN) |
 | CAP-BL-025 | Ressourcen: Je Weg stehen Minuten pro Woche und nötige Dinge beim Coach, passende Wege zuerst. Der Klient sagt freiwillig, was er hat, gefragt wird nur nach Nötigem aus dem Vorschlag | TEIL (Kosten in Euro und eine eigene Liste des Klienten OFFEN) |
 | ARC-C04, CAP-BL-025 | Bestätigte Ziele stehen neben dem Vorschlag. Der Klient kann sie für die Dauer des Wegs auf später stellen, Beenden holt sie zurück, die Entscheidung des Coaches geht vor | GEBAUT (Journey-Schritte pausieren OFFEN) |
-
-## 13 Stand Einstieg (01.01.2027)
-
-Auftrag Doc 100, P7. Geprüft mit `e2e/einstieg.mjs` (20 Prüfungen, ein Durchlauf von Coach und Klient) und `tests/einstieg.test.ts`.
-
-| ID | Zuwachs | Ist |
-|---|---|---|
-| ARC-C01 | Umsehen ohne Einwilligung, jede Seite überspringbar, Pause führt zur Tagesansicht, Weitermachen an derselben Stelle | GEBAUT |
-| ARC-C01 | Erster Tag aus den eigenen Antworten, auch ohne Journey | GEBAUT |
-| ARC-C01 | Erste Schritte für den Coach, Profil aufschiebbar | GEBAUT |
+| CAP-BL-025 | Die 27 Domains stehen als Auswahl am Ziel, drei je Bereich. Frühere freie Einträge bleiben erhalten | GEBAUT |
+| CAP-BL-026 | Sprachkarte je Weg: Der Coach streicht Rollen, der Klient wählt, wechselt oder schaltet ab, die Startseite zeigt Satz und Wort des Tages | GEBAUT (Form ist ein Vorschlag, in der echten KDB gibt es noch keine Karte) |

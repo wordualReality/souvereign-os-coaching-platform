@@ -211,6 +211,8 @@ ok(await coach.isVisible("text=noch nicht gefragt") && !(await coach.isVisible("
 await bild(coach, "13-coach-lena-mehr-zeit");
 await coach.click(T("weg-auf-der-matte"));
 ok((await coach.textContent(T("laufende-ziele"))).includes("freier Handstand") && (await coach.textContent(T("schonen"))).includes("Kopf nach unten"), "Coach sieht laufende Ziele und was ruhen soll");
+ok(await coach.locator(T("sprache") + " input:checked").count() === 2, "Coach sieht beide Sprachkarten und kann sie streichen");
+await bild(coach, "13b-coach-sprachkarte");
 await coach.click(T("wahl-absenden"));
 await coach.waitForSelector("text=Freigegeben. Lena sieht");
 await k.goto(base + "/k/tok-lena/anfragen");
@@ -228,15 +230,57 @@ await fragt(ANFRAGEN);
 ok(await reihe() === "auf-der-matte,ruecken-entlasten" && await coach.isVisible("text=hat Lena"), "Mit Matte und Zeit steht für Lena der Weg mit Matte vorn, für Tom nicht");
 await bild(coach, "15b-coach-lena-mit-matte");
 await k.locator(T("ziel-z-stand") + " input").check();
+await k.locator(T("rolle-handwerk") + " input").check();
 await bild(k, "16-klient-ziel-auf-spaeter");
 await k.click(T("wahl-absenden"));
 await k.waitForSelector(T("pausiert"));
 const zielJetzt = () => lies().assessments.find(a => a.client_id === "lena").ziele[0].entscheidung;
 ok(zielJetzt() === "spaeter", "Das Ziel ruht, solange der Weg läuft");
+
+// 10 Sprachkarte: Rolle gilt, Wort steht auf der Startseite, Wechseln und Abschalten gehen (CAP-BL-026)
+const lauf = () => lies().kdb_anfragen.find(a => a.status === "uebernommen" && a.vorschlag.weg.sprache);
+ok(lauf().uebernommen.rolle === "handwerk", "Die gewählte Rolle ist gespeichert");
+const st10 = lies(), l10 = st10.kdb_anfragen.find(a => a.id === lauf().id);
+l10.uebernommen.plan.start = new Date(Date.now() - 864e5).toISOString().slice(0, 10); // läuft seit gestern
+writeFileSync(dataFile, JSON.stringify(st10));
+await k.goto(base + "/k/tok-lena");
+const impuls = await k.textContent(T("impuls")), wort = await k.textContent(T("impuls") + " b");
+ok(impuls.includes("Ich baue auf, was mich trägt.") && ["aufbauen", "tragen", "sauber", "Maß", "fertig"].includes(wort), "Startseite zeigt Satz und Wort des Tages");
+await bild(k, "16b-klient-wort-des-tages");
+await coach.goto(ANFRAGEN);
+ok((await coach.textContent(T("gewaehlte-rolle"))).includes("Handwerk"), "Coach sieht die Rolle und ihre Wörter");
+await k.goto(base + "/k/tok-lena/anfragen");
+await k.click(T("rolle") + " summary");
+await k.click(T("wechsel-gaertnerei"));
+await k.waitForSelector(T("rolle") + " " + T("karte-gaertnerei"));
+await bild(k, "16c-klient-rolle-gewechselt");
+await k.click(T("wechsel-ohne"));
+await k.waitForSelector(T("rolle") + " >> text=Ohne Rolle");
+await k.goto(base + "/k/tok-lena");
+ok(await k.locator(T("impuls")).count() === 0 && lauf().uebernommen.rolle === undefined, "Abgeschaltet ist alles weg, der Weg läuft weiter");
+await k.goto(base + "/k/tok-lena/anfragen");
+
 await k.click(T("laeuft") + " summary:has-text('Weg beenden')");
 await k.click(T("beenden") + " button");
 await k.waitForSelector("text=Der Weg ist beendet");
 ok(zielJetzt() === "aktiv", "Beenden holt das Ziel zurück");
+
+// 11 Domain am Ziel: drei je Bereich, 27 im Ganzen, alte freie Einträge bleiben (CAP-BL-025)
+const st11 = lies();
+st11.assessments.find(a => a.client_id === "lena").ziele[0].domain = "Altes Wort";
+st11.assessments.find(a => a.client_id === "tom").status = "abgeschlossen"; // neue Ziele gibt es nur vor der Freigabe
+writeFileSync(dataFile, JSON.stringify(st11));
+await coach.goto(base + "/coach/clients/tom?tab=ziele");
+const neu11 = await coach.locator("[data-testid^=neues-ziel-] [data-testid=domain] option:not([value=''])").evaluateAll(l => l.map(o => o.value));
+ok(new Set(neu11).size === 27, "Alle 27 Domains sind am Ziel wählbar: " + new Set(neu11).size);
+await coach.goto(base + "/coach/clients/lena?tab=ziele");
+const z11 = coach.locator(T("ziel-z-stand"));
+ok(await z11.locator("select[name=domain]").inputValue() === "Altes Wort", "Ein früherer freier Eintrag bleibt stehen");
+if (!(await z11.isVisible())) await z11.locator("xpath=ancestor::details[1]/summary").click();
+await z11.locator("select[name=domain]").selectOption("MOVEMENT_PHYSICAL_CAPACITY");
+await bild(coach, "17-coach-domain-am-ziel");
+await z11.locator("button[type=submit]").click();
+await bis(() => lies().assessments.find(a => a.client_id === "lena").ziele[0].domain === "MOVEMENT_PHYSICAL_CAPACITY", "Die Domain ist am Ziel gespeichert");
 ok(fehler.length === 0, "Keine Fehler in der Browserkonsole" + (fehler.length ? ": " + fehler[0] : ""));
 await b.close();
 console.log("ALLE " + n + " PRÜFUNGEN GRÜN. Screenshots: " + out);
