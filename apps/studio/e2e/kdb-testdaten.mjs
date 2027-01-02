@@ -46,10 +46,10 @@ export const DATEN = {
     anliegen("test-ruecken", "Mein unterer Rücken schmerzt", ["unterer ruecken", "rueckenschmerz"], { wege: [ruecken("auf-der-matte", "Rücken kräftigen auf der Matte", "test-matte", 4, { sprache }), ruecken("ruecken-entlasten", "Rücken entlasten", "test-ruecken", 5)] }),
   ] },
 };
-export function schreibe(ordner) {
+export function schreibe(ordner, daten = DATEN) {
   mkdirSync(ordner, { recursive: true });
   const dateien = {};
-  for (const [name, d] of Object.entries(DATEN)) {
+  for (const [name, d] of Object.entries(daten)) {
     const text = JSON.stringify(d, null, 2);
     writeFileSync(ordner + "/" + name, text);
     dateien[name] = { version: d.version, sha256: createHash("sha256").update(text).digest("hex") };

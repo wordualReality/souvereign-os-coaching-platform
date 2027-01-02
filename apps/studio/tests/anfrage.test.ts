@@ -47,6 +47,20 @@ test("KDB: Notfallworte gelten auch ohne KDB", async () => {
   assert.equal(leer.fehler.length, 1);
   assert.deepEqual(suche(leer.daten, "ich will nicht mehr leben").notfall, ["seele"]);
 });
+const saetze = JSON.parse(readFileSync(new URL("./notfall-faelle.json", import.meta.url), "utf8")) as { notfall: Record<string, string[]>; kein_notfall: string[] };
+test("Notfall: auch gebeugte und umgestellte Sätze werden erkannt, Alltägliches nicht", async () => {
+  for (const d of [kdb.daten, (await kdbLesen(false, ordner + "/gibt-es-nicht")).daten]) {
+    for (const [id, liste] of Object.entries(saetze.notfall)) for (const s of liste) assert.ok(suche(d, s).notfall.includes(id), s);
+    for (const s of saetze.kein_notfall) assert.deepEqual(suche(d, s).notfall, [], s);
+  }
+});
+test("Nach der Freigabe gesperrt oder entfernt: der Vorschlag nennt es, ohne KDB bleibt es beim alten Stand", () => {
+  const d = lage("a"), v = d.kdb_anfragen[0].vorschlag!, id = v.weg.protokolle[0].protokoll;
+  assert.equal(R.seitherZu(v, kdb).size, 0);
+  assert.deepEqual([...R.seitherZu(v, { protokolle: kdb.protokolle.map(p => p.id === id ? { ...p, gesperrt: "zu" } : p), fehler: [] })], [[id, "zu"]]);
+  assert.match(R.seitherZu(v, { protokolle: kdb.protokolle.filter(p => p.id !== id), fehler: [] }).get(id)!, /nicht mehr/);
+  assert.equal(R.seitherZu(v, { protokolle: [], fehler: ["Die KDB ist gerade nicht erreichbar."] }).size, 0);
+});
 test("KDB: heikel braucht Fachfreigabe einer zweiten Person und den Beratungssatz", () => {
   const e = { status: "geprueft", geprueft_von: "A", fachfreigabe_von: "B", fachfreigabe_am: "2026-12-31", hinweis: "Ersetzt keine Beratung durch eine Fachperson." };
   assert.equal(sperrgrund(e, true, false), null);
