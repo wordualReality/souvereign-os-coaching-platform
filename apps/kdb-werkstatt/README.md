@@ -18,7 +18,7 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 
 1. **Themen**: Thema anlegen, Auftrag kopieren, in Claude Code einfügen. Claude legt einen Entwurf mit Quellen ab.
    Mit `--arcava PFAD/store.json` beim Start zeigt die Seite auch die Fragen, zu denen Arcava in der KDB nichts fand. Gelesen wird nur diese Liste, keine Angaben zu Klienten. Ist daraus ein Thema geworden, verschwindet die Frage.
-2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum.
+2. **Prüfen**: Entwurf links, Quellen und Fundstellen rechts. Freigeben mit Name und Datum. Vorher beantwortest du, ob die Luft angehalten oder schnell geatmet wird.
    Unter Bearbeiten lassen sich leichtere Stufen für Tage mit wenig Kraft anlegen. Ohne Quelle und Fundstelle bleibt eine Stufe offen und fehlt im Export.
    Unter „Als Alternative und für Coaches“ steht, wann ein Eintrag statt eines Reizes passt und wie ein Coach ihn begleitet.
    Unter Bearbeiten, „Weitere Angaben“, steht alles Freiwillige: Beschreibung, Zeitpunkt, Lebenslage, Tradition, Zusammenhänge. Steht dort eine Streitfrage, lässt sich der Eintrag nicht freigeben.

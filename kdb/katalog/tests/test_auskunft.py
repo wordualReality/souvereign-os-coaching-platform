@@ -1,4 +1,6 @@
+import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -61,6 +63,47 @@ class AuskunftTest(unittest.TestCase):
         self.assertEqual([r[n]["lesen"] for n in ("Artikel zu Heilkunde bleibt zu", "Zurückgezogener Artikel kommt nie", "Artikel noch nicht freigegeben")], [[], [], []])
         weg = r["Gesperrte Protokolle nehmen den Weg heraus"]["vorschlaege"][0]
         self.assertEqual((weg["zeit"], [b["art"] for b in weg["querbezuege"]], weg["stufe"]), ({"minuten": 30, "je": "woche"}, ["muss", "stoert"], "einstieg"))
+
+    def test_sperren_und_warnungen_gehen_durch_jede_suche(self):
+        r = {f["name"]: f["ergebnis"] for f in FAELLE["faelle"]}
+        auf = {n: [v["auf"] for v in e["vorschlaege"]] for n, e in r.items()}
+        for name in ("Luftanhalten nie über den Titel", "Luftanhalten im Weg ohne Sicherheitsfragen", "Titel passt, Energie zu klein", "Titel passt, Zeit zu kurz", "Eigene Stichworte, aber gesperrt"):
+            self.assertEqual((r[name]["stand"], auf[name], len(r[name]["gesperrt"])), ("gesperrt", [], 1), name)
+        self.assertEqual(auf["Luftanhalten im Weg nach den Sicherheitsfragen"], ["weg:wach-a"])
+        self.assertEqual(auf["Titel passt, Energie und Zeit reichen"], ["protokoll:springen"])
+        for name in ("Gerade und nicht zählen nicht", "Nicht allein zählt nicht"):
+            self.assertEqual((r[name]["stand"], auf[name]), ("unbekannt", []), name)
+        self.assertEqual((auf["Eigene Stichworte beim Streit"], auf["Eigene Stichworte, wenn es zu viel ist"]), (["protokoll:streit-pause"], ["protokoll:zu-viel"]))
+        for name, gehen in (("Heilkunde in den Auswirkungen", None), ("Gesperrtes in den Auswirkungen", "Erfundener Grund")):
+            self.assertEqual((auf[name], [g["auf"] for g in r[name]["gesperrt"]]), (["weg:bad-hilft"], ["weg:bad-muss"]))
+            self.assertEqual([q["gesperrt"] for q in r[name]["vorschlaege"][0]["querbezuege"]], [A.HEILKUNDE, gehen])
+        self.assertEqual(r["Spätere Stufe gesperrt, Warnungen am Skill"]["vorschlaege"][0]["warnungen"], [
+            "Erfunden: Bei Schmerz zur Praxis.", "Nicht geeignet: Bei Schwindel.", "Langsam anfangen.", "Später kommen Übungen, die für dich gesperrt sind: Auf einer Hand."])
+
+    def test_luftanhalten_in_skill_und_programm(self):
+        d = copy.deepcopy(FAELLE["daten"])
+        next(p for p in d["protokolle"] if p["id"] == "wand")["einsatz"] = next(p for p in d["protokolle"] if p["id"] == "atem-wild")["einsatz"]
+        next(p for p in d["protokolle"] if p["id"] == "gehen")["einsatz"] = next(p for p in d["protokolle"] if p["id"] == "atem-wild")["einsatz"]
+        for satz, i in (("hände", "wand"), ("ruhewochen", "gehen")):
+            zu, offen = A.auskunft(d, satz, {"gesperrt": {}}), A.auskunft(d, satz, {"gesperrt": {}, "sicher": [i]})
+            self.assertEqual((zu["stand"], zu["gesperrt"][0]["grund"], offen["stand"]), ("gesperrt", A.FRAGEN_OFFEN, "treffer"), satz)
+
+    def test_haeufige_worte_in_beiden_sprachen_gleich(self):
+        ts = (BASIS.parent / "leser/auskunft.ts").read_text("utf-8")
+        liste = re.search(r"FUELLWORTE = \[(.*?)\];", ts, re.S).group(1)
+        self.assertEqual(set(re.findall(r"'(\w+)'", liste)), A.FUELLWORTE)
+        self.assertEqual({A.anl.normal(w) for w in A.FUELLWORTE}, A.FUELLWORTE)
+
+    def test_alltagssaetze_mit_echten_entwuerfen(self):
+        auf = lambda satz: [v["auf"] for v in A.auskunft(self.test, satz, {"gesperrt": {}})["vorschlaege"]]  # noqa: E731
+        for satz in ("Ich finde meinen Schlüssel nicht", "Mein Drucker geht gerade nicht", "Das Auto muss zum TÜV", "Ich warte immer noch auf die Antwort", "Meine Schwester kommt nächste Woche",
+                     "Wir brauchen einen neuen Kühlschrank", "Kann ich das später machen", "Alles erledigt für heute", "Ich stelle mich morgen beim neuen Chef vor", "Das hat zwanzig Minuten gedauert"):
+            with self.subTest(satz):
+                self.assertEqual(auf(satz), [])
+        for satz, erwartet in (("Ich streite gerade mit meiner Partnerin", "akut-streit-pause"), ("Wir hatten wieder Streit", "akut-streit-pause"), ("Mir ist gerade alles zu viel", "akut-zu-viel"),
+                               ("Mir wird das alles zu viel", "akut-zu-viel"), ("Ich liege wach", "akut-abends-wach")):
+            with self.subTest(satz):
+                self.assertIn(f"protokoll:{erwartet}", auf(satz))
 
     def test_echte_entwuerfe_mit_dem_satz_aus_dem_auftrag(self):
         r = A.auskunft(self.test, "ich möchte abends malen statt Handy", {"gesperrt": {}})

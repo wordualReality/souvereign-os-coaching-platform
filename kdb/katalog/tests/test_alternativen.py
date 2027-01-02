@@ -92,6 +92,23 @@ class AlternativenTest(unittest.TestCase):
                 self.assertEqual(self.fehler(titel=titel, nur_im_weg=True), "")
         self.assertEqual(self.fehler(titel="Langsam ausatmen"), "")
 
+    def test_riskantes_atmen_ohne_einsatz_und_in_anderen_worten(self):
+        ruhig = copy.deepcopy(self.nach_id["jonglieren-ein-ball"])
+        ruhig.pop("einsatz")
+        self.assertEqual(regeln.einsatz_fehler(ruhig), [])
+        for schritt in ("Atme ein und halte vier Sekunden.", "Halte den Atem vier Takte lang.", "Bleib danach ohne Luft, bis du atmen musst.", "Atempause von 90 Sekunden nach dem Ausatmen.",
+                        "Atme vier Sekunden ein. Halte vier Sekunden.", "Einatmen, vier Takte halten, ausatmen.", "Atme tief und schnell.", "Mach dreißig tiefe Atemzüge.", "Atme aus und bleib lange so, ohne zu atmen."):
+            with self.subTest(schritt):
+                self.assertIn("nur_im_weg", "".join(regeln.einsatz_fehler({**ruhig, "schritte": [schritt]})))
+        for schritt in ("Atme vier Sekunden ein und sechs Sekunden aus.", "Halte die Luft nicht an.", "Spann den Bauch an, ohne die Luft anzuhalten.", "Mach eine Pause und atme ruhig.",
+                        "Halte den Ball locker und atme weiter.", "Geh zügig und atme ruhig.", "Geh an die frische Luft und halte nach Vögeln Ausschau."):
+            with self.subTest(schritt):
+                self.assertFalse(regeln.riskantes_atmen({**ruhig, "schritte": [schritt]}))
+        self.assertEqual([p["id"] for p in self.alle if regeln.riskantes_atmen(p)], [])
+
+    def test_luftanhalten_hat_keine_eigenen_stichworte(self):
+        self.assertIn("schließen sich aus", self.fehler(nur_im_weg=True, stichworte=["langweilig"]))
+
     def test_alte_eintraege_ohne_einsatz_laden_weiter(self):
         ohne = [p for p in self.alle if "einsatz" not in p]
         self.assertTrue(ohne)

@@ -313,6 +313,7 @@ const EINSATZ = { anregung: "Anregung", ablenkung: "Ablenkung", beruhigung: "Ber
 function einsatzText(e) {
   const liste = (w) => w.map((x) => EINSATZ[x]).join(", ") || "offen", b = e.betreuung;
   return [["Passt, wenn man sucht", liste(e.beduerfnis)], ["Energie", `ab ${e.bereitschaft_min} von 5`], ["Soll sein", liste(e.wirkung)], ["Im Moment nutzbar", e.akut_tauglich ? "Ja" : "Nein"], ["Mit wem", liste(e.sozial)], ["Ort", EINSATZ[e.ort]],
+    ...(e.stichworte ? [["Kommt bei diesen Worten", e.stichworte.join(", ")]] : []),
     ...(e.nur_im_weg ? [["Nie von selbst", "nur im gewählten Weg und nach den Sicherheitsfragen"]] : []),
     ...(b ? [["Für Coaches", b.worum], ["Fragen", b.fragen.join(" ")], ["Erster Schritt", b.erster_schritt], ["Woran man es merkt", b.woran], ["Abgeben", b.abgeben], ["Quelle dazu", `${b.quelle_id}, ${b.fundstelle}`]] : [["Für Coaches", "noch kein Betreuungshinweis"]])];
 }
@@ -495,6 +496,12 @@ function unterschrift() {
   return { felder: h("div", { class: "zwei" }, feld("Name", name), feld("Datum", tag)), werte: () => ({ name: name.value, datum: tag.value }) };
 }
 
+// Ein Wortmuster findet nicht jeden Satz. Deshalb antwortet bei jeder Freigabe ein Mensch.
+function atemfrage(text) {
+  const w = auswahl({ nein: "Nein", ja: "Ja" }, "", "Bitte wählen");
+  return { felder: feld("Luft anhalten oder schnell atmen?", w, text), wert: () => ({ luftanhalten: { ja: true, nein: false }[w.value] ?? null }) };
+}
+
 const nachher = async (r, text) => { if (r) { await neuLaden(); melde(text); } };
 function aktion(titel, erklaerung, felder, knopftext, symbol, fehlertitel, tue) {
   const fehler = h("div");
@@ -584,7 +591,7 @@ function sperren(d) {
 async function eintrag(id, stichprobe) {
   const d = await api(`protokoll/${id}`);
   const p = d.protokoll;
-  const fach = unterschrift(), frei = unterschrift(), zurueck = unterschrift(), grund = h("textarea", { required: true });
+  const fach = unterschrift(), frei = unterschrift(), zurueck = unterschrift(), grund = h("textarea", { required: true }), atem = atemfrage("Kommt das in einem Schritt vor? Mit Ja geht die Freigabe nur, wenn der Eintrag nie von selbst vorgeschlagen wird.");
   const fachFehlt = d.fachpruefung && !p.fachfreigabe_von;
   const andere = d.freigabe_fehler.filter((f) => !(fachFehlt && /fachfreigabe_/.test(f)));
   const ohneQuelle = p.aussagen.filter((a) => !p.quellen.some((q) => q.id === a.quelle_id));
@@ -601,7 +608,7 @@ async function eintrag(id, stichprobe) {
       d.entwurf && fachFehlt && h("div", { class: "hinweis" }, h("strong", {}, sym("shield-alert"), " Heikler Bereich"), h("p", {}, "Bleibt Entwurf, bis eine Fachperson mit passender Ausbildung freigibt. Danach folgt die normale Freigabe durch eine zweite Person.")),
       d.entwurf && d.fachpruefung && p.fachfreigabe_von && h("p", {}, marker(`Fachfreigabe: ${p.fachfreigabe_von}, ${datum(p.fachfreigabe_am)}`, "check", "gut")),
       d.entwurf && fachFehlt && h("details", { class: "karte" }, h("summary", {}, "Ich bin die Fachperson"), aktion("Fachfreigabe", "Nur mit passender Ausbildung. Eine Änderung am Entwurf hebt sie wieder auf.", fach.felder, "Fachlich freigeben", "shield-alert", "Die Fachfreigabe wurde abgelehnt", async () => nachher(await api("fachfreigabe", { pid: id, stand: d.stand, ...fach.werte() }), "Fachfreigabe gespeichert"))),
-      d.entwurf && aktion("Freigeben", "Danach erscheint der Eintrag im nächsten Export. Nur ein Mensch gibt frei.", frei.felder, "Freigeben", "check", "Die Freigabe wurde abgelehnt", async () => { const r = await api("freigabe", { pid: id, stand: d.stand, ...frei.werte() }); await nachher(r, `Freigegeben als Version ${r.version}`); }),
+      d.entwurf && aktion("Freigeben", "Danach erscheint der Eintrag im nächsten Export. Nur ein Mensch gibt frei.", [atem.felder, frei.felder], "Freigeben", "check", "Die Freigabe wurde abgelehnt", async () => { const r = await api("freigabe", { pid: id, stand: d.stand, ...atem.wert(), ...frei.werte() }); await nachher(r, `Freigegeben als Version ${r.version}`); }),
       d.gueltig?.status === "geprueft" && h("details", { class: "karte" }, h("summary", {}, `Version ${d.gueltig.version} zurückziehen`), aktion("Zurückziehen", "Der Eintrag bleibt mit diesem Status im Export, damit die Apps ihn ausblenden.", [zurueck.felder, feld("Grund", grund)], "Zurückziehen", "undo-2", "Der Rückzug wurde abgelehnt", async () => nachher(await api("rueckzug", { pid: id, grund: grund.value, ...zurueck.werte() }), "Zurückgezogen"))),
     ];
   }
@@ -639,12 +646,12 @@ function pruefen() {
           h("p", {}, `Seit dem Ziehen geändert oder einzeln freigegeben: ${s.veraltet.map(titelVon).join(", ")}. Verwirf die Stichprobe und zieh neu.`), ort,
           h("div", {}, knopf("Stichprobe verwerfen", "x", () => versuche(ort, "Das ging nicht", async () => { await api("stichprobe_verwerfen", { sid: s.id }); await neuLaden(); melde("Stichprobe verworfen"); }))));
       }
-      const u = unterschrift(), ort = h("div"), fertig = s.gezogen.every((i) => s.gelesen[i]);
-      return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(ort, "Die Sammelfreigabe wurde abgelehnt", async () => { const r = await api("sammelfreigabe", { sid: s.id, ...u.werte() }); await neuLaden(); melde(`${mehr(r.anzahl, "Eintrag", "Einträge")} freigegeben`); }); } },
+      const u = unterschrift(), atem = atemfrage("Kommt das in einem der Einträge vor? Dann gib diesen Eintrag einzeln frei."), ort = h("div"), fertig = s.gezogen.every((i) => s.gelesen[i]);
+      return h("form", { class: "karte", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); versuche(ort, "Die Sammelfreigabe wurde abgelehnt", async () => { const r = await api("sammelfreigabe", { sid: s.id, ...atem.wert(), ...u.werte() }); await neuLaden(); melde(`${mehr(r.anzahl, "Eintrag", "Einträge")} freigegeben`); }); } },
         h("h2", {}, `Stichprobe vom ${datum(s.erstellt_am)}: ${s.gezogen.length} von ${Object.keys(s.eintraege).length} lesen`),
         h("ul", { class: "liste" }, s.gezogen.map((i) => h("li", {}, h("span", { class: "weit" }, titelVon(i)), s.gelesen[i] ? marker("Gelesen", "check", "gut") : h("a", { class: "knopf", href: `#/eintrag/${i}/${s.id}` }, "Öffnen", sym("chevron-right"))))),
         h("details", {}, h("summary", {}, `Alle ${Object.keys(s.eintraege).length} Einträge dieser Freigabe`), h("ul", {}, Object.keys(s.eintraege).map((i) => h("li", {}, titelVon(i))))),
-        u.felder, ort, h("div", {}, h("button", { class: fertig ? "haupt" : "" }, sym("check"), `Alle ${Object.keys(s.eintraege).length} freigeben`)));
+        atem.felder, u.felder, ort, h("div", {}, h("button", { class: fertig ? "haupt" : "" }, sym("check"), `Alle ${Object.keys(s.eintraege).length} freigeben`)));
     }),
     faellig.length > 0 && h("section", { class: "karte", id: "faellig" }, h("h2", {}, "Neu zu lesen"), h("p", { class: "leise" }, "Freigegeben, aber die selbst gesetzte Zeit ist um. Die Apps zeigen sie weiter."), h("ul", { class: "liste" }, faellig.map((e) => eintragZeile(e, marker(`seit ${datum(e.pruefen_bis)}`, "clock", "offen"))))),
     !offen.length && h("section", { class: "karte" }, h("p", {}, "Kein offener Entwurf."), h("div", {}, h("a", { class: "knopf", href: "#/themen" }, sym("lightbulb"), "Zu den Themen"))),

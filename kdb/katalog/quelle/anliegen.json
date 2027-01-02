@@ -1,6 +1,6 @@
 {
   "schema": "anliegen.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "notfall": [
     {
       "id": "seele",
@@ -1111,7 +1111,7 @@
       ],
       "aussagen": [
         {
-          "text": "Beim Nieren-Yang-Mangel nennt die Lehre Kälte vor allem im unteren Rücken und in den Beinen, häufigen Harndrang in der Nacht und Müdigkeit.",
+          "text": "Zum Nieren-Yang-Mangel zählt die Lehre Frieren, besonders an Kreuz und Beinen, nächtliche Gänge zur Toilette und wenig Kraft.",
           "quelle_id": "meandqi-nieren-yang",
           "fundstelle": "Abschnitt Hauptzeichen: \"Feeling cold, especially in the lower back and legs,\""
         },

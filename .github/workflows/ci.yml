@@ -34,5 +34,10 @@ jobs:
         run: |
           python kdb/katalog/export.py --nur-pruefen
           python -m unittest discover -s kdb/katalog/tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: KDB-Leser testen
+        run: node --experimental-strip-types --test kdb/leser/*.test.ts
       - name: KDB-Werkstatt testen
         run: python -m unittest discover -s apps/kdb-werkstatt/tests

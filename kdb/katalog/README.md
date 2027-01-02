@@ -290,7 +290,7 @@ python3 kdb/katalog/artikel.py --luecken
 
 Ein Artikel erklärt ein Thema in etwa einer Minute. Anleitungen stehen an den Protokollen, der Artikel verweist nur darauf.
 
-- **Dieses Repository ist öffentlich.** Hier stehen nur neu geschriebene Texte. Inhalte aus dem privaten Wiki kommen nicht hinein.
+- **Dieses Repository ist öffentlich.** Persönliches aus dem privaten Wiki kommt nicht hinein. Jeder Text wird aus der Quelle neu geschrieben. Wiki und KDB nutzen zum Teil dieselben Quellen, deshalb stehen in beiden gleiche kurze Zitate und Titel. Sieben eigene Sätze waren bis zur Abnahme von PR 45 fast gleich wie im Wiki und sind seitdem neu geschrieben. Die Betreuungshinweise entstanden hier und stehen auch im Wiki.
 - Jede Aussage nennt Herkunft, Quelle und Fundstelle. `gegenbeleg` kennzeichnet, was dagegen spricht.
 - `offen` ist Pflicht und sagt, was nicht geklärt ist.
 - Ein freigegebener Artikel wartet nicht auf seine Protokolle. Was in der Ausgabe fehlt, fehlt dann auch unter `ausprobieren`.

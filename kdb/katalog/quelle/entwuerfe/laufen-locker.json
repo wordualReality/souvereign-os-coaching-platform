@@ -6,10 +6,10 @@
         "grenzen": "Die Langzeitstudie zeigt einen Zusammenhang, keine Ursache.",
         "gruppen": [
           {
-            "anpassung": "Langsam steigern und lieber beim Wechsel bleiben. Wer neu anfängt, verletzt sich je Stunde eher häufiger als Geübte.",
-            "fundstelle": "Einzelne Studien: rund 30 bis 38 Verletzungen je 1000 Stunden bei Anfängern, 10 bis 30 bei Freizeitläufern.",
+            "anpassung": "Langsam steigern und lieber beim Wechsel bleiben. Wer neu anfängt, verletzt sich je Stunde häufiger als geübte Freizeitläufer.",
+            "fundstelle": "Abstract, zusammengefasste Werte: 17,8 Verletzungen je 1000 Stunden bei Neulingen, 7,7 bei Freizeitläufern.",
             "gruppe": "einsteiger",
-            "quelle_id": "kluitenberg-2015"
+            "quelle_id": "videbaek-2015"
           }
         ],
         "intensitaet": "mittel",
@@ -34,9 +34,9 @@
           "text": "Wer in der Freizeit lief, starb in einer Langzeitstudie mit 55137 Erwachsenen seltener, auch bei nur 5 bis 10 Minuten am Tag und langsamem Tempo. Das zeigt einen Zusammenhang, keine Ursache."
         },
         {
-          "fundstelle": "Einzelne Studien: rund 30 bis 38 Verletzungen je 1000 Stunden bei Anfängern, 10 bis 30 bei Freizeitläufern. Die Arbeit fasst diese Zahlen nicht zusammen.",
-          "quelle_id": "kluitenberg-2015",
-          "text": "Wer neu anfängt, verletzt sich je Stunde Laufen eher häufiger als Geübte. Deshalb langsam steigern."
+          "fundstelle": "Abstract, zusammengefasste Werte: 17,8 Verletzungen je 1000 Stunden bei Neulingen, 7,7 bei Freizeitläufern. Die Studien zählen Verletzungen verschieden, das erschwert den Vergleich.",
+          "quelle_id": "videbaek-2015",
+          "text": "Wer neu anfängt, verletzt sich je Stunde Laufen häufiger als geübte Freizeitläufer."
         }
       ],
       "danach_schwer": [
@@ -73,7 +73,7 @@
         }
       ],
       "modul": "MOVEMENT_OS",
-      "quelle": "Lee, Pate, Lavie, Sui, Church, Blair: Leisure-time running reduces all-cause and cardiovascular mortality risk. Journal of the American College of Cardiology 64 (2014, doi 10.1016/j.jacc.2014.04.058); Kluitenberg, van Middelkoop, Diercks, van der Worp: What are the differences in injury proportions between different populations of runners? Sports Medicine 45 (2015, doi 10.1007/s40279-015-0331-x)",
+      "quelle": "Lee, Pate, Lavie, Sui, Church, Blair: Leisure-time running reduces all-cause and cardiovascular mortality risk. Journal of the American College of Cardiology 64 (2014, doi 10.1016/j.jacc.2014.04.058); Videbæk, Bueno, Nielsen, Rasmussen: Incidence of running-related injuries per 1000 h of running in different types of runners. Sports Medicine 45 (2015, doi 10.1007/s40279-015-0333-8)",
       "quellen": [
         {
           "id": "lee-2014",
@@ -88,15 +88,15 @@
           "typ": "studie"
         },
         {
-          "id": "kluitenberg-2015",
+          "id": "videbaek-2015",
           "jahr": 2015,
           "kennung": {
             "art": "doi",
-            "wert": "10.1007/s40279-015-0331-x"
+            "wert": "10.1007/s40279-015-0333-8"
           },
           "lizenz": "cc-by",
           "nutzung": "zusammenfassen",
-          "titel": "Kluitenberg, van Middelkoop, Diercks, van der Worp: What are the differences in injury proportions between different populations of runners? Sports Medicine 45",
+          "titel": "Videbæk, Bueno, Nielsen, Rasmussen: Incidence of running-related injuries per 1000 h of running in different types of runners. Sports Medicine 45",
           "typ": "review"
         }
       ],

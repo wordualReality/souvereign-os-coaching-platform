@@ -159,19 +159,37 @@ def stufen_fehler(p):
 
 
 # Schnelles Atmen mit Luftanhalten, etwa Wim Hof, darf keine App von sich aus vorschlagen (Doc 105, Abschnitt 5).
-_ATEM_RISKANT = re.compile(r"wim[\s-]*hof|hyperventil|(?:luft|atem) an(?:zu)?halten|halt\w*\b[^.]{0,30}\b(?:luft|atem) an\b|schnell\w*(?: und tief\w*)? atm|atm\w*\b[^.]{0,20}\bschnell", re.IGNORECASE)
+# Ein Wortmuster bleibt lückenhaft. Deshalb fragt die Werkstatt bei jeder Freigabe zusätzlich danach.
+_HALT = r"\bh[aä]lt(?:e|en|st|et)?\b"
+_ATEM_RISKANT = re.compile("|".join([
+    r"wim[\s-]*hof", r"hyperventil", r"\btummo", r"kapalabhati", r"bhastrika", r"feueratem", r"holotrop", r"kumbhaka", r"box[\s-]*(?:atm|breath)", r"\b4[\s-]+7[\s-]+8\b",
+    r"(?:luft|atem)\s*an(?:zu)?(?:ge)?h[aä]lt", r"atempause", r"apnoe",
+    _HALT + r"[^.!?]{0,30}\b(?<!frische )(?:luft|atem)\b", r"\b(?<!frische )(?:luft|atem)\b[^.!?]{0,30}" + _HALT,  # Halte danach die Luft an. Den Atem kurz halten.
+    r"(?:\b(?:ein|aus)?atme?n?|\bein|\baus)\b[^.!?]{0,40}[.!?]?\s*(?:(?:und|dann|danach|jetzt)\s+)*" + _HALT + r"[^.!?]{0,20}\b(?:sekunden?|takte?|atemz\w+|\d+)\b",  # Atme ein und halte vier Sekunden.
+    r"atm\w*\b[^.!?]{0,15}\b(?:sekunden?|takte?|\d+) " + _HALT, r"\bohne zu atmen\b",  # Einatmen, vier Takte halten.
+    r"\b(?:ohne|keine) luft\b", r"\bpausen?\b[^.!?]{0,20}\b(?:nach|zwischen|vor)\b[^.!?]{0,15}(?:ein|aus)atm", r"\bnicht (?:mehr )?(?:ein|aus)?atmen\b",
+    r"(?:schnell|zügig|hastig)\w*(?: und (?:tief|kräftig)\w*)? (?:(?!und\b)\w+ )?(?:ein|aus)?ate?m", r"\batm\w*(?: (?!und\b)\w+){0,2}(?: (?:tief|kräftig)\w* und)? (?:schnell|zügig|hastig)", r"\b(?:[2-9]\d|zwanzig|drei(?:ß|ss)ig|vierzig|fünfzig)(?: \w+)? (?:tiefe|kräftige)\w* atemz",
+]), re.IGNORECASE)
+# Wer ausdrücklich weiteratmen soll, hält die Luft nicht an.
+_ATEM_ERLAUBT = re.compile(r"ohne (?:dabei )?(?:die luft|den atem) anzuhalten|(?:die luft|den atem) (?:dabei )?nicht an(?:halten)?\b", re.IGNORECASE)
+
+
+def riskantes_atmen(p):
+    text = sichtbar(". ".join([p["titel"], *p["schritte"], *(p.get("vorbereitung") or {}).get("schritte", [])]))
+    return bool(_ATEM_RISKANT.search(_ATEM_ERLAUBT.sub(" ", text)))
 
 
 def einsatz_fehler(p):
     """Wann ein Protokoll als Alternative zu einem Reiz passt (P18). Entwürfe dürfen unvollständig sein, dann schlägt sie niemand vor."""
     e, fehler = p.get("einsatz"), []
-    text = sichtbar(" ".join([p["titel"], *p["schritte"]]))
+    if riskantes_atmen(p) and not (e and e["nur_im_weg"]):
+        fehler.append("einsatz: Schnelles Atmen und Luftanhalten brauchen nur_im_weg")
     if e is None:
-        return []
+        return fehler
     if "aktivierend" in e["wirkung"] and e["bereitschaft_min"] < 3:
         fehler.append("einsatz: Aktivierendes braucht mindestens Energie 3")
-    if _ATEM_RISKANT.search(text) and not e["nur_im_weg"]:
-        fehler.append("einsatz: Schnelles Atmen und Luftanhalten brauchen nur_im_weg")
+    if e["nur_im_weg"] and e.get("stichworte"):
+        fehler.append("einsatz: nur_im_weg und stichworte schließen sich aus")
     if b := e["betreuung"]:
         if b["quelle_id"] not in {q["id"] for q in p["quellen"]}:
             fehler.append("einsatz: Betreuungshinweis ohne gültige Quelle")

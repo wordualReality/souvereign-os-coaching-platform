@@ -27,7 +27,7 @@
       "hinweis": "Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
       "id": "handstand-schere",
       "modul": "PHYSICAL_CAPACITY_OS",
-      "quelle": "Mikael Kristiansen, Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io (https://gmb.io/freestanding-handstand/)",
+      "quelle": "Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io (https://gmb.io/freestanding-handstand/)",
       "quellen": [
         {
           "id": "handstand-factory",
@@ -38,7 +38,7 @@
           },
           "lizenz": "alle-rechte-vorbehalten",
           "nutzung": "zusammenfassen",
-          "titel": "Mikael Kristiansen, Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io",
+          "titel": "Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io",
           "typ": "webseite"
         }
       ],

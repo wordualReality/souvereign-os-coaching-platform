@@ -1,8 +1,8 @@
 {
   "dateien": {
     "anliegen.json": {
-      "sha256": "a8e14d3fd5f3f05145e5338f6e06c6cd82805e1eb328aff8e1f2691cc3578ce5",
-      "version": "1.0.0"
+      "sha256": "d883cf277c550062997384de738886b829e4792746fa9d1ee6a20f1220104e38",
+      "version": "1.1.0"
     },
     "artikel.json": {
       "sha256": "dcbd6e55cb241bf72fe04b5b5eada2a010603f8724e2d020b61ce0b6744cc2be",
@@ -45,8 +45,8 @@
       "version": "0.5.0"
     },
     "wege.json": {
-      "sha256": "fce2fc1aba6af16d4fa04986e05e1e24c0a1ab84688f887faa0c1148b8b9d564",
-      "version": "1.0.0"
+      "sha256": "9159a75a5cb8fd4d5b38fa57abe41dd523babf7771d2072f0aba3e1c657f4723",
+      "version": "1.1.0"
     }
   },
   "mit_entwuerfen": false,

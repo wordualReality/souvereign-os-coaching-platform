@@ -8,7 +8,7 @@
               "fundstelle": "Abstract: \"when scheduled 1–2 h before bedtime for little as 10 min significant shortening of SOL.\"",
               "herkunft": "forschung",
               "quelle_id": "haghayegh-2019",
-              "text": "Eine warme Dusche oder ein warmes Bad ein bis zwei Stunden vor dem Schlafen hing mit schnellerem Einschlafen zusammen, schon ab zehn Minuten."
+              "text": "Warmes Baden oder Duschen kann beim Einschlafen helfen, wenn es ein bis zwei Stunden vorher liegt. In den Studien genügten dafür zehn Minuten."
             },
             {
               "fundstelle": "Abstract und Methode, eine Nacht im Schlaflabor.",
@@ -262,14 +262,14 @@
               "fundstelle": "Abstract: Energie d = .36, Müdigkeit d = .35.",
               "herkunft": "forschung",
               "quelle_id": "albulescu-2022",
-              "text": "In 22 Stichproben hingen Pausen von höchstens zehn Minuten mit etwas mehr Energie und weniger Müdigkeit zusammen."
+              "text": "Eine Übersicht mit 22 Stichproben fand nach Kurzpausen von bis zu zehn Minuten etwas mehr Frische und weniger Müdigkeit."
             },
             {
               "fundstelle": "Abstract, Ergebnis zur Leistung, sinngemäß wiedergegeben.",
               "gegenbeleg": true,
               "herkunft": "forschung",
               "quelle_id": "albulescu-2022",
-              "text": "Die Leistung stieg im Schnitt nicht sicher."
+              "text": "Ob man danach mehr schafft, blieb über alle Aufgaben gesehen unklar."
             }
           ],
           "titel": "Energie und Leistung"
@@ -493,7 +493,7 @@
               "gegenbeleg": true,
               "herkunft": "forschung",
               "quelle_id": "choi-2025",
-              "text": "Gegen andere angenehme Tätigkeiten war Dankbarkeit nicht besser."
+              "text": "Verglichen mit anderen schönen Beschäftigungen schnitt Dankbarkeit etwa gleich ab."
             }
           ],
           "titel": "Danke sagen"

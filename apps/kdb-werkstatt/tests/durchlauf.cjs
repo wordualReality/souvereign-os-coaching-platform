@@ -103,6 +103,10 @@ async function main() {
     pruefe("Freigabe durch eine KI wird abgelehnt", true);
     await seite.getByLabel("Name").first().fill("Testperson");
     await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
+    await seite.getByRole("alert").filter({ hasText: "Luftanhalten" }).waitFor();
+    pruefe("Ohne Antwort zum Luftanhalten geht keine Freigabe", true);
+    await seite.getByLabel("Luft anhalten oder schnell atmen?").selectOption("nein");
+    await seite.getByRole("button", { name: "Freigeben", exact: true }).click();
     await seite.getByText("Version 1.0.0 freigegeben von Testperson").waitFor();
     await geh("export", "Export");
     await seite.getByRole("button", { name: "Exportieren" }).click();
@@ -326,6 +330,7 @@ async function main() {
       await seite.getByRole("heading", { level: 1, name: "Prüfen" }).waitFor();
     }
     await seite.getByLabel("Name").fill("Testperson");
+    await seite.getByLabel("Luft anhalten oder schnell atmen?").selectOption("nein");
     await seite.getByRole("button", { name: "Alle 6 freigeben" }).click();
     await seite.getByText("6 Einträge freigegeben").waitFor();
     await geh("export", "Export");

@@ -8,6 +8,7 @@ export type Betreuung = { worum: string; fragen: string[]; erster_schritt: strin
 export type Einsatz = {
   beduerfnis: Beduerfnis[]; bereitschaft_min: number; wirkung: Wirkung[]; akut_tauglich: boolean;
   sozial: ('allein' | 'zu_zweit' | 'gruppe')[]; ort: 'drinnen' | 'draussen' | 'ueberall'; nur_im_weg: boolean; betreuung: Betreuung | null;
+  stichworte?: string[]; // Für die Auskunft: Sätze, zu denen das Protokoll von sich aus passt.
 };
 // Aus protokolle.v1_1.json. Ältere Exporte haben kein einsatz, dann gibt es keine Alternative.
 export type Kandidat = { id: string; dauer_min: number; status: string; heilkunde_bezug: boolean; einsatz?: Einsatz };

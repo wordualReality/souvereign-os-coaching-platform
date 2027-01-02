@@ -508,12 +508,22 @@ class Ablage:
         self._revision(bestand, p)
         (self.quelle / "entwuerfe" / f"{p['id']}.json").unlink(missing_ok=True)
 
-    def freigabe(self, pid, stand, name, datum):
+    @staticmethod
+    def _atemfrage(luftanhalten, protokolle):
+        """Ein Wortmuster findet nicht jeden Satz. Deshalb antwortet bei jeder Freigabe ein Mensch (Doc 105, Abschnitt 5)."""
+        if not isinstance(luftanhalten, bool):
+            raise Abgelehnt("Beantworte zuerst die Frage nach Luftanhalten und schnellem Atmen")
+        offen = [p["titel"] for p in protokolle if not (p.get("einsatz") or {}).get("nur_im_weg")]
+        if luftanhalten and offen:
+            raise Abgelehnt("Luftanhalten und schnelles Atmen brauchen im Feld einsatz die Angabe nur_im_weg: " + ", ".join(offen))
+
+    def freigabe(self, pid, stand, name, datum, luftanhalten=None):
         with self.sperre:
             bestand = self._bestand()
             p = self._offener_entwurf(bestand, pid, stand)
             p = self._als_geprueft(bestand, p, *_name_und_datum(name, datum))
             self._pruefe(bestand, p)
+            self._atemfrage(luftanhalten, [p])
             self._gib_frei(bestand, p)
             return {"id": pid, "version": p["version"]}
 
@@ -632,7 +642,7 @@ class Ablage:
             self._schreibe(f"stichproben/{sid}.json", s)
             return s
 
-    def sammelfreigabe(self, sid, name, datum):
+    def sammelfreigabe(self, sid, name, datum, luftanhalten=None):
         with self.sperre:
             bestand = self._bestand()
             s = self._stichprobe(bestand, sid)
@@ -646,6 +656,9 @@ class Ablage:
                 p = self._als_geprueft(bestand, self._aktuell(bestand, pid), name, datum, art="stichprobe", stichprobe=sid)
                 self._pruefe(bestand, p)
                 fertig.append(p)
+            if luftanhalten is True:
+                raise Abgelehnt("Einträge mit Luftanhalten oder schnellem Atmen gibst du einzeln frei")
+            self._atemfrage(luftanhalten, [])
             for p in fertig:
                 self._gib_frei(bestand, p)
             self._schreibe(f"stichproben/{sid}.json", {**s, "freigegeben_von": name, "freigegeben_am": datum})

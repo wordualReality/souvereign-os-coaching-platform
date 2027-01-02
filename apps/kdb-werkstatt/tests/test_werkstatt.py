@@ -46,7 +46,7 @@ class Basis(unittest.TestCase):
     def frei(self, pid, name="Testperson"):
         if not self.a.protokoll(pid)["stufe"]:
             self.a.stufe(pid, "einstieg")
-        return self.a.freigabe(pid, self.stand(pid), name, TAG)
+        return self.a.freigabe(pid, self.stand(pid), name, TAG, False)
 
     def abgelehnt(self, text, aktion, *args, **kwargs):
         with self.assertRaisesRegex(Abgelehnt, text):
@@ -200,6 +200,16 @@ class AblageTest(Basis):
         self.assertEqual([x["area"] for x in kdb.lade(self.a.ausgabe / "stufen.json")["bereiche"]], ["MIND"])
         self.abgelehnt("nichts freizugeben", self.a.grundpfeiler_freigabe, "MIND", b["stand"], "Testperson", TAG)
 
+    def test_freigabe_fragt_nach_luftanhalten(self):
+        pid = self.neu("Erfundene Übung")
+        self.a.stufe(pid, "einstieg")
+        vorher = self.dateien()
+        for antwort in (None, "nein", 0):
+            self.abgelehnt("Beantworte zuerst", self.a.freigabe, pid, self.stand(pid), "Testperson", TAG, antwort)
+        self.abgelehnt("nur_im_weg: Erfundene Übung", self.a.freigabe, pid, self.stand(pid), "Testperson", TAG, True)
+        self.assertEqual(vorher, self.dateien())
+        self.a.freigabe(pid, self.stand(pid), "Testperson", TAG, False)
+
     # Sammelfreigabe
     def test_sammelfreigabe_erst_nach_gelesener_stichprobe(self):
         ids = [BEISPIEL["id"]] + [self.neu(f"Erfundener Eintrag {i}") for i in range(6)]
@@ -214,7 +224,9 @@ class AblageTest(Basis):
         nicht_gezogen = next(i for i in ids if i not in s["gezogen"])
         self.abgelehnt("gehört nicht", self.a.stichprobe_gelesen, s["id"], nicht_gezogen)
         self.a.stichprobe_gelesen(s["id"], s["gezogen"][1])
-        self.assertEqual(self.a.sammelfreigabe(s["id"], "Testperson", TAG)["anzahl"], 7)
+        self.abgelehnt("Beantworte zuerst", self.a.sammelfreigabe, s["id"], "Testperson", TAG)
+        self.abgelehnt("einzeln frei", self.a.sammelfreigabe, s["id"], "Testperson", TAG, True)
+        self.assertEqual(self.a.sammelfreigabe(s["id"], "Testperson", TAG, False)["anzahl"], 7)
         self.assertEqual(self.a.exportiere()["anzahl"], 7)
         for p in kdb.lade(self.a.ausgabe / "protokolle.v1_1.json")["protokolle"]:
             self.assertEqual((p["freigabe_art"], p["stichprobe"], p["geprueft_von"], p["geprueft_am"]), ("stichprobe", s["id"], "Testperson", TAG))
