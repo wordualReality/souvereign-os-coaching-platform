@@ -47,6 +47,13 @@ class PflanzenTest(unittest.TestCase):
         self.assertIn("tradition", self.fehler(lambda e: e["aussagen"][0].update(herkunft="forschung"), "tcm-warm-kalt"))  # Eine Lehre gibt sich nie als Forschung aus.
         self.assertIn("Feld fehlt: grenze", self.fehler(lambda e: e.pop("grenze"), "tcm-warm-kalt"))
 
+    def test_giftige_doppelgaenger_bleiben_giftig(self):
+        soll = {"baerlauch": {"Convallaria majalis", "Colchicum autumnale", "Arum maculatum", "Tulipa", "Polygonatum multiflorum"}, "holunder": {"Sambucus ebulus", "Sambucus racemosa"}, "brennnessel": set()}
+        wild = {p["id"]: {v["botanisch"] for v in p["verwechslung"] if v["giftig"]} for p in self.quelle["pflanzen"] if p["art"] == "wildpflanze"}
+        self.assertEqual(wild, soll)
+        kochen = next(p for p in self.quelle["pflanzen"] if p["id"] == "holunder")
+        self.assertTrue(all(any("20 Minuten" in x["text"] for x in kochen[f]) for f in ("zubereitung", "vorsicht")))
+
     def test_keine_wirkung_keine_menge_kein_rat(self):
         for satz in ("Hilft gegen Husten.", "Die Pflanze lindert Schmerz.", "Stärkt das Immunsystem.", "Gilt als Heilpflanze.", "Ist sehr gesund."):
             self.assertIn("verspricht eine Wirkung", self.fehler(lambda e, s=satz: e["zubereitung"][0].update(text=s)), satz)
