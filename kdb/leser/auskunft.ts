@@ -1,7 +1,7 @@
 // Eine Auskunft für alle Apps: ein Satz hinein, höchstens drei Vorschläge heraus (P33, Doc 110 Abschnitt 7). Reine Funktionen: kein Netz, kein Speicher.
 // Original in coaching-platform, kdb/leser. Dieselben Regeln stehen in kdb/katalog/auskunft.py, beide laufen gegen auskunft-faelle.json.
 // Die KDB sagt, was zusammenpasst. Den Kalender, laufende Ziele und das Einfügen in eine Journey rechnet die App.
-import { normal, type AnliegenDatei } from './anliegen.ts';
+import { normal, suche, type AnliegenDatei } from './anliegen.ts';
 import { alternativen, type Beduerfnis, type Kandidat, type Lage as AlternativenLage } from './alternativen.ts';
 import type { SkillDatei } from './skills.ts';
 import type { Eintrag, Stufe } from './stufen.ts';
@@ -73,7 +73,9 @@ type Quelle = { rang: [number, number]; liste: Vorschlag[] };
 export function auskunft(daten: Daten, satz: string, lage: Lage): Auskunft {
   const text = normal(satz), { anliegen, skills } = daten;
   const r: Auskunft = { stand: 'unbekannt', notfall: [], vorsicht: null, vorschlaege: [], weitere: 0, gesperrt: [], offen: [], zur_wahl: [], text: null };
-  r.notfall = anliegen.notfall.filter((n) => n.stichworte.some((s) => passt(text, s))).map((n) => n.text);
+  // Den Notfall erkennt nur suche() in anliegen.ts, damit es dafür genau eine Regel gibt.
+  const notfall = suche(anliegen, satz).notfall;
+  r.notfall = anliegen.notfall.filter((n) => notfall.includes(n.id)).map((n) => n.text);
   if (r.notfall.length) return { ...r, stand: 'notfall' };
   if (anliegen.vorsicht.stichworte.some((s) => passt(text, s))) r.vorsicht = anliegen.vorsicht.text;
 

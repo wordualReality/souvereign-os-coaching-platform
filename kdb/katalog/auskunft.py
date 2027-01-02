@@ -170,7 +170,9 @@ def auskunft(daten, satz, lage):
     lage = {"beduerfnis": None, "energie": None, "minuten": None, "im_weg": [], "geholfen": {}, "sicher": [], **lage}
     a, text = _Auskunft(daten, satz, lage), anl.normal(satz)
     leer = {"notfall": [], "vorsicht": None, "vorschlaege": [], "weitere": 0, "gesperrt": [], "offen": [], "zur_wahl": [], "text": None}
-    notfall = [n["text"] for n in daten["anliegen"]["notfall"] if anl._treffer(text, n["stichworte"])]
+    # Den Notfall erkennt nur anl.suche(), damit es dafür genau eine Regel gibt.
+    erkannt = anl.suche(daten["anliegen"], satz)["notfall"]
+    notfall = [n["text"] for n in daten["anliegen"]["notfall"] if n["id"] in erkannt]
     if notfall:
         return {**leer, "stand": "notfall", "notfall": notfall}
     vorsicht = daten["anliegen"]["vorsicht"]
