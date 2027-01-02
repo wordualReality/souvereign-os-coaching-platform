@@ -1,0 +1,80 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Beschreibung der Übung \"Rebound Stroke\" von Nancy Kredel, sinngemäß wiedergegeben.",
+          "quelle_id": "strad-rolland-2018",
+          "text": "Kurze Töne am Griff mit großem Kreis, die nach und nach länger werden, sind eine bekannte Übung von Rolland."
+        },
+        {
+          "fundstelle": "\"Avoid playing more than 20-25 minutes without a 5-minute break.\"",
+          "quelle_id": "papt-musiker-2012",
+          "text": "Nicht länger als 20 bis 25 Minuten am Stück spielen, dann fünf Minuten Pause."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht weiterspielen bei Schmerz oder Taubheit in Nacken, Schulter, Arm oder Hand. Hält das an, ärztlich klären.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "geige-bogen-kreise",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "quelle": "Charlotte Smith, The Strad: Paul Rolland's tension-free philosophy (2018, https://www.thestrad.com/teaching/paul-rollands-tension-free-philosophy/8300.article); Performing Arts Physical Therapy: Suggestions for Preventing Injury in Musicians (2012, https://www.bu.edu/cfa/files/2020/07/Suggestions-for-Preventing-Injury-in-Musicians.pdf)",
+      "quellen": [
+        {
+          "id": "strad-rolland-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.thestrad.com/teaching/paul-rollands-tension-free-philosophy/8300.article"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Charlotte Smith, The Strad: Paul Rolland's tension-free philosophy",
+          "typ": "webseite"
+        },
+        {
+          "id": "papt-musiker-2012",
+          "jahr": 2012,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bu.edu/cfa/files/2020/07/Suggestions-for-Preventing-Injury-in-Musicians.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Performing Arts Physical Therapy: Suggestions for Preventing Injury in Musicians",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Setz den Bogen nah am Griff auf eine leere Saite.",
+        "Spiel einen kurzen Ton und führ den Bogen in einem großen Kreis durch die Luft zurück.",
+        "Wiederhole das zehnmal auf jeder Saite.",
+        "Mach die Striche nach und nach länger, bis du den ganzen Bogen nutzt."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Kurze Striche mit großem Kreis",
+      "version": "0.1.0",
+      "voraussetzung": "Die Geige ist gestimmt.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

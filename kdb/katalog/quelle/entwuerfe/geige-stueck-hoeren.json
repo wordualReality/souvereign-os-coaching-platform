@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zu den Grundsätzen: tägliches Hören der Aufnahmen, sinngemäß wiedergegeben.",
+          "quelle_id": "wikipedia-suzuki",
+          "text": "Schüler hören die Stücke, die sie lernen, jeden Tag als Aufnahme."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "geige-stueck-hoeren",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "quelle": "Wikipedia: Suzuki method (https://en.wikipedia.org/wiki/Suzuki_method)",
+      "quellen": [
+        {
+          "id": "wikipedia-suzuki",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://en.wikipedia.org/wiki/Suzuki_method"
+          },
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Wikipedia: Suzuki method",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Such dir ein kurzes, einfaches Lied aus.",
+        "Hör es einmal ganz, ohne etwas zu tun.",
+        "Hör es noch einmal und sing oder summ mit.",
+        "Merk dir den Anfang, den spielst du gleich."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Das Stück hören",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

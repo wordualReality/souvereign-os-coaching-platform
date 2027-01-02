@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "FINANCE",
+      "aussagen": [
+        {
+          "fundstelle": "Schritte 1 bis 4, aktualisiert am 24. September 2025, sinngemäß wiedergegeben.",
+          "quelle_id": "schwaebisch-hall-umschlag",
+          "text": "Ist ein Umschlag leer, wird in dieser Gruppe bis zum nächsten Monat nichts mehr ausgegeben."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht ausreichend bei Schulden, die du nicht mehr bezahlen kannst. Dann zuerst zu einer Schuldnerberatung.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "budget-umschlaege",
+      "modul": "BUDGET_FORECASTING_OS",
+      "quelle": "Schwäbisch Hall: Cash Stuffing, mit der Umschlagmethode zum Sparerfolg (2025, https://schwaebisch-hall.de/finanztipps/junge-leute/cash-stuffing.html)",
+      "quellen": [
+        {
+          "id": "schwaebisch-hall-umschlag",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://schwaebisch-hall.de/finanztipps/junge-leute/cash-stuffing.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Schwäbisch Hall: Cash Stuffing, mit der Umschlagmethode zum Sparerfolg",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Am Monatsanfang: Heb das Geld ab, das nach den festen Ausgaben bleibt.",
+        "Teil es auf wenige Umschläge auf, zum Beispiel Essen und Freizeit.",
+        "Zahl in der Woche nur aus dem passenden Umschlag.",
+        "Zähl einmal pro Woche nach. Ist einer leer, gibst du dafür bis zum nächsten Monat nichts mehr aus.",
+        "Was übrig bleibt, kommt aufs Sparkonto."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Umschläge füllen und prüfen",
+      "version": "0.1.0",
+      "voraussetzung": "Du kennst das Geld, das nach den festen Ausgaben bleibt.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

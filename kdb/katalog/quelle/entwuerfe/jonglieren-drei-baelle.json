@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zu den Gruppen, dritter Teil des Lernens in Schritten, sinngemäß wiedergegeben.",
+          "quelle_id": "geller-2023",
+          "text": "Im dritten Schritt kommen drei Bälle mit demselben Takt dazu."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "jonglieren-drei-baelle",
+      "modul": "PLAY_EXPLORATION_OS",
+      "quelle": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology (2023, doi 10.3389/fpsyg.2023.1284053)",
+      "quellen": [
+        {
+          "id": "geller-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2023.1284053"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm zwei Bälle in die eine und einen in die andere Hand.",
+        "Wirf drei Mal im gleichen Takt wie mit zwei Bällen und fang alles auf.",
+        "Wenn das fünfmal klappt, wirf einen vierten und fünften Wurf dazu.",
+        "Zähl die Fänge und notier den besten Wert."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Drei Bälle im gleichen Takt",
+      "version": "0.1.0",
+      "voraussetzung": "Zwei Bälle klappen mehrmals hintereinander.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

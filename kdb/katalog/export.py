@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prüft Katalog, Protokolle, Fähigkeitsbäume und Anliegen und schreibt sie mit Prüfsummen nach ausgabe/."""
+"""Prüft Katalog, Protokolle, Fähigkeitsbäume, Anliegen und Skills und schreibt sie mit Prüfsummen nach ausgabe/."""
 import argparse
 import hashlib
 import os
@@ -13,6 +13,7 @@ from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
 from regeln import nur_belegte_stufen  # noqa: E402
 import anliegen as anl  # noqa: E402
+import skills  # noqa: E402
 import tagesplan  # noqa: E402
 from ressourcen import export_datei, lies, pruefe_ressourcen  # noqa: E402
 from sperren import SCHEMA_BELEGE, Sperren  # noqa: E402
@@ -37,7 +38,8 @@ def pruefe_quelle(quelle):
     baeume, sperren = Baeume(bestand), Sperren(bestand)
     fehler = bestand.pruefe() or (baeume.pruefe() + sperren.pruefe()
                                   + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json"))
-                                  + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle()))
+                                  + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle())
+                                  + skills.pruefe_skills(bestand.katalog, skills.lies(Path(quelle) / "skills.json"), baeume.protokolle(), baeume.ids()))
     if fehler:
         raise Pruefung("\n".join(fehler))
     return bestand, baeume, sperren
@@ -67,6 +69,9 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     wege_notion = tagesplan.datei(anliegen, baeume.protokolle(), bestand.katalog)
     if fehler := schema_fehler(tagesplan.SCHEMA_WEGE, wege_notion, "wege.json"):
         raise Pruefung("\n".join(fehler))
+    koennen = skills.export_datei(skills.lies(Path(quelle) / "skills.json"), baeume.protokolle(), bestand.katalog, mit_entwuerfen)
+    if fehler := schema_fehler(skills.SCHEMA_SKILLS, koennen, "skills.json"):
+        raise Pruefung("\n".join(fehler))
     dateien = {
         "katalog.json": als_bytes(bestand.katalog),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
@@ -78,11 +83,13 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
         "ressourcen.json": als_bytes(videos),
         "anliegen.json": als_bytes(anliegen),
         "wege.json": als_bytes(wege_notion),
+        "skills.json": als_bytes(koennen),
     }
     versionen = {"katalog.json": bestand.katalog["version"], "baeume.json": baum_datei["version"],
                  "belege.json": belege["version"],
                  "ressourcen.json": videos["version"], "anliegen.json": anliegen["version"],
-                 "wege.json": wege_notion["version"]}
+                 "wege.json": wege_notion["version"],
+                 "skills.json": koennen["version"]}
     dateien["manifest.json"] = als_bytes({
         "schema": "manifest.v1",
         "mit_entwuerfen": mit_entwuerfen,

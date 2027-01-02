@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zu den Gruppen, erster Teil des Lernens in Schritten, sinngemäß wiedergegeben.",
+          "quelle_id": "geller-2023",
+          "text": "Der erste Schritt ist ein Ball auf Augenhöhe, gezielt auf die obere Ecke gegenüber."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "jonglieren-ein-ball",
+      "modul": "PLAY_EXPLORATION_OS",
+      "quelle": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology (2023, doi 10.3389/fpsyg.2023.1284053)",
+      "quellen": [
+        {
+          "id": "geller-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2023.1284053"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell dich locker hin, die Unterarme waagerecht.",
+        "Wirf einen Ball in einem Bogen auf Augenhöhe in die andere Hand.",
+        "Ziel dabei auf die obere Ecke gegenüber, nicht direkt auf die Hand.",
+        "Wirf ihn genauso zurück. Zwanzig Würfe je Hand."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ein Ball, sauber geworfen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

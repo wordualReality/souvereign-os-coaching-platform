@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil zur Dankbarkeit nach einem Monat, sinngemäß wiedergegeben.",
+          "quelle_id": "fekete-2022",
+          "text": "Die Dankbarkeitsgruppe blieb nach einem Monat gleich dankbar, in den anderen Gruppen nahm es ab."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht allein bei einem schweren Trauma oder in einer psychischen Krise. Hör auf, wenn dich die Gefühle überrollen, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "journal-wochenblick",
+      "modul": "EMOTIONAL_PROCESSING_OS",
+      "quelle": "Fekete, Deichert: A Brief Gratitude Writing Intervention Decreased Stress and Negative Affect During the COVID-19 Pandemic. Journal of Happiness Studies (2022, doi 10.1007/s10902-022-00505-6)",
+      "quellen": [
+        {
+          "id": "fekete-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s10902-022-00505-6"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Fekete, Deichert: A Brief Gratitude Writing Intervention Decreased Stress and Negative Affect During the COVID-19 Pandemic. Journal of Happiness Studies",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Lies einmal durch, was du zuletzt geschrieben hast.",
+        "Markier, was öfter vorkommt.",
+        "Nimm dir eine Sache davon für die nächsten Tage vor."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Die Woche nachlesen",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast schon mehrere Einträge.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

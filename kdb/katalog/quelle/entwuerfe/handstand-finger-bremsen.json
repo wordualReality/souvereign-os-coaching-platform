@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil, Balancezeit der weniger geübten Gruppe: 0,41 auf 0,83 Sekunden, p < 0,01.",
+          "quelle_id": "rohleder-vogt-2019",
+          "text": "In einer Studie mit 25 Sportstudierenden lernten alle, das Gleichgewicht bewusst mit den Handgelenken zu halten. Die schwächere Hälfte stand danach etwa doppelt so lange, 0,83 statt 0,41 Sekunden."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Schmerzen in Handgelenk, Schulter oder Nacken, in der Schwangerschaft, bei Bluthochdruck, Herzkrankheit, Glaukom oder Osteoporose ohne ärztliche Klärung. Für den Handstand selbst liegt dazu keine eigene Quelle vor, die Fachperson prüft die Liste.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "handstand-finger-bremsen",
+      "modul": "PHYSICAL_CAPACITY_OS",
+      "quelle": "Rohleder, Vogt: Efficacy of wrist strategy coaching on handstand performances in novices. Science of Gymnastics Journal 11 (2), Seiten 209 bis 222 (2019, https://www.dlib.si/stream/URN:NBN:SI:DOC-Z2DX1WQB/8a358bf1-864c-4ea3-9a5b-712972a08b16/TEXT)",
+      "quellen": [
+        {
+          "id": "rohleder-vogt-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.dlib.si/stream/URN:NBN:SI:DOC-Z2DX1WQB/8a358bf1-864c-4ea3-9a5b-712972a08b16/TEXT"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Rohleder, Vogt: Efficacy of wrist strategy coaching on handstand performances in novices. Science of Gymnastics Journal 11 (2), Seiten 209 bis 222",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Knie dich hin, die Hände flach am Boden, das Gewicht leicht nach vorn.",
+        "Kipp langsam vor, bis die Finger fest drücken müssen. Drück dich mit den Fingern zurück.",
+        "Zehnmal, dann eine Minute Pause. Drei Durchgänge.",
+        "Mach dasselbe danach im Handstand mit dem Rücken zur Wand, die Fersen berühren sie nur leicht."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Mit Fingern und Handgelenk bremsen",
+      "version": "0.1.0",
+      "voraussetzung": "Die Handgelenke sind aufgewärmt und schmerzfrei.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

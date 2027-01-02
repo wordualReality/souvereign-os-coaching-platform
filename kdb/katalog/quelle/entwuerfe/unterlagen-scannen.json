@@ -1,0 +1,81 @@
+{
+  "protokolle": [
+    {
+      "area": "ADMIN",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zur digitalen Ablage, sinngemäß wiedergegeben.",
+          "quelle_id": "vz-ablage",
+          "text": "Dateinamen sollen Inhalt und Zeit nennen und ohne Umlaute, Leerzeichen und Sonderzeichen auskommen."
+        },
+        {
+          "fundstelle": "Übersicht der Fristen, Stand 23. Oktober 2025, sinngemäß wiedergegeben.",
+          "quelle_id": "vz-fristen",
+          "text": "Zeugnisse, Urkunden und Nachweise für die Rente dauerhaft behalten, Kontoauszüge etwa drei Jahre."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "unterlagen-scannen",
+      "modul": "RECORDS_STEWARDSHIP_OS",
+      "quelle": "Verbraucherzentrale: Archivierung von Unterlagen, wie erschaffe ich ein gutes Ablagesystem? (2025, https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/archivierung-von-unterlagen-wie-erschaffe-ich-ein-gutes-ablagesystem-84294); Verbraucherzentrale: Aufbewahrungspflichten, welche Unterlagen muss ich wie lange behalten? (2025, https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/aufbewahrungspflichten-welche-unterlagen-muss-ich-wie-lange-behalten-84296)",
+      "quellen": [
+        {
+          "id": "vz-ablage",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/archivierung-von-unterlagen-wie-erschaffe-ich-ein-gutes-ablagesystem-84294"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Archivierung von Unterlagen, wie erschaffe ich ein gutes Ablagesystem?",
+          "typ": "webseite"
+        },
+        {
+          "id": "vz-fristen",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/aufbewahrungspflichten-welche-unterlagen-muss-ich-wie-lange-behalten-84296"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Aufbewahrungspflichten, welche Unterlagen muss ich wie lange behalten?",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Leg je Gruppe einen Ordner an, mit wenigen Unterordnern.",
+        "Scanne zehn Unterlagen als PDF.",
+        "Benenn jede Datei nach Jahr, Absender und Inhalt, zum Beispiel 2027_Stadtwerke_Rechnung.",
+        "Nimm Unterstriche statt Leerzeichen und keine Umlaute.",
+        "Lade Dokumente herunter, die es nur in einem Onlinekonto gibt."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Scannen und benennen",
+      "version": "0.1.0",
+      "voraussetzung": "Scanner oder Handy ist bereit.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

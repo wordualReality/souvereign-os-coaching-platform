@@ -1,0 +1,2838 @@
+{
+  "schema": "skills.v1",
+  "version": "1.0.0",
+  "skills": [
+    {
+      "id": "handstand",
+      "titel": "Handstand",
+      "art": "leistung",
+      "stichworte": [
+        "handstand",
+        "hand stand",
+        "auf den händen stehen",
+        "handbalance"
+      ],
+      "area": "BODY",
+      "modul": "PHYSICAL_CAPACITY_OS",
+      "kurz": "Frei auf den Händen stehen. Dafür brauchst du Kraft in den Schultern, eine gerade Linie und das Gefühl, wie du mit den Händen ausgleichst.",
+      "abklaeren": "Kläre vorher ärztlich ab, ob Übungen mit dem Kopf nach unten für dich in Ordnung sind, wenn du Bluthochdruck, eine Herz- oder Augenkrankheit oder Osteoporose hast.",
+      "hinweis": "Hör bei Schmerz oder Schwindel sofort auf. Eine gute Anleitung vor Ort ersetzt diese Seite nicht. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "wand-und-platz",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Ein fester Platz an der Wand",
+          "text": "Ein freies Stück Wand mit zwei Metern Platz davor macht den Anfang leichter.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "andere-belastung",
+          "area": "RHYTHM",
+          "modul": "ROUTINE_CADENCE_OS",
+          "art": "stoert",
+          "titel": "Andere Belastung für die Hände",
+          "text": "An Tagen mit viel Stützen, etwa Liegestütze, brauchen die Handgelenke eher eine Pause.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "MIND",
+        "RELATIONSHIPS",
+        "WORK",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie lange hältst du den Handstand mit dem Bauch zur Wand?",
+            "einheit": "Sekunden",
+            "richtung": "hoch",
+            "ziel": 30
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "An der Wand sicher",
+          "test": {
+            "frage": "Wie lange stehst du frei, bestes von fünf Malen?",
+            "einheit": "Sekunden",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Erste freie Sekunden",
+          "test": {
+            "frage": "Wie lange stehst du frei, bestes von fünf Malen?",
+            "einheit": "Sekunden",
+            "richtung": "hoch",
+            "ziel": 15
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "gmb-handstand",
+          "titel": "Ryan Hurst, GMB Fitness: Handstand, Anleitung in vier Schritten",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://gmb.io/handstand/"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "handstand-factory",
+          "titel": "Mikael Kristiansen, Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://gmb.io/freestanding-handstand/"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "rohleder-vogt-2019",
+          "titel": "Rohleder, Vogt: Efficacy of wrist strategy coaching on handstand performances in novices. Science of Gymnastics Journal 11 (2), Seiten 209 bis 222",
+          "typ": "studie",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.dlib.si/stream/URN:NBN:SI:DOC-Z2DX1WQB/8a358bf1-864c-4ea3-9a5b-712972a08b16/TEXT"
+          },
+          "jahr": 2019,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "wand-zuerst",
+          "titel": "Erst die Wand, dann frei",
+          "von": "kdb",
+          "unterschied": "Du baust Kraft und Linie an der Wand auf und löst dich erst dann Schritt für Schritt.",
+          "passt_fuer": "Alle, die neu anfangen oder Angst vor dem Umfallen haben.",
+          "nicht_fuer": "Wer schon frei steht und nur noch ruhiger stehen will.",
+          "vorsicht": "Brich ab, sobald die Haltung zusammenfällt.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            2,
+            3,
+            4
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "freie-wand",
+              "titel": "Freie Wand und rutschfester Boden",
+              "art": "raum",
+              "domains": [
+                "MOVEMENT_PHYSICAL_CAPACITY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "handstand-aufwaermen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "handstand-bauch-zur-wand",
+              "stufen": [
+                "neu",
+                "dabei"
+              ]
+            },
+            {
+              "protokoll": "handstand-aussteigen",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "handstand-schere",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "handstand-aufschwingen",
+              "stufen": [
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Die Reihenfolge ist: Bauch zur Wand, Aufschwingen an die Wand, von der Wand lösen, frei stehen.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "gmb-handstand",
+              "fundstelle": "Abschnitt mit den vier Schritten: \"Practice Wall Walk-Ups (belly-to-wall handstand) to build strength and get used to inversion\""
+            },
+            {
+              "text": "Wer etwas Balance hat, übt etwa 70 Prozent an der Wand und 30 Prozent frei. Der freie Anteil wächst mit der Sicherheit.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "handstand-factory",
+              "fundstelle": "Abschnitt zur Aufteilung von Wandübungen und freiem Üben, sinngemäß wiedergegeben."
+            }
+          ]
+        },
+        {
+          "id": "handgelenk-steuern",
+          "titel": "Mit Handgelenk und Fingern steuern",
+          "von": "kdb",
+          "unterschied": "Du lernst zuerst bewusst, wie Hände und Finger das Kippen bremsen, und prüfst dich selbst im Video.",
+          "passt_fuer": "Wer schon etwas Kraft hat, aber sofort umfällt.",
+          "nicht_fuer": "Wer noch nicht sicher aussteigen kann oder empfindliche Handgelenke hat.",
+          "vorsicht": "Die Handgelenke arbeiten hier besonders viel, deshalb höchstens dreimal pro Woche.",
+          "niveau": "mittel",
+          "wochen": 3,
+          "einheiten_pro_woche": [
+            2,
+            3
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "freie-wand",
+              "titel": "Freie Wand und rutschfester Boden",
+              "art": "raum",
+              "domains": [
+                "MOVEMENT_PHYSICAL_CAPACITY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            },
+            {
+              "id": "kamera",
+              "titel": "Handy zum Filmen",
+              "art": "technik",
+              "domains": [
+                "MOVEMENT_PHYSICAL_CAPACITY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "handstand-aufwaermen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "handstand-aussteigen",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "handstand-finger-bremsen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "handstand-video-versuche",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "In einer Studie mit 25 Sportstudierenden lernten alle, das Gleichgewicht bewusst mit den Handgelenken zu halten. Die schwächere Hälfte stand danach etwa doppelt so lange, 0,83 statt 0,41 Sekunden.",
+              "klasse": "FORSCHUNG",
+              "quelle": "rohleder-vogt-2019",
+              "fundstelle": "Ergebnisteil, Balancezeit der weniger geübten Gruppe: 0,41 auf 0,83 Sekunden, p < 0,01."
+            },
+            {
+              "text": "Gegenbeleg: Die geübtere Hälfte verbesserte sich nicht, und es gab keine Gruppe ohne Training zum Vergleich.",
+              "klasse": "FORSCHUNG",
+              "quelle": "rohleder-vogt-2019",
+              "fundstelle": "Ergebnisteil zur geübteren Gruppe (1,13 auf 1,00 Sekunden, nicht signifikant) und Abschnitt zu den Grenzen der Studie."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "geige",
+      "titel": "Geige spielen",
+      "art": "skill",
+      "stichworte": [
+        "geige",
+        "violine",
+        "geigen",
+        "violinspiel"
+      ],
+      "area": "MIND",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "kurz": "Einfache Lieder sauber und locker auf der Geige spielen. Eine Studie, die beide Methoden direkt vergleicht, wurde nicht gefunden.",
+      "abklaeren": "Lass dir die Haltung am Anfang einmal von einer Lehrkraft zeigen.",
+      "hinweis": "Beide Methoden stammen aus dem Unterricht. Ob eine davon schneller zum Ziel führt, ist nicht belegt. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "kosten-geige",
+          "area": "FINANCE",
+          "modul": "BUDGET_FORECASTING_OS",
+          "art": "stoert",
+          "titel": "Instrument und Unterricht kosten Geld",
+          "text": "Mieten und einzelne Stunden halten die Kosten am Anfang klein.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "laut-zuhause",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "stoert",
+          "titel": "Üben ist laut",
+          "text": "Sprich Übezeiten mit Mitbewohnern und Nachbarn ab, ein Dämpfer hilft.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "nacken-schulter",
+          "area": "BODY",
+          "modul": "MOVEMENT_OS",
+          "art": "stoert",
+          "titel": "Nacken, Schulter und Hände",
+          "text": "Langes Üben ohne Pause belastet Nacken, Schulter und Hände.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "RELATIONSHIPS",
+        "WORK",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele einfache Lieder spielst du auswendig?",
+            "einheit": "Lieder",
+            "richtung": "hoch",
+            "ziel": 1
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele einfache Lieder spielst du auswendig?",
+            "einheit": "Lieder",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele einfache Lieder spielst du auswendig?",
+            "einheit": "Lieder",
+            "richtung": "hoch",
+            "ziel": 10
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "bu-suzuki-2018",
+          "titel": "Boston University: Suzuki Method, Respect and Repetition the Best Teachers",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bu.edu/articles/2018/suzuki-method-in-childhood-education/"
+          },
+          "jahr": 2018,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "wikipedia-suzuki",
+          "titel": "Wikipedia: Suzuki method",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://en.wikipedia.org/wiki/Suzuki_method"
+          },
+          "jahr": null,
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "papt-musiker-2012",
+          "titel": "Performing Arts Physical Therapy: Suggestions for Preventing Injury in Musicians",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bu.edu/cfa/files/2020/07/Suggestions-for-Preventing-Injury-in-Musicians.pdf"
+          },
+          "jahr": 2012,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "strad-rolland-2018",
+          "titel": "Charlotte Smith, The Strad: Paul Rolland's tension-free philosophy",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.thestrad.com/teaching/paul-rollands-tension-free-philosophy/8300.article"
+          },
+          "jahr": 2018,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "kredel-rolland",
+          "titel": "Nancy Kredel, University of Illinois: The Value of Paul Rolland Pedagogy",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://publish.illinois.edu/rolland-string-camp/overview/"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "suzuki",
+          "titel": "Suzuki: erst hören, dann spielen",
+          "von": "kdb",
+          "unterschied": "Du lernst Stücke nach Gehör und durch viel Wiederholung, Noten kommen später.",
+          "passt_fuer": "Kinder und alle, die gut über das Hören lernen.",
+          "nicht_fuer": "Wer schnell nach Noten oder im Orchester spielen will.",
+          "vorsicht": "Mach nach 20 bis 25 Minuten eine Pause von fünf Minuten und hör bei Schmerz auf.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            3,
+            5,
+            7
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "geige",
+              "titel": "Geige in passender Größe, auch gemietet",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            },
+            {
+              "id": "geigenlehrkraft",
+              "titel": "Lehrerin oder Lehrer, wenigstens für die ersten Stunden",
+              "art": "fachperson",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": false,
+              "ersatz": null
+            },
+            {
+              "id": "aufnahmen",
+              "titel": "Aufnahmen der Stücke",
+              "art": "technik",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "geige-stueck-hoeren",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "geige-nach-gehoer",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "geige-repertoire",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Die Methode ahmt nach, wie Kinder sprechen lernen: viel hören und wiederholen, lesen erst später.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "bu-suzuki-2018",
+              "fundstelle": "Absatz zum Vergleich mit dem Spracherwerb, sinngemäß wiedergegeben."
+            },
+            {
+              "text": "Kritik: Viele Lehrkräfte bemängeln, dass das Notenlesen zu spät kommt. Kontrollierte Studien nennt die Quelle nicht.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "bu-suzuki-2018",
+              "fundstelle": "Absatz zur Kritik traditioneller Musiklehrer, sinngemäß wiedergegeben."
+            }
+          ]
+        },
+        {
+          "id": "rolland",
+          "titel": "Rolland: über lockere Bewegung",
+          "von": "kdb",
+          "unterschied": "Du lernst jede Technik zuerst als große, lockere Bewegung und setzt sie dann ins Spiel um.",
+          "passt_fuer": "Erwachsene, die sich leicht verspannen, und alle, die mit dem Klang kämpfen.",
+          "nicht_fuer": "Wer ohne Lehrkraft lernen will, denn die Bewegungen sollte jemand ansehen.",
+          "vorsicht": "Mach nach 20 bis 25 Minuten eine Pause von fünf Minuten und hör bei Schmerz auf.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            3,
+            5
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "geige",
+              "titel": "Geige in passender Größe, auch gemietet",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            },
+            {
+              "id": "geigenlehrkraft",
+              "titel": "Lehrerin oder Lehrer, wenigstens für die ersten Stunden",
+              "art": "fachperson",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": false,
+              "ersatz": null
+            },
+            {
+              "id": "spiegel",
+              "titel": "Spiegel, um die Haltung zu sehen",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": false,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "geige-locker-halten",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "geige-bogen-kreise",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "geige-lied-locker",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Rolland zerlegte die Technik in einzelne Bewegungen und Spiele, damit Haltung und Ton ohne Anspannung entstehen.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "strad-rolland-2018",
+              "fundstelle": "Abschnitt zu den Bewegungsmustern, sinngemäß wiedergegeben."
+            },
+            {
+              "text": "Auch Lagenwechsel und Vibrato lassen sich früh üben, wenn sie einfach gezeigt werden.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "kredel-rolland",
+              "fundstelle": "Abschnitt zu den Grundsätzen, sinngemäß wiedergegeben."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "jonglieren",
+      "titel": "Jonglieren mit drei Bällen",
+      "art": "skill",
+      "stichworte": [
+        "jonglier",
+        "jonglage",
+        "drei bälle"
+      ],
+      "area": "MIND",
+      "modul": "PLAY_EXPLORATION_OS",
+      "kurz": "Drei Bälle im Grundmuster, der Kaskade, in der Luft halten. Beide Methoden wurden in einer Studie direkt verglichen und führten gleich weit.",
+      "abklaeren": "Räum Zerbrechliches weg und üb nicht neben kleinen Kindern.",
+      "hinweis": "Die Studie dauerte nur etwa eine Stunde. Was nach Wochen besser ist, sagt sie nicht.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "platz-jonglieren",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Platz nach oben",
+          "text": "Ein freier Platz vor Bett oder Sofa spart viel Bücken.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "gemeinsam-jonglieren",
+          "area": "RELATIONSHIPS",
+          "modul": "FRIENDSHIP_OS",
+          "art": "hilft",
+          "titel": "Zu zweit macht es mehr Spaß",
+          "text": "Jonglieren lässt sich gut mit Freunden oder Kindern lernen.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "WORK",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele Fänge schaffst du hintereinander mit drei Bällen?",
+            "einheit": "Fänge",
+            "richtung": "hoch",
+            "ziel": 6
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele Fänge schaffst du hintereinander mit drei Bällen?",
+            "einheit": "Fänge",
+            "richtung": "hoch",
+            "ziel": 20
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele Fänge schaffst du hintereinander mit drei Bällen?",
+            "einheit": "Fänge",
+            "richtung": "hoch",
+            "ziel": 100
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "geller-2023",
+          "titel": "Geller, Moringen, Friedman: Learning juggling by gradually increasing difficulty vs. learning the complete skill. Frontiers in Psychology",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2023.1284053"
+          },
+          "jahr": 2023,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "schritt-fuer-schritt",
+          "titel": "Ball für Ball",
+          "von": "kdb",
+          "unterschied": "Du übst erst mit einem, dann mit zwei und zuletzt mit drei Bällen.",
+          "passt_fuer": "Alle, die schnelle kleine Erfolge mögen.",
+          "nicht_fuer": "Wer sich bei Vorübungen langweilt.",
+          "vorsicht": "Mach Pause, wenn die Würfe unsauber werden.",
+          "niveau": "anfang",
+          "wochen": 3,
+          "einheiten_pro_woche": [
+            3,
+            5
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "drei-baelle",
+              "titel": "Drei gleich schwere Bälle",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": "Drei kleine Säckchen mit Reis oder zusammengerollte Socken"
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "jonglieren-ein-ball",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "jonglieren-zwei-baelle",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "jonglieren-drei-baelle",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Nach drei Trainingsteilen mit zusammen etwa 28 Minuten Üben waren beide Gruppen gleich gut (40 Studierende).",
+              "klasse": "FORSCHUNG",
+              "quelle": "geller-2023",
+              "fundstelle": "Ergebnisteil, letzter Test: kein Unterschied zwischen den Gruppen (p = 0,95)."
+            },
+            {
+              "text": "Beim Lernen in Schritten steigt die Schwierigkeit mit jedem Ball.",
+              "klasse": "FORSCHUNG",
+              "quelle": "geller-2023",
+              "fundstelle": "\"practicing by gradually increasing difficulty and elements of the juggling movement\""
+            }
+          ]
+        },
+        {
+          "id": "gleich-ganz",
+          "titel": "Gleich mit drei Bällen",
+          "von": "kdb",
+          "unterschied": "Du übst von Anfang an das ganze Muster mit drei Bällen.",
+          "passt_fuer": "Wer lieber sofort das Richtige macht und Fehlversuche aushält.",
+          "nicht_fuer": "Wer bei vielen herunterfallenden Bällen schnell aufgibt.",
+          "vorsicht": "Mach Pause, wenn die Würfe unsauber werden.",
+          "niveau": "anfang",
+          "wochen": 3,
+          "einheiten_pro_woche": [
+            3,
+            5
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "drei-baelle",
+              "titel": "Drei gleich schwere Bälle",
+              "art": "geraet",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": "Drei kleine Säckchen mit Reis oder zusammengerollte Socken"
+            },
+            {
+              "id": "lernvideo",
+              "titel": "Ein Video der Kaskade mit drei Bällen",
+              "art": "technik",
+              "domains": [
+                "CREATIVE_EXPRESSION_PLAY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "jonglieren-muster-ansehen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "jonglieren-sofort-drei",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Wer gleich alle drei Bälle warf, machte am Anfang schneller Fortschritte.",
+              "klasse": "FORSCHUNG",
+              "quelle": "geller-2023",
+              "fundstelle": "\"the all-at-once group in the early stages of learning showed greater improvement in performance\""
+            },
+            {
+              "text": "Nach drei Trainingsteilen mit zusammen etwa 28 Minuten Üben waren beide Gruppen gleich gut (40 Studierende).",
+              "klasse": "FORSCHUNG",
+              "quelle": "geller-2023",
+              "fundstelle": "Ergebnisteil, letzter Test: kein Unterschied zwischen den Gruppen (p = 0,95)."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "journaling",
+      "titel": "Journaling",
+      "art": "skill",
+      "stichworte": [
+        "journaling",
+        "tagebuch",
+        "journal schreiben",
+        "journal führen"
+      ],
+      "area": "MIND",
+      "modul": "EMOTIONAL_PROCESSING_OS",
+      "kurz": "Regelmäßig für dich selbst schreiben, um Gedanken und Gefühle zu ordnen. Die Wirkung ist je nach Studie klein oder nicht messbar.",
+      "abklaeren": "Bei schweren seelischen Belastungen sprich zuerst mit einer Ärztin, einem Arzt oder in einer Therapie. Bei Gedanken, dir etwas anzutun, ruf sofort 112 an.",
+      "hinweis": "Schreiben ist keine Behandlung. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "abends-schreiben",
+          "area": "RHYTHM",
+          "modul": "ROUTINE_CADENCE_OS",
+          "art": "hilft",
+          "titel": "Ein fester Moment am Tag",
+          "text": "Ein fester Zeitpunkt macht es leichter, dranzubleiben.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "privat-halten",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Ein Platz, an dem niemand mitliest",
+          "text": "Du schreibst freier, wenn das Heft sicher liegt.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "RELATIONSHIPS",
+        "WORK",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "An wie vielen der letzten 14 Tage hast du geschrieben?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 4
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "An wie vielen der letzten 14 Tage hast du geschrieben?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 7
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "An wie vielen der letzten 14 Tage hast du geschrieben?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 10
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "lee-2023",
+          "titel": "Lee, Kim, Lim: Do expressive writing interventions have positive effects on Koreans? A meta-analysis. Frontiers in Psychiatry",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyt.2023.1204053"
+          },
+          "jahr": 2023,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "guo-2023",
+          "titel": "Guo: A Meta-Analysis of Expressive Writing Interventions Among Asian Populations. Cognitive Therapy and Research",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s10608-023-10417-1"
+          },
+          "jahr": 2023,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "va-journaling",
+          "titel": "U.S. Department of Veterans Affairs, Whole Health Library: Therapeutic Journaling",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.va.gov/WHOLEHEALTHLIBRARY/tools/therapeutic-journaling.asp"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "fekete-2022",
+          "titel": "Fekete, Deichert: A Brief Gratitude Writing Intervention Decreased Stress and Negative Affect During the COVID-19 Pandemic. Journal of Happiness Studies",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s10902-022-00505-6"
+          },
+          "jahr": 2022,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "ausdrucksschreiben",
+          "titel": "Ausdrucksschreiben",
+          "von": "kdb",
+          "unterschied": "Du schreibst an wenigen Tagen länger über etwas, das dich wirklich beschäftigt.",
+          "passt_fuer": "Wenn dich ein bestimmtes Erlebnis nicht loslässt.",
+          "nicht_fuer": "Bei schwerem Trauma, in einer psychischen Krise oder wenn Schreiben dich eher hochdreht.",
+          "vorsicht": "Kurz nach dem Schreiben ist die Stimmung oft schlechter, plan danach etwas Ruhiges ein. Die Anleitung nennt vier Tage hintereinander, verschieb die Termine dafür.",
+          "niveau": "mittel",
+          "wochen": 1,
+          "einheiten_pro_woche": [
+            4
+          ],
+          "tageszeit": "abends",
+          "mittel": [
+            {
+              "id": "heft-und-stift",
+              "titel": "Heft und Stift",
+              "art": "geraet",
+              "domains": [
+                "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION"
+              ],
+              "pflicht": true,
+              "ersatz": "Eine Notiz im Handy"
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "journal-ausdruck",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "journal-rueckblick",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Eine Auswertung von 29 Studien aus Korea fand einen kleinen Nutzen.",
+              "klasse": "FORSCHUNG",
+              "quelle": "lee-2023",
+              "fundstelle": "Ergebnisteil: g = 0,33, nach Korrektur für fehlende Veröffentlichungen g = 0,16."
+            },
+            {
+              "text": "Gegenbeleg: Eine Auswertung von 11 Studien aus Asien fand auf längere Sicht keinen Unterschied zur Vergleichsgruppe.",
+              "klasse": "FORSCHUNG",
+              "quelle": "guo-2023",
+              "fundstelle": "Ergebnisteil, erste Nachuntersuchung: g = 0,05, p = 0,53."
+            }
+          ]
+        },
+        {
+          "id": "dankbarkeit",
+          "titel": "Dankbarkeitstagebuch",
+          "von": "kdb",
+          "unterschied": "Du schreibst jeden Tag kurz auf, wofür du dankbar bist.",
+          "passt_fuer": "Wenn du wenig Zeit hast und deinen Blick auf Gutes lenken willst.",
+          "nicht_fuer": "Wenn du gerade trauerst oder dich zu guter Laune gezwungen fühlst.",
+          "vorsicht": "Es geht nicht darum, Schweres schönzureden.",
+          "niveau": "anfang",
+          "wochen": 2,
+          "einheiten_pro_woche": [
+            3,
+            5,
+            7
+          ],
+          "tageszeit": "abends",
+          "mittel": [
+            {
+              "id": "heft-und-stift",
+              "titel": "Heft und Stift",
+              "art": "geraet",
+              "domains": [
+                "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION"
+              ],
+              "pflicht": true,
+              "ersatz": "Eine Notiz im Handy"
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "journal-dankbarkeit",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "journal-wochenblick",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Nach einer Woche Schreiben waren Stress und schlechte Stimmung einen Monat später etwas geringer.",
+              "klasse": "FORSCHUNG",
+              "quelle": "fekete-2022",
+              "fundstelle": "\"The gratitude intervention was effective in reducing participants' stress and negative affect.\""
+            },
+            {
+              "text": "Gegenbeleg: Nur 79 von 208 Personen wurden ausgewertet, und die Effekte waren klein.",
+              "klasse": "FORSCHUNG",
+              "quelle": "fekete-2022",
+              "fundstelle": "Abschnitt zu den Grenzen: \"the effect sizes were relatively small\""
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "mantra",
+      "titel": "Mit einem Mantra üben",
+      "art": "skill",
+      "stichworte": [
+        "mantra",
+        "japa",
+        "mala",
+        "gebet der sammlung",
+        "centering prayer"
+      ],
+      "area": "SPIRIT",
+      "modul": "TRANSCENDENCE_ORIENTATION_OS",
+      "kurz": "Ein Wort oder einen kurzen Satz ruhig wiederholen. Beide Methoden stammen aus religiösen Traditionen, du kannst sie auch ohne Glauben ausprobieren.",
+      "abklaeren": "Hattest du schon einmal eine Psychose oder bist du gerade in einer seelischen Krise, sprich vorher mit einer Fachperson.",
+      "hinweis": "Ein Mantra ist keine Behandlung und ersetzt keine Therapie. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "ruhe-im-kopf",
+          "area": "MIND",
+          "modul": "AUTONOMIC_REGULATION_OS",
+          "art": "hilft",
+          "titel": "Kann bei Anspannung helfen",
+          "text": "Programme mit Mantras senkten Angst und Stress in Studien etwas. Fast alle Studien hatten Schwächen.",
+          "klasse": "FORSCHUNG",
+          "quelle": "alvarez-perez-2022",
+          "fundstelle": "Ergebnisteil: Angst g = -0,46, Stress g = -0,45, keine Studie mit geringem Verzerrungsrisiko.",
+          "herkunft": null
+        },
+        {
+          "id": "stiller-platz",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Ein ruhiger Platz",
+          "text": "Ein fester, stiller Platz macht den Anfang leichter.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "RELATIONSHIPS",
+        "WORK",
+        "FINANCE",
+        "ADMIN"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele Minuten bleibst du ruhig dabei?",
+            "einheit": "Minuten",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele Minuten bleibst du ruhig dabei?",
+            "einheit": "Minuten",
+            "richtung": "hoch",
+            "ziel": 10
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele Minuten bleibst du ruhig dabei?",
+            "einheit": "Minuten",
+            "richtung": "hoch",
+            "ziel": 20
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "smith-mantra-2005",
+          "titel": "Frederick M. Smith: Mantra. Encyclopedia of Religion",
+          "typ": "buch",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.encyclopedia.com/philosophy-and-religion/eastern-religions/hinduism/mantra"
+          },
+          "jahr": 2005,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "alvarez-perez-2022",
+          "titel": "Álvarez-Pérez u. a.: Effectiveness of Mantra-Based Meditation on Mental Health. International Journal of Environmental Research and Public Health",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3390/ijerph19063380"
+          },
+          "jahr": 2022,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "insight-japa",
+          "titel": "Insight Timer: Mantra repetition (Japa), Anleitung und Herkunft",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://insighttimer.com/techniques/mantra/mantra-repetition-japa.md"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "farias-2020",
+          "titel": "Farias u. a.: Adverse Events in Meditation Practices and Meditation-Based Therapies. Acta Psychiatrica Scandinavica",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/acps.13225"
+          },
+          "jahr": 2020,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "centering-prayer-2023",
+          "titel": "Studie zum Gebet der Sammlung (Centering Prayer) in einem Kurs an einer Hochschule. Pastoral Psychology",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s11089-023-01103-w"
+          },
+          "jahr": 2023,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "japa",
+          "titel": "Japa mit Perlenkette",
+          "von": "kdb",
+          "unterschied": "Du wiederholst ein Mantra viele Male und zählst mit einer Kette aus 108 Perlen.",
+          "passt_fuer": "Wer etwas in der Hand haben und zählen möchte.",
+          "nicht_fuer": "Wer mit indischer Überlieferung nichts anfangen kann oder durch Wiederholen unruhig wird.",
+          "vorsicht": "Hör auf, wenn Angst oder Unruhe stärker wird.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            3,
+            5,
+            7
+          ],
+          "tageszeit": "morgens",
+          "mittel": [
+            {
+              "id": "mala",
+              "titel": "Kette mit 108 Perlen",
+              "art": "geraet",
+              "domains": [
+                "WORLDVIEW_TRANSCENDENCE"
+              ],
+              "pflicht": false,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "mantra-auswaehlen",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "mantra-japa-runde",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Ein Mantra ist eine heilige Äußerung, die laut oder in der Meditation wiederholt wird.",
+              "klasse": "TRADITION",
+              "quelle": "smith-mantra-2005",
+              "fundstelle": "\"MANTRA is, most concisely, a sacred utterance, incantation, or invocation repeated aloud or in meditation\""
+            },
+            {
+              "text": "In einer Auswertung von 51 Studien senkten Programme mit Mantras Angst und Stress etwas. Im Vergleich mit Entspannung war der Unterschied nicht sicher.",
+              "klasse": "FORSCHUNG",
+              "quelle": "alvarez-perez-2022",
+              "fundstelle": "Ergebnisteil: Angst g = -0,46 gegen Kontrolle, g = -0,18 gegen Entspannung, nicht signifikant."
+            }
+          ]
+        },
+        {
+          "id": "sammlung",
+          "titel": "Gebet der Sammlung",
+          "von": "kdb",
+          "unterschied": "Du sitzt still und kehrst nur dann zu einem heiligen Wort zurück, wenn Gedanken kommen.",
+          "passt_fuer": "Wer einen christlichen Zugang oder lieber Stille als Wiederholung möchte.",
+          "nicht_fuer": "Wer mit Stille gerade schlecht zurechtkommt.",
+          "vorsicht": "Hör auf, wenn Angst oder Unruhe stärker wird.",
+          "niveau": "mittel",
+          "wochen": 7,
+          "einheiten_pro_woche": [
+            3,
+            5,
+            7
+          ],
+          "tageszeit": "morgens",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "sammlung-wort-waehlen",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "sammlung-stille",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Die Methode geht auf Thomas Keating zurück und steht in der christlichen Überlieferung der Stille.",
+              "klasse": "TRADITION",
+              "quelle": "centering-prayer-2023",
+              "fundstelle": "Abschnitt zur Methode, sinngemäß wiedergegeben."
+            },
+            {
+              "text": "Gegenbeleg: Eine kleine Studie über sieben Wochen fand keine gesicherte Wirkung auf Angst, Stress oder Lebenszufriedenheit.",
+              "klasse": "FORSCHUNG",
+              "quelle": "centering-prayer-2023",
+              "fundstelle": "Ergebnisteil: Angst p = 0,064, keine Veränderung bei Stress und Lebenszufriedenheit."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "schwierige-gespraeche",
+      "titel": "Schwierige Gespräche in der Beziehung",
+      "art": "skill",
+      "stichworte": [
+        "schwieriges gespräch",
+        "schwierige gespräche",
+        "schwierigen gespräch",
+        "streit mit meiner partnerin",
+        "streit mit meinem partner",
+        "paargespräch",
+        "gewaltfreie kommunikation"
+      ],
+      "area": "RELATIONSHIPS",
+      "modul": "ROMANTIC_PARTNERSHIP_OS",
+      "kurz": "Über etwas Heikles reden, ohne dass es im Streit endet. Beide Methoden geben dem Gespräch eine feste Form.",
+      "abklaeren": "Gibt es Gewalt, Drohungen oder Angst, ist das kein Gesprächsproblem. Hilfe gibt es unter 116 016, für Männer unter 0800 1239900.",
+      "hinweis": "Bei dauerndem Streit oder Trennungsgedanken hilft eine Paarberatung mehr als eine App. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "zeit-zu-zweit",
+          "area": "RHYTHM",
+          "modul": "SCHEDULE_COORDINATION_OS",
+          "art": "muss",
+          "titel": "Ein Termin, der beiden passt",
+          "text": "Solche Gespräche brauchen Zeit ohne Handy und ohne Anschlusstermin.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "gefuehle-erkennen",
+          "area": "MIND",
+          "modul": "EMOTIONAL_PROCESSING_OS",
+          "art": "hilft",
+          "titel": "Eigene Gefühle benennen können",
+          "text": "Wer weiß, was er fühlt, kann es leichter sagen. Journaling kann dabei helfen.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "HOME",
+        "WORK",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele schwierige Gespräche habt ihr in den letzten vier Wochen nach den Regeln geführt?",
+            "einheit": "Gespräche",
+            "richtung": "hoch",
+            "ziel": 1
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele schwierige Gespräche habt ihr in den letzten vier Wochen nach den Regeln geführt?",
+            "einheit": "Gespräche",
+            "richtung": "hoch",
+            "ziel": 3
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele schwierige Gespräche habt ihr in den letzten vier Wochen nach den Regeln geführt?",
+            "einheit": "Gespräche",
+            "richtung": "hoch",
+            "ziel": 6
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "markman-1993",
+          "titel": "Markman u. a.: Preventing marital distress through communication and conflict management training. Journal of Consulting and Clinical Psychology",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1037/0022-006X.61.1.70"
+          },
+          "jahr": 1993,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "usu-sprecher",
+          "titel": "Naomi Brower, Olivia Packer, Utah State University Extension: How to understand what your partner is really thinking",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://extension.usu.edu/relationships/faq/how-to-understand-what-your-partner-is-really-thinking.php"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "adriani-2024",
+          "titel": "Adriani u. a.: Non-violent communication as a technology in interpersonal relationships in health work, a scoping review. BMC Health Services Research",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1186/s12913-024-10753-2"
+          },
+          "jahr": 2024,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "wikipedia-gfk",
+          "titel": "Wikipedia: Nonviolent Communication",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://en.wikipedia.org/wiki/Nonviolent_Communication"
+          },
+          "jahr": null,
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "sprecher-zuhoerer",
+          "titel": "Sprecher und Zuhörer",
+          "von": "kdb",
+          "unterschied": "Ihr sprecht abwechselnd, und wer zuhört, sagt erst in eigenen Worten, was er verstanden hat.",
+          "passt_fuer": "Paare, die sich oft ins Wort fallen.",
+          "nicht_fuer": "Wenn nur eine Person mitmachen will oder es Gewalt gibt.",
+          "vorsicht": "Brecht ab, wenn es laut wird, und macht einen neuen Termin aus.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "abends",
+          "mittel": [
+            {
+              "id": "zweite-person",
+              "titel": "Die andere Person macht mit",
+              "art": "mensch",
+              "domains": [
+                "ROMANTIC_PARTNERSHIP_INTIMACY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "gespraech-regeln",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "gespraech-sprecher-zuhoerer",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Paare, die ein Training mit solchen Gesprächsregeln machten, sprachen auch fünf Jahre später besser miteinander als andere Paare.",
+              "klasse": "FORSCHUNG",
+              "quelle": "markman-1993",
+              "fundstelle": "Zusammenfassung: \"higher levels of positive and lower levels of negative communication skills\""
+            },
+            {
+              "text": "Einschränkung: Untersucht wurde das ganze Training mit fünf Sitzungen, nicht diese eine Übung allein.",
+              "klasse": "FORSCHUNG",
+              "quelle": "markman-1993",
+              "fundstelle": "Zusammenfassung zum Programm PREP mit fünf Sitzungen."
+            }
+          ]
+        },
+        {
+          "id": "gewaltfrei",
+          "titel": "Gewaltfreie Kommunikation",
+          "von": "kdb",
+          "unterschied": "Du bereitest vor, was du sagst, in vier Schritten: Beobachtung, Gefühl, Bedürfnis, Bitte.",
+          "passt_fuer": "Auch allein machbar, wenn die andere Person keine Regeln will.",
+          "nicht_fuer": "Wenn feste Sätze für euch gekünstelt klingen oder es Gewalt gibt.",
+          "vorsicht": "Eine Bitte darf abgelehnt werden, sonst ist sie eine Forderung.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "abends",
+          "mittel": [
+            {
+              "id": "notizzettel",
+              "titel": "Zettel und Stift",
+              "art": "geraet",
+              "domains": [
+                "ROMANTIC_PARTNERSHIP_INTIMACY"
+              ],
+              "pflicht": false,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "gfk-vorbereiten",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "gfk-gespraech",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Eine Übersicht mit sieben Studien aus dem Gesundheitswesen sieht besseren Umgang und weniger Konflikte im Team.",
+              "klasse": "FORSCHUNG",
+              "quelle": "adriani-2024",
+              "fundstelle": "Schlussfolgerung: \"an important technology for improving interpersonal relationships in the healthcare sector.\""
+            },
+            {
+              "text": "Einschränkung: Für Paare wurde hier keine Studie gefunden. Die sieben Studien sind klein und sehr verschieden.",
+              "klasse": "FORSCHUNG",
+              "quelle": "adriani-2024",
+              "fundstelle": "Abschnitt zu den Grenzen: \"the heterogeneity of the studies found in terms of the methods used\""
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "gewohnheit",
+      "titel": "Eine Gewohnheit aufbauen",
+      "art": "skill",
+      "stichworte": [
+        "gewohnheit",
+        "routine aufbauen",
+        "dranbleiben"
+      ],
+      "area": "RHYTHM",
+      "modul": "ROUTINE_CADENCE_OS",
+      "kurz": "Etwas Kleines so oft am selben Platz im Tag tun, dass es fast von selbst geht.",
+      "abklaeren": "Fang mit einer einzigen Gewohnheit an.",
+      "hinweis": "Gemeint sind alltägliche Gewohnheiten, keine Sucht und keine Zwänge. Dafür braucht es eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "sichtbar-hinlegen",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Alles griffbereit",
+          "text": "Was sichtbar bereitliegt, vergisst du seltener.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "MIND",
+        "RELATIONSHIPS",
+        "WORK",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "An wie vielen der letzten 14 Tage hast du es getan?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "An wie vielen der letzten 14 Tage hast du es getan?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 9
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "An wie vielen der letzten 14 Tage hast du es getan?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 12
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "gollwitzer-2006",
+          "titel": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S0065-2601(06)38002-1"
+          },
+          "jahr": 2006,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "judah-2013",
+          "titel": "Judah, Gardner, Aunger: Forming a flossing habit. British Journal of Health Psychology",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/j.2044-8287.2012.02086.x"
+          },
+          "jahr": 2013,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "wenn-dann",
+          "titel": "Wenn-dann-Plan",
+          "von": "kdb",
+          "unterschied": "Du legst vorher in einem Satz fest, wann und wo du es tust.",
+          "passt_fuer": "Wenn du weißt, was du willst, aber den Moment verpasst.",
+          "nicht_fuer": "Wenn du noch gar nicht sicher bist, ob du das willst.",
+          "vorsicht": "Ein Plan zur Zeit reicht.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "wenn-dann-satz",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "wenn-dann-pruefen",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Wer Wenn-dann-Pläne machte, erreichte seine Ziele deutlich öfter.",
+              "klasse": "FORSCHUNG",
+              "quelle": "gollwitzer-2006",
+              "fundstelle": "\"implementation intentions had a positive effect of medium-to-large magnitude\""
+            }
+          ]
+        },
+        {
+          "id": "andocken",
+          "titel": "An eine alte Gewohnheit andocken",
+          "von": "kdb",
+          "unterschied": "Du hängst das Neue direkt hinter etwas, das du ohnehin jeden Tag tust.",
+          "passt_fuer": "Für kleine tägliche Handgriffe unter fünf Minuten.",
+          "nicht_fuer": "Für Dinge, die lange dauern oder nur ab und zu vorkommen.",
+          "vorsicht": "Häng nur eine neue Sache an, nicht drei.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            5,
+            7
+          ],
+          "tageszeit": "morgens",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "anker-finden",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "direkt-danach",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Das Neue nach einer festen Gewohnheit zu tun, klappte besser als davor.",
+              "klasse": "FORSCHUNG",
+              "quelle": "judah-2013",
+              "fundstelle": "\"Those who flossed after brushing (rather than before) tended to form stronger flossing habits\""
+            },
+            {
+              "text": "Einschränkung: Die Studie hatte nur 50 Personen und betraf nur Zahnseide.",
+              "klasse": "FORSCHUNG",
+              "quelle": "judah-2013",
+              "fundstelle": "Zusammenfassung: explorative Studie mit 50 Teilnehmenden."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "ordnung-halten",
+      "titel": "Ordnung in der Wohnung",
+      "art": "skill",
+      "stichworte": [
+        "ordnung in der wohnung",
+        "ordnung halten",
+        "aufräumen",
+        "ausmisten",
+        "entrümpeln"
+      ],
+      "area": "HOME",
+      "modul": "LIVING_SPACE_CONFIGURATION_OS",
+      "kurz": "Weniger Dinge, und jedes hat seinen Platz. Zu keiner der beiden Methoden wurde nach Studien gesucht, beide stammen aus der Praxis.",
+      "abklaeren": "Wirf nichts weg, was anderen gehört, und prüf bei Unterlagen zuerst die Fristen.",
+      "hinweis": "Wenn du dich von fast nichts trennen kannst und die Wohnung kaum noch nutzbar ist, hilft eine Fachperson mehr als eine Methode. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "papiere-nicht-wegwerfen",
+          "area": "ADMIN",
+          "modul": "RECORDS_STEWARDSHIP_OS",
+          "art": "stoert",
+          "titel": "Unterlagen haben Fristen",
+          "text": "Papiere erst wegwerfen, wenn die Frist abgelaufen ist.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "gemeinsam-ordnen",
+          "area": "RELATIONSHIPS",
+          "modul": "FAMILY_CONNECTION_OS",
+          "art": "stoert",
+          "titel": "Andere wohnen mit",
+          "text": "Räum nur deine eigenen Sachen aus, den Rest besprecht ihr.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "MIND",
+        "WORK",
+        "FINANCE",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele von fünf Gruppen oder Bereichen sind geordnet?",
+            "einheit": "Bereiche",
+            "richtung": "hoch",
+            "ziel": 1
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele von fünf Gruppen oder Bereichen sind geordnet?",
+            "einheit": "Bereiche",
+            "richtung": "hoch",
+            "ziel": 3
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele von fünf Gruppen oder Bereichen sind geordnet?",
+            "einheit": "Bereiche",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "konmari",
+          "titel": "KonMari: About the KonMari Method",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://konmari.com/about-the-konmari-method/"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "flylady-aol",
+          "titel": "House Beautiful auf AOL: Why People are Obsessed With The FlyLady Five-Zone Cleaning Method",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.aol.com/news/why-people-obsessed-flylady-five-204900082.html"
+          },
+          "jahr": null,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "konmari",
+          "titel": "KonMari: nach Gruppen",
+          "von": "kdb",
+          "unterschied": "Du räumst nicht Zimmer für Zimmer auf, sondern eine Art von Dingen nach der anderen.",
+          "passt_fuer": "Wer einmal gründlich ausmisten will und ganze Stunden am Stück hat.",
+          "nicht_fuer": "Wer nur kurze Zeiten hat oder Unordnung zwischendurch schlecht aushält.",
+          "vorsicht": "Fang mit Kleidung an, Erinnerungsstücke kommen zuletzt.",
+          "niveau": "mittel",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "kisten",
+              "titel": "Kisten oder Säcke zum Aussortieren",
+              "art": "geraet",
+              "domains": [
+                "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "konmari-bild",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "konmari-gruppe",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Sechs Regeln, darunter: erst fertig aussortieren, nach Gruppen statt nach Orten, in fester Reihenfolge.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "konmari",
+              "fundstelle": "Regeln 3 bis 5: \"Finish Discarding First\", \"Tidy by Category, Not by Location\", \"Follow the Right Order\""
+            }
+          ]
+        },
+        {
+          "id": "flylady",
+          "titel": "FlyLady: 15 Minuten je Zone",
+          "von": "kdb",
+          "unterschied": "Du teilst die Wohnung in fünf Zonen und machst jeden Tag 15 Minuten in der Zone der Woche.",
+          "passt_fuer": "Wer wenig Zeit am Stück hat und dranbleiben will.",
+          "nicht_fuer": "Wer schnell ein sichtbares Ergebnis in der ganzen Wohnung braucht.",
+          "vorsicht": "Hör auf, wenn der Wecker klingelt.",
+          "niveau": "anfang",
+          "wochen": 5,
+          "einheiten_pro_woche": [
+            3,
+            5
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "wecker",
+              "titel": "Wecker",
+              "art": "technik",
+              "domains": [
+                "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "spuele-glaenzen",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "zone-15-minuten",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Fünf Zonen wechseln wöchentlich und wiederholen sich jeden Monat.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "flylady-aol",
+              "fundstelle": "Absatz zu den fünf Zonen, sinngemäß wiedergegeben."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "vortragen",
+      "titel": "Vor anderen sprechen",
+      "art": "leistung",
+      "stichworte": [
+        "vortrag",
+        "präsentation",
+        "präsentier",
+        "vor leuten sprechen",
+        "vor anderen sprechen",
+        "rede halten",
+        "public speaking"
+      ],
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRESENCE_OS",
+      "kurz": "Klar und ruhig vor einer Gruppe sprechen, zum Beispiel bei einem Vortrag oder in einer Vorstellung.",
+      "abklaeren": "Löst schon der Gedanke an Vorträge starke Angst aus, hilft eine Therapie. Solche Behandlungen wirken gut.",
+      "hinweis": "Lampenfieber ist normal. Hier geht es ums Üben, nicht um die Behandlung einer Angststörung. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "freunde-als-publikum",
+          "area": "RELATIONSHIPS",
+          "modul": "FRIENDSHIP_OS",
+          "art": "hilft",
+          "titel": "Freunde als erstes Publikum",
+          "text": "Zwei freundliche Menschen reichen für den Anfang.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "lampenfieber",
+          "area": "MIND",
+          "modul": "EMOTIONAL_PROCESSING_OS",
+          "art": "hilft",
+          "titel": "Angst vor dem Sprechen lässt sich senken",
+          "text": "Psychologische Programme senkten die Angst vor dem Sprechen in 30 Studien deutlich.",
+          "klasse": "FORSCHUNG",
+          "quelle": "ebrahimi-2019",
+          "fundstelle": "Ergebnisteil: 30 kontrollierte Studien mit 1355 Personen, g = 0,74.",
+          "herkunft": null
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "HOME",
+        "FINANCE",
+        "ADMIN",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele Male hast du in den letzten vier Wochen vor anderen gesprochen?",
+            "einheit": "Male",
+            "richtung": "hoch",
+            "ziel": 1
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele Male hast du in den letzten vier Wochen vor anderen gesprochen?",
+            "einheit": "Male",
+            "richtung": "hoch",
+            "ziel": 3
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele Male hast du in den letzten vier Wochen vor anderen gesprochen?",
+            "einheit": "Male",
+            "richtung": "hoch",
+            "ziel": 6
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "kroczek-2023",
+          "titel": "Kroczek, Mühlberger: Public speaking training in front of a supportive audience in Virtual Reality improves performance in real-life. Scientific Reports",
+          "typ": "rct",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1038/s41598-023-41155-9"
+          },
+          "jahr": 2023,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "ebrahimi-2019",
+          "titel": "Ebrahimi u. a.: Psychological Interventions for the Fear of Public Speaking, a Meta-Analysis. Frontiers in Psychology",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.3389/fpsyg.2019.00488"
+          },
+          "jahr": 2019,
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "duong-2025",
+          "titel": "Duong, Van, Ngan: Use of Self-Assessment of Video Recordings to Improve Students' English Presentation Skills. rEFLections 32 (3)",
+          "typ": "studie",
+          "kennung": {
+            "art": "url",
+            "wert": "https://files.eric.ed.gov/fulltext/EJ1498319.pdf"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "tailab-2020",
+          "titel": "Tailab, Marsh: Use of Self-Assessment of Video Recording to Raise Students' Awareness of Development of Their Oral Presentation Skills. Higher Education Studies 10 (1)",
+          "typ": "studie",
+          "kennung": {
+            "art": "url",
+            "wert": "https://ideas.repec.org/a/ibn/hesjnl/v10y2020i1p16.html"
+          },
+          "jahr": 2020,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "freundliches-publikum",
+          "titel": "Üben vor freundlichem Publikum",
+          "von": "kdb",
+          "unterschied": "Du übst erst allein und dann vor wenigen Menschen, die dir wohlgesonnen sind.",
+          "passt_fuer": "Wer vor allem ruhiger und sicherer werden will.",
+          "nicht_fuer": "Wer niemanden zum Zuhören hat oder genaue Rückmeldung zur Körpersprache sucht.",
+          "vorsicht": "Bitte dein Publikum, zuerst zu sagen, was gut war.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "zuhoerer",
+              "titel": "Ein bis drei freundliche Zuhörer",
+              "art": "mensch",
+              "domains": [
+                "PROFESSIONAL_PRESENCE_OFFERINGS"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "vortrag-laut-allein",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "vortrag-vor-freunden",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Freundliches Publikum beim Üben führte zu mehr Sicherheit im echten Vortrag (73 Studierende).",
+              "klasse": "FORSCHUNG",
+              "quelle": "kroczek-2023",
+              "fundstelle": "Ergebnisteil: freundliches gegen ablehnendes Publikum, p = 0,018."
+            },
+            {
+              "text": "Einschränkung: Das Publikum war virtuell und der echte Vortrag online. Die Qualität der Rede wurde nicht messbar besser.",
+              "klasse": "FORSCHUNG",
+              "quelle": "kroczek-2023",
+              "fundstelle": "Ergebnisteil zur rhetorischen Qualität und Abschnitt zu den Grenzen, sinngemäß wiedergegeben."
+            }
+          ]
+        },
+        {
+          "id": "eigenes-video",
+          "titel": "Mit eigenem Video",
+          "von": "kdb",
+          "unterschied": "Du nimmst dich auf und bewertest dich selbst mit einer kurzen Liste.",
+          "passt_fuer": "Wer allein üben will und an Körpersprache und Stimme arbeitet.",
+          "nicht_fuer": "Wer sich beim Ansehen nur schlechtmacht.",
+          "vorsicht": "Such bei jedem Ansehen zuerst zwei Dinge, die gut waren.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "handy-video",
+              "titel": "Handy mit Kamera",
+              "art": "technik",
+              "domains": [
+                "PROFESSIONAL_PRESENCE_OFFERINGS"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "vortrag-aufnehmen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "vortrag-auswerten",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Nach dem Ansehen und Bewerten der eigenen Videos verbesserten sich die Noten, die sich Studierende selbst gaben.",
+              "klasse": "FORSCHUNG",
+              "quelle": "duong-2025",
+              "fundstelle": "Ergebnisteil, Vergleich der beiden Selbstbewertungen mit dem Wilcoxon-Test."
+            },
+            {
+              "text": "Einschränkung: Die Studierenden bewerteten sich selbst, und eine Vergleichsgruppe gab es nicht.",
+              "klasse": "FORSCHUNG",
+              "quelle": "duong-2025",
+              "fundstelle": "Abschnitt zur Methode und zu den Grenzen, sinngemäß wiedergegeben."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "budget",
+      "titel": "Mit dem Geld auskommen",
+      "art": "skill",
+      "stichworte": [
+        "haushaltsbuch",
+        "budget",
+        "mit dem geld auskommen",
+        "umschlagmethode",
+        "cash stuffing"
+      ],
+      "area": "FINANCE",
+      "modul": "BUDGET_FORECASTING_OS",
+      "kurz": "Wissen, wohin dein Geld geht, und am Monatsende nicht im Minus sein.",
+      "abklaeren": "Kannst du Rechnungen nicht mehr bezahlen, geh zuerst zu einer Schuldnerberatung.",
+      "hinweis": "Das ist keine Finanzberatung. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "vertraege-pruefen",
+          "area": "ADMIN",
+          "modul": "CONTRACT_STEWARDSHIP_OS",
+          "art": "hilft",
+          "titel": "Alte Verträge fallen auf",
+          "text": "Beim Aufschreiben siehst du Verträge, die du nicht mehr brauchst.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "gemeinsames-geld",
+          "area": "RELATIONSHIPS",
+          "modul": "ROMANTIC_PARTNERSHIP_OS",
+          "art": "stoert",
+          "titel": "Gemeinsames Geld",
+          "text": "Teilt ihr euch Ausgaben, macht den Plan zusammen.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "MIND",
+        "HOME",
+        "WORK",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele Monate hintereinander bist du mit deinem Geld ausgekommen?",
+            "einheit": "Monate",
+            "richtung": "hoch",
+            "ziel": 1
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele Monate hintereinander bist du mit deinem Geld ausgekommen?",
+            "einheit": "Monate",
+            "richtung": "hoch",
+            "ziel": 3
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele Monate hintereinander bist du mit deinem Geld ausgekommen?",
+            "einheit": "Monate",
+            "richtung": "hoch",
+            "ziel": 6
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "vz-haushaltsbuch",
+          "titel": "Verbraucherzentrale: Haushaltsbuch führen, Überblick über Ihre Finanzen",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/haushaltsbuch-fuehren-ueberblick-ueber-ihre-finanzen-52179"
+          },
+          "jahr": 2026,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "schwaebisch-hall-umschlag",
+          "titel": "Schwäbisch Hall: Cash Stuffing, mit der Umschlagmethode zum Sparerfolg",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://schwaebisch-hall.de/finanztipps/junge-leute/cash-stuffing.html"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "haushaltsbuch",
+          "titel": "Haushaltsbuch",
+          "von": "kdb",
+          "unterschied": "Du schreibst alle Ausgaben auf und ziehst einmal im Monat Bilanz.",
+          "passt_fuer": "Wer wissen will, wohin das Geld geht, und oft mit Karte zahlt.",
+          "nicht_fuer": "Wer weiß, wohin es geht, aber trotzdem zu viel ausgibt.",
+          "vorsicht": "Auch kleine Beträge aufschreiben, sonst stimmt das Bild nicht.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "abends",
+          "mittel": [
+            {
+              "id": "tabelle-oder-heft",
+              "titel": "Heft, Tabelle oder App",
+              "art": "geraet",
+              "domains": [
+                "CASH_FLOW_LIQUIDITY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "budget-ueberblick",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "budget-woche-eintragen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Die Verbraucherzentrale beschreibt das Haushaltsbuch in fünf Schritten, von den Einnahmen bis zur Bilanz im Monat.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "vz-haushaltsbuch",
+              "fundstelle": "Schritte 1 bis 5, Stand 6. August 2026."
+            }
+          ]
+        },
+        {
+          "id": "umschlaege",
+          "titel": "Umschlagmethode",
+          "von": "kdb",
+          "unterschied": "Du hebst das Geld für den Monat ab und teilst es auf Umschläge auf; ist einer leer, ist Schluss.",
+          "passt_fuer": "Wer mit Karte zu leicht Geld ausgibt.",
+          "nicht_fuer": "Wer fast alles online bezahlt oder kein Bargeld zu Hause haben will.",
+          "vorsicht": "Bargeld kann verloren gehen oder gestohlen werden. Halte den Betrag klein.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            1
+          ],
+          "tageszeit": "abends",
+          "mittel": [
+            {
+              "id": "umschlaege",
+              "titel": "Umschläge, einer je Gruppe",
+              "art": "geraet",
+              "domains": [
+                "CASH_FLOW_LIQUIDITY"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "budget-ueberblick",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "budget-umschlaege",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Das Budget wird bar abgehoben und je Gruppe auf einen Umschlag verteilt.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "schwaebisch-hall-umschlag",
+              "fundstelle": "Schritte 1 bis 4, sinngemäß wiedergegeben."
+            },
+            {
+              "text": "Nachteile: Online-Zahlungen gehen so nicht, es gibt keine Zinsen, und Bargeld kann gestohlen werden.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "schwaebisch-hall-umschlag",
+              "fundstelle": "Abschnitt zu den Nachteilen, sinngemäß wiedergegeben."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "unterlagen-ordnen",
+      "titel": "Unterlagen ordnen",
+      "art": "skill",
+      "stichworte": [
+        "unterlagen ordnen",
+        "papierkram",
+        "ablage",
+        "dokumente ordnen",
+        "unterlagen sortieren"
+      ],
+      "area": "ADMIN",
+      "modul": "RECORDS_STEWARDSHIP_OS",
+      "kurz": "Jedes wichtige Papier in wenigen Minuten finden, auch wenn es jemand anders suchen muss.",
+      "abklaeren": "Wirf nichts weg, bevor du die Frist kennst.",
+      "hinweis": "Die Fristen gelten für Privatleute in Deutschland. Wer selbstständig ist oder vermietet, hat längere. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "platz-fuer-ordner",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Ein fester Platz",
+          "text": "Ordner und Posteingang brauchen einen festen Platz.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "steuer-leichter",
+          "area": "FINANCE",
+          "modul": "CASHFLOW_MANAGEMENT_OS",
+          "art": "hilft",
+          "titel": "Belege für die Steuer",
+          "text": "Geordnete Belege sparen Zeit bei der Steuererklärung.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "MIND",
+        "RELATIONSHIPS",
+        "WORK",
+        "SPIRIT"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele von zehn Gruppen sind fertig abgelegt?",
+            "einheit": "Gruppen",
+            "richtung": "hoch",
+            "ziel": 2
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele von zehn Gruppen sind fertig abgelegt?",
+            "einheit": "Gruppen",
+            "richtung": "hoch",
+            "ziel": 6
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele von zehn Gruppen sind fertig abgelegt?",
+            "einheit": "Gruppen",
+            "richtung": "hoch",
+            "ziel": 10
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "vz-ablage",
+          "titel": "Verbraucherzentrale: Archivierung von Unterlagen, wie erschaffe ich ein gutes Ablagesystem?",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/archivierung-von-unterlagen-wie-erschaffe-ich-ein-gutes-ablagesystem-84294"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "vz-fristen",
+          "titel": "Verbraucherzentrale: Aufbewahrungspflichten, welche Unterlagen muss ich wie lange behalten?",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/datenschutz/aufbewahrungspflichten-welche-unterlagen-muss-ich-wie-lange-behalten-84296"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "vz-sicherung",
+          "titel": "Verbraucherzentrale: So richten Sie mit wenigen Klicks eine Datensicherung ein",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/digitale-welt/apps-und-software/so-richten-sie-mit-wenigen-klicks-eine-datensicherung-ein-69763"
+          },
+          "jahr": 2025,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "papierordner",
+          "titel": "Papierordner",
+          "von": "kdb",
+          "unterschied": "Du heftest alles nach einem festen Prinzip in Ordner.",
+          "passt_fuer": "Wer wenig mit dem Computer macht und Originale griffbereit haben will.",
+          "nicht_fuer": "Wer unterwegs an Unterlagen kommen muss oder kaum Platz hat.",
+          "vorsicht": "Bewahr Urkunden und Zeugnisse besonders sicher auf.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "ordner-locher",
+              "titel": "Ordner, Locher und Trennblätter",
+              "art": "geraet",
+              "domains": [
+                "RECORDS_IDENTITY_SERVICE_ADMINISTRATION"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "unterlagen-gliederung",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "unterlagen-abheften",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Ein festes Ordnungsprinzip, eine Art zu heften und eine Übersicht reichen für eine gute Ablage auf Papier.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "vz-ablage",
+              "fundstelle": "Abschnitte zu Ordnungsprinzip, Heftung und Gliederung, sinngemäß wiedergegeben."
+            }
+          ]
+        },
+        {
+          "id": "digital",
+          "titel": "Digitale Ablage",
+          "von": "kdb",
+          "unterschied": "Du fotografierst oder scannst Unterlagen, benennst sie klar und sicherst sie doppelt.",
+          "passt_fuer": "Wer viel online bekommt und schnell suchen will.",
+          "nicht_fuer": "Wer keine Sicherung machen will, denn eine kaputte Festplatte löscht dann alles.",
+          "vorsicht": "Wirf Originale von Urkunden, Zeugnissen und Verträgen nicht weg, nur weil es ein Foto gibt.",
+          "niveau": "mittel",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "egal",
+          "mittel": [
+            {
+              "id": "scanner",
+              "titel": "Scanner",
+              "art": "technik",
+              "domains": [
+                "RECORDS_IDENTITY_SERVICE_ADMINISTRATION"
+              ],
+              "pflicht": true,
+              "ersatz": "Handy mit einer App zum Scannen"
+            },
+            {
+              "id": "zweiter-speicher",
+              "titel": "Zweiter Speicherort, zum Beispiel eine externe Festplatte",
+              "art": "technik",
+              "domains": [
+                "RECORDS_IDENTITY_SERVICE_ADMINISTRATION"
+              ],
+              "pflicht": true,
+              "ersatz": null
+            }
+          ],
+          "techniken": [
+            {
+              "protokoll": "unterlagen-gliederung",
+              "stufen": [
+                "neu"
+              ]
+            },
+            {
+              "protokoll": "unterlagen-scannen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            },
+            {
+              "protokoll": "unterlagen-sichern",
+              "stufen": [
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Für Fristen ist egal, ob etwas digital oder auf Papier vorliegt.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "vz-fristen",
+              "fundstelle": "\"Ob Sie Daten digital oder analog auf Papier haben, ist für Aufbewahrungsfristen nicht entscheidend.\""
+            },
+            {
+              "text": "Eine flache Ordnerstruktur und klare Namen machen Dateien auffindbar.",
+              "klasse": "ERFAHRUNG",
+              "quelle": "vz-ablage",
+              "fundstelle": "Abschnitt zur digitalen Ablage, sinngemäß wiedergegeben."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "WORK",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil zur eingeschätzten Sicherheit durch die Lehrenden, p = 0,018.",
+          "quelle_id": "kroczek-2023",
+          "text": "Wer vor einem freundlichen Publikum geübt hatte, wirkte danach im echten Vortrag sicherer als nach einem ablehnenden Publikum."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "vortrag-vor-freunden",
+      "modul": "PROFESSIONAL_PRESENCE_OS",
+      "quelle": "Kroczek, Mühlberger: Public speaking training in front of a supportive audience in Virtual Reality improves performance in real-life. Scientific Reports (2023, doi 10.1038/s41598-023-41155-9)",
+      "quellen": [
+        {
+          "id": "kroczek-2023",
+          "jahr": 2023,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1038/s41598-023-41155-9"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Kroczek, Mühlberger: Public speaking training in front of a supportive audience in Virtual Reality improves performance in real-life. Scientific Reports",
+          "typ": "rct"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Sag deinem Publikum, dass es freundlich zuhören und nicken soll.",
+        "Halte den Vortrag ohne Abbruch, auch wenn du hängst.",
+        "Frag: Was war gut? Was habt ihr verstanden?",
+        "Notier eine Sache für das nächste Mal."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Vor zwei Freunden sprechen",
+      "version": "0.1.0",
+      "voraussetzung": "Ein bis drei Menschen haben Zeit.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

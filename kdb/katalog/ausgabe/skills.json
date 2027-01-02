@@ -1,0 +1,159 @@
+{
+  "schema": "skills.v1",
+  "skills": [],
+  "ungeprueft": [
+    {
+      "area": "FINANCE",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "budget",
+      "stichworte": [
+        "haushaltsbuch",
+        "budget",
+        "mit dem geld auskommen",
+        "umschlagmethode",
+        "cash stuffing"
+      ],
+      "titel": "Mit dem Geld auskommen"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "geige",
+      "stichworte": [
+        "geige",
+        "violine",
+        "geigen",
+        "violinspiel"
+      ],
+      "titel": "Geige spielen"
+    },
+    {
+      "area": "RHYTHM",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "gewohnheit",
+      "stichworte": [
+        "gewohnheit",
+        "routine aufbauen",
+        "dranbleiben"
+      ],
+      "titel": "Eine Gewohnheit aufbauen"
+    },
+    {
+      "area": "BODY",
+      "art": "leistung",
+      "grund": "noch nicht freigegeben",
+      "id": "handstand",
+      "stichworte": [
+        "handstand",
+        "hand stand",
+        "auf den händen stehen",
+        "handbalance"
+      ],
+      "titel": "Handstand"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "jonglieren",
+      "stichworte": [
+        "jonglier",
+        "jonglage",
+        "drei bälle"
+      ],
+      "titel": "Jonglieren mit drei Bällen"
+    },
+    {
+      "area": "MIND",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "journaling",
+      "stichworte": [
+        "journaling",
+        "tagebuch",
+        "journal schreiben",
+        "journal führen"
+      ],
+      "titel": "Journaling"
+    },
+    {
+      "area": "SPIRIT",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "mantra",
+      "stichworte": [
+        "mantra",
+        "japa",
+        "mala",
+        "gebet der sammlung",
+        "centering prayer"
+      ],
+      "titel": "Mit einem Mantra üben"
+    },
+    {
+      "area": "HOME",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "ordnung-halten",
+      "stichworte": [
+        "ordnung in der wohnung",
+        "ordnung halten",
+        "aufräumen",
+        "ausmisten",
+        "entrümpeln"
+      ],
+      "titel": "Ordnung in der Wohnung"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "schwierige-gespraeche",
+      "stichworte": [
+        "schwieriges gespräch",
+        "schwierige gespräche",
+        "schwierigen gespräch",
+        "streit mit meiner partnerin",
+        "streit mit meinem partner",
+        "paargespräch",
+        "gewaltfreie kommunikation"
+      ],
+      "titel": "Schwierige Gespräche in der Beziehung"
+    },
+    {
+      "area": "ADMIN",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "unterlagen-ordnen",
+      "stichworte": [
+        "unterlagen ordnen",
+        "papierkram",
+        "ablage",
+        "dokumente ordnen",
+        "unterlagen sortieren"
+      ],
+      "titel": "Unterlagen ordnen"
+    },
+    {
+      "area": "WORK",
+      "art": "leistung",
+      "grund": "noch nicht freigegeben",
+      "id": "vortragen",
+      "stichworte": [
+        "vortrag",
+        "präsentation",
+        "präsentier",
+        "vor leuten sprechen",
+        "vor anderen sprechen",
+        "rede halten",
+        "public speaking"
+      ],
+      "titel": "Vor anderen sprechen"
+    }
+  ],
+  "version": "1.0.0",
+  "wege": []
+}

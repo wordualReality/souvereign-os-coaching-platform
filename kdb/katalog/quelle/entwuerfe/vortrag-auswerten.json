@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "WORK",
+      "aussagen": [
+        {
+          "fundstelle": "Zusammenfassung: \"increased students' awareness of the importance of presentation skills\"",
+          "quelle_id": "tailab-2020",
+          "text": "Beim Ansehen der eigenen Videos erkannten Studierende selbst, was bei Vorbereitung, Blick und Stimme fehlte."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "vortrag-auswerten",
+      "modul": "PROFESSIONAL_PRESENCE_OS",
+      "quelle": "Tailab, Marsh: Use of Self-Assessment of Video Recording to Raise Students' Awareness of Development of Their Oral Presentation Skills. Higher Education Studies 10 (1) (2020, https://ideas.repec.org/a/ibn/hesjnl/v10y2020i1p16.html)",
+      "quellen": [
+        {
+          "id": "tailab-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://ideas.repec.org/a/ibn/hesjnl/v10y2020i1p16.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Tailab, Marsh: Use of Self-Assessment of Video Recording to Raise Students' Awareness of Development of Their Oral Presentation Skills. Higher Education Studies 10 (1)",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Sieh dir das Video einmal ohne Pause an.",
+        "Gib dir je eine Zahl von 1 bis 5 für Aufbau, Stimme, Blick, Körper und Zeit.",
+        "Schreib zwei Dinge auf, die gut waren.",
+        "Wähl eine Sache für die nächste Aufnahme.",
+        "Vergleich die Zahlen mit dem letzten Mal."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Mit einer Liste auswerten",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast eine Aufnahme von dir.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

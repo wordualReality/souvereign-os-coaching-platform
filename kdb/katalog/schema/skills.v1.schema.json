@@ -1,0 +1,1506 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "skills.v1.schema.json",
+  "title": "KDB Skills v1: was jemand können will, mit Methoden zur Wahl und fertigen Wegen",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "skills"
+  ],
+  "properties": {
+    "schema": {
+      "const": "skills.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/skill"
+      }
+    },
+    "wege": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/weg"
+      },
+      "description": "Nur im Export"
+    },
+    "ungeprueft": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titel",
+          "stichworte",
+          "art",
+          "area",
+          "grund"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stichworte": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "art": {
+            "enum": [
+              "skill",
+              "leistung"
+            ],
+            "description": "skill: etwas lernen. leistung: etwas steigern"
+          },
+          "area": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "grund": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "description": "Nur im Export"
+    }
+  },
+  "$defs": {
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "art",
+        "stichworte",
+        "area",
+        "modul",
+        "kurz",
+        "abklaeren",
+        "hinweis",
+        "heilkunde_bezug",
+        "baum",
+        "querbezuege",
+        "nicht_betroffen",
+        "stufen",
+        "quellen",
+        "methoden",
+        "keine_zweite",
+        "version",
+        "status",
+        "geprueft_von",
+        "geprueft_am",
+        "fachfreigabe_von",
+        "fachfreigabe_am"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "art": {
+          "enum": [
+            "skill",
+            "leistung"
+          ],
+          "description": "skill: etwas lernen. leistung: etwas steigern"
+        },
+        "stichworte": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "uniqueItems": true
+        },
+        "area": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "modul": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kurz": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "abklaeren": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "hinweis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "heilkunde_bezug": {
+          "type": "boolean"
+        },
+        "baum": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "description": "id eines Fähigkeitsbaums, wenn es einen gibt"
+        },
+        "querbezuege": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/querbezug"
+          }
+        },
+        "nicht_betroffen": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "stufen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/stufe"
+          }
+        },
+        "quellen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/quelle"
+          }
+        },
+        "methoden": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/methode"
+          }
+        },
+        "keine_zweite": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "description": "Pflicht, wenn nur eine Methode belegt ist: sagt das in einem Satz"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "entwurf",
+            "geprueft",
+            "zurueckgezogen"
+          ]
+        },
+        "geprueft_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "geprueft_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "fachfreigabe_von": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "fachfreigabe_am": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Nur im Export, aus dem Modul abgeleitet"
+        },
+        "methoden_offen": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "Nur im Export: Namen von Methoden, deren Protokolle noch nicht freigegeben sind"
+        }
+      }
+    },
+    "methode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "von",
+        "unterschied",
+        "passt_fuer",
+        "nicht_fuer",
+        "vorsicht",
+        "niveau",
+        "wochen",
+        "einheiten_pro_woche",
+        "tageszeit",
+        "mittel",
+        "techniken",
+        "belege"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "von": {
+          "enum": [
+            "kdb",
+            "coach"
+          ],
+          "description": "In quelle/ steht immer kdb. Methoden eines Coaches liegen in Arcava und tragen dort coach"
+        },
+        "unterschied": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Ein Satz zum Vergleichen"
+        },
+        "passt_fuer": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "nicht_fuer": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "vorsicht": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "niveau": {
+          "enum": [
+            "anfang",
+            "mittel",
+            "fortgeschritten"
+          ]
+        },
+        "wochen": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "einheiten_pro_woche": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "uniqueItems": true,
+          "description": "Zur Wahl, aufsteigend. Je Zahl rechnet der Export einen eigenen Weg"
+        },
+        "tageszeit": {
+          "enum": [
+            "morgens",
+            "mittags",
+            "abends",
+            "egal"
+          ]
+        },
+        "mittel": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/mittel"
+          }
+        },
+        "techniken": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "protokoll",
+              "stufen"
+            ],
+            "properties": {
+              "protokoll": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "stufen": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "description": "In dieser Reihenfolge in jeder Einheit. Jede Technik ist ein Protokoll"
+        },
+        "belege": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/beleg"
+          }
+        }
+      }
+    },
+    "beleg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "klasse",
+        "quelle",
+        "fundstelle"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "klasse": {
+          "enum": [
+            "FORSCHUNG",
+            "TRADITION",
+            "ERFAHRUNG"
+          ]
+        },
+        "quelle": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "fundstelle": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 800
+        }
+      }
+    },
+    "stufe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "test"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "frage",
+            "einheit",
+            "richtung",
+            "ziel"
+          ],
+          "properties": {
+            "frage": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "einheit": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "richtung": {
+              "enum": [
+                "hoch",
+                "runter"
+              ]
+            },
+            "ziel": {
+              "type": "number"
+            }
+          },
+          "description": "Für alle Methoden derselbe Test. Wer die Methode wechselt, behält so seinen Stand"
+        }
+      }
+    },
+    "querbezug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "area",
+        "modul",
+        "art",
+        "titel",
+        "text",
+        "klasse",
+        "quelle",
+        "fundstelle",
+        "herkunft"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "area": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "modul": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "art": {
+          "enum": [
+            "muss",
+            "hilft",
+            "stoert"
+          ]
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "klasse": {
+          "enum": [
+            "FORSCHUNG",
+            "TRADITION",
+            "SELBSTBERICHT",
+            "COACH"
+          ]
+        },
+        "quelle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        },
+        "fundstelle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 800
+        },
+        "herkunft": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S"
+        }
+      }
+    },
+    "weg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill",
+        "methode",
+        "stufe",
+        "einheiten_pro_woche",
+        "minuten_pro_woche",
+        "weg"
+      ],
+      "properties": {
+        "skill": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "methode": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "stufe": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "einheiten_pro_woche": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "minuten_pro_woche": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weg": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "anliegen",
+            "titel",
+            "warum",
+            "wochen",
+            "anlass",
+            "kurz",
+            "abklaeren",
+            "hinweis",
+            "tradition",
+            "heilkunde_bezug",
+            "version",
+            "quellen",
+            "minuten_pro_woche",
+            "minuten_einmalig",
+            "mittel",
+            "schonen",
+            "gewohnheiten",
+            "sprache",
+            "protokolle",
+            "bereiche",
+            "aenderungen",
+            "eintraege"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "anliegen": {
+              "type": "string",
+              "minLength": 1
+            },
+            "titel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "warum": {
+              "type": "string",
+              "minLength": 1
+            },
+            "wochen": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "anlass": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kurz": {
+              "type": "string",
+              "minLength": 1
+            },
+            "abklaeren": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hinweis": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tradition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "heilkunde_bezug": {
+              "type": "boolean"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quellen": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "minuten_pro_woche": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Zeit für die Protokolle des Wegs je Woche, ohne freiwillige Zugaben"
+            },
+            "minuten_einmalig": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Zeit für Aufgaben, die der Weg braucht"
+            },
+            "mittel": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "titel",
+                  "art",
+                  "domains",
+                  "areas",
+                  "pflicht",
+                  "ersatz"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "description": "Gleiche Sache, gleiche Kennung in jedem Protokoll, zum Beispiel matte"
+                  },
+                  "titel": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "art": {
+                    "enum": [
+                      "geraet",
+                      "vorrat",
+                      "mobilitaet",
+                      "draussen",
+                      "mensch",
+                      "technik",
+                      "geld",
+                      "zeit",
+                      "wissen",
+                      "unterlagen",
+                      "fachperson",
+                      "abo",
+                      "raum",
+                      "kraft",
+                      "gewohnheit",
+                      "werk"
+                    ],
+                    "description": "Vorschlag vom 01.01.2027, noch nicht bestätigt"
+                  },
+                  "domains": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "AUTHORITIES_TAX_ENTITLEMENTS",
+                        "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+                        "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+                        "MOVEMENT_PHYSICAL_CAPACITY",
+                        "NUTRITION_METABOLISM",
+                        "PHYSIOLOGICAL_REGULATION_RECOVERY",
+                        "PREVENTIVE_CLINICAL_CARE",
+                        "CASH_FLOW_LIQUIDITY",
+                        "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+                        "SAVING_INVESTING_WEALTH",
+                        "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+                        "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+                        "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+                        "COGNITION_LEARNING",
+                        "CREATIVE_EXPRESSION_PLAY",
+                        "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+                        "NERVOUS_SYSTEM_SELF_REGULATION",
+                        "FAMILY_PARENTING",
+                        "FRIENDSHIP_COMMUNITY",
+                        "ROMANTIC_PARTNERSHIP_INTIMACY",
+                        "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+                        "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+                        "IDENTITY_VALUES_MEANING",
+                        "WORLDVIEW_TRANSCENDENCE",
+                        "PROFESSIONAL_CAPABILITY_PRACTICE",
+                        "PROFESSIONAL_PRESENCE_OFFERINGS",
+                        "WORK_DIRECTION_ENGAGEMENT"
+                      ]
+                    },
+                    "description": "Wofür der Weg die Ressource braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus"
+                  },
+                  "areas": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "BODY",
+                        "MIND",
+                        "RHYTHM",
+                        "RELATIONSHIPS",
+                        "HOME",
+                        "WORK",
+                        "FINANCE",
+                        "ADMIN",
+                        "SPIRIT"
+                      ]
+                    },
+                    "description": "Aus den Domains abgeleitet"
+                  },
+                  "pflicht": {
+                    "type": "boolean",
+                    "description": "false heißt: hilft, geht aber auch ohne"
+                  },
+                  "ersatz": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "\\S",
+                    "description": "Was es auch tut. null heißt: nichts genannt"
+                  }
+                }
+              },
+              "description": "Was der Weg braucht, aus Weg und Protokollen zusammengezogen, jede Sache einmal"
+            },
+            "schonen": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "titel",
+                  "satz"
+                ],
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "knie",
+                      "handgelenk",
+                      "schulter",
+                      "huefte",
+                      "laufen",
+                      "ueberkopf"
+                    ]
+                  },
+                  "titel": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "satz": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "Was in dieser Zeit ruhen soll, für Menschen"
+                  }
+                }
+              },
+              "description": "Was in dieser Zeit ruhen soll. Die Apps prüfen damit laufende Ziele"
+            },
+            "gewohnheiten": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "aenderung",
+                  "titel",
+                  "rhythmus",
+                  "mal_pro_woche",
+                  "zaehlt_wenn"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "aenderung": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "Gehört zu dieser Änderung. Wird sie nicht übernommen, erscheint auch die Gewohnheit nicht"
+                  },
+                  "titel": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "rhythmus": {
+                    "enum": [
+                      "täglich",
+                      "mehrmals pro Woche",
+                      "wöchentlich"
+                    ]
+                  },
+                  "mal_pro_woche": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "zaehlt_wenn": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "Zählt als erledigt, wenn"
+                  }
+                }
+              }
+            },
+            "sprache": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "rolle",
+                  "satz",
+                  "benutzen",
+                  "weglassen",
+                  "mantra",
+                  "klang"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "rolle": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 80,
+                    "description": "Allgemeine Rolle, nie eine echte Person"
+                  },
+                  "satz": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 160,
+                    "description": "Ein Satz in der Ichform"
+                  },
+                  "benutzen": {
+                    "type": "array",
+                    "minItems": 5,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "maxLength": 40
+                    },
+                    "description": "Wörter, die zu diesem Weg passen"
+                  },
+                  "weglassen": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "maxLength": 40
+                    },
+                    "description": "Wörter, die man auf diesem Weg weglässt"
+                  },
+                  "mantra": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "titel",
+                      "herkunft"
+                    ],
+                    "properties": {
+                      "titel": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 120
+                      },
+                      "herkunft": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "description": "Woher es kommt, zum Beispiel eine Tradition. Kein Beleg für eine Wirkung"
+                      }
+                    },
+                    "description": "Auf Wunsch. null heißt: keins genannt"
+                  },
+                  "klang": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "titel",
+                      "herkunft"
+                    ],
+                    "properties": {
+                      "titel": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 120
+                      },
+                      "herkunft": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "description": "Woher es kommt, zum Beispiel eine Tradition. Kein Beleg für eine Wirkung"
+                      }
+                    },
+                    "description": "Auf Wunsch, nur ein Name, keine Datei. null heißt: keiner genannt"
+                  }
+                }
+              },
+              "description": "Sprachkarte: wer man für den Weg ist und welche Wörter dazu passen. Mehrere Karten sind Rollen zur Auswahl, die erste ist der Vorschlag. Vorschlag vom 01.01.2027, noch nicht bestätigt. Leer heißt: keine Karte"
+            },
+            "protokolle": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "aenderungen",
+                  "titel",
+                  "version",
+                  "dauer_min",
+                  "schritte",
+                  "voraussetzung",
+                  "gegenanzeige",
+                  "hinweis"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "description": "Dieselbe Kennung wie protokoll in eintraege"
+                  },
+                  "aenderungen": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "description": "Gehört zu diesen Änderungen. Wird keine davon übernommen, erscheint auch die Anleitung nicht"
+                  },
+                  "titel": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "dauer_min": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "schritte": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "nr",
+                        "text"
+                      ],
+                      "properties": {
+                        "nr": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "text": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        }
+                      }
+                    },
+                    "description": "Der volle Ablauf in Reihenfolge, nr beginnt bei 1"
+                  },
+                  "voraussetzung": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "\\S",
+                    "description": "Was vorher da sein muss. null heißt: nichts genannt"
+                  },
+                  "gegenanzeige": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "\\S",
+                    "description": "Wann nicht oder erst nach Klärung. Gehört sichtbar zu den Schritten"
+                  },
+                  "hinweis": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "\\S",
+                    "description": "Gehört sichtbar zu den Schritten"
+                  }
+                }
+              },
+              "description": "Die Anleitung zu jedem Protokoll des Wegs, jedes einmal"
+            },
+            "bereiche": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "area",
+                  "art",
+                  "folge",
+                  "aenderungen",
+                  "antwort"
+                ],
+                "properties": {
+                  "area": {
+                    "enum": [
+                      "BODY",
+                      "MIND",
+                      "RHYTHM",
+                      "RELATIONSHIPS",
+                      "HOME",
+                      "WORK",
+                      "FINANCE",
+                      "ADMIN",
+                      "SPIRIT"
+                    ]
+                  },
+                  "art": {
+                    "enum": [
+                      "braucht",
+                      "hilft",
+                      "stoert",
+                      null
+                    ]
+                  },
+                  "folge": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "aenderungen": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "antwort": {
+                    "enum": [
+                      "betroffen",
+                      "nicht_betroffen",
+                      "ungeprueft"
+                    ]
+                  }
+                }
+              },
+              "minItems": 9,
+              "maxItems": 9
+            },
+            "aenderungen": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "area",
+                  "modul",
+                  "art",
+                  "titel",
+                  "grund",
+                  "klasse",
+                  "quelle",
+                  "fundstelle",
+                  "herkunft",
+                  "vorbelegt",
+                  "aendert"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "area": {
+                    "enum": [
+                      "BODY",
+                      "MIND",
+                      "RHYTHM",
+                      "RELATIONSHIPS",
+                      "HOME",
+                      "WORK",
+                      "FINANCE",
+                      "ADMIN",
+                      "SPIRIT"
+                    ]
+                  },
+                  "modul": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "art": {
+                    "enum": [
+                      "braucht",
+                      "hilft",
+                      "stoert"
+                    ]
+                  },
+                  "titel": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "grund": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "klasse": {
+                    "enum": [
+                      "FORSCHUNG",
+                      "TRADITION",
+                      "SELBSTBERICHT",
+                      "COACH",
+                      null
+                    ]
+                  },
+                  "quelle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "fundstelle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "herkunft": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "vorbelegt": {
+                    "type": "boolean"
+                  },
+                  "aendert": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "eintraege": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tag",
+                  "aenderung",
+                  "was",
+                  "titel",
+                  "uhrzeit",
+                  "minuten",
+                  "zutaten",
+                  "protokoll",
+                  "mahlzeit"
+                ],
+                "properties": {
+                  "tag": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Tag 1 ist der Montag, an dem der Weg beginnt."
+                  },
+                  "aenderung": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "was": {
+                    "enum": [
+                      "termin",
+                      "mahlzeit",
+                      "aufgabe"
+                    ]
+                  },
+                  "titel": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uhrzeit": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "minuten": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "zutaten": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "protokoll": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "mahlzeit": {
+                    "enum": [
+                      "fruehstueck",
+                      "mittag",
+                      "abend",
+                      "snack",
+                      null
+                    ],
+                    "description": "Nur bei was: mahlzeit."
+                  }
+                }
+              }
+            }
+          },
+          "description": "Gleiche Form wie ein Weg in wege.v1. anliegen nennt hier die id des Skills"
+        }
+      }
+    },
+    "quelle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "typ",
+        "kennung",
+        "jahr",
+        "lizenz",
+        "nutzung"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "titel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "typ": {
+          "enum": [
+            "review",
+            "rct",
+            "studie",
+            "leitlinie",
+            "monographie",
+            "register",
+            "buch",
+            "webseite"
+          ]
+        },
+        "kennung": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "art",
+            "wert"
+          ],
+          "properties": {
+            "art": {
+              "enum": [
+                "doi",
+                "pmid",
+                "url"
+              ]
+            },
+            "wert": {
+              "type": "string"
+            }
+          }
+        },
+        "jahr": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "maximum": 2100
+        },
+        "lizenz": {
+          "enum": [
+            "cc0",
+            "gemeinfrei",
+            "cc-by",
+            "cc-by-sa",
+            "cc-by-nc",
+            "cc-by-nc-sa",
+            "cc-by-nd",
+            "cc-by-nc-nd",
+            "alle-rechte-vorbehalten",
+            "unbekannt"
+          ]
+        },
+        "nutzung": {
+          "enum": [
+            "zusammenfassen",
+            "volltext"
+          ]
+        }
+      }
+    },
+    "mittel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "titel",
+        "art",
+        "domains",
+        "pflicht",
+        "ersatz"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Gleiche Sache, gleiche Kennung in jedem Protokoll, zum Beispiel matte"
+        },
+        "titel": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "art": {
+          "enum": [
+            "geraet",
+            "vorrat",
+            "mobilitaet",
+            "draussen",
+            "mensch",
+            "technik",
+            "geld",
+            "zeit",
+            "wissen",
+            "unterlagen",
+            "fachperson",
+            "abo",
+            "raum",
+            "kraft",
+            "gewohnheit",
+            "werk"
+          ],
+          "description": "Vorschlag vom 01.01.2027, noch nicht bestätigt"
+        },
+        "domains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "AUTHORITIES_TAX_ENTITLEMENTS",
+              "CONTRACTS_INSURANCE_LEGAL_AFFAIRS",
+              "RECORDS_IDENTITY_SERVICE_ADMINISTRATION",
+              "MOVEMENT_PHYSICAL_CAPACITY",
+              "NUTRITION_METABOLISM",
+              "PHYSIOLOGICAL_REGULATION_RECOVERY",
+              "PREVENTIVE_CLINICAL_CARE",
+              "CASH_FLOW_LIQUIDITY",
+              "INCOME_OBLIGATIONS_FINANCIAL_RESILIENCE",
+              "SAVING_INVESTING_WEALTH",
+              "HOUSEHOLD_OPERATIONS_PHYSICAL_RESOURCES",
+              "LIVING_SPACES_HABITABILITY_FIXED_INFRASTRUCTURE",
+              "MOBILITY_ACCESS_MATERIAL_LOGISTICS",
+              "COGNITION_LEARNING",
+              "CREATIVE_EXPRESSION_PLAY",
+              "EMOTIONAL_PROCESSING_PSYCHOLOGICAL_INTEGRATION",
+              "NERVOUS_SYSTEM_SELF_REGULATION",
+              "FAMILY_PARENTING",
+              "FRIENDSHIP_COMMUNITY",
+              "ROMANTIC_PARTNERSHIP_INTIMACY",
+              "SLEEP_CIRCADIAN_TEMPORAL_ORGANIZATION",
+              "TIME_ALLOCATION_COMMITMENTS_RECURRING_PRACTICES",
+              "IDENTITY_VALUES_MEANING",
+              "WORLDVIEW_TRANSCENDENCE",
+              "PROFESSIONAL_CAPABILITY_PRACTICE",
+              "PROFESSIONAL_PRESENCE_OFFERINGS",
+              "WORK_DIRECTION_ENGAGEMENT"
+            ]
+          },
+          "description": "Wofür der Weg die Ressource braucht, nicht alles, wozu sie sonst noch taugt. Die Lebensbereiche folgen daraus"
+        },
+        "pflicht": {
+          "type": "boolean",
+          "description": "false heißt: hilft, geht aber auch ohne"
+        },
+        "ersatz": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "\\S",
+          "description": "Was es auch tut. null heißt: nichts genannt"
+        }
+      }
+    }
+  }
+}

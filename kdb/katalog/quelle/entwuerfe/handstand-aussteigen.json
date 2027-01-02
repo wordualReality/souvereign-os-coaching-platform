@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zum Aussteigen: seitlich herausdrehen und Fallübungen an der Wand, sinngemäß wiedergegeben.",
+          "quelle_id": "handstand-factory",
+          "text": "Wer das seitliche Aussteigen übt, hat weniger Angst vor dem Umfallen."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Schmerzen in Handgelenk, Schulter oder Nacken, in der Schwangerschaft, bei Bluthochdruck, Herzkrankheit, Glaukom oder Osteoporose ohne ärztliche Klärung. Für den Handstand selbst liegt dazu keine eigene Quelle vor, die Fachperson prüft die Liste.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "handstand-aussteigen",
+      "modul": "PHYSICAL_CAPACITY_OS",
+      "quelle": "Mikael Kristiansen, Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io (https://gmb.io/freestanding-handstand/)",
+      "quellen": [
+        {
+          "id": "handstand-factory",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://gmb.io/freestanding-handstand/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Mikael Kristiansen, Handstand Factory: Freestanding Handstand, Anleitung auf gmb.io",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell die Hände nah an die Wand und mach rundherum etwa zwei Meter frei.",
+        "Geh mit den Füßen ein kleines Stück die Wand hoch.",
+        "Setz eine Hand nach vorn, dreh die Hüfte zur Seite und stell die Füße nacheinander ab wie bei einem kleinen Rad.",
+        "Üb das nach beiden Seiten, bis es dich nicht mehr erschreckt."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Sicher aus dem Handstand aussteigen",
+      "version": "0.1.0",
+      "voraussetzung": "Platz nach beiden Seiten, keine Möbel in der Nähe.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

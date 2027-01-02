@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "Regeln für Sprecher und Zuhörer, sinngemäß wiedergegeben nach Markman u. a. 2010.",
+          "quelle_id": "usu-sprecher",
+          "text": "Zuhören heißt hier: mit eigenen Worten wiedergeben, nicht widersprechen und nicht unterbrechen. Lösungen kommen später."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht, wenn es in der Beziehung Gewalt oder Drohungen gibt oder du Angst vor der anderen Person hast. Dann hilft das Hilfetelefon 116 016, rund um die Uhr und anonym.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gespraech-sprecher-zuhoerer",
+      "modul": "ROMANTIC_PARTNERSHIP_OS",
+      "quelle": "Naomi Brower, Olivia Packer, Utah State University Extension: How to understand what your partner is really thinking (https://extension.usu.edu/relationships/faq/how-to-understand-what-your-partner-is-really-thinking.php)",
+      "quellen": [
+        {
+          "id": "usu-sprecher",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://extension.usu.edu/relationships/faq/how-to-understand-what-your-partner-is-really-thinking.php"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Naomi Brower, Olivia Packer, Utah State University Extension: How to understand what your partner is really thinking",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Eine Person spricht über sich: Ich denke, ich fühle, ich wünsche mir. Kurz, dann Pause.",
+        "Die andere sagt in eigenen Worten, was sie verstanden hat. Keine Antwort, keine Verteidigung.",
+        "Stimmt es nicht ganz, sagt die erste es noch einmal anders.",
+        "Nach ein paar Runden tauscht ihr.",
+        "Sucht heute noch keine Lösung. Erst verstehen."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Sprechen und zurücksagen",
+      "version": "0.1.0",
+      "voraussetzung": "Ihr habt 20 Minuten Ruhe.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

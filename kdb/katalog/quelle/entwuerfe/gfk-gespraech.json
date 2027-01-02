@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitte zur Anwendung und zur Bitte, sinngemäß wiedergegeben.",
+          "quelle_id": "wikipedia-gfk",
+          "text": "Zur Methode gehört, sich ehrlich auszudrücken und genauso aufmerksam zuzuhören. Auf eine Bitte darf ein Nein folgen."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht, wenn es in der Beziehung Gewalt oder Drohungen gibt oder du Angst vor der anderen Person hast. Dann hilft das Hilfetelefon 116 016, rund um die Uhr und anonym.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gfk-gespraech",
+      "modul": "ROMANTIC_PARTNERSHIP_OS",
+      "quelle": "Wikipedia: Nonviolent Communication (https://en.wikipedia.org/wiki/Nonviolent_Communication)",
+      "quellen": [
+        {
+          "id": "wikipedia-gfk",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://en.wikipedia.org/wiki/Nonviolent_Communication"
+          },
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Wikipedia: Nonviolent Communication",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Frag, ob es gerade passt.",
+        "Sag deine vier Sätze, ohne Zusätze.",
+        "Frag: Was hast du verstanden? Wie ist das für dich?",
+        "Hör zu und rate, was die andere Person fühlt und braucht.",
+        "Nimm ein Nein an und sucht dann zusammen nach etwas anderem."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ruhig sagen und nachfragen",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast die vier Sätze vorbereitet.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "FINANCE",
+      "aussagen": [
+        {
+          "fundstelle": "Schritte 4 und 5, sinngemäß wiedergegeben.",
+          "quelle_id": "vz-haushaltsbuch",
+          "text": "Belege sammeln, einmal in der Woche eintragen und einmal im Monat Bilanz ziehen."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht ausreichend bei Schulden, die du nicht mehr bezahlen kannst. Dann zuerst zu einer Schuldnerberatung.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "budget-woche-eintragen",
+      "modul": "BUDGET_FORECASTING_OS",
+      "quelle": "Verbraucherzentrale: Haushaltsbuch führen, Überblick über Ihre Finanzen (2026, https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/haushaltsbuch-fuehren-ueberblick-ueber-ihre-finanzen-52179)",
+      "quellen": [
+        {
+          "id": "vz-haushaltsbuch",
+          "jahr": 2026,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/haushaltsbuch-fuehren-ueberblick-ueber-ihre-finanzen-52179"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Verbraucherzentrale: Haushaltsbuch führen, Überblick über Ihre Finanzen",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Nimm Belege, Zettel und Kontoauszug der letzten Tage.",
+        "Trag jede Ausgabe in eine Gruppe ein, zum Beispiel Essen oder Kleidung.",
+        "Vergleich die Summe mit deinem Wochenbetrag.",
+        "In der letzten Woche des Monats: Zieh Bilanz und such einen Posten, den du senken willst."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ausgaben der Woche eintragen",
+      "version": "0.1.0",
+      "voraussetzung": "Du kennst deinen Betrag pro Woche.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

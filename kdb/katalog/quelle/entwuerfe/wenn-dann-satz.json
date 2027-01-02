@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Zusammenfassung: \"Implementation intention formation both enhanced the accessibility of specified opportunities\"",
+          "quelle_id": "gollwitzer-2006",
+          "text": "Ein Wenn-dann-Plan macht den passenden Moment leichter erkennbar."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "wenn-dann-satz",
+      "modul": "ROUTINE_CADENCE_OS",
+      "quelle": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38 (2006, doi 10.1016/S0065-2601(06)38002-1)",
+      "quellen": [
+        {
+          "id": "gollwitzer-2006",
+          "jahr": 2006,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S0065-2601(06)38002-1"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreib auf, was du tun willst, so klein wie möglich.",
+        "Such eine Situation, die sicher vorkommt, zum Beispiel: Wenn ich die Kaffeetasse abstelle.",
+        "Schreib den ganzen Satz: Wenn das passiert, dann tue ich dies.",
+        "Lies ihn dreimal und stell dir den Moment vor.",
+        "Häng ihn dort auf, wo es passiert."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Den Wenn-dann-Satz schreiben",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

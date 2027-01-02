@@ -1,0 +1,64 @@
+{
+  "protokolle": [
+    {
+      "area": "RELATIONSHIPS",
+      "aussagen": [
+        {
+          "fundstelle": "Abschnitt zu den vier Bestandteilen, sinngemäß wiedergegeben.",
+          "quelle_id": "wikipedia-gfk",
+          "text": "Die vier Teile sind Beobachtung, Gefühl, Bedürfnis und Bitte."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht, wenn es in der Beziehung Gewalt oder Drohungen gibt oder du Angst vor der anderen Person hast. Dann hilft das Hilfetelefon 116 016, rund um die Uhr und anonym.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gfk-vorbereiten",
+      "modul": "ROMANTIC_PARTNERSHIP_OS",
+      "quelle": "Wikipedia: Nonviolent Communication (https://en.wikipedia.org/wiki/Nonviolent_Communication)",
+      "quellen": [
+        {
+          "id": "wikipedia-gfk",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://en.wikipedia.org/wiki/Nonviolent_Communication"
+          },
+          "lizenz": "cc-by-sa",
+          "nutzung": "zusammenfassen",
+          "titel": "Wikipedia: Nonviolent Communication",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schreib auf, was genau passiert ist, ohne Wertung.",
+        "Schreib auf, was du dabei fühlst.",
+        "Schreib auf, was du brauchst.",
+        "Schreib eine Bitte auf, die klar, machbar und freundlich ist.",
+        "Streich alles, was nach Vorwurf klingt."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Vier Sätze vorbereiten",
+      "version": "0.1.0",
+      "voraussetzung": "Du bist gerade nicht mehr wütend.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "SPIRIT",
+      "aussagen": [
+        {
+          "fundstelle": "Anleitung, erster Schritt, sinngemäß wiedergegeben.",
+          "quelle_id": "insight-japa",
+          "text": "Am Anfang steht ein Wort oder Satz mit Bedeutung und die Wahl, ob laut, geflüstert oder still."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "tradition",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "tradition",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei einer akuten Psychose oder psychischen Krise. Hör auf, wenn Angst oder Unwirklichkeit aufkommt, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "mantra-auswaehlen",
+      "modul": "TRANSCENDENCE_ORIENTATION_OS",
+      "quelle": "Insight Timer: Mantra repetition (Japa), Anleitung und Herkunft (https://insighttimer.com/techniques/mantra/mantra-repetition-japa.md)",
+      "quellen": [
+        {
+          "id": "insight-japa",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://insighttimer.com/techniques/mantra/mantra-repetition-japa.md"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Insight Timer: Mantra repetition (Japa), Anleitung und Herkunft",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Such dir ein überliefertes Mantra oder ein Wort, das dir etwas bedeutet.",
+        "Lies nach, woher es kommt und was es heißt.",
+        "Sprich es einmal laut, einmal leise und einmal nur in Gedanken.",
+        "Bleib in den nächsten Wochen bei diesem einen."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Ein Mantra auswählen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

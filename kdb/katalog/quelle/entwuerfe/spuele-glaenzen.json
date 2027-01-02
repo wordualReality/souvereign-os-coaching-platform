@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "HOME",
+      "aussagen": [
+        {
+          "fundstelle": "Absatz zu den 31 kleinen Schritten für den Anfang, sinngemäß wiedergegeben.",
+          "quelle_id": "flylady-aol",
+          "text": "Einsteiger beginnen mit kleinen täglichen Schritten wie einer sauberen Spüle."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "spuele-glaenzen",
+      "modul": "LIVING_SPACE_CONFIGURATION_OS",
+      "quelle": "House Beautiful auf AOL: Why People are Obsessed With The FlyLady Five-Zone Cleaning Method (https://www.aol.com/news/why-people-obsessed-flylady-five-204900082.html)",
+      "quellen": [
+        {
+          "id": "flylady-aol",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.aol.com/news/why-people-obsessed-flylady-five-204900082.html"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "House Beautiful auf AOL: Why People are Obsessed With The FlyLady Five-Zone Cleaning Method",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Räum die Spüle leer.",
+        "Mach sie sauber und trocken.",
+        "Lass sie über Nacht so."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Die Spüle sauber machen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

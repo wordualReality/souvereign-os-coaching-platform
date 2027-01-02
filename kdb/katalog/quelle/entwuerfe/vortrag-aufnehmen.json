@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "WORK",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil: Vortragsweise von 2,72 auf 3,80, Körpersprache von 2,01 auf 3,31.",
+          "quelle_id": "duong-2025",
+          "text": "35 Studierende bewerteten zwei Fassungen ihres eigenen Videos. Die zweite schätzten sie bei Vortragsweise, Körpersprache und Aufbau besser ein."
+        }
+      ],
+      "dauer_min": 10,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "vortrag-aufnehmen",
+      "modul": "PROFESSIONAL_PRESENCE_OS",
+      "quelle": "Duong, Van, Ngan: Use of Self-Assessment of Video Recordings to Improve Students' English Presentation Skills. rEFLections 32 (3) (2025, https://files.eric.ed.gov/fulltext/EJ1498319.pdf)",
+      "quellen": [
+        {
+          "id": "duong-2025",
+          "jahr": 2025,
+          "kennung": {
+            "art": "url",
+            "wert": "https://files.eric.ed.gov/fulltext/EJ1498319.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Duong, Van, Ngan: Use of Self-Assessment of Video Recordings to Improve Students' English Presentation Skills. rEFLections 32 (3)",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Stell das Handy auf Augenhöhe.",
+        "Sprich fünf Minuten zu einem Thema, das du kennst.",
+        "Mach keine zweite Aufnahme. Die erste zählt."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Fünf Minuten aufnehmen",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

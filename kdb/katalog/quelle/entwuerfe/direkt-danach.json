@@ -1,0 +1,63 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Zusammenfassung, Nachuntersuchung nach acht Monaten, sinngemäß wiedergegeben.",
+          "quelle_id": "judah-2013",
+          "text": "Auch nach acht Monaten war die Gewohnheit bei denen stärker, die das Neue hinten angehängt hatten."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "direkt-danach",
+      "modul": "ROUTINE_CADENCE_OS",
+      "quelle": "Judah, Gardner, Aunger: Forming a flossing habit. British Journal of Health Psychology (2013, doi 10.1111/j.2044-8287.2012.02086.x)",
+      "quellen": [
+        {
+          "id": "judah-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/j.2044-8287.2012.02086.x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Judah, Gardner, Aunger: Forming a flossing habit. British Journal of Health Psychology",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Mach deine alte Gewohnheit wie immer.",
+        "Tu das Neue sofort danach, auch nur eine Minute lang.",
+        "Mach einen Strich im Kalender.",
+        "Hast du es vergessen, hol es nicht nach. Morgen ist der nächste Versuch."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Direkt danach tun",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

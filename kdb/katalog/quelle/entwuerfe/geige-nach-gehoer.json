@@ -1,0 +1,81 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "Aussage einer Lehrkraft: \"Your ability to perform by ear is remarkable when you're a Suzuki student\"",
+          "quelle_id": "bu-suzuki-2018",
+          "text": "Der Unterricht beginnt mit dem Spielen nach Gehör statt mit Noten."
+        },
+        {
+          "fundstelle": "\"Avoid playing more than 20-25 minutes without a 5-minute break.\"",
+          "quelle_id": "papt-musiker-2012",
+          "text": "Nicht länger als 20 bis 25 Minuten am Stück spielen, dann fünf Minuten Pause."
+        }
+      ],
+      "dauer_min": 15,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht weiterspielen bei Schmerz oder Taubheit in Nacken, Schulter, Arm oder Hand. Hält das an, ärztlich klären.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "geige-nach-gehoer",
+      "modul": "CREATIVE_EXPRESSION_OS",
+      "quelle": "Boston University: Suzuki Method, Respect and Repetition the Best Teachers (2018, https://www.bu.edu/articles/2018/suzuki-method-in-childhood-education/); Performing Arts Physical Therapy: Suggestions for Preventing Injury in Musicians (2012, https://www.bu.edu/cfa/files/2020/07/Suggestions-for-Preventing-Injury-in-Musicians.pdf)",
+      "quellen": [
+        {
+          "id": "bu-suzuki-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bu.edu/articles/2018/suzuki-method-in-childhood-education/"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Boston University: Suzuki Method, Respect and Repetition the Best Teachers",
+          "typ": "webseite"
+        },
+        {
+          "id": "papt-musiker-2012",
+          "jahr": 2012,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.bu.edu/cfa/files/2020/07/Suggestions-for-Preventing-Injury-in-Musicians.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Performing Arts Physical Therapy: Suggestions for Preventing Injury in Musicians",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Spiel die ersten zwei bis vier Töne des Liedes nach.",
+        "Vergleiche mit der Aufnahme und verbessere genau einen Ton.",
+        "Wiederhole die Stelle, bis sie dreimal hintereinander stimmt.",
+        "Häng die nächsten Töne an.",
+        "Spiel zum Schluss alles am Stück, auch mit Fehlern."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Nach Gehör nachspielen",
+      "version": "0.1.0",
+      "voraussetzung": "Die Geige ist gestimmt. Die Haltung hat dir einmal jemand gezeigt.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

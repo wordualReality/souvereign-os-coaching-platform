@@ -1,0 +1,70 @@
+{
+  "protokolle": [
+    {
+      "area": "MIND",
+      "aussagen": [
+        {
+          "fundstelle": "\"Write for 15-20 minutes each day for four consecutive days if you can.\"",
+          "quelle_id": "va-journaling",
+          "text": "Die Anleitung lautet 15 bis 20 Minuten an vier Tagen hintereinander."
+        },
+        {
+          "fundstelle": "Abschnitt mit den Vorsichtshinweisen, sinngemäß wiedergegeben.",
+          "quelle_id": "va-journaling",
+          "text": "Direkt danach fühlen sich viele eine Weile trauriger."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "erfahrung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "erfahrung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht allein bei einem schweren Trauma oder in einer psychischen Krise. Hör auf, wenn dich die Gefühle überrollen, und sprich mit einer Fachperson.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": "Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "journal-ausdruck",
+      "modul": "EMOTIONAL_PROCESSING_OS",
+      "quelle": "U.S. Department of Veterans Affairs, Whole Health Library: Therapeutic Journaling (https://www.va.gov/WHOLEHEALTHLIBRARY/tools/therapeutic-journaling.asp)",
+      "quellen": [
+        {
+          "id": "va-journaling",
+          "jahr": null,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.va.gov/WHOLEHEALTHLIBRARY/tools/therapeutic-journaling.asp"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "U.S. Department of Veterans Affairs, Whole Health Library: Therapeutic Journaling",
+          "typ": "webseite"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Such dir etwas aus, das dir persönlich wichtig ist und das du heute aushältst.",
+        "Stell einen Wecker auf 15 bis 20 Minuten.",
+        "Schreib ohne Pause auf, was passiert ist und was du dabei fühlst. Rechtschreibung ist egal.",
+        "Fällt dir nichts mehr ein, wiederhol den letzten Satz.",
+        "Hör sofort auf, wenn es dir zu viel wird.",
+        "Behalt den Text für dich oder wirf ihn weg."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Zwanzig Minuten frei schreiben",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast danach noch etwas Zeit für dich.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

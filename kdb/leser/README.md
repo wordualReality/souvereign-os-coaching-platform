@@ -13,5 +13,9 @@
 Die App bringt mit, was nur sie weiß: welche Protokolle gesperrt sind, den Essensplan, die Termine und die freie Zeit.
 
 ```bash
-node --experimental-strip-types --test kdb/leser/anliegen.test.ts
+node --experimental-strip-types --test kdb/leser/*.test.ts
 ```
+
+## Skills
+
+`skills.ts` liest `ausgabe/skills.json`: Skill suchen, Weg nach Methode, Startniveau und freien Minuten wählen, Angebot des Coaches mit seinen eigenen Methoden zusammenführen. `skills-faelle.json` enthält erfundene Testdaten, dieselben Fälle prüft `kdb/katalog/tests/test_skills.py`. Kopien in SOV und Arcava gibt es noch nicht. Beide Dateien gehören dort neben `anliegen.ts`.

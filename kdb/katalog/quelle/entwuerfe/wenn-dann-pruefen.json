@@ -1,0 +1,62 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Zusammenfassung: 94 unabhängige Tests, d = 0,65.",
+          "quelle_id": "gollwitzer-2006",
+          "text": "Wenn-dann-Pläne halfen über 94 Vergleiche hinweg, Ziele zu erreichen."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "wie im gewählten Weg",
+      "heilkunde_bezug": false,
+      "hinweis": null,
+      "id": "wenn-dann-pruefen",
+      "modul": "ROUTINE_CADENCE_OS",
+      "quelle": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38 (2006, doi 10.1016/S0065-2601(06)38002-1)",
+      "quellen": [
+        {
+          "id": "gollwitzer-2006",
+          "jahr": 2006,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S0065-2601(06)38002-1"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Gollwitzer, Sheeran: Implementation intentions and goal achievement, a meta-analysis. Advances in Experimental Social Psychology 38",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Schau auf die letzten Tage: Wie oft hat es geklappt?",
+        "War die Situation falsch gewählt, such eine andere.",
+        "War der Schritt zu groß, halbier ihn."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Den Plan nachbessern",
+      "version": "0.1.0",
+      "voraussetzung": "Du hast schon einen Wenn-dann-Satz.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

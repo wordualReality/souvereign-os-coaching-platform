@@ -12,6 +12,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
 | `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
 | `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
+| `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, Form `skills.v1` |
 | `manifest.json` | Version und SHA-256 je Datei |
 
 Wer schon `protokolle.json` oder `protokolle.v1_1.json` liest, muss nichts ändern. `baeume.json` und `belege.json` sind zusätzliche Dateien. Die letzte Stelle der Version steigt mit jeder Freigabe und jedem Rückzug.
@@ -109,6 +110,22 @@ python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuer
 - Nicht Freigegebenes geht nur mit Titel und Stichworten in `ungeprueft` hinaus. So kann die App ehrlich sagen, dass es den Begriff gibt.
 
 SOV und Arcava nutzen dieselbe Logik aus [`kdb/leser`](../leser/README.md).
+
+## Skills: eine Fähigkeit, mehrere Methoden
+
+Ein Skill hat einen Lebensbereich, Stufen mit Test und mehrere Methoden. Eine Methode nennt ihren Unterschied, für wen sie passt und für wen nicht, Belege mit Quelle und ihre Techniken. Jede Technik ist ein Protokoll.
+
+```bash
+python3 kdb/katalog/skills.py "Handstand" --mit-entwuerfen
+python3 kdb/katalog/skills.py "Handstand" --mit-entwuerfen --methode wand-zuerst --minuten 60
+```
+
+- **Die Stufen gehören zum Skill, nicht zur Methode.** Wer die Methode wechselt, behält seinen Stand.
+- **Unter zwei Methoden braucht es einen Satz** in `keine_zweite`. Ohne Lebensbereich oder ohne Quelle lehnt die Prüfung ab.
+- `wege` enthält je Methode, Startniveau und Zahl der Einheiten einen Weg in derselben Form wie `wege.json`. Die App wählt nur aus, sie rechnet nicht.
+- Ist eine Technik nicht freigegeben, fehlt die ganze Methode und steht mit Namen in `methoden_offen`.
+- Eigene Methoden eines Coaches liegen in Arcava und heißen dort `von: "coach"`. Hier lehnt die Prüfung sie ab.
+- Fremde Kurstexte werden nicht übernommen, nur mit eigenen Worten und Quelle zusammengefasst.
 
 ## Videos nach verfügbarer Zeit
 
