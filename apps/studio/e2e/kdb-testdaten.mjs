@@ -28,7 +28,12 @@ const anliegen = (id, titel, stichworte, mehr) => ({ id, titel, tradition: null,
 
 // Ein Thema mit zwei Wegen: einer braucht Zeit und eine Matte, der andere nichts.
 const matte = { id: "test-matte", titel: "Matte", art: "geraet", domains: ["MOVEMENT_PHYSICAL_CAPACITY"], pflicht: true, ersatz: null };
-const ruecken = (id, titel, protokoll, tage_pro_woche) => ({ id, titel, warum: "Erfundener Grund zum Testen.", wochen: 4, protokolle: [{ protokoll, tage_pro_woche, tageszeit: "morgens" }], schonen: ["ueberkopf"], auswirkungen: [], nicht_betroffen: ["ADMIN", "FINANCE", "HOME", "MIND", "RELATIONSHIPS", "SPIRIT", "WORK"] });
+// Zwei erfundene, allgemeine Rollen. Keine echten Personen.
+const sprache = [
+  { id: "gaertnerei", rolle: "Gärtnerei", satz: "Ich kümmere mich jeden Tag ein wenig.", benutzen: ["pflegen", "ruhig", "Schritt", "genug", "wachsen"], weglassen: ["müssen", "kaputt", "sofort"], mantra: { titel: "Ein wenig, jeden Tag.", herkunft: "Erfunden" }, klang: null },
+  { id: "handwerk", rolle: "Handwerk", satz: "Ich baue auf, was mich trägt.", benutzen: ["aufbauen", "tragen", "sauber", "Maß", "fertig"], weglassen: ["irgendwie", "nie", "schwach"], mantra: null, klang: { titel: "Regen auf einem Dach", herkunft: "Erfunden" } },
+];
+const ruecken = (id, titel, protokoll, tage_pro_woche, mehr = {}) => ({ id, titel, ...mehr, warum: "Erfundener Grund zum Testen.", wochen: 4, protokolle: [{ protokoll, tage_pro_woche, tageszeit: "morgens" }], schonen: ["ueberkopf"], auswirkungen: [], nicht_betroffen: ["ADMIN", "FINANCE", "HOME", "MIND", "RELATIONSHIPS", "SPIRIT", "WORK"] });
 
 export const DATEN = {
   "katalog.json": { schema: "katalog.v1", version: "1.0.0", domains: ["BODY", "RHYTHM", "MIND", "HOME", "WORK", "RELATIONSHIPS"].map(a => ({ key: "TEST_" + a, area: a, heikel: a === "BODY" || a === "MIND" })), module: [] },
@@ -38,7 +43,7 @@ export const DATEN = {
     anliegen("test-yin", "Yin-Mangel", ["yin mangel", "yin deficiency", "young deficiency"], { tradition: "TCM", heilkunde_bezug: true, wege: [abend("yin-auffuellen", "Yin auffüllen")] }),
     anliegen("test-yang", "Yang-Mangel", ["yang mangel", "yang deficiency", "young deficiency"], { tradition: "TCM", heilkunde_bezug: true }),
     anliegen("test-abend", "Ich kann abends nicht abschalten", ["abschalten", "abends unruhig"], { area: "RHYTHM", wege: [abend("ruhige-abende", "Ruhige Abende")] }),
-    anliegen("test-ruecken", "Mein unterer Rücken schmerzt", ["unterer ruecken", "rueckenschmerz"], { wege: [ruecken("auf-der-matte", "Rücken kräftigen auf der Matte", "test-matte", 4), ruecken("ruecken-entlasten", "Rücken entlasten", "test-ruecken", 5)] }),
+    anliegen("test-ruecken", "Mein unterer Rücken schmerzt", ["unterer ruecken", "rueckenschmerz"], { wege: [ruecken("auf-der-matte", "Rücken kräftigen auf der Matte", "test-matte", 4, { sprache }), ruecken("ruecken-entlasten", "Rücken entlasten", "test-ruecken", 5)] }),
   ] },
 };
 export function schreibe(ordner) {

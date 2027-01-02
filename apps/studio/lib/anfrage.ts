@@ -17,6 +17,8 @@ export type Uebernommen = {
   mahlzeiten: { tag: number; mahlzeit: Mahlzeit; titel: string; vorher: Gericht | null }[]; nicht_gewaehlt: string[]; haken: { protokoll: string; datum: string }[];
   /** Ziele, die der Klient für die Dauer dieses Wegs auf später gestellt hat. Beenden holt sie zurück. */
   pausiert?: { id: string; ziel: string }[];
+  /** Gewählte Sprachkarte des Wegs. Ohne Eintrag ist sie abgeschaltet. */
+  rolle?: string;
 };
 export type KdbAnfrage = {
   id: string; client_id: string; von: "client" | "coach"; body: string; created_at: string; updated_at: string;
@@ -95,7 +97,9 @@ export function lesePlan(roh: string, vorlage: Plan): Plan | null {
 export function kuerze(weg: Weg, protokolle: A.ProtokollInfo[], behalten: string[]): { weg: Weg; weggelassen: string[] } {
   const frei = (id: string | null) => !id || protokolle.some(p => p.id === id && !p.gesperrt);
   const bleibt = (c: A.Auswirkung) => c.was === "pruefen" || c.art === "stoert" || (behalten.includes(c.id) && frei(c.protokoll));
-  return { weg: { ...weg, auswirkungen: weg.auswirkungen.filter(bleibt) }, weggelassen: weg.auswirkungen.filter(c => !bleibt(c)).map(c => c.titel) };
+  const { sprache = [], ...ohne } = weg, rollen = sprache.filter(k => behalten.includes("rolle:" + k.id));
+  return { weg: { ...ohne, ...(rollen.length ? { sprache: rollen } : {}), auswirkungen: weg.auswirkungen.filter(bleibt) },
+    weggelassen: [...weg.auswirkungen.filter(c => !bleibt(c)).map(c => c.titel), ...sprache.filter(k => !rollen.includes(k)).map(k => "Rolle " + k.rolle)] };
 }
 
 export const MELDUNG = {
@@ -124,7 +128,7 @@ export function gibFrei(a: KdbAnfrage | undefined, v: Omit<Vorschlag, "weggelass
 }
 
 /** stand kommt aus standVon. So ersetzt niemand ein Gericht, das er nicht gesehen hat. */
-export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: Plan | null, ids: string[], stand: string, bestand: A.Bestand, zeit: string, datum: string, ziele: LaufendesZiel[] = [], spaeter: string[] = []): string | null {
+export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: Plan | null, ids: string[], stand: string, bestand: A.Bestand, zeit: string, datum: string, ziele: LaufendesZiel[] = [], spaeter: string[] = [], rolle = ""): string | null {
   const v = a?.vorschlag;
   if (!a || !v || a.status !== "freigegeben") return MELDUNG.weg;
   if (!plan) return MELDUNG.plan;
@@ -152,9 +156,22 @@ export function uebernimm(daten: AnfrageDaten, a: KdbAnfrage | undefined, plan: 
     nicht_gewaehlt: A.auswirkungen(v.weg, meiner, v.protokolle, bestand).flatMap(b => b.zeilen).filter(z => z.waehlbar && !ids.includes(z.id)).map(z => z.titel),
   };
   a.status = "uebernommen";
+  waehleRolle(a, rolle, zeit);
   a.updated_at = zeit;
   return null;
 }
+/** Rolle wechseln oder mit einem leeren Wert abschalten. Nur was der Coach freigegeben hat. */
+export function waehleRolle(a: KdbAnfrage | undefined, rolle: string, zeit: string) {
+  if (a?.status !== "uebernommen" || !a.uebernommen || (rolle && !a.vorschlag?.weg.sprache?.some(k => k.id === rolle))) return;
+  const { rolle: _, ...ohne } = a.uebernommen;
+  a.uebernommen = { ...ohne, ...(rolle ? { rolle } : {}) };
+  a.updated_at = zeit;
+}
+export const karteVon = (a: KdbAnfrage) => a.vorschlag?.weg.sprache?.find(k => k.id === a.uebernommen?.rolle);
+/** Satz und Wort des Tages aus jedem Weg, der heute läuft und eine Rolle hat. */
+export const impulse = (alle: KdbAnfrage[], clientId: string, datum: string) => laufende(alle, clientId)
+  .filter(a => a.uebernommen!.plan.start <= datum && !abgelaufen(a, datum))
+  .flatMap(a => { const k = karteVon(a); return k ? [{ id: a.id, titel: a.vorschlag!.titel, satz: k.satz, wort: A.wortAm(k, datum) }] : []; });
 /** Fassung des Vorschlags und Essensplan, wie der Klient sie sieht. */
 export const standVon = (v: Vorschlag, b: A.Bestand) => v.freigegeben_at + JSON.stringify([...b.gerichte].map(g => [g.tag, g.mahlzeit, g.titel].join(":")).sort());
 
