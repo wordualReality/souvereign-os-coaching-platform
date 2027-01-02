@@ -10,7 +10,7 @@ BASIS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASIS))
 import export  # noqa: E402
 import regeln  # noqa: E402
-from ressourcen import pruefe_ressourcen, vorschlaege  # noqa: E402
+from ressourcen import mehr_dazu, pruefe_ressourcen, vorschlaege  # noqa: E402
 
 KATALOG = export.lade(BASIS / "quelle/katalog.json")
 VIDEO = {
@@ -93,6 +93,30 @@ class VorschlagTest(unittest.TestCase):
         videos = [video(1), video(2, area="RHYTHM", modul="ROUTINE_CADENCE_OS", weitere_module=["ATTENTION_OS"])]
         self.assertEqual(self.ids(videos, 60, area="RHYTHM"), ["v-2"])
         self.assertEqual(self.ids(videos, 60, modul="ATTENTION_OS"), ["v-1", "v-2"])
+
+
+class MehrDazuTest(unittest.TestCase):
+    BUCH = {"art": "buch", "dauer_min": None, "niveau": None, "ausruestung": None, "sprache": "de", "kosten": "kostenpflichtig"}
+
+    def test_buch_braucht_keine_dauer_aber_kosten(self):
+        self.assertEqual(pruefe_ressourcen(KATALOG, datei(video(**self.BUCH))), [])
+        self.assertIn("braucht kosten", "".join(pruefe_ressourcen(KATALOG, datei(video(**{**self.BUCH, "kosten": None})))))
+
+    def test_verweis_auf_protokoll(self):
+        daten = datei(video(**self.BUCH, zu=["gibt-es-nicht"]))
+        self.assertIn("gibt-es-nicht gibt es nicht", "".join(pruefe_ressourcen(KATALOG, daten, protokolle={})))
+
+    def test_nie_nach_zeit_und_kostenloses_zuerst(self):
+        liste = [video(1, **self.BUCH, zu=["p"]), video(2, **{**self.BUCH, "art": "seite", "kosten": "kostenlos"}, zu=["p"]),
+                 video(3, zu=["p"], status="entwurf"), video(4, **{**self.BUCH, "dauer_min": 5})]
+        self.assertEqual([r["id"] for r in vorschlaege(liste, 60)], [])
+        self.assertEqual([r["id"] for r in mehr_dazu(liste, "p")], ["v-2", "v-1"])
+        self.assertEqual([r["id"] for r in mehr_dazu(liste, area="MIND")], ["v-2", "v-1", "v-4"])
+        self.assertEqual(mehr_dazu(liste, area="WORK"), [])
+
+    def test_echte_liste_sagt_was_gelesen_wurde(self):
+        daten = export.lade(BASIS / "quelle/ressourcen.json")
+        self.assertTrue(daten["ressourcen"] and all(r.get("gelesen") and r.get("worum") for r in daten["ressourcen"]))
 
 
 class ExportTest(unittest.TestCase):

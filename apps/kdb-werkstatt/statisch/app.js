@@ -641,12 +641,19 @@ async function ziel(id) {
   ];
 }
 const NIVEAU = { einstieg: "Einstieg", mittel: "Mittel", fortgeschritten: "Fortgeschritten" };
+const ART_RESSOURCE = { video: ["Video", "clock"], buch: ["Buch", "library"], kurs: ["Kurs", "list-checks"], seite: ["Seite", "file-text"] };
 const uhr = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 async function videos() {
   const minuten = h("input", { type: "number", min: 1, max: 600, value: 15, inputmode: "numeric" });
   const area = auswahl(N.areas, "", "Alle Bereiche"), niveau = auswahl(NIVEAU, "", "Egal");
-  const ohne = h("input", { type: "checkbox" }), ergebnis = h("div", { id: "treffer", "aria-live": "polite" });
+  const ohne = h("input", { type: "checkbox" }), ergebnis = h("div", { id: "treffer", class: "felder", "aria-live": "polite" });
   let nr = 0;
+  const vertiefen = (r) => h("li", {}, h("div", { class: "weit" },
+    h("a", { class: "titel", href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.titel),
+    h("div", { class: "leise" }, [r.urheber, r.anbieter, r.umfang, r.sprache === "en" && "auf Englisch"].filter(Boolean).join(", ")),
+    r.worum && h("p", {}, r.worum), r.gelesen && h("p", { class: "leise" }, `Für den Entwurf geprüft: ${r.gelesen}.`), r.vorsicht && h("p", { class: "leise" }, r.vorsicht),
+    (r.zu || []).length > 0 && h("div", { class: "leise" }, "Passt zu: ", r.zu.map((pid, i) => [i > 0 && ", ", h("a", { href: `#/eintrag/${pid}` }, S.eintraege.find((e) => e.id === pid)?.titel || pid)]))),
+  marker(...ART_RESSOURCE[r.art]), marker(r.kosten === "kostenlos" ? "Kostenlos" : r.kosten ? "Kostet etwas" : "Kosten unbekannt"), r.status === "entwurf" && marker("Entwurf", "file-text", "offen"));
   const zeile = (r) => h("li", {}, h("div", { class: "weit" },
     h("a", { class: "titel", href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.titel),
     h("div", { class: "leise" }, `${r.anbieter}, ${ortsname(r)}${r.start_sekunden ? `, beginnt bei ${uhr(r.start_sekunden)}` : ""}`),
@@ -663,6 +670,7 @@ async function videos() {
       h("section", { class: "karte" }, h("h2", {}, r.treffer.length ? mehr(r.treffer.length, "Video passt", "Videos passen") : "Nichts Passendes dabei"),
         r.treffer.length > 0 && h("ul", { class: "liste" }, r.treffer.map(zeile)),
         h("p", { class: "leise" }, r.gesamt ? `Durchsucht: ${mehr(r.gesamt, "Video", "Videos")}.${r.ohne_dauer ? ` Bei ${r.ohne_dauer} fehlt die Dauer, sie werden nicht vorgeschlagen.` : ""}` : "Die Liste ist noch leer. Wie Videos hineinkommen, steht in der Anleitung der Werkstatt.")),
+      r.weitere.length > 0 && h("section", { class: "karte", id: "vertiefen" }, h("h2", {}, "Bücher, Kurse und Seiten"), h("ul", { class: "liste" }, r.weitere.map(vertiefen))),
     ].filter(Boolean));
   }
   for (const e of [minuten, area, niveau, ohne]) e.addEventListener("input", suche);

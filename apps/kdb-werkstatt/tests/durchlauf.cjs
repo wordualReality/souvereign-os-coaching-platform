@@ -36,6 +36,7 @@ async function main() {
   fs.writeFileSync(path.join(quelle, "baeume/entwuerfe/erfundenes-ziel.json"), JSON.stringify(baum));
   const video = (n, dauer_min, ausruestung) => ({ id: `erfunden-${n}`, titel: `Erfunden ${n}`, art: "video", url: `https://example.org/${n}`, anbieter: "Erfundener Kanal", start_sekunden: 21, dauer_min, niveau: "einstieg", ausruestung, area: "MIND", modul: "ATTENTION_OS", weitere_module: [], vorsicht: null, vorschlagen: true, status: "entwurf", geprueft_von: null, geprueft_am: null, fachfreigabe_von: null, fachfreigabe_am: null });
   fs.writeFileSync(path.join(quelle, "ressourcen.privat.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [video(9, 9, []), video(15, 15, ["Matte"]), video(30, 30, []), video(99, null, [])] }));
+  fs.writeFileSync(path.join(quelle, "ressourcen.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [{ ...video(50, null, null), art: "buch", titel: "Erfundenes Buch", kosten: "kostenlos", sprache: "de", zu: ["beispiel-tagesfokus"] }] }));
   const arcava = path.join(TMP, "store.json"); // erfunden
   fs.writeFileSync(arcava, JSON.stringify({ clients: [{ name: "Erfundener Mensch" }], kdb_luecken: [{ id: "1", text: "Erfundene Frage ohne Antwort", created_at: "2027-01-02T08:00:00Z" }] }));
   const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test"), "--arcava", arcava]);
@@ -333,7 +334,8 @@ async function main() {
     // Videos nach Zeit
     await geh("videos", "Videos");
     await seite.getByRole("heading", { name: "2 Videos passen" }).waitFor();
-    pruefe("15 Minuten: das längste passende Video steht oben", (await seite.locator("#treffer a.titel").allTextContents()).join() === "Erfunden 15,Erfunden 9");
+    pruefe("15 Minuten: das längste passende Video steht oben", (await seite.locator("#treffer section:first-child a.titel").allTextContents()).join() === "Erfunden 15,Erfunden 9");
+    pruefe("Bücher stehen getrennt darunter, mit Protokoll und Kosten", /Erfundenes Buch[\s\S]*Passt zu[\s\S]*Kostenlos/.test(await seite.locator("#vertiefen").innerText()));
     await bild("15_videos");
     await seite.getByLabel("Ohne Geräte").check();
     await seite.getByRole("heading", { name: "1 Video passt" }).waitFor();

@@ -27,6 +27,7 @@ class Basis(unittest.TestCase):
         for name in ("revisionen", "stichproben", "entwuerfe", "sperren"):
             shutil.rmtree(self.quelle / name, ignore_errors=True)
         (self.quelle / "entwuerfe").mkdir()
+        (self.quelle / "ressourcen.json").unlink()  # ihre Verweise zeigen auf die entfernten Entwürfe
         (self.quelle / "entwuerfe/beispiel-tagesfokus.json").write_bytes(kdb.als_bytes(kdb.huelle(BEISPIEL)))
         self.a = Ablage(self.quelle, Path(ordner.name) / "ausgabe", Path(ordner.name) / "test")
 

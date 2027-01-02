@@ -268,8 +268,9 @@ class Ablage:
         with self.sperre:
             liste, fehler = self._videoliste(self._bestand())
         treffer = ressourcen.vorschlaege(liste, minuten, area, None, niveau, [] if ohne_geraete else None, mit_entwuerfen=True)
-        ohne_dauer = sum(r["dauer_min"] is None and r["vorschlagen"] for r in liste)
-        return {"treffer": treffer, "gesamt": len(liste), "ohne_dauer": ohne_dauer, "defekt": fehler}
+        filme = [r for r in liste if r["art"] == "video"]
+        ohne_dauer = sum(r["dauer_min"] is None and r["vorschlagen"] for r in filme)
+        return {"treffer": treffer, "weitere": ressourcen.mehr_dazu(liste, area=area, mit_entwuerfen=True), "gesamt": len(filme), "ohne_dauer": ohne_dauer, "defekt": fehler}
 
     # Anliegen. Entwürfe stehen in quelle/anliegen.json, hier wird gesucht, geprüft und freigegeben.
     def _anliegen(self, aid=None, stand=None):

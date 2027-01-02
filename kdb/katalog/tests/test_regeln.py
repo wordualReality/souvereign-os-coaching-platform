@@ -232,6 +232,7 @@ class BestandTest(unittest.TestCase):
         # Der echte Stand darf wachsen, ohne dass diese Tests rot werden.
         for name in ("revisionen", "stichproben", "entwuerfe"):
             shutil.rmtree(self.quelle / name, ignore_errors=True)
+        (self.quelle / "ressourcen.json").unlink()  # ihre Verweise zeigen auf die entfernten Entwürfe
         self.schreibe("entwuerfe/beispiel-tagesfokus.json", bestand.huelle(BEISPIEL))
 
     def schreibe(self, name, daten):

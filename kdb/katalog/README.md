@@ -9,7 +9,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 | `protokolle.v1_1.json` | Dieselben Protokolle mit Evidenz, Quellen, Fundstellen und Freigaben |
 | `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
 | `belege.json` | Sperren je Protokoll aus geprüften Gegenanzeigen, Form `belege.v1` |
-| `ressourcen.json` | Videos zum Mitmachen als Verweis, Form `ressourcen.v1` (KDB-C07) |
+| `ressourcen.json` | Videos, Bücher, Kurse und Seiten als Verweis, Form `ressourcen.v1` (KDB-C07) |
 | `anliegen.json` | Anfragen in eigenen Worten: Erklärung, Wege und Auswirkungen auf alle neun Areas, Form `anliegen.v1` (KDB-C29) |
 | `wege.json` | Dieselben Wege für Notion, Form `wege.v1`: je Weg neun Antworten und jeder Tag einzeln |
 | `skills.json` | Skills mit Methoden zum Vergleichen und je Wahl ein fertiger Weg, Form `skills.v1` |
@@ -48,7 +48,7 @@ Entwürfe fehlen in der Ausgabe. Zum Testen: `python3 kdb/katalog/export.py --mi
 | `baeume/entwuerfe/ID.json` | Offener Entwurf eines Fähigkeitsbaums, ein Baum je Datei, ohne Freigaben |
 | `baeume/revisionen/`, `baeume/fachfreigaben/` | Feste Stände und Fachfreigaben, schreibt nur die Werkstatt |
 | `sperren/ID/0001.json` | Prüfungen der Gegenanzeigen, werden nie geändert, schreibt nur die Werkstatt |
-| `ressourcen.json` | Videos zum Mitmachen |
+| `ressourcen.json` | Videos, Bücher, Kurse und Seiten |
 | `anliegen.json` | Anliegen mit Wegen, dazu Notfallworte |
 | `stichproben/` | Welche Einträge bei einer Sammelfreigabe gelesen wurden |
 
@@ -130,7 +130,7 @@ python3 kdb/katalog/skills.py "Handstand" --mit-entwuerfen --methode wand-zuerst
 
 ## Videos nach verfügbarer Zeit
 
-`quelle/ressourcen.json` hält Videos zum Mitmachen: Adresse, Anbieter, Startsekunde, Dauer, Niveau, Ausrüstung, Modul. Gespeichert wird nur der Verweis, nie das Video. Die Liste ist zurzeit leer. Regeln und Suche stehen in `ressourcen.py`:
+`quelle/ressourcen.json` hält Videos zum Mitmachen: Adresse, Anbieter, Startsekunde, Dauer, Niveau, Ausrüstung, Modul. Dazu kommen Bücher, Kurse und Seiten (`art`) mit Kosten, Sprache und `zu`, den Protokollen, die sie vertiefen. `gelesen` sagt, was für den Entwurf wirklich angesehen wurde. Gespeichert wird nur der Verweis, nie der Inhalt. Alle Einträge sind Entwürfe. Regeln und Suche stehen in `ressourcen.py`:
 
 ```bash
 python3 kdb/katalog/ressourcen.py 15 --ohne-geraete

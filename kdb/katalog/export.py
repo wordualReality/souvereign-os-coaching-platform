@@ -42,7 +42,7 @@ def pruefe_quelle(quelle):
     bestand = Bestand(quelle)
     baeume, sperren = Baeume(bestand), Sperren(bestand)
     fehler = bestand.pruefe() or (baeume.pruefe() + sperren.pruefe()
-                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json"))
+                                  + pruefe_ressourcen(bestand.katalog, lies(Path(quelle) / "ressourcen.json"), protokolle=baeume.protokolle())
                                   + anl.pruefe_anliegen(bestand.katalog, anl.lies(Path(quelle) / "anliegen.json"), baeume.protokolle())
                                   + skills.pruefe_skills(bestand.katalog, skills.lies(Path(quelle) / "skills.json"), baeume.protokolle(), baeume.ids()))
     fehler = fehler or stufen.pruefe_stufen(stufen.lies(Path(quelle) / "stufen.json"), alles_mit_stufe(quelle, bestand))

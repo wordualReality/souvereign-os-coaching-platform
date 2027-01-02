@@ -1,48 +1,229 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ressourcen.v1.schema.json",
-  "title": "KDB Videos zum Mitmachen v1",
+  "title": "KDB Ressourcen v1: Videos, Bücher, Kurse und Seiten",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "version", "ressourcen"],
+  "required": [
+    "schema",
+    "version",
+    "ressourcen"
+  ],
   "properties": {
-    "schema": { "const": "ressourcen.v1" },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "schema": {
+      "const": "ressourcen.v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
     "ressourcen": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "titel", "art", "url", "anbieter", "start_sekunden", "dauer_min", "niveau", "ausruestung",
-          "area", "modul", "weitere_module", "vorsicht", "vorschlagen", "status",
-          "geprueft_von", "geprueft_am", "fachfreigabe_von", "fachfreigabe_am"
+          "id",
+          "titel",
+          "art",
+          "url",
+          "anbieter",
+          "start_sekunden",
+          "dauer_min",
+          "niveau",
+          "ausruestung",
+          "area",
+          "modul",
+          "weitere_module",
+          "vorsicht",
+          "vorschlagen",
+          "status",
+          "geprueft_von",
+          "geprueft_am",
+          "fachfreigabe_von",
+          "fachfreigabe_am"
         ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-          "titel": { "type": "string", "pattern": "\\S" },
-          "art": { "const": "video" },
-          "url": { "type": "string", "pattern": "^https://\\S+$", "description": "Nur der Verweis. Das Video selbst wird nie gespeichert" },
-          "anbieter": { "type": "string", "pattern": "\\S", "description": "Kanal oder Coach" },
-          "start_sekunden": { "type": "integer", "minimum": 0, "description": "Ab hier beginnt das Mitmachen" },
-          "dauer_min": { "type": ["integer", "null"], "minimum": 1, "maximum": 600, "description": "null heißt unbekannt. Dann wird das Video nie nach Zeit vorgeschlagen" },
-          "niveau": { "enum": ["einstieg", "mittel", "fortgeschritten", null], "description": "null heißt unbekannt" },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "titel": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "art": {
+            "enum": [
+              "video",
+              "buch",
+              "kurs",
+              "seite"
+            ],
+            "description": "Nur video wird nach Zeit vorgeschlagen"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://\\S+$",
+            "description": "Nur der Verweis. Der Inhalt selbst wird nie gespeichert"
+          },
+          "anbieter": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Kanal, Verlag, Coach oder Einrichtung"
+          },
+          "start_sekunden": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Ab hier beginnt das Mitmachen"
+          },
+          "dauer_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 600,
+            "description": "null heißt unbekannt. Dann wird das Video nie nach Zeit vorgeschlagen"
+          },
+          "niveau": {
+            "enum": [
+              "einstieg",
+              "mittel",
+              "fortgeschritten",
+              null
+            ],
+            "description": "null heißt unbekannt"
+          },
           "ausruestung": {
-            "type": ["array", "null"],
+            "type": [
+              "array",
+              "null"
+            ],
             "uniqueItems": true,
-            "items": { "type": "string", "pattern": "\\S" },
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
             "description": "Leere Liste heißt: nichts nötig. null heißt: unbekannt"
           },
-          "area": { "type": "string", "minLength": 1 },
-          "modul": { "type": "string", "minLength": 1 },
-          "weitere_module": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
-          "vorsicht": { "type": ["string", "null"] },
-          "vorschlagen": { "type": "boolean", "description": "false bei Einträgen, die nur warnen" },
-          "status": { "enum": ["entwurf", "geprueft", "zurueckgezogen"] },
-          "geprueft_von": { "type": ["string", "null"] },
-          "geprueft_am": { "type": ["string", "null"], "format": "date" },
-          "fachfreigabe_von": { "type": ["string", "null"] },
-          "fachfreigabe_am": { "type": ["string", "null"], "format": "date" }
+          "area": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modul": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weitere_module": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "vorsicht": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vorschlagen": {
+            "type": "boolean",
+            "description": "false bei Einträgen, die nur warnen"
+          },
+          "status": {
+            "enum": [
+              "entwurf",
+              "geprueft",
+              "zurueckgezogen"
+            ]
+          },
+          "geprueft_von": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "geprueft_am": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "fachfreigabe_von": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fachfreigabe_am": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "zu": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "description": "Protokolle, die es vertieft"
+          },
+          "urheber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Autor oder Lehrende, bei Büchern"
+          },
+          "isbn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^97[89][0-9]{10}$"
+          },
+          "sprache": {
+            "enum": [
+              "de",
+              "en",
+              null
+            ]
+          },
+          "kosten": {
+            "enum": [
+              "kostenlos",
+              "kostenpflichtig",
+              null
+            ],
+            "description": "null heißt unbekannt"
+          },
+          "umfang": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Zum Beispiel 224 Seiten oder 9 Wochen"
+          },
+          "worum": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Ein Satz in eigenen Worten"
+          },
+          "gelesen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Was für den Entwurf wirklich angesehen wurde"
+          }
         }
       }
     }

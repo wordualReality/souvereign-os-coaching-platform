@@ -27,7 +27,7 @@ Der Browser öffnet `http://127.0.0.1:8787/`. Beenden mit Strg+C.
 5. **Export**: schreibt `kdb/katalog/ausgabe/`. Der Testexport mit Entwürfen geht nach `apps/kdb-werkstatt/testausgabe/`.
 
 6. **Fragen**: eine Anfrage in eigenen Worten eingeben und sehen, was SOV und Arcava antworten würden, mit Auswirkungen auf alle neun Bereiche. Hier wird ein Anliegen auch freigegeben oder zurückgezogen. Entwürfe stehen in `kdb/katalog/quelle/anliegen.json`.
-7. **Videos**: Minuten eingeben, dazu Bereich, Niveau und "Ohne Geräte". Gezeigt werden auch Entwürfe. Die Einträge stehen in `kdb/katalog/quelle/ressourcen.json`, private in `ressourcen.privat.json` daneben. Die private Datei bleibt auf diesem Rechner.
+7. **Videos**: Minuten eingeben, dazu Bereich, Niveau und "Ohne Geräte". Gezeigt werden auch Entwürfe. Darunter stehen Bücher, Kurse und Seiten mit den Protokollen, zu denen sie passen. Die Einträge stehen in `kdb/katalog/quelle/ressourcen.json`, private in `ressourcen.privat.json` daneben. Die private Datei bleibt auf diesem Rechner.
 
 8. **Suche**: findet Wörter in Protokollen, Entwürfen, offenen Themen und Quellen, mit Filter nach Bereich und Status (KDB-C11). Fehlt die Prüfung der Gegenanzeigen, steht das am Treffer.
 
