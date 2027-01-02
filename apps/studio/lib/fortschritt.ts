@@ -1,4 +1,4 @@
-import { istWiederkehrend, rhythmusFuer, type Zeit } from "./rhythmus";
+import { istWiederkehrend, rhythmusFuer, type Zeit } from "./rhythmus.ts";
 import type { Kadenz, Phase, Program, Rating, Step, StepCompletion } from "./store";
 
 export const MEILENSTEINE = [25, 50, 75, 100] as const;
@@ -13,6 +13,7 @@ export type NaechsteAktion = {
   minutes: number | null;
   body: string;
   cadence: Kadenz;
+  pro_woche?: number | null;
   /** null, wenn die Journey keine sichtbare Gliederung hat. */
   phaseTitle: string | null;
 };
@@ -85,7 +86,7 @@ export const abschluesseFuer = (completions: StepCompletion[], clientId: string,
 export function faelligerSchritt(program: Program, completions: StepCompletion[], clientId: string, zeit: Zeit): Step | undefined {
   const spaeter = new Set(phasenFuer(program, erledigtIds(completions, clientId, program.id)).filter(p => p.stand === "spaeter").map(p => p.phase.id));
   return program.steps.find(st => !spaeter.has(st.phase_id)
-    && rhythmusFuer(st.cadence, abschluesseFuer(completions, clientId, program.id, st.id), zeit).faellig);
+    && rhythmusFuer(st.cadence, abschluesseFuer(completions, clientId, program.id, st.id), zeit, st.pro_woche).faellig);
 }
 
 /** Erster fälliger Schritt über alle zugewiesenen Programme, in Zuweisungsfolge. */
@@ -101,6 +102,7 @@ export function naechsteAktion(zugewiesen: Zugewiesen[], completions: StepComple
         minutes: step.minutes,
         body: step.body,
         cadence: step.cadence,
+        pro_woche: step.pro_woche,
         phaseTitle: hatGliederung(program) ? program.phases.find(p => p.id === step.phase_id)?.title ?? null : null,
       };
     }

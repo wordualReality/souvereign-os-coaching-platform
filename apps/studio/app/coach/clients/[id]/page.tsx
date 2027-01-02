@@ -20,6 +20,8 @@ import { Aufnahme } from "./Aufnahme";
 import { Sov } from "./Sov";
 import { Gegenanzeigen } from "../../Gegenanzeigen";
 import { VerlaufJeBereich } from "@/app/Verlauf";
+import { JourneyBild } from "@/app/JourneyBild";
+import { bildFuer, zeitraumAus } from "@/lib/bild";
 import { abgleichFuer } from "@/lib/gegenanzeige";
 import { rueckzuege } from "@/lib/kdb/rueckzug";
 
@@ -87,7 +89,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string } & AnfragenSuche> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string } & AnfragenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -136,6 +138,17 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {weg.length > 0 && <p className="warn" role="status" data-testid="quelle-zurueckgezogen">Die KDB hat eine Quelle zurückgezogen: {weg.map(x => "„" + x.wo + "“").join(", ")}. {vor} sieht einen Hinweis. Ersetz den Schritt oder beende den Weg.</p>}
       {a?.e0.widerrufen_am && <p className="warn" role="status" data-testid="einwilligung-widerrufen">{vor} hat die Einwilligung am {new Date(a.e0.widerrufen_am).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })} widerrufen. Antworten und Fortschritt siehst du nicht mehr, und Neues kommt nicht an. Nachrichten und vereinbarte Ziele bleiben.</p>}
       {tab === "assessment" && sov && <Sov sov={sov} vorname={vor} />}
+      {tab === "ueberblick" && ap.map(({ assignment, program }) => {
+        const geteilt = nurGeteilte(s.steps_nicht_geteilt, c.id, program), zeit = zeitFuer(s, c.id);
+        const versionen = s.journey_versions.filter(v => v.journey_id === program.id).map(v => ({ ...v, steps: v.steps.filter(st => istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)) }));
+        return (
+          <section key={program.id} className="card" data-testid="klient-bild" style={{ marginBottom: "1.25rem" }}>
+            <h2>{program.title}</h2>
+            {geteilt.steps.length < program.steps.length && <p className="warn" data-testid="bild-unvollstaendig">Unvollständig: {vor} teilt {geteilt.steps.length} von {program.steps.length} Schritten mit dir. Gezählt werden nur die geteilten.</p>}
+            {geteilt.steps.length ? <JourneyBild bild={bildFuer(assignment, geteilt, versionen, s.step_completions, zeit)} program={geteilt} completions={s.step_completions} clientId={c.id} zeit={zeit} zeitraum={zeitraumAus(sp.zeit)} href={z => "?tab=ueberblick&zeit=" + z} du={vor} anker={"j-" + program.id} /> : <p className="empty">Hier gibt es gerade nichts zu zeigen.</p>}
+          </section>
+        );
+      })}
       {tab === "ueberblick" && (
         <div className="grid">
           <section className="card">
@@ -385,10 +398,10 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                 <ul className="list">
                   {program.steps.map(st => {
                     if (!istGeteilt(s.steps_nicht_geteilt, c.id, program.id, st.id)) return <li key={st.id} data-testid="klient-schritt" data-geteilt="nein"><span>{st.title}</span><span className="pill">nicht geteilt</span></li>;
-                    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeitFuer(s, c.id));
+                    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeitFuer(s, c.id), st.pro_woche);
                     const comp = r.letzter;
                     const oft = istWiederkehrend(st.cadence);
-                    return <li key={st.id} data-testid="klient-schritt"><span>{st.title}<span className="muted">{oft || st.minutes ? " · " : ""}{[oft && kadenzText(st.cadence), st.minutes && st.minutes + " Min"].filter(Boolean).join(", ")}{oft && comp ? " · diese Woche an " + tageText(r.woche.filter(t => t.gemacht).length) + ", insgesamt an " + tageText(r.tage) : ""}</span></span><span className="pill">{comp ? (oft ? "zuletzt " : "erledigt ") + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
+                    return <li key={st.id} data-testid="klient-schritt"><span>{st.title}<span className="muted">{oft || st.minutes ? " · " : ""}{[oft && kadenzText(st.cadence, st.pro_woche), st.minutes && st.minutes + " Min"].filter(Boolean).join(", ")}{oft && comp ? " · diese Woche an " + tageText(r.woche.filter(t => t.gemacht).length) + ", insgesamt an " + tageText(r.tage) : ""}</span></span><span className="pill">{comp ? (oft ? "zuletzt " : "erledigt ") + fmt(comp.completed_at) + (comp.rating ? " · " + RL[comp.rating] : "") : "offen"}</span></li>;
                   })}
                 </ul>
                 <Gegenanzeigen zeilen={abgleichFuer(s, c.id, program.steps)} />

@@ -141,3 +141,13 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Gegenanzeigen prüft die App nur bei Schritten aus der KDB. Selbst geschriebene Schritte kennt sie nicht. In der echten KDB ist bisher nur ein Protokoll und kein Anliegen freigegeben
 - Termine aus dem eigenen Kalender des Klienten kennt Arcava nicht
 - Hinweis auf eine übergebene Gesprächsseite in der Klientenliste, Formular für den Wochenrückblick
+
+## Geplant und gemacht je Woche (P22)
+
+`lib/wochen.ts` rechnet, `lib/bild.ts` formuliert, `app/JourneyBild.tsx` zeigt. Klient und Coach benutzen dieselben Funktionen.
+
+- `assignments[].wechsel` hält fest, welche Version ab wann galt. Ältere Ablagen bekommen den Eintrag beim Lesen: Gab es die Version beim Zuweisen schon, gilt der Zuweisungstag. Sonst ist der Tag der Umstellung unbekannt, und der Plan beginnt heute. Davor steht nur, was gemacht wurde.
+- Die erreichte Phase ergibt sich aus den gespeicherten Abschlüssen und wird nicht extra abgelegt.
+- Lesarten ohne Vorgabe: Der Tag der Zuweisung und der erste Tag einer Phase zählen nur als geplant, wenn der Schritt an dem Tag gemacht wurde. Ein einmaliger Schritt steht jede Woche an, bis er gemacht ist. Mehr als geplant füllt keine Lücke bei einem anderen Schritt. Ohne Zahl des Coaches gilt „mehrmals pro Woche“ als zwei Tage, wie bei der Erinnerung. Das Zeitbudget rechnet ohne Zahl weiter mit drei.
+- Teilt der Klient einen Schritt nicht, rechnet der Coach nur mit den geteilten, und das Bild sagt „unvollständig“. Hängt eine Phase an einem nicht geteilten Schritt, kann auch die Zahl der geplanten Schritte abweichen. Das ist Absicht: Sonst verriete die Zahl, wann der verborgene Schritt gemacht wurde.
+- Unter drei Wochen stehen Sätze statt Säulen.

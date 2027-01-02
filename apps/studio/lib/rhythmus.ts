@@ -28,7 +28,7 @@ export function tagVon(zeitpunkt: Date | string, zone: string): string {
   return teil("year") + "-" + teil("month") + "-" + teil("day");
 }
 
-const plusTage = (tag: string, n: number) => {
+export const plusTage = (tag: string, n: number) => {
   const d = new Date(tag + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
@@ -67,13 +67,13 @@ export function imZeitraum(cadence: Kadenz, completedAt: string, zeit: Zeit): bo
 }
 
 /** abschluesse: alle Abschlüsse genau dieses Schritts von diesem Klienten. */
-export function rhythmusFuer(cadence: Kadenz, abschluesse: StepCompletion[], zeit: Zeit): Rhythmus {
+export function rhythmusFuer(cadence: Kadenz, abschluesse: StepCompletion[], zeit: Zeit, proWoche?: number | null): Rhythmus {
   const heute = tagVon(zeit.jetzt, zeit.zone);
   const tage = new Set(abschluesse.map(c => tagVon(c.completed_at, zeit.zone)));
   const woche = wocheVon(heute).map(tag => ({ tag, gemacht: tage.has(tag), heute: tag === heute }));
   const imLaufenden = abschluesse.filter(c => imZeitraum(cadence, c.completed_at, zeit));
   const erledigt = imLaufenden.length > 0;
-  const genug = cadence === "mehrmals_woche" && woche.filter(t => t.gemacht).length >= MEHRMALS_TAGE;
+  const genug = cadence === "mehrmals_woche" && woche.filter(t => t.gemacht).length >= (proWoche ?? MEHRMALS_TAGE);
   return {
     erledigt,
     faellig: !erledigt && !genug,

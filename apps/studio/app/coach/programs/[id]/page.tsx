@@ -55,6 +55,7 @@ function SchrittFelder({ phases, phaseId, st }: { phases: Phase[]; phaseId: stri
       <label>Link zu Video oder Material<input name="video_url" inputMode="url" defaultValue={st?.video_url ?? ""} placeholder="https://youtu.be/..." /></label>
       <div className={styles.felder}>
         <label>Wie oft<select name="cadence" defaultValue={st?.cadence ?? "einmalig"}>{KADENZEN.map(k => <option key={k.v} value={k.v}>{k.l}</option>)}</select></label>
+        <label>Bei mehrmals: an wie vielen Tagen<select name="pro_woche" defaultValue={st?.pro_woche ?? ""}><option value="">ohne Zahl, zählt als 2</option>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} Tage</option>)}</select></label>
         <label>Dauer in Minuten<input name="minutes" type="number" min="1" defaultValue={st?.minutes ?? ""} placeholder="15" /></label>
         <label>Lebensbereich<select name="area" defaultValue={st?.area ?? ""}><option value="">Ohne</option>{AREAS.map(a => <option key={a.key} value={a.key}>{a.label}</option>)}</select></label>
         {st
@@ -82,7 +83,7 @@ function SchrittKopf({ st, nr, children }: { st: Step; nr: number; children?: Re
   return (
     <div className={styles.schrittKopf}>
       <h3>{nr}. {st.title || "Ohne Titel"}</h3>
-      <span className="pill">{kadenzText(st.cadence)}</span>
+      <span className="pill">{kadenzText(st.cadence, st.pro_woche)}</span>
       {st.minutes && <span className="pill">{st.minutes} Min</span>}
       {children}
     </div>

@@ -68,7 +68,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
                 <p className={styles.schrittTitel}>{next.title}</p>
                 <div className={styles.zeile}>
                   <span className="muted" data-testid="naechstes-woher">{next.programTitle}{next.phaseTitle && ", Phase „" + next.phaseTitle + "“"}</span>
-                  <span className="pill">{kadenzText(next.cadence)}</span>
+                  <span className="pill">{kadenzText(next.cadence, next.pro_woche)}</span>
                   {next.minutes != null && <span className="pill">{next.minutes} Min</span>}
                 </div>
                 {jetzt && <Anleitung st={jetzt} />}
@@ -100,11 +100,11 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
               const pr = progressFor(s, c.id, program);
               const open = faelligerSchritt(program, s.step_completions, c.id, zeit);
               const schritt = (st: Step) => {
-                const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeit);
+                const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, c.id, program.id, st.id), zeit, st.pro_woche);
                 const isDone = r.erledigt;
                 return (
                   <article key={st.id} className={"card step" + (isDone ? " is-done" : "")}>
-                    <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
+                    <h2>{program.steps.indexOf(st) + 1}. {st.title} <span className="pill">{kadenzText(st.cadence, st.pro_woche)}</span> {st.minutes && <span className="pill">{st.minutes} Min</span>}</h2>
                     <Anleitung st={st} />
                     {st.kdb && weg.has(st.kdb.id) && <QuelleWeg />}
                     <Material s={s} url={st.video_url} title={st.title} />

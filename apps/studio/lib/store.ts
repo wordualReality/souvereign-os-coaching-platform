@@ -4,6 +4,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
 import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import { gueltigeZone, type Zeit } from "./rhythmus";
+import { ersterStand } from "./wochen";
 import type { NichtGeteilt } from "./teilen";
 import type { ZurueckgezogenesMaterial } from "./material";
 import type { Betreuung } from "./sicht";
@@ -23,7 +24,7 @@ export const KADENZEN = [
   { v: "woechentlich", l: "einmal pro Woche" },
 ] as const;
 export type Kadenz = (typeof KADENZEN)[number]["v"];
-export const kadenzText = (k: Kadenz) => KADENZEN.find(x => x.v === k)?.l ?? "einmalig";
+export const kadenzText = (k: Kadenz, proWoche?: number | null) => (k === "mehrmals_woche" && proWoche ? "an " + proWoche + " Tagen pro Woche" : null) ?? KADENZEN.find(x => x.v === k)?.l ?? "einmalig";
 
 export type Step = {
   id: string;
@@ -33,6 +34,8 @@ export type Step = {
   minutes: number | null;
   phase_id: string;
   cadence: Kadenz;
+  /** Nur bei „mehrmals pro Woche“: an wie vielen Tagen. Setzt der Coach, sonst gilt MEHRMALS_TAGE. */
+  pro_woche?: number | null;
   /** Was der Klient am Ende tun oder festhalten soll (ARC-C25). */
   aufgabe?: string;
   /** Lebensbereich, für den Verlauf je Bereich (ARC-C26). */
@@ -84,6 +87,8 @@ export type Assignment = {
   /** Version, mit der dieser Klient arbeitet. Ändert sich nur, wenn der Coach umstellt. */
   version: number;
   assigned_at: string;
+  /** Welche Version ab wann galt, älteste zuerst (Doc 106, P22). Ergänzt normalisiereJourneys bei älteren Ablagen, ohne etwas zu schätzen. */
+  wechsel?: { version: number; am: string }[];
 };
 
 /** Ein Abschluss. Wiederkehrende Schritte haben je Zeitraum (Tag oder Woche) einen eigenen, frühere bleiben stehen. */
@@ -358,7 +363,10 @@ export function normalisiereJourneys(st: Store): Store {
       st.journey_versions.push({ journey_id: p.id, version: p.version, published_at: p.created_at, ...inhaltKopie(p) });
     }
   }
-  for (const a of st.assignments) a.version ??= 1;
+  for (const a of st.assignments) {
+    a.version ??= 1;
+    if (!a.wechsel?.length) a.wechsel = [ersterStand(a, st.journey_versions, now())];
+  }
   return st;
 }
 

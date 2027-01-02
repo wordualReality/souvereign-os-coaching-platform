@@ -163,10 +163,11 @@ function schrittFelder(form: FormData, phases: Phase[]): Omit<Step, "id" | "kdb"
   const phaseId = text(form, "phase_id");
   if (!phases.some(x => x.id === phaseId)) return null;
   const minutes = Number(text(form, "minutes"));
-  const cadence = text(form, "cadence") as Kadenz;
+  const cadence = text(form, "cadence") as Kadenz, mal = Number(text(form, "pro_woche"));
   return { title: text(form, "title"), body: text(form, "body"), video_url: text(form, "video_url") || null, phase_id: phaseId,
     minutes: Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : null,
     cadence: KADENZEN.some(k => k.v === cadence) ? cadence : "einmalig",
+    pro_woche: Number.isInteger(mal) && mal >= 2 && mal <= 6 ? mal : null,
     aufgabe: text(form, "aufgabe"), area: bereichAus(form) };
 }
 
@@ -179,7 +180,7 @@ export async function addStep(form: FormData) {
   }));
 }
 
-const schrittWerte = (st: Step): Werte => ({ title: st.title, body: st.body, video_url: st.video_url ?? "", cadence: st.cadence,
+const schrittWerte = (st: Step): Werte => ({ title: st.title, body: st.body, video_url: st.video_url ?? "", cadence: st.cadence, pro_woche: st.pro_woche ? String(st.pro_woche) : "",
   minutes: st.minutes === null ? "" : String(st.minutes), phase_id: st.phase_id, aufgabe: st.aufgabe ?? "", area: st.area ?? "" });
 
 export async function saveStep(form: FormData) {
@@ -200,7 +201,7 @@ export async function ersetzeKdbStep(form: FormData) {
   if (p) await aendereEntwurf(form, d => {
     const i = d.steps.findIndex(x => x.id === stepId);
     if (i < 0 || !d.steps[i].kdb) return false;
-    d.steps[i] = { id: neu, phase_id: d.steps[i].phase_id, cadence: d.steps[i].cadence, aufgabe: "", ...kdbSchritt(p) };
+    d.steps[i] = { id: neu, phase_id: d.steps[i].phase_id, cadence: d.steps[i].cadence, pro_woche: d.steps[i].pro_woche ?? null, aufgabe: "", ...kdbSchritt(p) };
   });
   redirect(journeyPfad(programId) + "#schritt-" + (p ? neu : stepId));
 }
@@ -307,11 +308,15 @@ export async function upgradeAssignment(form: FormData) {
   await coachSchreibt(s => {
     const p = s.programs.find(x => x.id === programId);
     const a = s.assignments.find(x => x.client_id === clientId && x.program_id === programId);
-    if (p && a) a.version = p.version;
+    if (!p || !a || a.version === p.version) return;
+    a.version = p.version;
+    a.wechsel = [...(a.wechsel ?? []), { version: p.version, am: now() }];
   });
   if (form.get("geprueft") === "1") redirect("/coach/clients/" + clientId + "?tab=journey");
   revalidatePath(journeyPfad(programId));
 }
+
+const abJetzt = (version: number) => { const am = now(); return { assigned_at: am, wechsel: [{ version, am }] }; };
 
 export async function assignProgram(form: FormData) {
   const clientId = text(form, "client_id");
@@ -322,7 +327,7 @@ export async function assignProgram(form: FormData) {
     const p = s.programs.find(x => x.id === programId);
     if (!p || !s.clients.some(c => c.id === clientId)) return;
     if (s.assignments.some(a => a.client_id === clientId && a.program_id === programId)) return;
-    s.assignments.push({ id: newId(), client_id: clientId, program_id: programId, version: p.version, assigned_at: now() });
+    s.assignments.push({ id: newId(), client_id: clientId, program_id: programId, version: p.version, ...abJetzt(p.version) });
   });
   if (form.get("geprueft") === "1") redirect("/coach/clients/" + clientId + "?tab=journey");
   revalidatePath("/coach/clients/" + clientId);
@@ -366,7 +371,7 @@ export async function setStepDone(form: FormData) {
     const st = a && programInVersion(s, programId, a.version)?.steps.find(x => x.id === stepId);
     if (!a || !st) return;
     const zeit = zeitFuer(s, a.client_id);
-    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, a.client_id, programId, stepId), zeit);
+    const r = rhythmusFuer(st.cadence, abschluesseFuer(s.step_completions, a.client_id, programId, stepId), zeit, st.pro_woche);
     if (done === "0") {
       const weg = r.ruecknehmbar;
       if (weg && weg.completed_at === text(form, "abschluss")) s.step_completions = s.step_completions.filter(x => x !== weg);
@@ -928,7 +933,7 @@ export async function freigebenAssessment(form: FormData) {
     if (b) s.journey_besitzer[pid] = b.coach;
     s.programs.push({ id: pid, created_at: now(), version: 1, ...inhaltKopie(inhalt) });
     legeVersionAn(s, pid, 1, inhalt);
-    s.assignments.push({ id: newId(), client_id: clientId, program_id: pid, version: 1, assigned_at: now() });
+    s.assignments.push({ id: newId(), client_id: clientId, program_id: pid, version: 1, ...abJetzt(1) });
     a.status = "freigegeben"; a.freigegeben_at = now(); a.journey_program_id = pid; a.updated_at = now();
   });
   redirect("/coach/clients/" + clientId + "?tab=" + (fehler ? "ziele&fehler=" + fehler : "journey"));

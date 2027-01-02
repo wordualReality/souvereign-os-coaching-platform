@@ -220,3 +220,14 @@ Etappe 2 aus PB-ARCAVA-20270101-02. Geprüft lokal mit erfundenen Daten, `e2e/zu
 | ARC-NEU-23 | Geführte Aufnahme: Vereinbarung, Einladung, erste Anmeldung, jederzeit unterbrechbar | GEBAUT (Vereinbarung ist eine Angabe des Coaches, kein Vertrag in der App) |
 | ARC-NEU-31, ARC-NEU-38 | Schritt mit Gegenanzeige oder zurückgezogener Quelle mit einem Klick ersetzen. Eine zurückgezogene Quelle sperrt die Veröffentlichung | GEBAUT (Ersatz kommt aus demselben Bereich, die KDB nennt noch keinen festen Ersatz je Protokoll) |
 | ARC-NEU-37 | Einwilligung widerrufen: nichts Neues wird gespeichert, auch nicht aus alten Fenstern, der Coach sieht weder Antworten noch Fortschritt | GEBAUT |
+
+## 16 Stand Bild je Journey (02.01.2027)
+
+Auftrag P22 aus Doc 106, Punkte 1 bis 4 und 6, dazu das gemeinsame Bild aus P23. Geprüft lokal mit erfundenen Daten, `tests/wochen.test.ts` und `e2e/bild.mjs` (23 Prüfungen). Die unabhängige Abnahme steht aus.
+
+| ID | Zuwachs | Ist |
+|---|---|---|
+| ARC-C26 | Geplant und gemacht je Woche, nach der Version und Phase, die damals galt. Umstellen speichert den Tag | GEBAUT |
+| ARC-C26 | „Jeden Schritt einmal gemacht“ und „diese Woche 5 von 7“ stehen getrennt | GEBAUT |
+| ARC-C26, ARC-C10 | Seite Fortschritt als Bild: Satz, Weg, Getanes je Woche (7 Tage, 4 Wochen, ganze Journey), nächster Schritt. Dasselbe Bild beim Coach im Überblick | TEIL (Befinden, Messwerte und was hilft folgen mit P14 und P20) |
+| ARC-C13 | Coach setzt bei „mehrmals pro Woche“, an wie vielen Tagen | GEBAUT |
