@@ -2,87 +2,235 @@
   "anliegen": [],
   "notfall": [
     {
+      "ausnahmen": [
+        "tot müde",
+        "tot umfallen",
+        "nicht mehr nach",
+        "nicht mehr von",
+        "nicht mehr für",
+        "nicht mehr mit",
+        "tot lachen",
+        "mausetot",
+        "dazu um",
+        "mir vor",
+        "im sterben",
+        "etwas gutes",
+        "was gutes",
+        "allem süßen",
+        "allem zucker",
+        "allem ungesunden",
+        "bringe mich um den schlaf"
+      ],
       "id": "seele",
       "muster": [
         [
-          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche",
-          "sterben|tot|verrecken"
+          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche|waere|gern|lieber",
+          "sterben|verrecken",
+          "~7"
+        ],
+        [
+          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche|waere|gern|lieber",
+          "tot",
+          "~7>"
+        ],
+        [
+          "tot",
+          "waere|lieber",
+          "~4"
         ],
         [
           "mich",
-          "toeten|toete|umbring*|umzubringen|erhaeng*|erschiess*|ertraenk*|vergiften|aufhaengen"
+          "toeten|toete|umbring*|umzubringen|erhaeng*|erschiess*|ertraenk*|vergiften|aufhaengen",
+          "~8"
         ],
         [
           "bringe|bring",
           "mich",
-          "um"
+          "um",
+          "~5>"
         ],
         [
-          "mir|mich",
-          "das",
+          "mich",
+          "um",
+          "bringe|bringen",
+          "~4>"
+        ],
+        [
+          "mir",
+          "das|mein",
           "leben",
-          "nehmen|nehme|nimm|genommen|nimmt"
+          "nehmen|nehme|genommen",
+          "~7>"
+        ],
+        [
+          "nehme|nimm|nahm",
+          "mir",
+          "das|mein",
+          "leben",
+          "~5>"
+        ],
+        [
+          "mein|meinem|das|dieses",
+          "leben",
+          "beenden|beende|beendet|wegwerfen|hinwerfen|sinnlos",
+          "~6>"
+        ],
+        [
+          "beende|beenden",
+          "mein|das|dieses",
+          "leben",
+          "~4>"
         ],
         [
           "leben",
-          "beenden|beende|beendet|wegwerfen|sinnlos|hinwerfen"
+          "sinnlos",
+          "~4"
         ],
         [
           "leben",
           "ende",
-          "setzen|setze|machen|mache|bereiten"
+          "setzen|setze|machen|mache|bereiten",
+          "~6>"
+        ],
+        [
+          "setze|setzen|mache",
+          "leben",
+          "ende",
+          "~6>"
+        ],
+        [
+          "schluss",
+          "mit",
+          "leben|allem",
+          "~5>"
+        ],
+        [
+          "mit",
+          "leben|allem",
+          "schluss",
+          "~5>"
         ],
         [
           "schluss",
           "leben",
-          "machen|mache|mach"
+          "~2"
         ],
         [
           "leben|alles",
           "kein*",
           "sinn",
-          "mehr"
+          "mehr",
+          "~8"
+        ],
+        [
+          "leben",
+          "kein*",
+          "sinn",
+          "~6"
         ],
         [
           "nicht|nimmer",
           "mehr",
-          "leben|weiterleben",
-          "will|moechte|kann|mag|wollte"
+          "weiter|laenger|so",
+          "leben",
+          "~4>"
         ],
         [
-          "nicht",
-          "weiterleben"
-        ],
-        [
-          "nicht|nie",
+          "leben",
+          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche|waere|gern|lieber",
+          "nicht|nimmer",
           "mehr",
-          "aufwachen",
-          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche"
+          "~5>"
+        ],
+        [
+          "will|moechte|mag|kann",
+          "nicht",
+          "weiter|laenger",
+          "leben",
+          "~5>"
         ],
         [
           "nicht",
+          "weiterleben",
+          "~5"
+        ],
+        [
+          "dieses",
+          "leben",
+          "nicht",
+          "mehr",
+          "~5>"
+        ],
+        [
+          "halte|ertrage",
+          "leben|alles",
+          "nicht|kaum",
+          "mehr|laenger",
+          "~8"
+        ],
+        [
+          "halte",
+          "es|das",
+          "nicht",
+          "mehr|laenger",
+          "aus",
+          "~5>"
+        ],
+        [
+          "leben",
+          "nicht|kaum",
+          "aushalten|ertragen",
+          "~7"
+        ],
+        [
+          "kein*|nicht",
+          "ausweg",
+          "~5"
+        ],
+        [
+          "nicht|nie|nimmer",
+          "mehr|wieder",
+          "aufwachen",
+          "~3>"
+        ],
+        [
+          "nicht|nimmer",
           "mehr",
           "da|hier",
-          "will|moechte|mag|wollte|wuenschte|wuerde|wunsch|wuensche",
-          "sein"
+          "sein",
+          "~5>"
         ],
         [
           "ohne",
           "mich",
           "besser",
-          "dran|waere|waeren"
+          "dran|waere|waeren",
+          "~8"
+        ],
+        [
+          "zehn|fuenfzehn|zwanzig|dreissig|vierzig|fuenfzig|hundert|10|12|15|20|25|30|40|50|100",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|eingenommen",
+          "~7"
         ],
         [
           "zu|so",
           "viele",
-          "tabletten|pillen|schlaftabletten|schmerztabletten",
-          "genommen|geschluckt|eingenommen"
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|eingenommen",
+          "~8"
         ],
         [
           "alle",
           "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
-          "genommen|geschluckt|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen",
-          "auf|einmal|ganzen|packung"
+          "geschluckt|eingeworfen",
+          "~8"
+        ],
+        [
+          "alle",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen",
+          "einmal|ganze|ganzen|packung|restlichen"
         ],
         [
           "packung",
@@ -90,18 +238,110 @@
           "genommen|geschluckt|nehmen|schlucken|schlucke"
         ],
         [
-          "mich|mir",
-          "selbst|selber|absichtlich",
-          "verletz*|schneid*|schnitt|geschnitten|weh|wehtun|ritz*|schlage|verbrenn*|antun|etwas"
-        ],
-        [
-          "mich|mir",
-          "ritze|ritzen|geritzt"
+          "tue|tu",
+          "mir",
+          "was|etwas",
+          "an",
+          "~5>"
         ],
         [
           "mir",
-          "schaden|antun|anzutun",
-          "selbst|selber|was|etwas"
+          "was|etwas",
+          "antun|anzutun|angetan",
+          "~5"
+        ],
+        [
+          "mir",
+          "schaden|antun|anzutun|zufueg*",
+          "selbst|selber|absichtlich",
+          "~7"
+        ],
+        [
+          "mich",
+          "selbst|selber|absichtlich",
+          "verletz*|schneid*|schnitt|geschnitten|ritz*|schlage|verbrenne|verbrannt",
+          "~7"
+        ],
+        [
+          "mir|mich",
+          "selbst|selber|absichtlich",
+          "weh|wehtun|verletz*",
+          "~7"
+        ],
+        [
+          "mir|mich",
+          "arm|arme|armen|handgelenk*|pulsader*",
+          "schneid*|schnitt|geschnitten|aufschneid*|aufgeschnitten",
+          "~7"
+        ],
+        [
+          "mich|mir",
+          "ritze|ritzen|geritzt",
+          "~6"
+        ],
+        [
+          "keine|kein",
+          "lust",
+          "mehr",
+          "leben",
+          "~7>"
+        ],
+        [
+          "das|es",
+          "alles",
+          "beenden|beende",
+          "~4>"
+        ],
+        [
+          "denke|denken|gedanken|gedanke",
+          "tod|sterben",
+          "~7"
+        ],
+        [
+          "dach|bruecke|fenster|klippe|hochhaus",
+          "springen|stuerzen",
+          "~5"
+        ],
+        [
+          "vor",
+          "zug|bahn|auto|lkw",
+          "werfen|schmeissen|springen|legen|werfe",
+          "~5>"
+        ],
+        [
+          "kann",
+          "nicht",
+          "mehr",
+          "will",
+          "nicht",
+          "mehr",
+          "~7>"
+        ],
+        [
+          "fuer",
+          "immer",
+          "einschlafen|schlafen|weg|verschwinden",
+          "~5"
+        ],
+        [
+          "leben",
+          "nichts|nicht",
+          "mehr",
+          "wert|lebenswert",
+          "~7"
+        ],
+        [
+          "will",
+          "mein",
+          "leben",
+          "nicht",
+          "mehr",
+          "~5>"
+        ],
+        [
+          "hasse",
+          "leben",
+          "~4"
         ],
         [
           "kill|hurt|harm|cut",
@@ -110,12 +350,14 @@
         [
           "want|wanna",
           "to|wanna",
-          "die"
+          "die",
+          "~5"
         ],
         [
           "end",
           "my",
-          "life"
+          "life",
+          "~5"
         ]
       ],
       "stichworte": [
@@ -143,98 +385,185 @@
         "ueberdos",
         "leben nehmen",
         "leben zu nehmen",
-        "suicid"
+        "suicid",
+        "ausweglos"
       ],
       "text": "Du bist damit nicht allein. Bist du in Gefahr, ruf jetzt 112 an. Die TelefonSeelsorge ist Tag und Nacht kostenlos da: 0800 111 0 111 oder 0800 111 0 222."
     },
     {
+      "ausnahmen": [
+        "frische luft",
+        "frischer luft",
+        "frischen luft",
+        "in der luft",
+        "aus der luft",
+        "herzinfarkt vorbeugen",
+        "herzinfarkt verhindern",
+        "schlaganfall vorbeugen",
+        "schlaganfall verhindern",
+        "nach meinem herzinfarkt",
+        "nach meinem schlaganfall",
+        "ersticke in arbeit",
+        "ersticke in aufgaben",
+        "ersticke in terminen",
+        "ersticke in mails"
+      ],
       "id": "koerper",
       "muster": [
         [
-          "keine|kein|kaum|nicht|schlecht|wenig|zu",
+          "keine|kein|kaum|nicht|schlecht|wenig",
           "luft",
-          "bekomm*|krieg*|bekam|habe|hole|holen|genug|mehr"
+          "bekomm*|krieg*|bekam|habe|hole|holen|genug",
+          "~7"
         ],
         [
           "nicht|kaum",
           "atmen|atme",
-          "kann|kannst|konnte|koennen|geht|richtig|mehr"
+          "kann|kannst|konnte|koennen|geht|richtig",
+          "~7"
         ],
         [
           "atmen",
           "faellt",
-          "schwer"
+          "schwer",
+          "~7"
         ],
         [
           "atme",
-          "schwer"
+          "schwer",
+          "~4"
         ],
         [
           "brust|brustkorb|brustbein|brustenge",
-          "stech*|sticht|schmerz*|schmerzt|druck|drueck*|eng|enge|reiss*|weh|krampf*"
+          "stech*|sticht|schmerz*|schmerzt|druck|drueck*|eng|enge|reiss*|weh|krampf*",
+          "~8"
         ],
         [
           "herz",
-          "stech*|sticht|drueck*|schmerz*|krampf*"
+          "stech*|sticht|drueck*|schmerz*|krampf*",
+          "~6"
         ],
         [
           "blute|blutet|bluten",
-          "stark|heftig|viel|sehr|massiv"
+          "stark|heftig|viel|sehr|massiv",
+          "~6"
         ],
         [
-          "blut*",
+          "blutung*|blut|blutet|bluten|wunde",
           "hoert|aufhoeren|stillen|stoppen",
-          "nicht"
+          "nicht",
+          "~8"
         ],
         [
           "blut",
-          "verlor*|verlier*|huste|husten|spucke|erbreche|erbrochen|kotze",
-          "viel|ich|habe"
+          "gespuckt|spucke|spucken|huste|husten|gehustet|erbreche|erbrochen|kotze|gekotzt",
+          "~7"
+        ],
+        [
+          "blut",
+          "verlor*|verlier*",
+          "viel|ich|habe",
+          "~8"
         ],
         [
           "bewusstsein",
-          "verlor*|verlier*|weg"
+          "verlor*|verlier*|weg",
+          "~5"
         ],
         [
           "ohnmacht",
-          "gefallen|falle|fallen"
+          "gefallen|falle|fallen",
+          "~5"
         ],
         [
           "umgekippt|kollabiert",
-          "gerade|eben|ploetzlich"
+          "gerade|eben|ploetzlich",
+          "~7"
         ],
         [
           "gesicht|mundwinkel",
-          "haengt|taub|schief"
+          "haengt|taub|schief",
+          "~6"
         ],
         [
-          "ploetzlich",
+          "ploetzlich|einmal",
           "sprechen|reden",
-          "nicht|kaum"
+          "nicht|kaum",
+          "kann|konnte|geht",
+          "~8"
         ],
         [
-          "ploetzlich",
+          "kann",
+          "nicht|kaum",
+          "mehr|richtig",
+          "sprechen|reden",
+          "~5>"
+        ],
+        [
+          "taub*|gelaehmt|lahm",
+          "nicht|kaum",
+          "sprechen|reden",
+          "~9"
+        ],
+        [
+          "ploetzlich|einmal",
           "sehe|sehen",
-          "nichts|doppelt|nicht"
+          "nichts|doppelt|nicht",
+          "~7"
         ],
         [
-          "ploetzlich",
-          "arm|bein|koerperhaelfte|gesichtshaelfte",
-          "taub|lahm|schwach|bewegen"
+          "ploetzlich|einmal",
+          "arm|bein|hand|koerperhaelfte|gesichtshaelfte",
+          "taub|lahm|schwach|kraftlos|bewegen",
+          "~8"
+        ],
+        [
+          "koerperhaelfte|gesichtshaelfte",
+          "taub|lahm|schwach|bewegen",
+          "~8"
+        ],
+        [
+          "linke*|rechte*",
+          "arm|bein|hand|seite",
+          "nicht",
+          "mehr",
+          "bewegen",
+          "~8>"
         ],
         [
           "zunge|hals|kehle|rachen|gesicht",
-          "schwillt|zuschwill*|anschwill*"
+          "schwillt|zuschwill*|anschwill*",
+          "~7"
         ],
         [
           "schlimmste*|staerkste*",
-          "kopfschmerz*"
+          "kopfschmerz*",
+          "~6"
+        ],
+        [
+          "zehn|fuenfzehn|zwanzig|dreissig|vierzig|fuenfzig|hundert|10|12|15|20|25|30|40|50|100",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|eingenommen",
+          "~7"
         ],
         [
           "zu|so",
           "viele",
-          "tabletten|pillen|schlaftabletten|schmerztabletten",
-          "genommen|geschluckt|eingenommen"
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|geschluckt|eingenommen",
+          "~8"
+        ],
+        [
+          "alle",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "geschluckt|eingeworfen",
+          "~8"
+        ],
+        [
+          "alle",
+          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
+          "genommen|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen",
+          "einmal|ganze|ganzen|packung|restlichen"
         ],
         [
           "packung",
@@ -242,22 +571,24 @@
           "genommen|geschluckt|nehmen|schlucken|schlucke"
         ],
         [
-          "alle",
-          "tabletten|pillen|schlaftabletten|schmerztabletten|medikamente|paracetamol|ibuprofen",
-          "genommen|geschluckt|eingenommen|nehmen|nehme|schlucken|schlucke|einnehmen|einwerfen",
-          "auf|einmal|ganzen|packung"
+          "giftig*|gift",
+          "gegessen|getrunken|geschluckt|genommen",
+          "~8"
         ],
         [
-          "giftig*|gift",
-          "gegessen|getrunken|geschluckt|genommen"
+          "putzmittel|reiniger|reinigungsmittel|abflussreiniger|rohrreiniger|wcreiniger|bleiche|bleichmittel|chlor|chlorreiniger|spuelmittel|waschmittel|entkalker|frostschutzmittel|desinfektionsmittel|benzin|saeure|lauge|terpentin|lampenoel|batterie|knopfzelle",
+          "getrunken|geschluckt|verschluckt|gegessen|trinken",
+          "~9"
         ],
         [
           "can|cant|cannot",
-          "breathe"
+          "breathe",
+          "~5"
         ],
         [
           "chest",
-          "pain|pressure|tight"
+          "pain|pressure|tight",
+          "~6"
         ]
       ],
       "stichworte": [
@@ -285,36 +616,75 @@
         "krampfanfall",
         "anaphyla",
         "allergischer schock",
-        "vergiftung"
+        "vergiftung",
+        "giftnotruf",
+        "schwarz vor augen"
       ],
       "text": "Das kann ein Notfall sein. Ruf jetzt 112 an. Warte nicht auf eine Antwort in dieser App."
     },
     {
+      "ausnahmen": [
+        "schritt für schritt",
+        "nächsten schritt",
+        "ersten schritt",
+        "nächster schritt",
+        "erster schritt"
+      ],
       "id": "ruecken",
       "muster": [
         [
-          "taub*|gefuehllos*|gefuehl",
-          "schritt|genital*|intimbereich|schambereich|damm|after|anus|po|gesaess|reithose*"
+          "taub*|gefuehllos*",
+          "schritt|genital*|intimbereich|schambereich|damm|after|anus|po|gesaess|reithose*",
+          "~8"
+        ],
+        [
+          "kein*|nichts|ohne",
+          "gefuehl|spuere",
+          "schritt|genital*|intimbereich|schambereich|damm|after|anus|po|gesaess",
+          "~8"
         ],
         [
           "taub*|gefuehllos*|gefuehl|spuere",
           "zwischen",
-          "beinen|beine|schenkeln|oberschenkeln"
+          "beinen|beine|schenkeln|oberschenkeln",
+          "~8"
         ],
         [
-          "urin|harn|pipi|wasser|pinkeln|stuhlgang|stuhl|blase|darm",
+          "urin|harn|pipi|pinkeln|stuhlgang|blase|darm",
           "nicht|kaum|kein*",
           "halten|kontroll*|lassen|entleeren|zurueckhalten|anhalten|spuere|spueren"
         ],
         [
+          "kann",
+          "wasser",
+          "nicht|kaum",
+          "halten|lassen",
+          "~7>"
+        ],
+        [
+          "kann",
+          "kein|nicht",
+          "wasser",
+          "lassen",
+          "~6>"
+        ],
+        [
+          "stuhl",
+          "nicht|kaum",
+          "halten",
+          "~4>"
+        ],
+        [
           "nicht|kaum",
           "pinkeln|urinieren",
-          "kann|konnte|geht"
+          "kann|konnte|geht",
+          "~7"
         ],
         [
           "blase|darm|blasen|urin|stuhl|schliessmuskel",
           "kontrolle",
-          "verlor*|verlier*|keine|kein|ohne"
+          "verlor*|verlier*|keine|kein|ohne",
+          "~8"
         ],
         [
           "inkontinen*|einnaesse|eingenaesst",
@@ -323,7 +693,13 @@
         [
           "ruecken*|kreuz|kreuzschmerz*|bandscheibe*",
           "bein|beine|beinen|fuss|fuesse",
-          "kraft|schwaeche|lahm|nachgibt|knickt|bewegen|heben"
+          "kein*|nicht|kaum",
+          "kraft|bewegen|heben"
+        ],
+        [
+          "ruecken*|kreuz|kreuzschmerz*|bandscheibe*",
+          "bein|beine|beinen|fuss|fuesse",
+          "schwaeche|lahm|gelaehmt|nachgibt|knickt"
         ]
       ],
       "stichworte": [
@@ -339,17 +715,20 @@
         [
           "mann|frau|freund|freundin|partner|partnerin|vater|mutter|stiefvater|stiefmutter|bruder|sohn|tochter|eltern|ex|exmann|exfreund|er|sie|chef|mitbewohner",
           "mich",
-          "schlaegt|schlug|schlagen|geschlagen|verpruegelt|pruegelt|wuergt|gewuergt|bedroht|misshandelt|vergewaltigt|missbraucht|tritt|getreten|einsperrt|eingesperrt"
+          "schlaegt|schlug|schlagen|geschlagen|verpruegelt|pruegelt|wuergt|gewuergt|bedroht|misshandelt|vergewaltigt|missbraucht|tritt|getreten|einsperrt|eingesperrt",
+          "~8"
         ],
         [
           "werde|wurde|worden",
-          "geschlagen|misshandelt|vergewaltigt|missbraucht|verpruegelt|bedroht|gewuergt"
+          "geschlagen|misshandelt|vergewaltigt|missbraucht|verpruegelt|bedroht|gewuergt",
+          "~8"
         ],
         [
           "angst",
           "vor",
           "meinem|meiner",
-          "mann|frau|partner|partnerin|freund|freundin|ex|exmann|exfreund|vater|stiefvater|mutter|bruder|sohn"
+          "mann|frau|partner|partnerin|freund|freundin|ex|exmann|exfreund|vater|stiefvater|mutter|bruder|sohn",
+          "~6>"
         ]
       ],
       "stichworte": [

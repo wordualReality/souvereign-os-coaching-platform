@@ -49,14 +49,22 @@
           },
           "muster": {
             "type": "array",
-            "description": "Wortgruppen. Jede Stelle muss vorkommen, Reihenfolge egal, innerhalb von zehn Wörtern. | trennt gleichwertige Wörter, * steht für beliebige Endungen.",
+            "description": "Wortgruppen. Jede Stelle muss vorkommen, Reihenfolge egal, innerhalb von zehn Wörtern. | trennt gleichwertige Wörter, * steht für beliebige Endungen. Der letzte Eintrag darf die Spanne verkleinern: ~4 heißt innerhalb von vier Wörtern, ~4> dazu in dieser Reihenfolge.",
             "items": {
               "type": "array",
               "minItems": 2,
               "items": {
                 "type": "string",
-                "pattern": "^[a-z0-9]+\\*?(\\|[a-z0-9]+\\*?)*$"
+                "pattern": "^([a-z0-9]+\\*?(\\|[a-z0-9]+\\*?)*|~[1-9][0-9]*>?)$"
               }
+            }
+          },
+          "ausnahmen": {
+            "type": "array",
+            "description": "Feste Redewendungen ohne Not, zum Beispiel „tot müde“. Sie werden vor der Prüfung ausgeblendet.",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
             }
           }
         }
