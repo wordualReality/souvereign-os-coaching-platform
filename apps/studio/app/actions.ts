@@ -281,6 +281,12 @@ export async function setzeStand(form: FormData) {
   revalidatePath("/coach/clients/" + clientId);
 }
 
+export async function einwandGesehen(form: FormData) {
+  const clientId = text(form, "client_id"), id = text(form, "id");
+  await coachSchreibt(s => { const e = s.stand_einwaende.find(x => x.id === id && x.client_id === clientId); if (e) e.gesehen_am ??= now(); });
+  revalidatePath("/coach/clients/" + clientId);
+}
+
 /** Prüft den Entwurf und legt daraus die nächste Version an. Bei Befunden bleibt alles, wie es ist. */
 export async function publishDraft(form: FormData) {
   const id = text(form, "program_id"), sicht = await coachLies(), entwurf = sicht.journey_drafts.find(x => x.journey_id === id);

@@ -1,0 +1,11 @@
+.blatt { max-width: 52rem; margin: 0 auto; display: grid; gap: 1rem; }
+.blatt > section { margin: 0 !important; }
+.kopf { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.kopf h1 { margin: 0; flex: 1 1 auto; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  .nurSchirm { display: none; }
+  .blatt { gap: .5rem; font-size: 9.5pt; max-width: none; zoom: .8; }
+  .blatt > section { box-shadow: none; padding: .6rem .8rem; break-inside: avoid; }
+  .blatt * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

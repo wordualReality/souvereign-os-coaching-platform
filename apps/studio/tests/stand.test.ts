@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { antwortAus, gefragteBereiche, hinweisFuer, offenePfeiler, standFuer, verlaufFuer } from "../lib/stand.ts";
+import { antwortAus, gefragteBereiche, hinweisFuer, offenePfeiler, offenerEinwand, standFuer, verlaufFuer } from "../lib/stand.ts";
 import { assessmentFuerCoach, sichtFuer } from "../lib/sicht.ts";
 import type { Grundpfeiler, StufenDatei } from "../lib/stufen.ts";
 import type { Program, Store } from "../lib/store.ts";
@@ -51,11 +51,24 @@ test("Der Hinweis kommt nur, wenn die Journey über dem Stand liegt", () => {
   assert.match(h("mittel", null)!, /Stand ist noch offen/);
   assert.match(h("mittel", null, [], "")!, /keinen Lebensbereich/);
 });
-test("Der Klient bekommt keine Einstufung, ein fremder Coach auch nicht, nicht geteilte Bereiche fehlen", () => {
-  const liste = Object.fromEntries(["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages", "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen", "reize", "reiz_wahl", "betreuung_entscheidungen", "programs", "journey_versions", "journey_drafts"].map(k => [k, []]));
+test("Der Klient liest die Stufe ohne Grund und Namen, ein fremder Coach nichts, nicht geteilte Bereiche fehlen", () => {
+  const liste = Object.fromEntries(["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages", "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen", "reize", "reiz_wahl", "betreuung_entscheidungen", "stand_einwaende", "programs", "journey_versions", "journey_drafts"].map(k => [k, []]));
   const st = { ...liste, clients: [{ id: "lena" }], betreuung: [{ client_id: "lena", coach: "mara", vertretung: [] }], journey_besitzer: {}, coach_profile: null, coach_profile_weitere: {}, einstufungen: [e("2027-01-02T10:00:00Z", "mittel", { grund: "geheim" })] } as unknown as Store;
   const sieht = (wer: object) => sichtFuer(st, { wer: wer as never, erstes: "mara", tag: "2027-01-02" }).daten.einstufungen.length;
-  assert.deepEqual([sieht({ art: "coach", id: "mara" }), sieht({ art: "coach", id: "jan" }), sieht({ art: "klient", id: "lena" })], [1, 0, 0]);
+  assert.deepEqual([sieht({ art: "coach", id: "mara" }), sieht({ art: "coach", id: "jan" }), sieht({ art: "klient", id: "lena" })], [1, 0, 1]);
+  const lena = (schreiben: boolean) => sichtFuer(st, { wer: { art: "klient", id: "lena" }, erstes: "mara", tag: "2027-01-02", schreiben }).daten.einstufungen;
+  assert.deepEqual(lena(false).map(x => [x.stufe, x.grund, x.von]), [["mittel", "", ""]]);
+  assert.equal(st.einstufungen[0].grund, "geheim", "Die Ablage bleibt, wie sie ist");
+  assert.equal(lena(true).length, 0, "Beim Ändern fehlt sie ganz, sonst käme sie doppelt zurück");
   const a = { client_id: "lena", e0: { einwilligung: true, gesundheitsdaten: true }, areas: { body: { teilen: false }, mind: { teilen: true } }, stand: { body: { stufe: "mittel", laeuft: [] }, mind: { stufe: "mittel", laeuft: [] } } };
   assert.deepEqual(Object.keys(assessmentFuerCoach(a as never, () => ({}) as never).stand!), ["mind"]);
+});
+test("„Das sehe ich anders“ ändert nichts und gilt, bis der Coach es gesehen oder neu eingestuft hat", () => {
+  const w = { id: "w", client_id: "lena", area: "body" as const, stufe: "mittel" as const, text: "", am: "2027-01-03T10:00:00Z", gesehen_am: null as string | null };
+  const s = (einstufungen: object[], gesehen_am: string | null = null) => ({ einstufungen, assessments: [], stand_einwaende: [{ ...w, gesehen_am }] }) as unknown as Store;
+  const alt = { id: "1", client_id: "lena", area: "body", stufe: "mittel", am: "2027-01-02T10:00:00Z", von: "Mara", grund: "" };
+  assert.equal(offenerEinwand(s([alt]), "lena", "body")?.id, "w");
+  assert.equal(standFuer(s([alt]), "lena", "body")?.stufe, "mittel");
+  assert.equal(offenerEinwand(s([alt], "2027-01-03T11:00:00Z"), "lena", "body"), null);
+  assert.equal(offenerEinwand(s([alt, { ...alt, id: "2", am: "2027-01-04T10:00:00Z" }]), "lena", "body"), null);
 });

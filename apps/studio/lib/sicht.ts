@@ -14,7 +14,7 @@ export type Betreuung = { client_id: string; coach: string; vertretung: { coach:
 
 /** Alles, was an einem Klienten hängt. Eine neue Liste mit client_id gehört hierher, der Test prüft das. */
 export const JE_KLIENT = ["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages",
-  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen", "reize", "reiz_wahl", "betreuung_entscheidungen"] as const;
+  "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "stand_einwaende", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_wahl", "fenster_antworten", "fenster_fragen", "reize", "reiz_wahl", "betreuung_entscheidungen"] as const;
 type Zeile = { client_id: string };
 
 /** Ohne Eintrag gehört ein Klient dem ersten Konto. So bleiben Ablagen von vor der Anmeldung lesbar. */
@@ -31,7 +31,7 @@ export function profilVon(s: Pick<Store, "coach_profile" | "coach_profile_weiter
   return coachId === erstes ? s.coach_profile : s.coach_profile_weitere[coachId] ?? null;
 }
 
-/** Gehört dem Coach. Der Klient sieht davon nichts, auch nicht den Grund einer Einstufung. */
+/** Gehört dem Coach. Von einer Einstufung liest der Klient die Stufe, nie den Grund und nicht den Namen (P26 Punkt 5). */
 const NUR_COACH = new Set<string>(["coach_notes", "einstufungen", "betreuung_entscheidungen"]);
 
 type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt auch ein Assessment, dessen Freigabe der Klient zurückgezogen hat. */ schreiben?: boolean };
@@ -39,7 +39,7 @@ type Rahmen = { wer: Wer; erstes: string; tag: string; /** Beim Ändern fehlt au
 export const ohneFreigabe = (a: Assessment) => Boolean(a.freigabe_widerrufen) || a.e0?.einwilligung === false;
 export const hatEinwilligung = (a: Assessment | undefined) => Boolean(a) && a!.e0?.einwilligung !== false;
 /** Nach einem Widerruf der Einwilligung bekommt der Coach davon nichts mehr. Nachrichten und vereinbarte Ziele bleiben. */
-const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe", "messgroessen", "messwerte", "fenster_antworten", "reize"]);
+const AUSWERTUNG = new Set(["step_completions", "step_reflections", "session_preps", "acute_uses", "sov_importe", "messgroessen", "messwerte", "fenster_antworten", "reize", "stand_einwaende"]);
 export type Sicht = { daten: Store; fremdeJourneys: Set<string> };
 
 /** Zeilen eines betreuten Klienten, die der Coach trotzdem nicht bekommt: private Reflexionen und nicht übergebene Gesprächsseiten. */
@@ -64,6 +64,8 @@ export function sichtFuer(s: Store, { wer, erstes, tag, schreiben }: Rahmen): Si
     const zeilen = (s[k] as Zeile[]).filter(z => ids.has(z.client_id) && !(coach ? verdeckt(k, z) || (AUSWERTUNG.has(k) && widerrufen.has(z.client_id)) : NUR_COACH.has(k)));
     (daten as unknown as Record<string, unknown>)[k] = zeilen;
   }
+  // Kopien und nur beim Lesen: Beim Ändern fehlen sie ganz, sonst kämen sie doppelt in die Ablage zurück.
+  if (!coach && !schreiben) daten.einstufungen = s.einstufungen.filter(x => ids.has(x.client_id)).map(x => ({ ...x, grund: "", von: "" }));
   const journeys = new Set<string>([...daten.assignments.map(a => a.program_id), ...daten.step_completions.map(c => c.program_id)]);
   const eigene = (id: string) => coach && besitzerVon(s, id, erstes) === wer.id;
   const sieht = (id: string) => eigene(id) || journeys.has(id);

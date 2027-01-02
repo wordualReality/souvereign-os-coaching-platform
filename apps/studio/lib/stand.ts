@@ -45,6 +45,16 @@ export function standFuer(s: Pick<Store, "einstufungen" | "assessments">, client
   return a && antwort ? { stufe: antwort.stufe, herkunft: "assessment", am: a.completed_at ?? a.updated_at, von: "", grund: "" } : null;
 }
 
+/** So liest es der Klient. Nie der Grund, nie ein Vergleich. */
+export const KLIENT_WORTE: Record<Stufe, string> = { einstieg: "Hier legst du gerade das Fundament.", mittel: "Die Grundlagen tragen dich schon.", fortgeschritten: "Das gehört zu deinen Stärken." };
+/** „Das sehe ich anders“. Es ändert die Einstufung nicht, der Coach liest es und entscheidet. */
+export type StandEinwand = { id: string; client_id: string; area: AreaKey; stufe: Stufe; text: string; am: string; gesehen_am: string | null };
+/** Offen, bis der Coach ihn gesehen oder danach neu eingestuft hat. */
+export function offenerEinwand(s: Pick<Store, "stand_einwaende" | "einstufungen">, clientId: string, area: AreaKey): StandEinwand | null {
+  const e = s.stand_einwaende.filter(x => x.client_id === clientId && x.area === area).at(-1);
+  return e && !e.gesehen_am && !((verlaufFuer(s, clientId, area)[0]?.am ?? "") > e.am) ? e : null;
+}
+
 /** Neueste zuerst. Bei gleicher Zeit zählt der spätere Eintrag. */
 export const verlaufFuer = (s: Pick<Store, "einstufungen">, clientId: string, area?: AreaKey): Einstufung[] =>
   s.einstufungen.filter(x => x.client_id === clientId && (!area || x.area === area)).reverse().sort((a, b) => b.am.localeCompare(a.am));

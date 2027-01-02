@@ -1,6 +1,6 @@
-import { setzeStand } from "../../../actions";
+import { einwandGesehen, setzeStand } from "../../../actions";
 import { AREAS } from "@/lib/katalog";
-import { standFuer, STUFEN, STUFEN_NAMEN, verlaufFuer } from "@/lib/stand";
+import { offenerEinwand, standFuer, STUFEN, STUFEN_NAMEN, verlaufFuer } from "@/lib/stand";
 import type { Store } from "@/lib/store";
 import styles from "./stand.module.css";
 
@@ -8,23 +8,24 @@ const tag = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { timeZon
 
 /** Stand je Lebensbereich (Doc 107, P26 Punkt 2). Ein Tipp speichert, der Grund ist freiwillig. */
 export function StandJeBereich({ s, clientId, vorname, wichtig }: { s: Store; clientId: string; vorname: string; /** Bereiche aus Zielen und Journeys. Sie stehen oben, der Rest bleibt zugeklappt. */ wichtig: string[] }) {
-  const alle = !AREAS.some(a => wichtig.includes(a.key)), vorn = AREAS.filter(a => alle || wichtig.includes(a.key) || standFuer(s, clientId, a.key)), rest = AREAS.filter(a => !vorn.includes(a));
+  const alle = !AREAS.some(a => wichtig.includes(a.key)), vorn = AREAS.filter(a => alle || wichtig.includes(a.key) || standFuer(s, clientId, a.key) || offenerEinwand(s, clientId, a.key)), rest = AREAS.filter(a => !vorn.includes(a));
   const liste = (areas: typeof vorn) => (
     <ul className={styles.liste}>
-      {areas.map(a => <Zeile key={a.key} a={a} s={s} clientId={clientId} />)}
+      {areas.map(a => <Zeile key={a.key} a={a} s={s} clientId={clientId} vorname={vorname} />)}
     </ul>
   );
   return (
     <section className="card" data-testid="stand-je-bereich" style={{ marginBottom: "1.25rem" }}>
       <h2>Was schon steht</h2>
-      <p className="muted">Ein Tipp speichert. Die Stufe sagt, was {vorname} schon mitbringt. Wie es gerade geht, zeigt die Phase im Reiter Assessment. {vorname} sieht deine Einstufung nicht.</p>
+      <p className="muted">Ein Tipp speichert. Die Stufe sagt, was {vorname} schon mitbringt. Wie es gerade geht, zeigt die Phase im Reiter Assessment. {vorname} liest die Stufe in freundlichen Worten, deinen Grund nie.</p>
       {liste(vorn)}
       {rest.length > 0 && <details data-testid="weitere-bereiche"><summary className={styles.mehr}>Weitere Bereiche ({rest.length})</summary>{liste(rest)}</details>}
     </section>
   );
 }
 
-function Zeile({ a, s, clientId }: { a: (typeof AREAS)[number]; s: Store; clientId: string }) {
+function Zeile({ a, s, clientId, vorname }: { a: (typeof AREAS)[number]; s: Store; clientId: string; vorname: string }) {
+  const ein = offenerEinwand(s, clientId, a.key);
   const st = standFuer(s, clientId, a.key), verlauf = verlaufFuer(s, clientId, a.key);
   return (
     <li data-testid={"stand-" + a.key}>
@@ -44,6 +45,7 @@ function Zeile({ a, s, clientId }: { a: (typeof AREAS)[number]; s: Store; client
           {verlauf.length > 0 && <ul className="list">{verlauf.map(v => <li key={v.id}><span>{STUFEN_NAMEN[v.stufe]}{v.grund && ": " + v.grund}</span><span className="muted">{v.von}, {tag(v.am)}</span></li>)}</ul>}
         </details>
       </form>
+      {ein && <form action={einwandGesehen} className="warn" data-testid="einwand"><input type="hidden" name="client_id" value={clientId} /><input type="hidden" name="id" value={ein.id} /><p style={{ margin: 0 }}><strong>{vorname} sieht das anders</strong>, {tag(ein.am)}{ein.text ? ": „" + ein.text + "“" : "."}</p><button type="submit" className="ghost">Gesehen</button></form>}
     </li>
   );
 }

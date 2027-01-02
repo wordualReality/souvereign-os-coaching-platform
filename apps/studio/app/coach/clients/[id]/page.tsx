@@ -20,6 +20,8 @@ import { coachSicht, istGeteilt, nurGeteilte } from "@/lib/teilen";
 import { Zugang } from "./Zugang";
 import { Aufnahme } from "./Aufnahme";
 import { Sov } from "./Sov";
+import { Hilfreich, LageKarte } from "@/app/Lage";
+import { hilfeVon, lageVon, standWorte } from "@/lib/ueberblick";
 import { StandJeBereich } from "./StandJeBereich";
 import { Zuweisen } from "./Zuweisen";
 import { hinweisFuer, offenePfeiler, standFuer, STUFEN_NAMEN } from "@/lib/stand";
@@ -100,7 +102,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string; rueck?: string } & AnfragenSuche & LernenSuche> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string; rueck?: string; woche?: string } & AnfragenSuche & LernenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -153,19 +155,21 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {weg.length > 0 && <p className="warn" role="status" data-testid="quelle-zurueckgezogen">Die KDB hat eine Quelle zurückgezogen: {weg.map(x => "„" + x.wo + "“").join(", ")}. {vor} sieht einen Hinweis. Ersetz den Schritt oder beende den Weg.</p>}
       {a?.e0.widerrufen_am && <p className="warn" role="status" data-testid="einwilligung-widerrufen">{vor} hat die Einwilligung am {new Date(a.e0.widerrufen_am).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })} widerrufen. Antworten und Fortschritt siehst du nicht mehr, und Neues kommt nicht an. Nachrichten und vereinbarte Ziele bleiben.</p>}
       {tab === "assessment" && sov && <Sov sov={sov} vorname={vor} />}
+      {tab === "ueberblick" && ap.length > 0 && !a?.e0.widerrufen_am && <LageKarte l={lageVon(s, c.id, vor)} vorname={vor} stand={standWorte(s, c.id)} kinder={<Link className="btn ghost" href={"/coach/clients/" + c.id + "/druck"}>Seite für das Gespräch drucken</Link>} />}
       {tab === "ueberblick" && ap.map(({ assignment, program }) => {
         const geteilt = nurGeteilte(s.steps_nicht_geteilt, c.id, program), zeit = zeitFuer(s, c.id);
         return (
           <section key={program.id} className="card" data-testid="klient-bild" style={{ marginBottom: "1.25rem" }}>
             <h2>{program.title}</h2>
             {geteilt.steps.length < program.steps.length && <p className="warn" data-testid="bild-unvollstaendig">Unvollständig: {vor} teilt {geteilt.steps.length} von {program.steps.length} Schritten mit dir. Gezählt werden nur die geteilten.</p>}
-            {geteilt.steps.length ? <JourneyBild bild={bildFuer(assignment, geteilt, geteilteVersionen(program.id), s.step_completions, zeit)} program={geteilt} completions={s.step_completions} clientId={c.id} zeit={zeit} zeitraum={zeitraumAus(sp.zeit)} href={z => "?tab=ueberblick&zeit=" + z + (sp.rueck ? "&rueck=" + encodeURIComponent(sp.rueck) : "")} groessen={s.messgroessen.filter(g => g.client_id === c.id && zuJourney(g, program.id))} werte={s.messwerte} du={vor} anker={"j-" + program.id} /> : <p className="empty">Hier gibt es gerade nichts zu zeigen.</p>}
+            {geteilt.steps.length ? <JourneyBild bild={bildFuer(assignment, geteilt, geteilteVersionen(program.id), s.step_completions, zeit)} program={geteilt} completions={s.step_completions} clientId={c.id} zeit={zeit} zeitraum={zeitraumAus(sp.zeit)} href={z => "?tab=ueberblick&zeit=" + z + (sp.rueck ? "&rueck=" + encodeURIComponent(sp.rueck) : "")} groessen={s.messgroessen.filter(g => g.client_id === c.id && zuJourney(g, program.id))} werte={s.messwerte} du={vor} woche={sp.woche} anker={"j-" + program.id} /> : <p className="empty">Hier gibt es gerade nichts zu zeigen.</p>}
           </section>
         );
       })}
       {tab === "ueberblick" && ap.length > 0 && <RueckblickKarte s={s} clientId={c.id} zeit={zeitFuer(s, c.id)} wunsch={sp.rueck} titel={"Rückblick mit " + vor} href={a => "?tab=ueberblick&zeit=" + zeitraumAus(sp.zeit) + "&rueck=" + a}
         unvollstaendig={s.steps_nicht_geteilt.some(x => x.client_id === c.id) ? "Unvollständig, gezählt wird nur Geteiltes." : undefined}
         journeys={ap.map(x => ({ assignment: x.assignment, program: nurGeteilte(s.steps_nicht_geteilt, c.id, x.program), versionen: geteilteVersionen(x.program.id) }))} />}
+      {tab === "ueberblick" && <Hilfreich h={hilfeVon(s, c.id, ap.map(x => ({ assignment: x.assignment, program: x.program, versionen: [] })))} titel={"Was " + vor + " hilft"} />}
       {tab === "ueberblick" && s.reize.some(r => r.client_id === c.id) && <section className="card" data-testid="klient-reize" style={{ marginBottom: "1.25rem" }}><h2>Reize und Gewohnheiten</h2><p className={bildStil.satz}>{auswerten(s.reize.filter(r => r.client_id === c.id), zeitFuer(s, c.id)).satz}</p><Link className="btn" href={"/coach/clients/" + c.id + "/gewohnheiten"}>Bild und Vorschläge ansehen</Link></section>}
       {tab === "ueberblick" && uebrige.length > 0 && <section className="card" data-testid="klient-werte" style={{ marginBottom: "1.25rem" }}><h2>Messwerte</h2><div className={bildStil.messwerte}>{uebrige.map(g => <MesswertBild key={g.id} g={g} alle={s.messwerte} bezug={bezugText(s, g.bezug)} />)}</div></section>}
       {tab === "ueberblick" && <StandJeBereich s={s} clientId={c.id} vorname={vor} wichtig={[...(a?.ziele ?? []).filter(z => z.entscheidung === "aktiv").map(z => z.area), ...ap.flatMap(x => x.program.steps.map(st => st.area ?? ""))]} />}

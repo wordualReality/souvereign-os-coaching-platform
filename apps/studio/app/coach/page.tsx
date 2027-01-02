@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { KlientAnlegen } from "./KlientAnlegen";
 import { ErsteSchritte } from "./ErsteSchritte";
-import { assignedPrograms, progressFor } from "@/lib/store";
+import { assignedPrograms, progressFor, zeitFuer } from "@/lib/store";
 import { rueckzuege } from "@/lib/kdb/rueckzug";
 import { coachLies } from "@/lib/zugriff";
 import { coachSicht, nurGeteilte } from "@/lib/teilen";
@@ -14,6 +14,8 @@ import {
   phaseS,
   type GrundArt,
 } from "@/lib/risiko";
+import { journeyZeilen } from "@/lib/lage";
+import { geteilteJourneys } from "@/lib/ueberblick";
 import styles from "./dashboard.module.css";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +54,7 @@ export default async function CoachHome({
     .map(c => ({ client: c, gruende: gruendeHeute(s, c.id, jetzt) }))
     .filter(x => x.gruende.length > 0);
   const weg = await rueckzuege(s);
+  const zeilen = journeyZeilen(s.clients.flatMap(client => geteilteJourneys(s, client.id).map(journey => ({ client, journey, ganz: journey.ganz, zeit: zeitFuer(s, client.id) }))), s.step_completions);
   const sichtbar = s.clients.filter(c => passtFilter(s, c.id, filter, jetzt));
 
   return (
@@ -93,6 +96,16 @@ export default async function CoachHome({
           </ul>
         )}
       </section>
+
+      {zeilen.length > 0 && <section className="card" aria-labelledby="je-journey" data-testid="je-journey" style={{ marginBottom: "1.25rem" }}>
+        <h2 id="je-journey">Laufende Journeys</h2>
+        <ul className={styles.jeJourney}>{zeilen.map(z => (
+          <li key={z.id} data-testid="journey-zeile">
+            <strong>{z.titel}</strong>
+            {z.zahlen ? <p>{z.klienten.length} Klienten{z.zahlen.phasen.length > 0 && ": " + z.zahlen.phasen.map(p => p.n + " in „" + p.titel + "“").join(", ")}. {z.zahlen.zuViel ? "Am häufigsten zu viel: „" + z.zahlen.zuViel.titel + "“, bei " + z.zahlen.zuViel.n + "." : "Kein Schritt war zu viel."}{z.zahlen.unvollstaendig && " Unvollständig, gezählt wird nur Geteiltes."}</p>
+              : <p>{z.klienten.map((c, i) => <span key={c.id}>{i > 0 && ", "}<Link href={"/coach/clients/" + c.id}>{c.name}</Link></span>)}</p>}
+          </li>))}</ul>
+      </section>}
 
       <div className="grid">
         <section className="card" aria-labelledby="k">

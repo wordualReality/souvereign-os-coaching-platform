@@ -49,3 +49,20 @@
 .messwerte { display: grid; gap: 1.5rem; }
 .punkte { margin: 0; padding-left: 1.1rem; }
 .punkte li { margin: .2rem 0; overflow-wrap: anywhere; }
+a.woche { border-radius: 4px 4px 0 0; }
+a.woche:hover, a.woche[aria-current] { background: var(--mint); }
+.offen { border-left: 4px solid var(--accent); padding-left: 1rem; margin: 1rem 0; }
+.offen h4 { margin: 0; }
+.lage { display: grid; gap: .9rem; margin: 0 0 .8rem; }
+.lage dt { font-weight: 600; color: var(--soft); font-size: .9rem; }
+.lage dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.lage dd p { margin: 0 0 .2rem; }
+@media (min-width: 48rem) { .lage > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1rem; } .lage dd { margin: 0; } }
+.hilft { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.hilftBalken { height: .7rem; background: var(--mint); border-radius: 4px; margin-top: .25rem; }
+.hilftBalken i { display: block; height: 100%; background: var(--soft); border-radius: 4px; }
+.hilftBalken i.warn { background: var(--warn); }
+.worte { list-style: none; margin: 0; padding: 0; }
+.worte li { padding: .8rem 0; border-top: 1px solid var(--line); }
+.worte li:first-child { border-top: 0; }
+.worte summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--soft); font-weight: 600; }
