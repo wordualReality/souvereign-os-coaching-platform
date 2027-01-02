@@ -8,6 +8,7 @@
 // - Ein Klient im Alarm bekommt keine Fragen zu Zielen, nur zum Tag und zum Zustand.
 import { serienAm } from "./anliegen.ts";
 import { plusTage, rhythmusFuer, tagVon, type Zeit } from "./rhythmus.ts";
+import { rueckfrage, type Reiz } from "./reize.ts";
 import type { KdbAnfrage } from "./anfrage";
 import type { KlientZiel } from "./gespraech";
 import type { Program, Step, StepCompletion } from "./store";
@@ -34,12 +35,14 @@ export type Kandidat = {
   /** Eindeutig je Tag und Fenster. */
   frage: string; rang: number; fenster: Fenster[]; text: string; hinweis?: string;
   art: "wahl" | "mehrfach" | "satz"; optionen: Option[]; sicht: "privat" | "coach" | "wie_sonst";
+  /** Eine freiwillige Angabe auf derselben Karte. Sie zählt nicht als eigene Frage. */
+  zusatz?: { text: string; optionen: Option[] };
 };
 
 export type Lage = {
   fenster: Fenster; tag: string; zeit: Zeit; alarm: boolean;
   journeys: { program: Program; faellig: Step[] }[]; completions: StepCompletion[];
-  anfragen: KdbAnfrage[]; ziele: KlientZiel[]; coachfragen: CoachFrage[]; antworten: FensterAntwort[];
+  anfragen: KdbAnfrage[]; ziele: KlientZiel[]; coachfragen: CoachFrage[]; antworten: FensterAntwort[]; reize: Reiz[];
 };
 
 export const ZUSTAND: Option[] = [{ v: "5", l: "Sehr gut" }, { v: "4", l: "Gut" }, { v: "3", l: "Geht so" }, { v: "2", l: "Nicht gut" }, { v: "1", l: "Gar nicht gut" }];
@@ -61,6 +64,7 @@ const getan = (l: Lage): Kandidat[] => {
 };
 const zustand = (): Kandidat[] => [{ frage: "zustand", rang: RANG.zustand, fenster: ["morgens", "abends"], text: "Wie geht es dir gerade?", art: "wahl", optionen: ZUSTAND, sicht: "privat" }];
 const vomCoach = (l: Lage): Kandidat[] => l.coachfragen.filter(f => !f.beendet_am).map(f => ({ frage: "coach:" + f.id, rang: RANG.coach, fenster: [f.fenster], text: f.text, art: f.art === "satz" ? "satz" : "wahl", optionen: f.art === "satz" ? [] : JANEIN, sicht: "coach" }));
+const zumReiz = (l: Lage): Kandidat[] => { const f = rueckfrage(l.reize, r => tagVon(r.am, l.zeit.zone), l.tag); return f ? [{ ...f, rang: RANG.grund, fenster: ["abends"] }] : []; };
 /** Ein Ziel je Tag, der Reihe nach. */
 const zumZiel = (l: Lage): Kandidat[] => {
   if (l.alarm || !l.ziele.length) return [];
@@ -77,7 +81,7 @@ const wieWar = (l: Lage): Kandidat[] => {
 };
 
 /** Anmeldestelle. Wer hier nicht steht, fragt nicht. */
-export const QUELLEN: ((l: Lage) => Kandidat[])[] = [getan, zustand, vomCoach, zumZiel, wieWar];
+export const QUELLEN: ((l: Lage) => Kandidat[])[] = [getan, zustand, vomCoach, zumReiz, zumZiel, wieWar];
 
 export const standardWahl = (clientId: string): FensterWahl => ({ client_id: clientId, fenster: "beide", stumm: [], erinnerung: null });
 const stunde = (z: Zeit) => Number(new Intl.DateTimeFormat("en-GB", { timeZone: z.zone, hour: "2-digit", hourCycle: "h23" }).format(z.jetzt));

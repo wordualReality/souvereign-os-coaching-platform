@@ -11,7 +11,7 @@ const haken = (p: string, st: string, tag: string, mehr = {}): StepCompletion =>
 const frage = (id: string, fenster: F.Fenster = "abends"): F.CoachFrage => ({ id, client_id: "k", text: "Frage " + id, fenster, art: "janein", created_at: "", beendet_am: null });
 const antwort = (f: string, mehr: Partial<F.FensterAntwort> = {}): F.FensterAntwort => ({ id: f, client_id: "k", tag: "2027-01-04", fenster: "abends", frage: f, text: "", wert: "x", am: "", ...mehr });
 const ziel = (id: string) => ({ id, area: "body" as const, ziel: "Ziel " + id, warum: "", zeit_pro_woche_min: 0 });
-const lage = (mehr: Partial<F.Lage> = {}): F.Lage => ({ fenster: "abends", tag: "2027-01-04", zeit: um("20:00"), alarm: false, journeys: [], completions: [], anfragen: [], ziele: [], coachfragen: [], antworten: [], ...mehr });
+const lage = (mehr: Partial<F.Lage> = {}): F.Lage => ({ fenster: "abends", tag: "2027-01-04", zeit: um("20:00"), alarm: false, journeys: [], completions: [], anfragen: [], ziele: [], coachfragen: [], antworten: [], reize: [], ...mehr });
 /** Alles eingeschaltet: drei Journeys, drei Coachfragen, ein unbewerteter Schritt, zwei Ziele. */
 const voll = (mehr: Partial<F.Lage> = {}) => lage({ journeys: [journey("a"), journey("b"), journey("c")], completions: [haken("a", "a2", "2027-01-04")], coachfragen: [frage("1"), frage("2"), frage("3"), frage("4", "morgens")], ziele: [ziel("x"), ziel("y")], ...mehr });
 const ids = (l: F.Lage, stumm?: string[]) => F.fragenJetzt(l, stumm).map(k => k.frage);
@@ -79,7 +79,7 @@ test("Die eigene Erinnerung kommt zwei Stunden lang, einmal am Tag und nur auf W
 });
 test("Der Coach sieht nur Antworten auf seine Fragen, nie Übergangenes oder die Einstellung", () => {
   const leer = new Proxy({}, { get: () => [] }) as Record<string, unknown[]>;
-  const st = { ...Object.fromEntries(["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages", "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "sov_importe", "einstufungen", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_fragen", "programs", "journey_versions", "journey_drafts"].map(k => [k, leer[k]])),
+  const st = { ...Object.fromEntries(["assignments", "step_completions", "steps_nicht_geteilt", "step_reflections", "session_preps", "messages", "onboarding_sessions", "acute_uses", "assessments", "coach_notes", "kdb_anfragen", "essen", "reize", "reiz_wahl", "betreuung_entscheidungen", "sov_importe", "einstufungen", "messgroessen", "messwerte", "freie_zeit", "lernwahlen", "fenster_fragen", "programs", "journey_versions", "journey_drafts"].map(k => [k, leer[k]])),
     clients: [{ id: "k" }], betreuung: [], journey_besitzer: {}, coach_profile: null, coach_profile_weitere: {}, fenster_wahl: [F.standardWahl("k")],
     fenster_antworten: [antwort("zustand"), antwort("coach:1"), antwort("coach:2", { wert: "" }), antwort(F.GENUG, { wert: "" })] } as unknown as Store;
   const sieht = (wer: object) => { const d = sichtFuer(st, { wer: wer as never, erstes: "mara", tag: "2027-01-04" }).daten; return [d.fenster_antworten.map(a => a.frage), d.fenster_wahl.length]; };

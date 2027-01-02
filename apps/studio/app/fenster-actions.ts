@@ -9,6 +9,7 @@ import { ERINNERUNG, GENUG, leseAntwort, leseUhr, MAX_COACHFRAGEN, standardWahl,
 import { fensterFuer } from "@/lib/fensterlage";
 import { abschluesseFuer } from "@/lib/fortschritt";
 import { kdbLesen } from "@/lib/kdb/lesen";
+import { aus, BEWERTUNG, ERFUELLT } from "@/lib/reize";
 import { rhythmusFuer, tagVon } from "@/lib/rhythmus";
 import { newId, now, programInVersion, zeitFuer, type Rating, type Store } from "@/lib/store";
 import { coachSchreibt, klientLies, klientSchreibt } from "@/lib/zugriff";
@@ -48,6 +49,7 @@ export async function beantworte(form: FormData) {
       if (art === "t") setzeHaken(s.kdb_anfragen.find(x => x.id === a && x.client_id === c.id), b, f.lage.tag, true, now());
     }
     if (k.frage.startsWith("war:")) { const [, p, st] = k.frage.split(":"); bewerte(s, c.id, p, st, wert as Rating); }
+    if (k.frage.startsWith("reiz:")) { const r = s.reize.find(x => "reiz:" + x.id === k.frage && x.client_id === c.id); if (r) { r.erfuellt = aus(ERFUELLT, wert); r.bewertung = aus(BEWERTUNG, text(form, "zusatz")); } }
     merke(k.frage, k.text, k.sicht === "wie_sonst" ? "" : wert);
   });
   fertig(token);

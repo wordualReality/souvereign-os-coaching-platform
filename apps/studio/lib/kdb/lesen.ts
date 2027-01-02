@@ -4,15 +4,16 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Anliegen, AnliegenDatei, Mittel, ProtokollInfo, Quelle } from "../anliegen.ts";
+import type { Einsatz } from "../alternativen.ts";
 import type { SkillDatei } from "../skills.ts";
 import type { StufenDatei } from "../stufen.ts";
 import notfall from "./notfall.json" with { type: "json" };
 
-export type KdbProtokoll = ProtokollInfo & { schritte: string[]; gegenanzeige: string | null; hinweis: string | null; quelle: string | null; gegenanzeige_offen: boolean };
+export type KdbProtokoll = ProtokollInfo & { schritte: string[]; gegenanzeige: string | null; hinweis: string | null; quelle: string | null; gegenanzeige_offen: boolean; status: string; heilkunde_bezug: boolean; /** Wofür es sich im Moment eignet (P18). Fehlt bei älteren Exporten. betreuung ist nur für Coaches. */ einsatz?: Einsatz };
 export type Kdb = { daten: AnliegenDatei; protokolle: KdbProtokoll[]; fehler: string[]; /** Kennungen zurückgezogener Protokolle und Anliegen (ARC-NEU-11). */ zurueckgezogen: string[]; /** Stufen und Grundpfeiler (P24). null bei Exporten ohne diese Datei. */ stufen: StufenDatei | null; /** Skills mit Methoden (P15). null bei Exporten ohne diese Datei. */ skills: SkillDatei | null };
 
 type Freigabe = { status: string; geprueft_von?: string | null; fachfreigabe_von?: string | null; fachfreigabe_am?: string | null; hinweis?: string | null; heilkunde_bezug?: boolean };
-type RohProtokoll = Freigabe & { id: string; titel: string; area: string; modul: string | null; dauer_min: number; schritte: string[]; gegenanzeige: string | null; quelle: string | null; quellen?: Quelle[]; mittel?: Mittel[] };
+type RohProtokoll = Freigabe & { id: string; titel: string; area: string; modul: string | null; dauer_min: number; schritte: string[]; gegenanzeige: string | null; quelle: string | null; quellen?: Quelle[]; mittel?: Mittel[]; einsatz?: Einsatz };
 type Katalog = { domains: { key: string; area: string; heikel?: boolean }[]; module: { key: string; domain: string }[] };
 
 export const BERATUNGSSATZ = "Ersetzt keine Beratung durch eine Fachperson.";
@@ -68,6 +69,7 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
   const protokolle = (roh?.protokolle ?? []).map(p => ({
     id: p.id, titel: p.titel, area: p.area, dauer_min: p.dauer_min, ...(p.mittel?.length ? { mittel: p.mittel } : {}), gesperrt: sperrgrund(p, heikel(katalog, p), darfHeilkunde),
     schritte: p.schritte, gegenanzeige: p.gegenanzeige, hinweis: p.hinweis ?? null, quelle: p.quelle,
+    status: p.status, heilkunde_bezug: p.heilkunde_bezug === true, ...(p.einsatz ? { einsatz: p.einsatz } : {}),
     gegenanzeige_offen: !belege?.belege.some(b => b.protokoll === p.id),
   }));
   const export_ = await lade<AnliegenDatei>("anliegen.json", "anliegen.v1");

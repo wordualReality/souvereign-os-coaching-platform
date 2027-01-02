@@ -218,3 +218,13 @@
 .kurzHaken { display: flex; align-items: center; gap: .7rem; min-height: 48px; color: var(--ink); font-size: 1rem; cursor: pointer; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .kurzHaken input { width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--soft); }
 .kurzFuss { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.hoch { min-height: 44px; }
+.reizKacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: .6rem; }
+.reizKacheln button { min-height: 76px; text-align: left; background: var(--mint); color: var(--ink); border: 1px solid var(--accent); display: grid; gap: .1rem; align-content: center; }
+.reizKacheln small { font-weight: 400; color: var(--soft); }
+.gleich { display: grid; gap: .6rem; margin: .8rem 0; }
+.gleich button { width: 100%; min-height: 52px; text-align: left; background: #fff; color: var(--ink); border: 1px solid var(--soft); }
+.gleich small { display: block; font-weight: 400; color: var(--soft); }
+.aufklapp > summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; color: var(--soft); font-weight: 600; }
+.aufklapp > summary::before { content: "▸"; margin-right: .4rem; }
+.aufklapp[open] > summary::before { content: "▾"; }

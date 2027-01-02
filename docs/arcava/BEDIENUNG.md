@@ -60,6 +60,9 @@ Unter „Methoden“ suchst du einen Skill, zum Beispiel Handstand, vergleichst 
 ### Kurze Fragen vorschlagen
 Im Reiter Nachrichten schlägst du bis zu drei kurze Fragen vor, für morgens oder abends. Der Klient bekommt insgesamt höchstens drei je Fenster. Deine kommen dran, wenn neben dem Tag und dem Befinden Platz ist. Du siehst nur die Antworten auf deine Fragen. Ohne Antwort steht dort „keine Daten“.
 
+### Reize und Gewohnheiten
+Teilt dein Klient solche Einträge, steht im Überblick ein Satz dazu. Dahinter siehst du vier Antworten: was gesucht wird, wann, ob es besser wird und welche Alternative hilft. Ein Tipp auf Bild oder Zahl führt zu den Einträgen. Gezählt wird nur Geteiltes. Darunter stehen höchstens drei Vorschläge aus der KDB mit Grund, Quelle, Gegenanzeigen und Betreuungshinweis. Du übernimmst sie als Entwurf, merkst sie dir oder verwirfst sie. Dein Klient sieht erst etwas, wenn du die Journey veröffentlichst und umstellst. Wo Heilkunde oder Sucht berührt ist, steht nur, an wen du abgibst.
+
 ### Draußen oder drinnen
 Gib einem Schritt im Journey-Builder unter „Ort“ an, ob er draußen oder drinnen stattfindet. Hat der Klient das Wetter erlaubt, zeigt ihm die App bei Nässe oder Dunkelheit einen Schritt für drinnen aus derselben Journey. Die Journey ändert sich dadurch nicht.
 
@@ -118,6 +121,9 @@ Stellt dir dein Coach mehrere Methoden zur Wahl, steht das auf deiner Startseite
 
 ### Kurze Fragen morgens und abends
 Auf der Startseite stehen morgens und abends höchstens drei kurze Fragen, eine nach der anderen. „Reicht für heute“ beendet sie. Lässt du etwas aus, passiert nichts. Unter „Kurze Fragen“ stellst du ein, ob die App morgens, abends, beides oder gar nicht fragt. Dort legst du auch eine eigene Frage für einen festen Moment fest, zum Beispiel für die Arbeitspause. Bei jeder Frage steht, ob dein Coach die Antwort sieht.
+
+### Kurz innehalten
+Bevor du zum Handy, zum Kaffee oder zu etwas Süßem greifst, tippst du auf „Kurz innehalten“. Du wählst, was du gerade suchst, und ob du hungrig, durstig, wütend, einsam oder müde bist. Dann stehen höchstens drei Alternativen da und gleichwertig „Ich mache es trotzdem“. Abends fragt die App höchstens einmal, ob du bekommen hast, was du gesucht hast. Unter „Dein Muster“ siehst du dasselbe Bild, das dein Coach sehen würde. Alles bleibt bei dir, bis du es teilst. Notizen gibst du einzeln frei.
 
 ### Wetter und freie Zeit
 Unter „Material und Profil“ erlaubst du das Wetter an deinem Wohnort oder schaltest es ab. Übertragen werden nur grobe Koordinaten, nicht dein Name und nicht der Ort. Unter „So viel Zeit habe ich gerade“ sagst du, wie viel passt. Tippst du „Heute ist voll“, schlägt die App nichts vor.

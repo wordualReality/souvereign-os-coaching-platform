@@ -197,3 +197,15 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - `fenster_antworten[]`: Der Coach bekommt nur Antworten auf seine eigenen Fragen. Übergangenes und `fenster_wahl[]` bekommt er nicht, sonst ließe sich ablesen, wann jemand die App öffnet.
 - Freie Antworten laufen zuerst durch die Notfallworte. Trifft eines, steht Hilfe da und nichts wird gespeichert. Bei „Gar nicht gut“ stehen Akut, Telefonseelsorge und 112 sofort da. Der Coach erfährt es nicht, das sagt die Seite dazu.
 - Die eigene Frage zu einem festen Moment steht bisher nur in der App. Als Meldung kommt sie mit Punkt 2.
+
+## Reize und Gewohnheiten (P20, mit P26 Punkt 4)
+
+- `lib/reize.ts` hält den Ablauf, `lib/reizbild.ts` die Auswertung, `lib/reizlage.ts` holt die Angaben dazu. Die Rangfolge der Alternativen kommt unverändert aus `kdb/leser/alternativen.ts`.
+- Der Körpercheck bestimmt die Auswahl, das gewählte Bedürfnis bleibt am Eintrag. „Müde“ zählt als wenig Energie. Übungen mit Luftanhalten erscheinen in diesem Ablauf nie.
+- Beim Klienten sperrt auch eine nicht belegte Gegenanzeige. Der Coach sieht den Vorschlag mit dem Hinweis, dass der Beleg fehlt.
+- Alkohol, Medikamente und Drogen: kein Vorschlag, sondern Hilfe-Nummern. Beim Coach wird daraus eine Abgabe. Die Nummern wurden am 02.01.2027 auf bioeg.de geprüft.
+- `reize[]` ist privat, bis `geteilt` gesetzt ist. Notizen brauchen `notiz_geteilt`. Ein Widerruf der Einwilligung nimmt alles aus der Coachsicht. `reiz_wahl[]` sieht nur der Klient, `betreuung_entscheidungen[]` nur der Coach.
+- Ein Muster gilt ab drei Fällen und nennt immer die Anzahl. Tageszeiten: ab 4, 11, 17 und 22 Uhr in der Zone des Klienten. Flussbild ab 20 Einträgen und ab Tablettbreite, sonst Balken.
+- Höchstens drei Vorschläge, einer davon aus den Stufen, dieser höchstens einmal je Woche. „Außerhalb deines Angebots“ heißt: weder in einer eigenen Journey noch in einer angebotenen Methode.
+- Fehlt der KDB etwas, merkt es nur der Coach vor, ohne Bezug zum Klienten.
+- Denkschleifen trägt man nur im Rückblick ein. Die App unterbricht dabei nicht.

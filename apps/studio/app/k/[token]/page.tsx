@@ -113,6 +113,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
           </section>
         )}
         <Fenster s={s} clientId={c.id} token={token} />
+        <p style={{ margin: "0 0 1.25rem" }}><a className={"btn " + styles.knopf} href={"/k/" + token + "/reize"} data-testid="link-reize">Kurz innehalten</a> <span className="muted">Bevor du zum Handy oder Kaffee greifst.</span></p>
         {ap.length === 0 && <ErsterTag a={assessment} vorname={vorname} />}
         {assessment.status === "in_arbeit" && <Weitermachen s={s} a={assessment} token={token} />}
         {offeneWahl(s.lernwahlen, c.id).filter(w => !w.gewaehlt).map(w => <section key={w.id} className="card" data-testid="wahl-offen" style={{ marginBottom: "1.25rem" }}><h2>{w.titel} lernen</h2><p>Dein Coach stellt dir {w.karten.length} Methoden zur Wahl.</p><a className={"btn " + styles.knopf} href={"/k/" + token + "/lernen"}>Vergleichen und wählen</a></section>)}

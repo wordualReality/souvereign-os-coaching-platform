@@ -31,6 +31,7 @@ import { RueckblickKarte } from "@/app/Rueckblick";
 import bildStil from "@/app/bild.module.css";
 import { bezugText, zuJourney } from "@/lib/bezug";
 import { JourneyBild } from "@/app/JourneyBild";
+import { auswerten } from "@/lib/reizbild";
 import { bildFuer, zeitraumAus } from "@/lib/bild";
 import { abgleichFuer } from "@/lib/gegenanzeige";
 import { rueckzuege } from "@/lib/kdb/rueckzug";
@@ -165,6 +166,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       {tab === "ueberblick" && ap.length > 0 && <RueckblickKarte s={s} clientId={c.id} zeit={zeitFuer(s, c.id)} wunsch={sp.rueck} titel={"Rückblick mit " + vor} href={a => "?tab=ueberblick&zeit=" + zeitraumAus(sp.zeit) + "&rueck=" + a}
         unvollstaendig={s.steps_nicht_geteilt.some(x => x.client_id === c.id) ? "Unvollständig, gezählt wird nur Geteiltes." : undefined}
         journeys={ap.map(x => ({ assignment: x.assignment, program: nurGeteilte(s.steps_nicht_geteilt, c.id, x.program), versionen: geteilteVersionen(x.program.id) }))} />}
+      {tab === "ueberblick" && s.reize.some(r => r.client_id === c.id) && <section className="card" data-testid="klient-reize" style={{ marginBottom: "1.25rem" }}><h2>Reize und Gewohnheiten</h2><p className={bildStil.satz}>{auswerten(s.reize.filter(r => r.client_id === c.id), zeitFuer(s, c.id)).satz}</p><Link className="btn" href={"/coach/clients/" + c.id + "/gewohnheiten"}>Bild und Vorschläge ansehen</Link></section>}
       {tab === "ueberblick" && uebrige.length > 0 && <section className="card" data-testid="klient-werte" style={{ marginBottom: "1.25rem" }}><h2>Messwerte</h2><div className={bildStil.messwerte}>{uebrige.map(g => <MesswertBild key={g.id} g={g} alle={s.messwerte} bezug={bezugText(s, g.bezug)} />)}</div></section>}
       {tab === "ueberblick" && <StandJeBereich s={s} clientId={c.id} vorname={vor} wichtig={[...(a?.ziele ?? []).filter(z => z.entscheidung === "aktiv").map(z => z.area), ...ap.flatMap(x => x.program.steps.map(st => st.area ?? ""))]} />}
       {tab === "ueberblick" && (

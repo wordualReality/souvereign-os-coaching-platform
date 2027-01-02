@@ -49,6 +49,7 @@ export function Freigaben({ s, token }: { s: Store; token: string }) {
         </> : <p>Nutzt du die App SOV? Dann musst du nicht alles noch einmal erzählen. Öffne in SOV die Seite Coach, wähle deine Bereiche und tippe auf „Stand an Coach geben“.</p>}
         <SovHochladen key={sov?.importiert_am ?? "neu"} token={token} ersetzt={Boolean(sov)} />
       </section>
+      <section className="card" data-testid="freigaben-reize" style={{ marginTop: "1.25rem" }}><h2>Reize und Gewohnheiten</h2><p>{s.reize.filter(r => r.geteilt).length} von {s.reize.length} Einträgen sieht dein Coach.</p><p style={{ margin: 0 }}><a href={"/k/" + token + "/reize"}>Ansehen und ändern</a></p></section>
       {einwilligung}
     </>
   );

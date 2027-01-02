@@ -5,6 +5,8 @@ import { randomUUID, randomBytes } from "node:crypto";
 import * as K from "./katalog";
 import type { Essen, KdbAnfrage, KdbLuecke } from "./anfrage";
 import type { CoachFrage, FensterAntwort, FensterWahl } from "./fenster";
+import type { Reiz, ReizWahl } from "./reize";
+import type { Entscheidung } from "./reizbild";
 import type { Lernangebot, Lernwahl } from "./lernen";
 import { gueltigeZone, type Zeit } from "./rhythmus";
 import { ersterStand } from "./wochen";
@@ -223,6 +225,11 @@ export type Store = {
   fenster_antworten: FensterAntwort[];
   fenster_fragen: CoachFrage[];
   messwerte: Messwert[];
+  /** Reize und Gewohnheiten (Doc 105, P20). Privat, bis der Klient sie freigibt. Fehlen in Ablagen vor dem 03.01.2027. */
+  reize: Reiz[];
+  reiz_wahl: ReizWahl[];
+  /** Was der Coach mit Vorschlägen zur Betreuung gemacht hat. Der Klient sieht das nie. */
+  betreuung_entscheidungen: Entscheidung[];
   /** Höchstens eine Angabe je Klient, nur für ihn selbst. */
   freie_zeit: FreieZeit[];
   /** Stand aus der SOV-App, höchstens einer je Klient. */
@@ -379,7 +386,7 @@ export const DEFAULT_PROTOCOLS: AcuteProtocol[] = [
 ];
 
 const file = process.env.ARCAVA_STUDIO_DATA ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "store.json");
-const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [] };
+const empty: Store = { clients: [], programs: [], journey_versions: [], journey_drafts: [], assignments: [], step_completions: [], steps_nicht_geteilt: [], material_zurueckgezogen: [], step_reflections: [], session_preps: [], messages: [], onboarding_sessions: [], acute_protocols: DEFAULT_PROTOCOLS, acute_uses: [], assessments: [], coach_notes: [], coach_profile: null, coach_profile_weitere: {}, betreuung: [], journey_besitzer: {}, kdb_anfragen: [], essen: [], kdb_luecken: [], sov_importe: [], einstufungen: [], messgroessen: [], messwerte: [], freie_zeit: [], lernwahlen: [], fenster_wahl: [], fenster_antworten: [], fenster_fragen: [], reize: [], reiz_wahl: [], betreuung_entscheidungen: [] };
 
 /** Datenablagen ohne Phasen und Versionen: Jedes Programm wird Version 1 mit einer Phase, alle IDs bleiben. Mehrfach anwendbar. */
 export function normalisiereJourneys(st: Store): Store {

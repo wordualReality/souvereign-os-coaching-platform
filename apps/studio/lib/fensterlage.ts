@@ -14,6 +14,6 @@ export function fensterFuer(s: Store, clientId: string): { lage: Lage; fragen: K
   const lage: Lage = { fenster, tag: tagVon(zeit.jetzt, zeit.zone), zeit, alarm: a.ausgangslage === "alarm" || (a.belastung ?? 0) >= ALARM_SCHWELLE,
     journeys: assignedPrograms(s, clientId).map(({ program }) => ({ program, faellig: faelligeSchritte(program, s.step_completions, clientId, zeit) })),
     completions: s.step_completions.filter(c => c.client_id === clientId), anfragen: s.kdb_anfragen.filter(x => x.client_id === clientId),
-    ziele: bestaetigteZiele(a), coachfragen: s.fenster_fragen.filter(f => f.client_id === clientId), antworten: s.fenster_antworten.filter(x => x.client_id === clientId) };
+    ziele: bestaetigteZiele(a), coachfragen: s.fenster_fragen.filter(f => f.client_id === clientId), antworten: s.fenster_antworten.filter(x => x.client_id === clientId), reize: s.reize.filter(x => x.client_id === clientId) };
   return { lage, fragen: fragenJetzt(lage, w.stumm) };
 }

@@ -279,3 +279,16 @@ Auftrag P32 Punkt 1 aus Doc 109. Geprüft lokal mit erfundenen Daten, `tests/fen
 | Fenster wählen, „Reicht für heute“, einzelne Fragen abstellen | GEBAUT | Einmalig |
 | Coach schlägt Fragen vor, höchstens drei gleichzeitig | GEBAUT | Zählt ins Budget, 5 bis 20 Sekunden. Ohne Antwort „keine Daten“ |
 | Eigene Frage zu einem festen Moment | GEBAUT in der App, Meldung fehlt | Ein Tipp |
+
+## 21 Stand Reize und Gewohnheiten (02.01.2027)
+
+Auftrag P20 aus Doc 105, dazu P26 Punkt 4. Geprüft lokal mit erfundenen Daten über vier Wochen, `tests/reize.test.ts`, `tests/alternativen.test.ts` und `e2e/reize.mjs` (46 Prüfungen). Der echte KDB-Export enthält noch keine Übung mit Bedürfnis-Angaben, deshalb bleiben Alternativen und Vorschläge bis dahin leer. Die Zeit ist geschätzt, nicht gestoppt. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Bedürfnis, Körpercheck, höchstens drei Alternativen, „Ich mache es trotzdem“ | GEBAUT, INHALT FEHLT | Geschätzt 15 Sekunden, nur wenn man es selbst öffnet |
+| Abends eine Rückfrage zum letzten offenen Eintrag | GEBAUT | Zählt ins Budget, ein Tipp |
+| Freigabe je Eintrag, Notizen getrennt | GEBAUT | Einmalig |
+| Bild beim Coach: was, wann, wird es besser, was hilft | GEBAUT | Keine für Klienten |
+| Vorschläge mit Betreuungshinweis, Übernahme in den Entwurf | GEBAUT, INHALT FEHLT | Keine für Klienten |
+| Nächster Schritt aus den Stufen nur für den Coach | GEBAUT, INHALT FEHLT | Keine für Klienten |

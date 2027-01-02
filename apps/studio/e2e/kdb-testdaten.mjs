@@ -41,6 +41,19 @@ const methode = (id, titel, p, mehr = {}) => ({ id, titel, von: "kdb", unterschi
 const skillWeg = (m, p, stufe, n, minuten) => ({ skill: "test-handstand", methode: m, stufe, einheiten_pro_woche: n, minuten_pro_woche: n * minuten, weg: { id: `${m}-${stufe}-${n}`, titel: m, warum: "Erfunden", wochen: 6, protokolle: [{ protokoll: p, tage_pro_woche: n, tageszeit: "egal" }], auswirkungen: [], nicht_betroffen: [] } });
 const stufe = (id, titel, ziel) => ({ id, titel, test: { frage: "Wie lange stehst du sicher?", einheit: "Sekunden", richtung: "hoch", ziel } });
 
+// Kleine Übungen mit Bedürfnis, Energie und Wirkung (P18). Eine gehört zur Heilkunde, eine hält die Luft an. Beide dürfen nie erscheinen.
+const einsatz = (beduerfnis, bereitschaft_min, wirkung, mehr = {}) => ({ beduerfnis, bereitschaft_min, wirkung, akut_tauglich: true, sozial: ["allein"], ort: "ueberall", nur_im_weg: false,
+  betreuung: { worum: "Erfunden: worum es geht.", fragen: ["Erfundene Frage eins?", "Erfundene Frage zwei?", "Erfundene Frage drei?"], erster_schritt: "Erfundener erster Schritt.", woran: "Erfunden: woran man es merkt.", abgeben: "Erfunden: an eine ärztliche Praxis.", quelle_id: "erfunden", fundstelle: "Erfunden" }, ...mehr });
+const reizUebungen = [
+  protokoll("test-fenster", "Aus dem Fenster schauen", "RHYTHM", 3, { einsatz: einsatz(["ausruhen"], 1, ["beruhigend"]) }),
+  protokoll("test-liegen", "Zehn Minuten hinlegen", "RHYTHM", 10, { einsatz: einsatz(["ausruhen"], 1, ["beruhigend"]) }),
+  protokoll("test-tee", "Tee in Ruhe trinken", "HOME", 8, { einsatz: einsatz(["ausruhen", "belohnung", "naehrung"], 1, ["naehrend"]) }),
+  protokoll("test-sprint", "Treppen hochlaufen", "RHYTHM", 5, { einsatz: einsatz(["anregung", "ausruhen"], 1, ["aktivierend"]) }),
+  protokoll("test-fieber", "Warm einpacken", "RHYTHM", 5, { gegenanzeige: "Nicht bei Schwindel.", einsatz: einsatz(["ausruhen"], 1, ["beruhigend"]) }),
+  protokoll("test-luft", "Ruhe durch Anhalten", "MIND", 2, { schritte: ["Atme ein und halte 4 Sekunden die Luft an."], einsatz: einsatz(["ausruhen"], 1, ["beruhigend"]) }),
+  protokoll("test-heilkunde", "Darf nie erscheinen", "MIND", 5, { heilkunde_bezug: true, einsatz: einsatz(["ausruhen"], 1, ["beruhigend"]) }),
+];
+
 export const DATEN = {
   "skills.json": { schema: "skills.v1", version: "1.0.0", ungeprueft: [{ id: "test-geige", titel: "Geige spielen", stichworte: ["geige"], art: "skill", area: "MIND", grund: "noch nicht freigegeben" }],
     skills: [{ id: "test-handstand", titel: "Handstand", art: "skill", stichworte: ["handstand", "auf den händen stehen"], area: "BODY", domain: "TEST_BODY", modul: "", kurz: "Erfundene Erklärung: kopfüber stehen lernen.", abklaeren: "Testhinweis: bei Schmerzen im Handgelenk vorher klären.", hinweis: SATZ, heilkunde_bezug: false,
@@ -48,8 +61,8 @@ export const DATEN = {
       methoden: [methode("wand", "An der Wand", "test-wand"), methode("frei", "Frei im Raum", "test-frei", { mittel: [matte] }), methode("entwurf", "Methode mit Entwurf", "test-entwurf")] }],
     wege: [["wand", "test-wand", 20], ["frei", "test-frei", 25], ["entwurf", "test-entwurf", 30]].flatMap(([m, p, min]) => ["neu", "sicher"].flatMap(st => [2, 3].map(n => skillWeg(m, p, st, n, min)))) },
   "katalog.json": { schema: "katalog.v1", version: "1.0.0", domains: ["BODY", "RHYTHM", "MIND", "HOME", "WORK", "RELATIONSHIPS"].map(a => ({ key: "TEST_" + a, area: a, heikel: a === "BODY" || a === "MIND" })), module: [] },
-  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-matte", "Kräftigen auf der Matte", "BODY", 20, { mittel: [matte] }), protokoll("test-ruecken", "Rücken lockern", "BODY", 10), protokoll("test-wand", "Handstand an der Wand", "BODY", 20), protokoll("test-frei", "Frei ins Gleichgewicht", "BODY", 25, { mittel: [matte] }), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null })] },
-  "belege.json": { schema: "belege.v1", version: "1.0.0", belege: ["test-abendruhe", "test-matte", "test-ruecken"].map(protokoll => ({ protokoll })) },
+  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-matte", "Kräftigen auf der Matte", "BODY", 20, { mittel: [matte] }), protokoll("test-ruecken", "Rücken lockern", "BODY", 10), protokoll("test-wand", "Handstand an der Wand", "BODY", 20), protokoll("test-frei", "Frei ins Gleichgewicht", "BODY", 25, { mittel: [matte] }), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null }), ...reizUebungen] },
+  "belege.json": { schema: "belege.v1", version: "1.0.0", belege: ["test-abendruhe", "test-matte", "test-ruecken", ...reizUebungen.map(p => p.id)].map(protokoll => ({ protokoll })) },
   "stufen.json": { schema: "stufen.v1", version: "1.0.0",
     bereiche: [{ area: "BODY", grundpfeiler: [["test-ruecken", "Beweglicher Rücken"], ["test-matte", "Kraft im Alltag"], ["test-entwurf", "Entwurf, darf nie erscheinen"]].map(([p, kurz], i) => ({ auf: "protokoll:" + p, kurz, test: "Erfunden?", rang: i + 1, massstab: { tage: 10, von: 14 } })) }],
     eintraege: ["test-ruecken", "test-matte", "test-entwurf"].map(p => ({ auf: "protokoll:" + p, stufe: "einstieg", baut_auf: [], titel: p, area: "BODY", status: p === "test-entwurf" ? "entwurf" : "geprueft", heilkunde_bezug: false, protokolle: [p] })) },

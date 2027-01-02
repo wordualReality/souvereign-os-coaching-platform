@@ -22,6 +22,7 @@ export function Fenster({ s, clientId, token }: { s: Store; clientId: string; to
             {T}<input type="hidden" name="frage" value={k.frage} /><input type="hidden" name="was" value="antwort" />
             <h2 id="kurz-titel">{k.text}</h2>
             {k.hinweis && <p className="muted">{k.hinweis}</p>}
+            {k.zusatz && <fieldset className="scale" style={{ margin: "0 0 .9rem" }}><legend>{k.zusatz.text}</legend><div className="chips">{k.zusatz.optionen.map(o => <label key={o.v} className={"chip " + styles.hoch}><input type="radio" name="zusatz" value={o.v} />{o.l}</label>)}</div></fieldset>}
             {k.art === "wahl" && <div className="chips">{k.optionen.map(o => <button key={o.v} type="submit" name="wert" value={o.v} className={"ghost " + styles.knopf}>{o.l}</button>)}</div>}
             {k.art === "mehrfach" && <><div className={styles.kurzListe}>{k.optionen.map(o => <label key={o.v} className={styles.kurzHaken}><input type="checkbox" name="wert" value={o.v} />{o.l}</label>)}</div><ErledigtKnopf stand={k.frage} className={styles.knopf}>Weiter</ErledigtKnopf></>}
             {k.art === "satz" && <div className="stack"><input name="wert" required maxLength={300} aria-labelledby="kurz-titel" autoComplete="off" style={{ width: "100%", minHeight: 44 }} /><div style={{ marginTop: ".7rem" }}><ErledigtKnopf stand={k.frage} className={styles.knopf}>Speichern</ErledigtKnopf></div></div>}
