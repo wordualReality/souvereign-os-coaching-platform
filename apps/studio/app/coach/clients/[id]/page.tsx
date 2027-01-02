@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addCoachNote, assignProgram, upgradeAssignment, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import { Aktivitaet } from "./Aktivitaet";
+import { Lernen, type LernenSuche } from "./Lernen";
 import { Anfragen, type AnfragenSuche } from "./Anfragen";
 import { Gespraech } from "./Gespraech";
 import { SchrittBegleitung } from "./SchrittBegleitung";
@@ -97,7 +98,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string; rueck?: string } & AnfragenSuche> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string; gegen?: string; zeit?: string; rueck?: string } & AnfragenSuche & LernenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -431,6 +432,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           {open.length > 0 && <Zuweisen clientId={c.id} journeys={open.map(p => ({ id: p.id, title: p.title, stufe: p.stufe ?? null, hinweis: hinweisFuer(p, vor, k => standFuer(s, c.id, k), k => offenePfeiler(s, stufen, c.id, k, ap.map(x => x.program), s.step_completions, zeitFuer(s, c.id))) }))} />}
         </section>
       )}
+
+      {tab === "journey" && <Lernen s={s} clientId={c.id} vorname={vor} sp={sp} />}
 
       {tab === "anfragen" && <Anfragen s={s} clientId={c.id} vorname={vor} sp={sp} />}
 

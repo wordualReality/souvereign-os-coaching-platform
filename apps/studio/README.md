@@ -26,6 +26,7 @@ Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in
 - `/coach/programs/[id]` Journey-Builder: Phasen, Schritte mit Kadenz, Prüfung, Veröffentlichen als Version, Klonen, Klienten auf neue Version umstellen, Zeitbudget pro Woche mit Warnung. Änderungen speichern sich selbst. Was noch nicht auf dem Server ist, bleibt im Browser liegen und steht nach Neuladen, Absturz oder ohne Netz wieder da
 - `/coach/clients/[id]` Programm zuweisen, Fortschritt je Schritt mit geteilten Reflexionen und Fragen, Reiter Aktivität mit Filter, übergebene Gesprächsseite, Chat, Klientenlink
 - `/coach/material` alle Links, zurückziehen und wieder zeigen
+- `/coach/lernen` Methoden je Skill anbieten, eigene ergänzen; `/k/[token]/lernen` vergleichen und wählen
 - `/coach/akut` Akut-Protokolle pflegen (Schritte, Video, KDB-Kennung)
 - `/k/[token]/akut` Akut-Knopf: Protokoll wählen, Stärke vorher/nachher, Notiz an Coach, Krisennummern
 - `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding, jederzeit überspringbar und fortsetzbar, vorher Umsehen ohne Einwilligung (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion (tägliche und wöchentliche Schritte kommen von selbst wieder), Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Reflexion und Frage je Schritt, bestätigte Ziele, Chat
@@ -54,6 +55,7 @@ Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in
     ARCAVA_STUDIO_DATA=/tmp/bild.json node e2e/bild.mjs ./screens   # ebenso, Port 3122
     ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/stufen.json node e2e/stufen.mjs ./screens   # ebenso, Port 3123, Server mit ARCAVA_KDB
     ARCAVA_STUDIO_DATA=/tmp/messwerte.json node e2e/messwerte.mjs ./screens   # ebenso, Port 3124, Server mit ARCAVA_WETTER_URL=http://127.0.0.1:3924
+    ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/lernen.json node e2e/lernen.mjs ./screens   # ebenso, Port 3125, Server mit ARCAVA_KDB
     node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
 
 Die Durchläufe melden sich über `e2e/anmelden.mjs` an. Auch `flow.mjs` braucht dafür `ARCAVA_STUDIO_DATA`. Auf anderen Systemen als dem Mac zeigt `CHROME_PATH` auf Chrome.

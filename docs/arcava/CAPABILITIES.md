@@ -257,3 +257,14 @@ Auftrag P14 aus Doc 103. Geprüft lokal mit erfundenen Daten, `tests/messwerte.t
 | Wochenrückblick und Rückblick am Meilenstein für Klient und Coach | GEBAUT | Keine, nur Anzeige |
 | Wetter am Ort, Tageslicht, Mond, nur nach einem Ja | GEBAUT | Keine, die Erlaubnis steht im Einstieg |
 | Schritt für draußen oder drinnen, freie Zeit von Hand | GEBAUT | Ein Tipp, wenn der Klient will, geschätzt 3 Sekunden |
+
+## 19 Stand Methodenangebot (02.01.2027)
+
+Auftrag P17 aus Doc 104 und P29 Punkt 2. Geprüft lokal mit erfundenen Daten, `tests/lernen.test.ts`, `tests/skills.test.ts` und `e2e/lernen.mjs` (36 Prüfungen). In der echten KDB ist noch kein Skill freigegeben. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Coach schaltet Methoden je Skill an und ergänzt eigene | GEBAUT | Keine für Klienten |
+| Klient sieht nur Angebotenes, eine ist festgelegt, mehrere zur Wahl | GEBAUT | Einmal je Skill, geschätzt 60 Sekunden, nicht im Tagesfenster. Ohne Wahl passiert nichts, keine Mahnung |
+| Entwurf aus der Wahl, vor dem Zuweisen änderbar | GEBAUT | Keine für Klienten |
+| Methoden gegen Hürden, sobald die KDB den Skill dazu freigibt | GEBAUT, INHALT FEHLT | Wie oben |

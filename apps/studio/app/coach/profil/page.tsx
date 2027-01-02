@@ -38,6 +38,7 @@ export default async function CoachProfil({ searchParams }: { searchParams: Prom
           </fieldset>
           <label>Zielgruppe in eigenen Worten<input name="zielgruppe_text" defaultValue={p?.zielgruppe_text} /></label>
           <label>Eigene Methoden und Inhalte<textarea name="methoden" defaultValue={p?.methoden} placeholder="z. B. eigenes 8-Wochen-Programm, Kälte-Workshops" /></label>
+          <p className="muted">Zum Anbieten und Vergleichen trägst du sie unter <a href="/coach/lernen">Methoden</a> ein.</p>
           <button type="submit">Profil speichern</button>
           {!p && <a href="/coach?spaeter=1" data-testid="profil-spaeter">Später ausfüllen</a>}
         </form>

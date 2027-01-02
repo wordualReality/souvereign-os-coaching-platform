@@ -11,6 +11,7 @@ export default async function CoachLayout({ children }: { children: React.ReactN
         <span className="brand">Arcava Studio</span>
         {rollen.includes("coach") && <><Link href="/coach">Klienten</Link>
         <Link href="/coach/programs">Journeys</Link>
+        <Link href="/coach/lernen">Methoden</Link>
         <Link href="/coach/material">Material</Link>
         <Link href="/coach/akut">Akut-Protokolle</Link>
         <Link href="/coach/profil">Mein Profil</Link></>}

@@ -4,11 +4,12 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Anliegen, AnliegenDatei, Mittel, ProtokollInfo, Quelle } from "../anliegen.ts";
+import type { SkillDatei } from "../skills.ts";
 import type { StufenDatei } from "../stufen.ts";
 import notfall from "./notfall.json" with { type: "json" };
 
 export type KdbProtokoll = ProtokollInfo & { schritte: string[]; gegenanzeige: string | null; hinweis: string | null; quelle: string | null; gegenanzeige_offen: boolean };
-export type Kdb = { daten: AnliegenDatei; protokolle: KdbProtokoll[]; fehler: string[]; /** Kennungen zurückgezogener Protokolle und Anliegen (ARC-NEU-11). */ zurueckgezogen: string[]; /** Stufen und Grundpfeiler (P24). null bei Exporten ohne diese Datei. */ stufen: StufenDatei | null };
+export type Kdb = { daten: AnliegenDatei; protokolle: KdbProtokoll[]; fehler: string[]; /** Kennungen zurückgezogener Protokolle und Anliegen (ARC-NEU-11). */ zurueckgezogen: string[]; /** Stufen und Grundpfeiler (P24). null bei Exporten ohne diese Datei. */ stufen: StufenDatei | null; /** Skills mit Methoden (P15). null bei Exporten ohne diese Datei. */ skills: SkillDatei | null };
 
 type Freigabe = { status: string; geprueft_von?: string | null; fachfreigabe_von?: string | null; fachfreigabe_am?: string | null; hinweis?: string | null; heilkunde_bezug?: boolean };
 type RohProtokoll = Freigabe & { id: string; titel: string; area: string; modul: string | null; dauer_min: number; schritte: string[]; gegenanzeige: string | null; quelle: string | null; quellen?: Quelle[]; mittel?: Mittel[] };
@@ -49,7 +50,7 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
     const m = JSON.parse((await hole("manifest.json")) ?? "");
     if (m.schema === "manifest.v1") dateien = m.dateien;
   } catch { /* gleicher Hinweis wie ohne Datei */ }
-  if (!Object.keys(dateien).length) return { daten, protokolle: [], zurueckgezogen: [], stufen: null, fehler: ["Die KDB ist gerade nicht erreichbar."] };
+  if (!Object.keys(dateien).length) return { daten, protokolle: [], zurueckgezogen: [], stufen: null, skills: null, fehler: ["Die KDB ist gerade nicht erreichbar."] };
   const lade = async <T>(name: string, schema: string): Promise<T | null> => {
     const text = await hole(name);
     if (!dateien[name] || text === null) { fehler.push(name + " fehlt in der KDB."); return null; }
@@ -86,6 +87,19 @@ export async function kdbLesen(darfHeilkunde: boolean, dir = ordner()): Promise<
   // Nur freigegebene Einträge. Ein Grundpfeiler, dessen Eintrag noch Entwurf ist, erscheint nirgends.
   const eintraege = roheStufen?.eintraege.filter(e => e.status === "geprueft" && (darfHeilkunde || !e.heilkunde_bezug)) ?? [];
   const stufen = roheStufen && { eintraege, bereiche: roheStufen.bereiche.map(b => ({ ...b, grundpfeiler: b.grundpfeiler.filter(g => eintraege.some(e => e.auf === g.auf)) })) };
+  const skills = dateien["skills.json"] ? await lade<SkillDatei>("skills.json", "skills.v1") : null;
+  if (skills) {
+    // Eine Methode zählt nur, wenn alle ihre Techniken frei sind. Ohne freie Methode steht der Skill unter „gesperrt“.
+    const frei = (id: string) => protokolle.some(p => p.id === id && !p.gesperrt);
+    const geprueft = skills.skills.filter(x => x.status !== "zurueckgezogen").map(x => {
+      const methoden = x.methoden.filter(m => m.techniken.every(t => frei(t.protokoll)));
+      return { x: { ...x, methoden, methoden_offen: [...new Set([...x.methoden_offen, ...x.methoden.filter(m => !methoden.includes(m)).map(m => m.titel)])] },
+        grund: sperrgrund(x as unknown as Freigabe, heikel(katalog, x) || x.methoden.some(m => m.techniken.some(t => { const p = roh?.protokolle.find(q => q.id === t.protokoll); return !p || heikel(katalog, p); })), darfHeilkunde) ?? (methoden.length ? null : "Die Protokolle dazu sind noch nicht freigegeben.") };
+    });
+    skills.skills = geprueft.filter(g => !g.grund).map(g => g.x);
+    skills.ungeprueft = [...skills.ungeprueft, ...geprueft.filter(g => g.grund).map(({ x, grund }) => ({ id: x.id, titel: x.titel, stichworte: x.stichworte, art: x.art, area: x.area, grund: grund! }))];
+    skills.ablaeufe = (skills.ablaeufe ?? []).filter(a => !sperrgrund(a as unknown as Freigabe, heikel(katalog, a), darfHeilkunde));
+  }
   const weg = (l: { id: string; status: string }[] | undefined) => (l ?? []).filter(x => x.status === "zurueckgezogen").map(x => x.id);
-  return { daten, protokolle, fehler, stufen, zurueckgezogen: [...weg(roh?.protokolle), ...weg(export_?.anliegen)] };
+  return { daten, protokolle, fehler, stufen, skills, zurueckgezogen: [...weg(roh?.protokolle), ...weg(export_?.anliegen)] };
 }

@@ -49,6 +49,8 @@ Was gebaut sein soll, steht in [CAPABILITIES.md](CAPABILITIES.md).
 | `katalog.ts`, `profile.ts`, `kdb/` | Fragen, Lebensbereiche, Fachrichtungen, Konstitution |
 | `anliegen.ts` | Suche, Auswirkungen, Übernahme, Einkauf, Kalenderdatei. Bytegleiche Kopie aus `kdb/leser`, dort ändern und neu kopieren |
 | `anfrage.ts` | Weg einer Anfrage: freigeben, streichen, auswählen, abhaken, beenden |
+| `skills.ts` | Skills und Methoden aus der KDB. Bytegleiche Kopie aus `kdb/leser`, dort ändern und neu kopieren |
+| `lernen.ts` | Angebot des Coaches, Wahl des Klienten, Entwurf daraus |
 | `kdb/lesen.ts` | Liest den KDB-Export, prüft Prüfsumme und Freigabe |
 | `youtube.ts` | Video-Kennung aus einem Link |
 
@@ -174,3 +176,12 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Der Coach gibt am Schritt an, ob er draußen oder drinnen stattfindet. Ohne Angabe tauscht das Wetter nichts.
 - `lib/himmel.ts` kennt rund 100 Städte mit gerundeten Koordinaten und rechnet Sonne und Mond selbst. Ein unbekannter Ort bleibt ohne Wetter.
 - `freie_zeit[]` sieht nur der Klient.
+
+## Methodenangebot (P17)
+
+- Das Angebot liegt in `coach_profile.lernen`: angeschaltete KDB-Methoden je Skill, eigene Methoden, eigene Themen. Das freie Textfeld `methoden` bleibt daneben bestehen. Entwürfe und Ideen gehören nicht dorthin, weil das Profil in der Klientensicht liegt.
+- `lernwahlen[]` hält je Klient eine Kopie der angebotenen Karten. Ändert der Coach sein Angebot, bleibt eine offene Wahl, wie sie war.
+- Eine angehakte Methode ist festgelegt, mehrere stehen zur Wahl. Wechseln geht, bis der Entwurf angelegt ist. Die Startstufe gehört zum Skill und bleibt beim Wechsel.
+- `kdb/lesen.ts` nimmt eine Methode nur auf, wenn der Skill und alle Protokolle ihrer Techniken frei sind. Beim Anlegen des Entwurfs wird das noch einmal geprüft.
+- Der Entwurf hat eine Phase je Stufe ab der Startstufe, der Test der Stufe ist ihr Ziel. Eine eigene Methode ergibt eine Phase mit einem Schritt. Zugewiesen wird nur vom Coach, mit der üblichen Prüfung der Gegenanzeigen.
+- Eigene Methoden prüft die App nicht fachlich. Sie erkennt nur angehaltenen Atem und zeigt dann einen Hinweis.

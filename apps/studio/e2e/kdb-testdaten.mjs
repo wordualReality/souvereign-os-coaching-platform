@@ -35,9 +35,20 @@ const sprache = [
 ];
 const ruecken = (id, titel, protokoll, tage_pro_woche, mehr = {}) => ({ id, titel, ...mehr, warum: "Erfundener Grund zum Testen.", wochen: 4, protokolle: [{ protokoll, tage_pro_woche, tageszeit: "morgens" }], schonen: ["ueberkopf"], auswirkungen: [], nicht_betroffen: ["ADMIN", "FINANCE", "HOME", "MIND", "RELATIONSHIPS", "SPIRIT", "WORK"] });
 
+// Ein Skill mit zwei Methoden, eine dritte hängt an einem Entwurf und darf nie erscheinen.
+const methode = (id, titel, p, mehr = {}) => ({ id, titel, von: "kdb", unterschied: "Erfundener Unterschied: " + titel + ".", passt_fuer: "Erfunden: wer so üben mag.", nicht_fuer: "Erfunden: wer das nicht mag.", vorsicht: "Erfundener Hinweis: weicher Boden.", niveau: "anfang", wochen: 6, einheiten_pro_woche: [2, 3], tageszeit: "egal", mittel: [],
+  techniken: [{ protokoll: p, stufen: ["neu", "sicher"] }], belege: [{ text: "Erfundener Beleg zum Testen.", klasse: "ERFAHRUNG", quelle: "erfunden", fundstelle: "Erfunden" }], ...mehr });
+const skillWeg = (m, p, stufe, n, minuten) => ({ skill: "test-handstand", methode: m, stufe, einheiten_pro_woche: n, minuten_pro_woche: n * minuten, weg: { id: `${m}-${stufe}-${n}`, titel: m, warum: "Erfunden", wochen: 6, protokolle: [{ protokoll: p, tage_pro_woche: n, tageszeit: "egal" }], auswirkungen: [], nicht_betroffen: [] } });
+const stufe = (id, titel, ziel) => ({ id, titel, test: { frage: "Wie lange stehst du sicher?", einheit: "Sekunden", richtung: "hoch", ziel } });
+
 export const DATEN = {
+  "skills.json": { schema: "skills.v1", version: "1.0.0", ungeprueft: [{ id: "test-geige", titel: "Geige spielen", stichworte: ["geige"], art: "skill", area: "MIND", grund: "noch nicht freigegeben" }],
+    skills: [{ id: "test-handstand", titel: "Handstand", art: "skill", stichworte: ["handstand", "auf den händen stehen"], area: "BODY", domain: "TEST_BODY", modul: "", kurz: "Erfundene Erklärung: kopfüber stehen lernen.", abklaeren: "Testhinweis: bei Schmerzen im Handgelenk vorher klären.", hinweis: SATZ, heilkunde_bezug: false,
+      stufen: [stufe("neu", "Ganz neu", 20), stufe("sicher", "Steht sicher", 45)], quellen: [quelle], methoden_offen: [], keine_zweite: null, version: "1.0.0", ...frei,
+      methoden: [methode("wand", "An der Wand", "test-wand"), methode("frei", "Frei im Raum", "test-frei", { mittel: [matte] }), methode("entwurf", "Methode mit Entwurf", "test-entwurf")] }],
+    wege: [["wand", "test-wand", 20], ["frei", "test-frei", 25], ["entwurf", "test-entwurf", 30]].flatMap(([m, p, min]) => ["neu", "sicher"].flatMap(st => [2, 3].map(n => skillWeg(m, p, st, n, min)))) },
   "katalog.json": { schema: "katalog.v1", version: "1.0.0", domains: ["BODY", "RHYTHM", "MIND", "HOME", "WORK", "RELATIONSHIPS"].map(a => ({ key: "TEST_" + a, area: a, heikel: a === "BODY" || a === "MIND" })), module: [] },
-  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-matte", "Kräftigen auf der Matte", "BODY", 20, { mittel: [matte] }), protokoll("test-ruecken", "Rücken lockern", "BODY", 10), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null })] },
+  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-matte", "Kräftigen auf der Matte", "BODY", 20, { mittel: [matte] }), protokoll("test-ruecken", "Rücken lockern", "BODY", 10), protokoll("test-wand", "Handstand an der Wand", "BODY", 20), protokoll("test-frei", "Frei ins Gleichgewicht", "BODY", 25, { mittel: [matte] }), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null })] },
   "belege.json": { schema: "belege.v1", version: "1.0.0", belege: ["test-abendruhe", "test-matte", "test-ruecken"].map(protokoll => ({ protokoll })) },
   "stufen.json": { schema: "stufen.v1", version: "1.0.0",
     bereiche: [{ area: "BODY", grundpfeiler: [["test-ruecken", "Beweglicher Rücken"], ["test-matte", "Kraft im Alltag"], ["test-entwurf", "Entwurf, darf nie erscheinen"]].map(([p, kurz], i) => ({ auf: "protokoll:" + p, kurz, test: "Erfunden?", rang: i + 1, massstab: { tage: 10, von: 14 } })) }],

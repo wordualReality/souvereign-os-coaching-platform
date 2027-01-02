@@ -3,7 +3,7 @@ import type { KlientZiel } from "@/lib/gespraech";
 import styles from "./klient.module.css";
 
 /** Unter der Journey: bestätigte Ziele und der Weg zu Gesprächsseite und Reflexionen. */
-export function FuerDich({ token, ziele }: { token: string; ziele: KlientZiel[] }) {
+export function FuerDich({ token, ziele, lernen }: { token: string; lernen: boolean; ziele: KlientZiel[] }) {
   return (
     <div className="grid" style={{ marginTop: "1.25rem" }}>
       {ziele.length > 0 && (
@@ -28,6 +28,7 @@ export function FuerDich({ token, ziele }: { token: string; ziele: KlientZiel[] 
         <h2>Für dich</h2>
         <ul className={styles.liste}>
           <li><a href={"/k/" + token + "/gespraech"}>Nächstes Gespräch vorbereiten</a><span className="muted">Was läuft, wo du hängst, was du klären willst.</span></li>
+          {lernen && <li><a href={"/k/" + token + "/lernen"}>Was du lernst</a><span className="muted">Deine Methode ansehen und wählen.</span></li>}
           <li><a href={"/k/" + token + "/werte"}>Deine Messwerte</a><span className="muted">Eintragen, Verlauf und Bestwert ansehen.</span></li>
           <li><a href={"/k/" + token + "/reflexionen"}>Deine Reflexionen</a><span className="muted">Lesen, teilen, löschen.</span></li>
           <li><a href={"/k/" + token + "/profil"}>Material und Profil</a><span className="muted">Alles von deinem Coach an einem Ort, und deine Angaben.</span></li>

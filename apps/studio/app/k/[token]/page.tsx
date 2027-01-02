@@ -9,6 +9,7 @@ import { SchrittNotizen } from "./SchrittNotizen";
 import { SchrittTeilen } from "./Teilen";
 import { istGeteilt } from "@/lib/teilen";
 import { assignedPrograms, kadenzText, newId, progressFor, zeitFuer, type Step } from "@/lib/store";
+import { offeneWahl } from "@/lib/lernen";
 import { klientLies } from "@/lib/zugriff";
 import { freieZeit, lageFuer, waehle, wetterErlaubt } from "@/lib/draussen";
 import { wetterFuer } from "@/lib/wetter";
@@ -108,6 +109,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
         )}
         {ap.length === 0 && <ErsterTag a={assessment} vorname={vorname} />}
         {assessment.status === "in_arbeit" && <Weitermachen s={s} a={assessment} token={token} />}
+        {offeneWahl(s.lernwahlen, c.id).filter(w => !w.gewaehlt).map(w => <section key={w.id} className="card" data-testid="wahl-offen" style={{ marginBottom: "1.25rem" }}><h2>{w.titel} lernen</h2><p>Dein Coach stellt dir {w.karten.length} Methoden zur Wahl.</p><a className={"btn " + styles.knopf} href={"/k/" + token + "/lernen"}>Vergleichen und wählen</a></section>)}
         <Heute s={s} clientId={c.id} token={token} />
         <div className="grid">
           {ap.length > 0 && <section>
@@ -194,7 +196,7 @@ export default async function ClientHome({ params, searchParams }: { params: Pro
             </form>
           </section>
         </div>
-        <FuerDich token={token} ziele={bestaetigteZiele(assessment)} />
+        <FuerDich token={token} lernen={offeneWahl(s.lernwahlen, c.id).length > 0} ziele={bestaetigteZiele(assessment)} />
       </main>
     </>
   );

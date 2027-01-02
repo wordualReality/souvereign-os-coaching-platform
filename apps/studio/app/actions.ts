@@ -1,6 +1,7 @@
 "use server";
 
 import { akutAuswahl } from "@/lib/akut";
+import { kdbSchritt } from "@/lib/kdb/schritt";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AREAS, inhaltKopie, KADENZEN, newId, newToken, now, programInVersion, schritteSortiert, zeitFuer,
@@ -193,9 +194,6 @@ export async function saveStep(form: FormData) {
     Object.assign(st, felder);
   });
 }
-
-const kdbSchritt = (p: KdbProtokoll) => ({ title: p.titel, body: p.schritte.join("\n"), video_url: null, minutes: p.dauer_min || null,
-  area: K.AREAS.find(a => a.key === p.area.toLowerCase())?.key ?? ("" as const), kdb: { id: p.id, titel: p.titel, gegenanzeige: p.gegenanzeige, hinweis: p.hinweis, belegt: !p.gegenanzeige_offen } });
 
 /** Tauscht einen KDB-Schritt gegen einen anderen (ARC-NEU-31). Platz und Kadenz bleiben, die Kennung ist neu, damit der Fortschritt des alten nicht beim neuen zählt. */
 export async function ersetzeKdbStep(form: FormData) {
