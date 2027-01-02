@@ -1,0 +1,98 @@
+{
+  "protokolle": [
+    {
+      "area": "RHYTHM",
+      "aussagen": [
+        {
+          "fundstelle": "Mitteilung der Hochschule, Abschnitt zur Studie, sinngemäß wiedergegeben.",
+          "quelle_id": "sonnentag-2019",
+          "text": "151 Beschäftigte aus mehreren Branchen wurden befragt. Wer morgens in Gedanken bei den Aufgaben des Tages ankam, war bei der Arbeit engagierter."
+        },
+        {
+          "fundstelle": "Abstract auf der Seite der London Business School, sinngemäß wiedergegeben.",
+          "quelle_id": "parke-2018",
+          "text": "In einer zweiwöchigen Tagebuchstudie half Planen mit Aufgabenliste nur, solange wenig dazwischenkam. Wer Störungen mit einplante, hatte auch an Tagen mit vielen Störungen etwas davon."
+        },
+        {
+          "fundstelle": "Ergebnisteil: Studie 1 d = −1,21, Studie 2 d = −0,63 und −0,58.",
+          "quelle_id": "nook-2021",
+          "text": "Gegenbeleg zum Benennen von Gefühlen: In zwei Versuchen mit 80 und 60 Personen ging es Menschen schlechter, die ihr Gefühl erst benannten und es dann zu verändern versuchten."
+        }
+      ],
+      "dauer_min": 5,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": null,
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "jeden Morgen",
+      "heilkunde_bezug": false,
+      "hinweis": "Die Reihenfolge ist aus Erfahrung und nicht als Ganzes geprüft. Die Studien betreffen die Arbeit und nicht, ob der Morgen ruhiger wird. Die Zahl für die Energie ist nur für dich und kein Messwert.",
+      "id": "morgen-check-in",
+      "modul": "ROUTINE_CADENCE_OS",
+      "quelle": "Sonnentag, Kühnel: Mitteilung der Portland State University, Reattaching to work is just as important as detaching from work (2019, https://www.eurekalert.org/pub_releases/2019-03/psu-rtw031519.php); Parke, Weinhardt, Brodsky, Tangirala, DeVoe: When daily planning improves employee performance, the importance of planning type, engagement, and interruptions. Journal of Applied Psychology (2018, https://lbsresearch.london.edu/id/eprint/894); Nook, Satpute, Ochsner: Emotion naming impedes both cognitive reappraisal and mindful acceptance strategies of emotion regulation. Affective Science (2021, doi 10.1007/s42761-021-00036-y)",
+      "quellen": [
+        {
+          "id": "sonnentag-2019",
+          "jahr": 2019,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.eurekalert.org/pub_releases/2019-03/psu-rtw031519.php"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Sonnentag, Kühnel: Mitteilung der Portland State University, Reattaching to work is just as important as detaching from work",
+          "typ": "webseite"
+        },
+        {
+          "id": "parke-2018",
+          "jahr": 2018,
+          "kennung": {
+            "art": "url",
+            "wert": "https://lbsresearch.london.edu/id/eprint/894"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Parke, Weinhardt, Brodsky, Tangirala, DeVoe: When daily planning improves employee performance, the importance of planning type, engagement, and interruptions. Journal of Applied Psychology",
+          "typ": "webseite"
+        },
+        {
+          "id": "nook-2021",
+          "jahr": 2021,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s42761-021-00036-y"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Nook, Satpute, Ochsner: Emotion naming impedes both cognitive reappraisal and mindful acceptance strategies of emotion regulation. Affective Science",
+          "typ": "studie"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Setz dich hin, bevor du Nachrichten liest.",
+        "Gib deiner Energie eine Zahl von 1 bis 5.",
+        "Schreib auf, wie viel freie Zeit du heute wirklich hast.",
+        "Nenn eine Sache, die heute zählt, und den ersten kleinen Schritt dazu.",
+        "Nenn eine Störung, die wahrscheinlich kommt, und was du dann tust."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Morgen-Check-in",
+      "version": "0.1.0",
+      "voraussetzung": "Keine.",
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}
