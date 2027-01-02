@@ -25,6 +25,7 @@
         },
         {
           "fundstelle": "Abstract (400 Erwachsene, etwa 10 Minuten am Tag, 4 Wochen): \"we found no measurable effect of coherent breathing over and above a well-designed breathwork placebo.\"",
+          "gegenbeleg": true,
           "quelle_id": "fincham-placebo-2023",
           "text": "Gegenbeleg: Langsames, gleichmäßiges Atmen wirkte in einem Versuch mit 400 Erwachsenen nicht messbar besser als eine Scheinübung."
         }

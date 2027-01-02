@@ -1,6 +1,29 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "berufe": [
+          "WORK_K7",
+          "WORK_K8",
+          "WORK_K9"
+        ],
+        "beschreibung": "Einen Vortrag aus einem Satz und drei Stichworten einmal laut durchsprechen.",
+        "grenzen": "Die Quelle zeigt, dass so geübt wurde. Ob lautes Üben allein hilft, zeigt sie nicht.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "kpi": "Dauer des Durchgangs in Minuten",
+        "phasen": [
+          "W"
+        ],
+        "zielzustand": "Du bist einmal ohne Abbruch durch.",
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:vortrag-vor-freunden",
+            "warum": "Erst allein, dann vor Menschen, die du kennst."
+          }
+        ]
+      },
       "area": "WORK",
       "aussagen": [
         {

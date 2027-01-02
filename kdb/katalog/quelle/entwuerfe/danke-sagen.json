@@ -1,6 +1,16 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Einer Person sagen, was sie für dich getan hat und was es dir gebracht hat.",
+        "grenzen": "Die Wirkung auf das Wohlbefinden ist im Schnitt klein.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "W"
+        ],
+        "zielzustand": "Die Person weiß, wofür du ihr dankst."
+      },
       "area": "RELATIONSHIPS",
       "aussagen": [
         {

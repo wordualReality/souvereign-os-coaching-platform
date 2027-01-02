@@ -1,6 +1,25 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Eine zweite und dritte Kopie wichtiger Unterlagen, damit ein Defekt oder Diebstahl nicht alles kostet.",
+        "grenzen": "Schützt nicht davor, dass die Kopie veraltet.",
+        "intensitaet": "leicht",
+        "kosten": "einmalig",
+        "kpi": "Tag der letzten geprüften Kopie",
+        "phasen": [
+          "O"
+        ],
+        "pruefen_nach_monaten": 24,
+        "zielzustand": "Drei Kopien auf zwei verschiedenen Medien, eine davon außer Haus.",
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:unterlagen-scannen",
+            "warum": "Nur was digital vorliegt, lässt sich so kopieren."
+          }
+        ]
+      },
       "area": "ADMIN",
       "aussagen": [
         {

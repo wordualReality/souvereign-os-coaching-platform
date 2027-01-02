@@ -15,6 +15,7 @@
         },
         {
           "fundstelle": "Ergebnisteil: Studie 1 d = −1,21, Studie 2 d = −0,63 und −0,58.",
+          "gegenbeleg": true,
           "quelle_id": "nook-2021",
           "text": "Gegenbeleg zum Benennen von Gefühlen: In zwei Versuchen mit 80 und 60 Personen ging es Menschen schlechter, die ihr Gefühl erst benannten und es dann zu verändern versuchten."
         }

@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes, hebe_an, lade,  # noqa: E402,F401
+from bestand import (BASIS, SCHEMA_V1, SCHEMA_V1_1, Bestand, Pruefung, als_bytes, hebe_an, katalog_fuer_export, lade,  # noqa: E402,F401
                      pruefe_katalog, pruefe_protokolle, schema_fehler)
 from baeume import LEER, SCHEMA_BAEUME, Baeume, pruefe_datei  # noqa: E402
 from regeln import nur_belegte_stufen  # noqa: E402
@@ -82,7 +82,7 @@ def exportiere(quelle=BASIS / "quelle", ausgabe=BASIS / "ausgabe", mit_entwuerfe
     if fehler := schema_fehler(stufen.SCHEMA_STUFEN, einordnung, "stufen.json"):
         raise Pruefung("\n".join(fehler))
     dateien = {
-        "katalog.json": als_bytes(bestand.katalog),
+        "katalog.json": als_bytes(katalog_fuer_export(bestand.katalog, mit_entwuerfen)),
         # Gleiche Form wie seit v1. Leser von v1 merken von v1.1 nichts.
         "protokolle.json": als_bytes({"schema": SCHEMA_V1, "version": version,
                                       "protokolle": [{f: p[f] for f in felder} for p in auswahl]}),

@@ -25,6 +25,7 @@
         },
         {
           "fundstelle": "Abstract, Gehen oder Laufen: \"less effective than alternate interventions in reducing pain in the short term.\"",
+          "gegenbeleg": true,
           "quelle_id": "pocovi-2022",
           "text": "Gegenbeleg: Andere Behandlungen senkten den Schmerz kurzfristig stärker als Gehen oder Laufen."
         },

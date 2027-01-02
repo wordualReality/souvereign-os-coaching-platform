@@ -165,6 +165,7 @@ class Ablage:
                         "id": pid, "titel": p["titel"], "area": p["area"], "modul": p["modul"],
                         "heikel": regeln.ist_heikel(bestand.katalog, p) or p["heilkunde_bezug"], "herkunft": p["evidenz"]["herkunft"],
                         "entwurf": offen, "gueltig": gueltig and gueltig["status"], "version": gueltig and gueltig["version"],
+                        "pruefen_bis": gueltig and regeln.pruefen_bis(gueltig),
                         "fachfreigabe": p["fachfreigabe_von"], "fehler": _kurz(fehler),
                         "freigabe_fehler": self._freigabe_fehler(bestand, p) if offen else []})
                 except (KeyError, IndexError, TypeError, AttributeError):

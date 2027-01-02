@@ -102,7 +102,41 @@ def pruefe_katalog(katalog):
             fehler.append(f"katalog: Modul {m['key']}: unbekannte Domain {m['domain']}")
         elif domains[m["domain"]] != m["area"]:
             fehler.append(f"katalog: Modul {m['key']}: Domain {m['domain']} gehört nicht zur Area {m['area']}")
+    return fehler + _subdomain_fehler(katalog)
+
+
+def _subdomain_fehler(katalog):
+    liste = katalog.get("subdomains", [])
+    alle, fehler = {s["key"]: s for s in liste}, []
+    vergeben = {e["key"] for name in ("domains", "module") for e in katalog[name]}
+    for key in doppelte(s["key"] for s in liste) + sorted(set(alle) & vergeben):
+        fehler.append(f"katalog: subdomains: Schlüssel {key} ist doppelt")
+    for s in liste:
+        wo = f"katalog: Subdomain {s['key']}"
+        fehler += [f"{wo}: {text}" for text in ort_fehler(katalog, s["area"], s["modul"])]
+        weg, eltern = {s["key"]}, s["eltern"]
+        while eltern is not None:
+            if eltern not in alle:
+                fehler.append(f"{wo}: unbekannte Subdomain {eltern} darüber")
+            elif eltern in weg:
+                fehler.append(f"{wo}: die Ebenen laufen im Kreis")
+            elif alle[eltern]["area"] != s["area"]:
+                fehler.append(f"{wo}: {eltern} gehört zu einer anderen Area")
+            else:
+                weg.add(eltern)
+                eltern = alle[eltern]["eltern"]
+                continue
+            break
     return fehler
+
+
+def katalog_fuer_export(katalog, mit_vorschlaegen=False):
+    """Vorgeschlagene Subdomains sieht nur der Testexport. Ohne bestätigte fehlt das Feld ganz, wie früher."""
+    liste = [s for s in katalog.get("subdomains", []) if mit_vorschlaegen or s["status"] == "bestaetigt"]
+    sichtbar = {s["key"] for s in liste}
+    liste = [{**s, "eltern": s["eltern"] if s["eltern"] in sichtbar else None} for s in liste]
+    rest = {k: w for k, w in katalog.items() if k != "subdomains"}
+    return {**rest, "subdomains": liste} if liste else rest
 
 
 def ort_fehler(katalog, area, modul):

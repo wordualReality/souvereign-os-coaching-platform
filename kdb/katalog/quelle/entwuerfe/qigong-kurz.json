@@ -1,6 +1,24 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Zwei ruhige Bewegungen im Stehen, im Tempo des Atems.",
+        "grenzen": "Die Studien prüften ganze Übungsreihen über Wochen, nicht diese zwei Bewegungen.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "S"
+        ],
+        "pruefen_nach_monaten": 24,
+        "subdomains": [
+          "BODY_A02"
+        ],
+        "tradition": {
+          "grenze": "Qi ist ein Begriff der Lehre und kein Messwert. Die Studien messen Schlaf, Gleichgewicht und Lebensqualität.",
+          "lehre": "Qigong soll die Lebenskraft Qi durch Haltung, Atem und Aufmerksamkeit in Fluss bringen."
+        },
+        "warum_enthalten": "Eine sanfte Übung ohne Geräte, zu der es mehrere Übersichten gibt."
+      },
       "area": "BODY",
       "aussagen": [
         {
@@ -10,6 +28,7 @@
         },
         {
           "fundstelle": "Abschnitt zur Studienqualität nach der PEDro-Skala. Verblindung von Teilnehmenden und Anleitenden gab es in keiner Studie.",
+          "gegenbeleg": true,
           "quelle_id": "zou-2017",
           "text": "Gegenbeleg: In keiner der Studien waren Teilnehmende oder Anleitende verblindet. Das kann die Ergebnisse zu gut aussehen lassen."
         },

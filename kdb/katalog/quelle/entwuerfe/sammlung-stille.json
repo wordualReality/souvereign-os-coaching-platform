@@ -1,6 +1,26 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Still sitzen und mit einem gewählten Wort immer wieder zur Ruhe zurückkehren.",
+        "grenzen": "Kein Ersatz für Hilfe in einer Krise.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "W"
+        ],
+        "tradition": {
+          "grenze": "Das ist eine Glaubensaussage. Ob das Gebet so wirkt, lässt sich nicht messen.",
+          "lehre": "Im Gebet der Sammlung steht das Wort für die Bereitschaft, sich Gott zuzuwenden."
+        },
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:sammlung-wort-waehlen",
+            "warum": "Das Wort wird vorher gewählt."
+          }
+        ]
+      },
       "area": "SPIRIT",
       "aussagen": [
         {

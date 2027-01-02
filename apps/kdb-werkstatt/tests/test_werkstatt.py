@@ -144,6 +144,20 @@ class AblageTest(Basis):
         neu = self.dateien()
         self.assertTrue(alt and all(neu[k] == v for k, v in alt.items()))
 
+    def test_strittig_sperrt_freigabe_und_zeit_erinnert(self):
+        pid = BEISPIEL["id"]
+        def setze(**angaben):
+            d = self.a.protokoll(pid)
+            self.a.speichern({**d["protokoll"], "angaben": angaben}, d["stand"])
+        def zeile():
+            return next(e for e in self.a.stand()["eintraege"] if e["id"] == pid)
+        setze(pruefen_nach_monaten=12, strittig="Erfundene Streitfrage.")
+        self.abgelehnt("Strittig", self.frei, pid)
+        self.assertIsNone(zeile()["pruefen_bis"])
+        setze(pruefen_nach_monaten=12)
+        self.frei(pid)
+        self.assertEqual(zeile()["pruefen_bis"], f"{int(TAG[:4]) + 1}{TAG[4:]}")
+
     def test_rueckzug_bleibt_im_export(self):
         pid = BEISPIEL["id"]
         self.abgelehnt("Nur ein freigegebener", self.a.rueckzug, pid, "Testperson", TAG, "Grund")

@@ -25,11 +25,13 @@
         },
         {
           "fundstelle": "Zusammenfassung auf cochrane.org: \"patients with sciatica experience little or no difference between the two approaches.\"",
+          "gegenbeleg": true,
           "quelle_id": "dahm-2010",
           "text": "Gegenbeleg: Bei Schmerzen, die ins Bein ziehen, machte es kaum einen Unterschied."
         },
         {
           "fundstelle": "Schlussfolgerung: \"Exercise therapy compared to sham/placebo treatment may have no clinically relevant effect on pain or functional status\"",
+          "gegenbeleg": true,
           "quelle_id": "ijzelenberg-2023",
           "text": "Gegenbeleg: Gezielte Übungen halfen bei frischen Kreuzschmerzen kurzfristig vielleicht nicht spürbar mehr als eine Scheinbehandlung. Die Belege sind sehr unsicher."
         },

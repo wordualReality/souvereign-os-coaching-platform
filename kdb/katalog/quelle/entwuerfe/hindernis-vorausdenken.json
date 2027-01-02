@@ -15,6 +15,7 @@
         },
         {
           "fundstelle": "Untergruppen: Unterschied p = 0,310. Nur online SMD 0,14 (−0,02 bis 0,31), im persönlichen Kontakt 0,41.",
+          "gegenbeleg": true,
           "quelle_id": "peng-2022",
           "text": "Gegenbeleg bei Bewegung: Hindernisse zusätzlich zu planen war nicht klar besser als Planen allein. Nur online war der Effekt klein und nicht gesichert."
         }

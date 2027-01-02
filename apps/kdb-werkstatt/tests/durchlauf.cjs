@@ -166,12 +166,27 @@ async function main() {
     if (!(await noetig.getByLabel("Cognition & Learning").isVisible())) await noetig.locator("summary").click();
     await noetig.getByLabel("Cognition & Learning").check();
     pruefe("Vorschau nennt, was man braucht", await seite.locator(".app").getByText("Kleiner Zettelblock (Die Rückseite eines Briefs geht auch)").isVisible());
+    const mehrDazu = seite.locator("#angaben"), gruppe = (name) => mehrDazu.locator("summary").filter({ hasText: name });
+    await gruppe("Worum es geht").click();
+    await mehrDazu.getByLabel("Geschafft, wenn").fill("Erfundenes Ziel.");
+    await gruppe("Wann und für wen").click();
+    await mehrDazu.getByLabel("morgens", { exact: true }).check();
+    await mehrDazu.getByRole("button", { name: "Abstand" }).click();
+    pruefe("Geöffnete Gruppen bleiben beim Ergänzen offen", await mehrDazu.getByLabel("Geschafft, wenn").isVisible() && await mehrDazu.getByLabel("Minuten mindestens").isVisible());
+    await mehrDazu.getByLabel("Minuten mindestens").fill("90");
+    await mehrDazu.getByLabel("Ruhestand").check();
+    await gruppe("Prüfung").click();
+    await mehrDazu.getByLabel("Strittig").fill("Erfundene Streitfrage.");
+    await mehrDazu.getByLabel("Strittig").fill("");
+    await seite.locator(".app summary").filter({ hasText: "Mehr dazu" }).click();
+    pruefe("Vorschau zeigt die Angaben und nennt einen Startwert ohne Beleg", /mindestens 90 Minuten vor dem Schlafen \(Startwert ohne Beleg\)/.test(await seite.locator(".app").innerText()));
     await bild("07_bearbeiten");
     await seite.getByRole("button", { name: "Entwurf speichern" }).click();
     await seite.locator("#vergleich td.neu").filter({ hasText: "höchstens fünf Dinge" }).waitFor();
     pruefe("Vergleich zeigt die Änderung", true);
     pruefe("Was man braucht steht im Vergleich, mit allen Domains", /Kleiner Zettelblock.*: .*Cognition & Learning/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")));
-    pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").count() === 2 && await seite.locator(".app details p").count() === 1);
+    pruefe("Angaben stehen im Vergleich, Geleertes fehlt", /Geschafft, wenn: Erfundenes Ziel/.test((await seite.locator("#vergleich td.neu").allTextContents()).join(" ")) && !/Strittig/.test(await seite.locator("#vergleich").innerText()));
+    pruefe("Stufe ohne Beleg ist als offen erkennbar", await seite.locator(".app details").filter({ hasNotText: "Mehr dazu" }).count() === 2 && await seite.locator(".app details").filter({ hasNotText: "Mehr dazu" }).locator("p").count() === 1);
     await bild("08_vergleich");
 
     // Freigabe ohne Quelle

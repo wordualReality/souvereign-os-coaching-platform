@@ -1,6 +1,27 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Einmal in der Woche alle Ausgaben eintragen und mit dem Wochenbetrag vergleichen.",
+        "grenzen": "Zeigt, wohin das Geld geht. Bei Schulden, die du nicht bezahlen kannst, reicht das nicht.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "kpi": "Wochen in Folge mit Eintrag",
+        "phasen": [
+          "O"
+        ],
+        "subdomains": [
+          "FIN_F2"
+        ],
+        "zielzustand": "Jede Ausgabe der Woche steht in einer Gruppe.",
+        "zusammenhang": [
+          {
+            "art": "hilft",
+            "auf": "protokoll:budget-ueberblick",
+            "warum": "Der Überblick liefert den Wochenbetrag zum Vergleichen."
+          }
+        ]
+      },
       "area": "FINANCE",
       "aussagen": [
         {

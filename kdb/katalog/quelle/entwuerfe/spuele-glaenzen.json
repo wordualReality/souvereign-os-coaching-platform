@@ -1,6 +1,22 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Eine einzige Stelle in der Küche am Abend sauber machen.",
+        "grenzen": "Stützt sich auf Erfahrung. Eine Studie dazu ist nicht hinterlegt.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "S"
+        ],
+        "warum_enthalten": "Ein kleiner sichtbarer Anfang, wenn die ganze Wohnung zu viel ist.",
+        "zeitpunkt": {
+          "tageszeit": [
+            "abends"
+          ]
+        },
+        "zielzustand": "Die Spüle ist leer, sauber und trocken."
+      },
       "area": "HOME",
       "aussagen": [
         {

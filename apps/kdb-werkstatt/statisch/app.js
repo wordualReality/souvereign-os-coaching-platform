@@ -17,7 +17,7 @@ const LEICHTER = { leichter: "Leichter", kleinste: "Kleinste Stufe" };
 const MITTEL = { geraet: "Geräte und Hilfsmittel", vorrat: "Essen und Vorräte", mobilitaet: "Mobilität", draussen: "Umgebung draußen", mensch: "Menschen und Gemeinschaften", technik: "Technik", geld: "Geld und Rücklagen", zeit: "Zeitfenster", wissen: "Können und Wissen", unterlagen: "Unterlagen und Zugänge", fachperson: "Fachleute und Dienste", abo: "Abos und Software", raum: "Räume und Orte", kraft: "Kraft und Gesundheit", gewohnheit: "Laufende Gewohnheiten", werk: "Eigene Werke" };
 const mittelText = (m) => `${m.titel}${m.pflicht ? m.ersatz ? ` (${m.ersatz} geht auch)` : "" : " (hilft, geht auch ohne)"}`;
 const STATUS = { entwurf: "Entwurf", geprueft: "Freigegeben", zurueckgezogen: "Zurückgezogen" };
-const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichter an schweren Tagen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", einsatz: "Als Alternative", vorbereitung: "Vorbereitung", danach_schwer: "Danach oft schwer", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
+const FELD = { titel: "Titel", area: "Bereich", modul: "Modul", schritte: "Schritte", leichtere_stufen: "Leichter an schweren Tagen", dauer_min: "Dauer in Minuten", haeufigkeit: "Häufigkeit", mittel: "Was man braucht", einsatz: "Als Alternative", vorbereitung: "Vorbereitung", danach_schwer: "Danach oft schwer", angaben: "Weitere Angaben", voraussetzung: "Voraussetzung", gegenanzeige: "Gegenanzeige", hinweis: "Hinweis", evidenz: "Evidenz", quellen: "Quellen", aussagen: "Aussagen", heilkunde_bezug: "Heilkunde-Bezug", status: "Status", version: "Version" };
 
 // Bausteine. Text kommt immer als Textknoten in die Seite, nie als HTML.
 function h(tag, eig = {}, ...kinder) {
@@ -199,21 +199,22 @@ function themen() {
 const quellLink = (q) => ({ doi: `https://doi.org/${q.kennung.wert}`, pmid: `https://pubmed.ncbi.nlm.nih.gov/${q.kennung.wert}/`, url: q.kennung.wert })[q.kennung.art];
 const quellKopf = (q) => h("div", { class: "quellkopf" }, h("h3", {}, q.titel),
   h("p", { class: "leise" }, [TYP[q.typ], q.jahr, LIZENZ[q.lizenz], NUTZUNG[q.nutzung]].filter(Boolean).join(" · ")),
+  q.interessenkonflikt && h("p", { class: "leise" }, `Interessenkonflikt laut Quelle: ${q.interessenkonflikt}`),
   h("a", { href: /^https?:/.test(quellLink(q)) ? quellLink(q) : null, target: "_blank", rel: "noreferrer noopener" }, `${KENNUNG[q.kennung.art]} ${q.kennung.wert}`));
 function quellen() {
   const titel = h("input", { required: true }), art = auswahl(KENNUNG, "doi"), wert = h("input", { required: true, placeholder: "10.1371/journal.pone.0245066" });
   const typ = auswahl(TYP, "review"), jahr = h("input", { type: "number", inputmode: "numeric", min: 1000, max: 2100 });
-  const lizenz = auswahl(LIZENZ, "alle-rechte-vorbehalten"), nutzung = auswahl(NUTZUNG, "zusammenfassen"), fehler = h("div");
+  const lizenz = auswahl(LIZENZ, "alle-rechte-vorbehalten"), nutzung = auswahl(NUTZUNG, "zusammenfassen"), konflikt = h("input", { maxlength: 400 }), fehler = h("div");
   art.addEventListener("change", () => (wert.placeholder = { doi: "10.1371/journal.pone.0245066", pmid: "33428644", url: "https://" }[art.value]));
   return [
     kopf("Quellen", "Hier gesammelte Quellen lassen sich in jedes Protokoll übernehmen."),
     h("section", { class: "karte" }, S.quellen.length ? h("ul", { class: "liste" }, S.quellen.map((q) => h("li", {}, h("div", { class: "weit" }, quellKopf(q))))) : h("p", { class: "leise" }, "Noch keine Quelle erfasst.")),
     h("form", { class: "karte", onsubmit: async (ev) => {
       ev.preventDefault();
-      const quelle = { titel: titel.value.trim(), typ: typ.value, kennung: { art: art.value, wert: wert.value.trim() }, jahr: jahr.value ? +jahr.value : null, lizenz: lizenz.value, nutzung: nutzung.value };
+      const quelle = { titel: titel.value.trim(), typ: typ.value, kennung: { art: art.value, wert: wert.value.trim() }, jahr: jahr.value ? +jahr.value : null, lizenz: lizenz.value, nutzung: nutzung.value, ...(konflikt.value.trim() && { interessenkonflikt: konflikt.value.trim() }) };
       if (await versuche(fehler, "Die Quelle wurde nicht gespeichert", () => api("neue_quelle", { quelle }))) { await neuLaden(); melde("Quelle gespeichert"); }
     } }, h("h2", {}, "Quelle erfassen"), feld("Titel", titel),
-    h("div", { class: "zwei" }, feld("Art der Kennung", art), feld("Kennung", wert), feld("Art der Quelle", typ), feld("Jahr", jahr), feld("Rechte", lizenz, "Steht keine Lizenz dabei, gelten alle Rechte vorbehalten."), feld("Nutzung", nutzung)), fehler,
+    h("div", { class: "zwei" }, feld("Art der Kennung", art), feld("Kennung", wert), feld("Art der Quelle", typ), feld("Jahr", jahr), feld("Rechte", lizenz, "Steht keine Lizenz dabei, gelten alle Rechte vorbehalten."), feld("Nutzung", nutzung)), feld("Interessenkonflikt", konflikt, "Was die Arbeit selbst angibt. Leer heißt: nicht nachgesehen."), fehler,
     h("div", {}, h("button", { class: "haupt" }, sym("plus"), "Quelle speichern"))),
   ];
 }
@@ -238,7 +239,70 @@ const vorschau = (p) => h("article", { class: "app", "aria-label": "Vorschau wie
   p.gegenanzeige && h("p", {}, h("strong", {}, "Nicht geeignet: "), p.gegenanzeige),
   p.danach_schwer && h("p", { class: "leise" }, `Danach oft schwer: ${p.danach_schwer.map((x) => SCHWER[x]).join(", ")}. Aus Erfahrung, kein Beleg.`),
   p.einsatz && h("details", {}, h("summary", {}, "Als Alternative und für Coaches"), einsatzText(p.einsatz).map(([name, wert]) => h("p", {}, h("strong", {}, `${name}: `), wert))),
+  p.angaben && h("details", {}, h("summary", {}, "Mehr dazu"), angabenText(p.angaben).map(([name, wert]) => h("p", {}, h("strong", {}, `${name}: `), wert))),
   p.hinweis && h("p", { class: "fuss" }, p.hinweis));
+
+// Freiwillige Angaben (KDB-C28 und Lücken aus dem Archiv). Leeres wird nicht gespeichert.
+const ANGABE = { beschreibung: "Worum es geht", warum_enthalten: "Warum der Eintrag hier steht", grenzen: "Grenzen", zielzustand: "Geschafft, wenn", kpi: "Was man zählen kann", phasen: "Passt zur Phase", intensitaet: "Anstrengung", kosten: "Kosten", tageszeit: "Tageszeit", abstand: "Abstand", monate: "Monate", regionen: "Regionen", lebenslagen: "Lebenslage", berufe: "Beruf", subdomains: "Thema darunter", zusammenhang: "Hängt zusammen mit", gruppen: "Für bestimmte Gruppen", punkte: "Akupressurpunkte", lehre: "Überlieferte Lehre", grenze: "Nicht belegt daran", dosha: "Dosha", guna: "Guna", tcm: "TCM", pruefen_nach_monaten: "Neu prüfen nach Monaten", strittig: "Strittig" };
+const WERT = {
+  intensitaet: { leicht: "leicht", mittel: "mittel", hoch: "hoch" }, kosten: { keine: "keine", einmalig: "einmalig", laufend: "laufend" },
+  tageszeit: { morgens: "morgens", mittags: "mittags", nachmittags: "nachmittags", abends: "abends" }, monate: Object.fromEntries(["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"].map((m, i) => [i + 1, m])),
+  lebenslagen: { schichtarbeit: "Schichtarbeit", kleine_kinder: "kleine Kinder", pflege_von_angehoerigen: "Pflege von Angehörigen", alleinlebend: "alleinlebend", alleinerziehend: "alleinerziehend", ausbildung_oder_studium: "Ausbildung oder Studium", arbeitssuche: "Arbeitssuche", selbststaendig: "selbstständig", viel_unterwegs: "viel unterwegs", ruhestand: "Ruhestand", umzug: "Umzug", trennung: "Trennung" },
+  dosha: { vata: "Vata", pitta: "Pitta", kapha: "Kapha" }, guna: { sattva: "Sattva", rajas: "Rajas", tamas: "Tamas" }, lage: { vor: "vor", nach: "nach" }, zu: { schlafen: "dem Schlafen", aufstehen: "dem Aufstehen", essen: "dem Essen", anstrengung: "einer Anstrengung" },
+  art: { hilft: "hilft dabei", ergaenzt: "ergänzt es", statt: "geht stattdessen", nicht_zugleich: "nicht zugleich" }, gruppe: { kinder: "Kinder", jugendliche: "Jugendliche", aeltere: "Ältere", schwangere: "Schwangere", einsteiger: "Einsteiger" },
+};
+const subdomainName = (key) => (S.katalog.subdomains || []).find((x) => x.key === key)?.name || key;
+const verweisName = (auf) => { const [art, id] = auf.split(":"); return (art === "modul" ? N.module[id] : S.eintraege.find((e) => e.id === id)?.titel) || id; };
+function angabenText(a) {
+  const liste = (key, w) => w?.length && [ANGABE[key], w.map((x) => WERT[key][x]).join(", ")], zeit = a.zeitpunkt || {}, t = a.tradition;
+  const beleg = (x) => (x.quelle_id ? ` (${x.quelle_id}, ${x.fundstelle})` : " (Startwert ohne Beleg)");
+  return [...["strittig", "beschreibung", "warum_enthalten", "grenzen", "zielzustand", "kpi"].map((k) => a[k] && [ANGABE[k], a[k]]),
+    a.phasen && [ANGABE.phasen, a.phasen.map((k) => S.katalog.phasen.find((x) => x.key === k).name).join(", ")], a.intensitaet && [ANGABE.intensitaet, a.intensitaet], a.kosten && [ANGABE.kosten, a.kosten],
+    liste("tageszeit", zeit.tageszeit), zeit.abstand && [ANGABE.abstand, zeit.abstand.map((x) => `mindestens ${mehr(x.minuten, "Minute", "Minuten")} ${x.lage} ${WERT.zu[x.zu]}${beleg(x)}`).join("; ")],
+    liste("monate", a.monate), a.regionen && [ANGABE.regionen, a.regionen.join(", ")], liste("lebenslagen", a.lebenslagen),
+    ...["berufe", "subdomains"].map((k) => a[k] && [ANGABE[k], a[k].map(subdomainName).join(", ")]),
+    a.zusammenhang && [ANGABE.zusammenhang, a.zusammenhang.map((x) => `${verweisName(x.auf)}, ${WERT.art[x.art]}: ${x.warum}`).join(" ")],
+    a.gruppen && [ANGABE.gruppen, a.gruppen.map((x) => `${WERT.gruppe[x.gruppe]}: ${x.anpassung}${beleg(x)}`).join(" ")], a.punkte && [ANGABE.punkte, a.punkte.map((x) => `${x.kennung} in Schritt ${x.schritt}: ${x.lage}`).join(" ")],
+    ...(t ? [["Tradition, nicht Forschung", t.lehre], [ANGABE.grenze, t.grenze], liste("dosha", t.dosha), liste("guna", t.guna), t.tcm && [ANGABE.tcm, t.tcm.join(", ")]] : []),
+    a.pruefen_nach_monaten && [ANGABE.pruefen_nach_monaten, String(a.pruefen_nach_monaten)]].filter(Boolean);
+}
+// an: bindet ein Feld an das Protokoll. neu: nach jeder Änderung, die keine Texteingabe ist.
+function angabenFormular(p, an, neu) {
+  const a = p.angaben || {}, quellen = Object.fromEntries(p.quellen.map((q) => [q.id, q.titel]));
+  const leer = (w) => w === null || w === undefined || w === "" || (typeof w === "object" && !Object.keys(w).length);
+  const setze = (ziel, k, w) => { if (leer(w)) delete ziel[k]; else ziel[k] = w; if (leer(a)) delete p.angaben; else p.angaben = a; };
+  const text = (k, hilfe, ziel = a) => feld(ANGABE[k], an(h("textarea", { rows: 2, maxlength: 400, value: ziel[k] || "" }), (w) => setze(ziel, k, w.trim())), hilfe);
+  const haken = (k, werte, ziel = a, danach = () => {}) => h("fieldset", { class: "block" }, h("legend", {}, ANGABE[k]), h("div", { class: "reihe" }, Object.entries(werte).map(([key, name]) => {
+    const w = k === "monate" ? +key : key, e = h("input", { type: "checkbox" });
+    e.checked = (ziel[k] || []).includes(w);
+    e.addEventListener("change", () => { const alt = (ziel[k] || []).filter((x) => x !== w); setze(ziel, k, e.checked ? [...alt, w].sort((x, y) => Object.keys(werte).indexOf(String(x)) - Object.keys(werte).indexOf(String(y))) : alt); danach(); neu(false); });
+    return h("label", { class: "haken" }, e, name);
+  })));
+  const reihe = (k, ziel, vorlage, zeile, danach = () => {}) => h("fieldset", { class: "block" }, h("legend", {}, ANGABE[k]), (ziel[k] || []).map((x, i) => h("div", { class: "block" }, zeile(x), h("div", {}, knopf("Entfernen", "trash-2", () => { setze(ziel, k, ziel[k].filter((_, nr) => nr !== i)); danach(); neu(true); })))),
+    h("div", {}, knopf(ANGABE[k], "plus", () => { setze(ziel, k, [...(ziel[k] || []), vorlage()]); danach(); neu(true); })));
+  const wahl = (name, x, k, werte, leerText) => feld(name, an(auswahl(werte, x[k], leerText), (w) => (x[k] = w || null), "change"));
+  const zeileText = (name, x, k, hilfe) => feld(name, an(h("input", { value: x[k] || "" }), (w) => (x[k] = w.trim() || null)), hilfe);
+  const zahl = (name, x, k, max) => feld(name, an(h("input", { type: "number", min: 1, max, inputmode: "numeric", value: x[k] }), (w) => (x[k] = Math.trunc(+w))));
+  const beleg = (x) => [wahl("Quelle", x, "quelle_id", quellen, "Ohne Beleg"), zeileText("Fundstelle", x, "fundstelle")];
+  const zeit = a.zeitpunkt || {}, mitZeit = () => setze(a, "zeitpunkt", zeit), t = a.tradition || {};
+  const sub = S.katalog.subdomains || [], themen = Object.fromEntries(sub.filter((x) => x.area === p.area && !x.key.startsWith("WORK_K")).map((x) => [x.key, x.name])), berufe = Object.fromEntries(sub.filter((x) => x.key.startsWith("WORK_K")).map((x) => [x.key, x.name]));
+  const verweise = { ...Object.fromEntries(S.eintraege.filter((e) => e.id !== p.id).map((e) => [`protokoll:${e.id}`, e.titel])), ...Object.fromEntries(S.katalog.module.map((m) => [`modul:${m.key}`, `Modul ${N.module[m.key]}`])) };
+  const gruppe = (titel, ...kinder) => h("details", {}, h("summary", {}, titel), h("div", { class: "felder" }, kinder));
+  return [
+    gruppe("Worum es geht", text("beschreibung"), text("warum_enthalten"), text("grenzen", "Was der Eintrag nicht kann. Gefahren gehören in die Gegenanzeige."), text("zielzustand"), text("kpi")),
+    gruppe("Wann und für wen", haken("phasen", Object.fromEntries(S.katalog.phasen.map((x) => [x.key, x.name]))), h("div", { class: "zwei" }, ["intensitaet", "kosten"].map((k) => feld(ANGABE[k], an(auswahl(WERT[k], a[k], "Nicht angegeben"), (w) => setze(a, k, w), "change")))),
+      haken("tageszeit", WERT.tageszeit, zeit, mitZeit), reihe("abstand", zeit, () => ({ lage: "vor", zu: "schlafen", minuten: 60, quelle_id: null, fundstelle: null }), (x) => [h("div", { class: "zwei" }, zahl("Minuten mindestens", x, "minuten", 720), wahl("Lage", x, "lage", WERT.lage), wahl("Wovon", x, "zu", WERT.zu)), beleg(x)], mitZeit),
+      haken("monate", WERT.monate), feld(ANGABE.regionen, an(h("input", { value: (a.regionen || []).join(", "), placeholder: "DE, DE-BY" }), (w) => setze(a, "regionen", w.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean)))), haken("lebenslagen", WERT.lebenslagen),
+      reihe("gruppen", a, () => ({ gruppe: "einsteiger", anpassung: "", quelle_id: p.quellen[0]?.id || "", fundstelle: "" }), (x) => [wahl("Gruppe", x, "gruppe", WERT.gruppe), zeileText("Was für sie anders ist", x, "anpassung", "Wer es gar nicht machen soll, gehört in die Gegenanzeige. Nur die sperrt."), beleg(x)])),
+    gruppe("Womit es zusammenhängt", Object.keys(themen).length > 0 && haken("subdomains", themen), Object.keys(berufe).length > 0 && haken("berufe", berufe),
+      reihe("zusammenhang", a, () => ({ auf: Object.keys(verweise)[0], art: "hilft", warum: "" }), (x) => [wahl("Womit", x, "auf", verweise), wahl("Wie", x, "art", WERT.art), zeileText("Warum", x, "warum")])),
+    gruppe("Tradition", h("p", { class: "leise" }, "Erscheint immer mit dem Hinweis „Tradition, nicht Forschung“. Lehre und Grenze gehören zusammen."),
+      ["lehre", "grenze"].map((k) => feld(ANGABE[k], an(h("textarea", { rows: 2, maxlength: 400, value: t[k] || "" }), (w) => { setze(t, k, w.trim()); setze(a, "tradition", t); }))),
+      haken("dosha", WERT.dosha, t, () => setze(a, "tradition", t)), haken("guna", WERT.guna, t, () => setze(a, "tradition", t)), feld(ANGABE.tcm, an(h("input", { value: (t.tcm || []).join(", ") }), (w) => { setze(t, "tcm", w.split(",").map((x) => x.trim()).filter(Boolean)); setze(a, "tradition", t); })),
+      p.heilkunde_bezug && reihe("punkte", a, () => ({ kennung: "", lage: "", schritt: 1 }), (x) => [zeileText("Kennung, zum Beispiel PC6", x, "kennung"), zeileText("Lage", x, "lage"), zahl("Schritt", x, "schritt", p.schritte.length)])),
+    gruppe("Prüfung", feld(ANGABE.pruefen_nach_monaten, an(h("input", { type: "number", min: 1, max: 60, inputmode: "numeric", value: a.pruefen_nach_monaten || "" }), (w) => setze(a, "pruefen_nach_monaten", w ? Math.trunc(+w) : null)), "Nach der Freigabe erinnert die Seite Prüfen daran."), text("strittig", "Solange hier etwas steht, lässt sich der Eintrag nicht freigeben.")),
+  ];
+}
 
 // Was vorher zu tun ist und was danach schwerfällt (P27).
 const SCHWER = { kochen: "Kochen", denken: "Denken", bewegung: "Bewegung", atemuebung_mit_anstrengung: "Atemübung mit Anstrengung", gespraech: "ein Gespräch", einschlafen: "Einschlafen" };
@@ -274,7 +338,7 @@ async function bearbeiten(id, themaId) {
     const saetze = [p.area === "BODY" && S.saetze.body, (heikel(p.area, p.modul) || p.heilkunde_bezug) && S.saetze.beratung].filter(Boolean);
     return saetze.filter((s) => !(p.hinweis || "").includes(s.replace(/\.$/, "")));
   };
-  const app = h("div"), hinweisHilfe = h("span", { class: "leise" }), fehler = h("div"), schritte = h("div", { class: "felder" }), quellen = h("div", { class: "felder" }), aussagen = h("div", { class: "felder" }), leichter = h("div", { class: "felder" }), mittel = h("div", { class: "felder" }), stufen = h("div", { class: "zwei" });
+  const app = h("div"), hinweisHilfe = h("span", { class: "leise" }), fehler = h("div"), schritte = h("div", { class: "felder" }), quellen = h("div", { class: "felder" }), aussagen = h("div", { class: "felder" }), leichter = h("div", { class: "felder" }), mittel = h("div", { class: "felder" }), mehrAngaben = h("div", { class: "felder" }), stufen = h("div", { class: "zwei" });
   const zeige = () => {
     app.replaceChildren(vorschau(p));
     const fehlt = pflichtsatz();
@@ -283,7 +347,7 @@ async function bearbeiten(id, themaId) {
   const an = (e, setze, ereignis = "input") => { e.addEventListener(ereignis, () => { setze(e.value); geaendert = true; zeige(); }); return e; };
   const text = (name, tag = "input", eig = {}) => an(h(tag, { value: p[name] || "", ...eig }), (w) => (p[name] = w.trim() || (["titel", "haeufigkeit"].includes(name) ? "" : null)));
   const hinweis = text("hinweis", "textarea");
-  const ort = ortswahl(p.area, p.modul, () => { p.area = ort.a.value; p.modul = ort.m.value || null; geaendert = true; zeige(); });
+  const ort = ortswahl(p.area, p.modul, () => { p.area = ort.a.value; p.modul = ort.m.value || null; geaendert = true; zeigeAngaben(); zeige(); });
 
   function zeigeSchritte() {
     schritte.replaceChildren(...p.schritte.map((s, i) => h("div", { class: "schritt" }, h("span", {}, `${i + 1}.`), an(h("input", { value: s, "aria-label": `Schritt ${i + 1}` }), (w) => { p.schritte[i] = w; zeigeLeichter(); }),
@@ -300,8 +364,8 @@ async function bearbeiten(id, themaId) {
     const frei = S.quellen.filter((q) => !p.quellen.some((x) => x.id === q.id));
     const wahl = auswahl(Object.fromEntries(frei.map((q) => [q.id, q.titel])), "", "Quelle aus der Sammlung wählen");
     wahl.setAttribute("aria-label", "Quelle übernehmen");
-    wahl.addEventListener("change", () => { p.quellen.push(structuredClone(frei.find((q) => q.id === wahl.value))); geaendert = true; zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); });
-    quellen.replaceChildren(...p.quellen.map((q) => h("div", { class: "block" }, quellKopf(q), h("div", {}, knopf("Entfernen", "trash-2", () => { p.quellen = p.quellen.filter((x) => x !== q); if (!p.quellen.length) p.quelle = null; geaendert = true; zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); })))),
+    wahl.addEventListener("change", () => { p.quellen.push(structuredClone(frei.find((q) => q.id === wahl.value))); geaendert = true; zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); zeigeAngaben(); });
+    quellen.replaceChildren(...p.quellen.map((q) => h("div", { class: "block" }, quellKopf(q), h("div", {}, knopf("Entfernen", "trash-2", () => { p.quellen = p.quellen.filter((x) => x !== q); if (!p.quellen.length) p.quelle = null; geaendert = true; zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); zeigeAngaben(); })))),
       frei.length ? wahl : h("p", { class: "leise" }, "Keine weitere Quelle in der Sammlung."), h("p", { class: "leise" }, "Neue Quellen erfasst du im Menü unter Quellen. Speichere vorher diesen Entwurf."));
   }
   function zeigeAussagen() {
@@ -311,12 +375,14 @@ async function bearbeiten(id, themaId) {
       const zeigeClaim = () => (claim.hidden = !(a.ernaehrung || domainVon(p.modul) === "NUTRITION_METABOLISM" || a.claim_kennung));
       const haken = h("input", { type: "checkbox", onchange: () => { a.ernaehrung = haken.checked; geaendert = true; zeigeClaim(); } });
       haken.checked = !!a.ernaehrung;
+      const dagegen = h("input", { type: "checkbox", onchange: () => { if (dagegen.checked) a.gegenbeleg = true; else delete a.gegenbeleg; geaendert = true; } });
+      dagegen.checked = !!a.gegenbeleg;
       ort.m.addEventListener("change", zeigeClaim);
       zeigeClaim();
       return h("div", { class: "block" }, feld(`Aussage ${i + 1}`, an(h("textarea", { value: a.text }), (w) => (a.text = w.trim()))),
         feld("Quelle", an(auswahl(namen, a.quelle_id in namen ? a.quelle_id : "", "Bitte wählen"), (w) => (a.quelle_id = w), "change")),
         feld("Fundstelle", an(h("textarea", { value: a.fundstelle }), (w) => (a.fundstelle = w.trim())), "Wörtliches Zitat oder Abschnitt, höchstens zwei Sätze."),
-        h("label", { class: "haken" }, haken, "Aussage über Ernährung"), claim,
+        h("label", { class: "haken" }, haken, "Aussage über Ernährung"), h("label", { class: "haken" }, dagegen, "Spricht gegen den Eintrag oder schränkt ihn ein"), claim,
         h("div", {}, knopf("Entfernen", "trash-2", () => { p.aussagen.splice(i, 1); geaendert = true; zeigeAussagen(); })));
     }), h("div", {}, knopf("Aussage", "plus", () => { p.aussagen.push({ text: "", quelle_id: p.quellen.length === 1 ? p.quellen[0].id : "", fundstelle: "" }); geaendert = true; zeigeAussagen(); })));
   }
@@ -359,9 +425,15 @@ async function bearbeiten(id, themaId) {
         h("div", {}, knopf("Entfernen", "trash-2", () => { liste.splice(i, 1); neu(); })));
     }), h("div", {}, knopf("Etwas Nötiges", "plus", () => { p.mittel = [...liste, { id: "", titel: "", art: "geraet", domains: [domainVon(p.modul)].filter(Boolean), pflicht: true, ersatz: null }]; geaendert = true; zeigeMittel(); })));
   }
-  const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; zeige(); } });
+  // Aufgeklappte Gruppen bleiben beim Neuzeichnen offen.
+  function zeigeAngaben() {
+    const offen = [...mehrAngaben.children].map((d) => d.open);
+    mehrAngaben.replaceChildren(...angabenFormular(p, an, (zeichnen) => { geaendert = true; if (zeichnen) zeigeAngaben(); zeige(); }));
+    offen.forEach((o, i) => (mehrAngaben.children[i].open = o));
+  }
+  const heil = h("input", { type: "checkbox", onchange: () => { p.heilkunde_bezug = heil.checked; geaendert = true; zeigeAngaben(); zeige(); } });
   heil.checked = p.heilkunde_bezug;
-  zeigeSchritte(); zeigeStufen(); zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); zeigeMittel(); zeige();
+  zeigeSchritte(); zeigeStufen(); zeigeQuellen(); zeigeAussagen(); zeigeLeichter(); zeigeMittel(); zeigeAngaben(); zeige();
   const form = h("form", { novalidate: true, onsubmit: async (ev) => {
     ev.preventDefault();
     const daten = structuredClone(p);
@@ -382,6 +454,7 @@ async function bearbeiten(id, themaId) {
   h("section", { class: "karte" }, h("h2", {}, "Evidenz"), stufen),
   h("section", { class: "karte" }, h("h2", {}, "Quellen"), quellen),
   h("section", { class: "karte" }, h("h2", {}, "Aussagen mit Fundstelle"), aussagen),
+  h("section", { class: "karte", id: "angaben" }, h("h2", {}, "Weitere Angaben"), h("p", { class: "leise" }, "Alles hier ist freiwillig. Lass leer, was du nicht weißt."), mehrAngaben),
   fehler, h("div", { class: "reihe" }, h("button", { class: "haupt" }, sym("check"), "Entwurf speichern"), h("a", { class: "knopf", href: id ? `#/eintrag/${id}` : "#/" }, "Abbrechen")));
   return [kopf(id ? "Protokoll bearbeiten" : "Neues Protokoll", id && alterName), h("div", { class: "teilung" }, form, h("aside", { class: "felder" }, h("h2", {}, "Vorschau wie in der App"), app))];
 }
@@ -396,10 +469,11 @@ function alsText(feldname, w) {
   if (feldname === "mittel") return w.map((m) => `${mittelText(m)}: ${m.domains.map((d) => S.katalog.domains.find((x) => x.key === d).name).join(", ")}`).join("\n");
   if (feldname === "vorbereitung") return `${vorlaufText(w)}: ${w.schritte.join(" ")}`;
   if (feldname === "danach_schwer") return w.map((x) => SCHWER[x]).join(", ");
+  if (feldname === "angaben") return angabenText(w).map(([name, wert]) => `${name}: ${wert}`).join("\n");
   if (feldname === "einsatz") return einsatzText(w).map(([name, wert]) => `${name}: ${wert}`).join("\n");
   if (feldname === "evidenz") return [HERKUNFT[w.herkunft], w.stufe_cebm && `Stufe ${w.stufe_cebm}`, w.note && `Note ${w.note}`].filter(Boolean).join(", ");
   if (feldname === "quellen") return w.map((q) => `${q.titel}\n${q.kennung.wert}, ${LIZENZ[q.lizenz]}, ${NUTZUNG[q.nutzung]}`).join("\n\n") || "leer";
-  if (feldname === "aussagen") return w.map((a) => `${a.text}\nFundstelle: ${a.fundstelle}\nQuelle: ${a.quelle_id}${a.claim_kennung ? `\nClaim: ${a.claim_kennung}` : ""}`).join("\n\n") || "leer";
+  if (feldname === "aussagen") return w.map((a) => `${a.text}\nFundstelle: ${a.fundstelle}\nQuelle: ${a.quelle_id}${a.claim_kennung ? `\nClaim: ${a.claim_kennung}` : ""}${a.gegenbeleg ? "\nSpricht dagegen" : ""}`).join("\n\n") || "leer";
   return typeof w === "boolean" ? (w ? "Ja" : "Nein") : String(w);
 }
 function vergleich(verlauf) {
@@ -536,7 +610,7 @@ async function eintrag(id, stichprobe) {
     kopf(p.titel, ortsname(p), d.entwurf ? marker("Entwurf", "file-text", "offen") : marker(`${STATUS[p.status]}, Version ${p.version}`, p.status === "geprueft" ? "check" : "undo-2", p.status === "geprueft" ? "gut" : ""), !stichprobe && h("a", { class: "knopf", href: `#/bearbeiten/${id}` }, sym("pencil"), d.entwurf ? "Bearbeiten" : "Neuer Entwurf")),
     g && h("p", { class: "leise" }, g.status === "geprueft" ? `Version ${g.version} freigegeben von ${g.geprueft_von} am ${datum(g.geprueft_am)}${g.freigabe_art === "stichprobe" ? ", per Stichprobe" : ""}.` : `Zurückgezogen von ${g.zurueckgezogen_von} am ${datum(g.zurueckgezogen_am)}. Grund: ${g.rueckzug_grund || "nicht angegeben"}`),
     h("div", { class: "teilung" },
-      h("section", { class: "karte" }, h("h2", {}, "Entwurf"), vorschau(p), h("h3", {}, "Aussagen"), p.aussagen.length ? h("ol", { class: "felder" }, p.aussagen.map((a, i) => h("li", { class: "schritt" }, h("strong", {}, `${i + 1}.`), h("div", {}, a.text)))) : h("p", { class: "leise" }, "Noch keine Aussage."), h("p", { class: "leise" }, `Evidenz: ${alsText("evidenz", p.evidenz)}`)),
+      h("section", { class: "karte" }, h("h2", {}, "Entwurf"), vorschau(p), h("h3", {}, "Aussagen"), p.aussagen.length ? h("ol", { class: "felder" }, p.aussagen.map((a, i) => h("li", { class: "schritt" }, h("strong", {}, `${i + 1}.`), h("div", {}, a.text, a.gegenbeleg && h("div", {}, marker("Spricht dagegen", "triangle-alert", "warn")))))) : h("p", { class: "leise" }, "Noch keine Aussage."), h("p", { class: "leise" }, `Evidenz: ${alsText("evidenz", p.evidenz)}`)),
       h("section", { class: "karte" }, h("h2", {}, "Quellen und Fundstellen"),
         p.quellen.length ? h("ul", { class: "liste" }, p.quellen.map((q) => h("li", {}, h("div", { class: "weit felder" }, quellKopf(q), p.aussagen.filter((a) => a.quelle_id === q.id).map(zitat))))) : h("p", { class: "leise" }, p.quelle ? `Nur als Text: ${p.quelle}` : "Noch keine Quelle."),
         ohneQuelle.length > 0 && h("div", { class: "felder" }, h("h3", {}, "Aussagen ohne Quelle"), ohneQuelle.map(zitat)))),
@@ -548,7 +622,7 @@ async function eintrag(id, stichprobe) {
 }
 
 function pruefen() {
-  const offen = S.eintraege.filter((e) => e.entwurf);
+  const offen = S.eintraege.filter((e) => e.entwurf), faellig = S.eintraege.filter((e) => e.pruefen_bis && e.pruefen_bis <= heute());
   const fachlich = offen.filter((e) => e.heikel), bereit = offen.filter((e) => !e.heikel && !e.freigabe_fehler.length), unfertig = offen.filter((e) => !e.heikel && e.freigabe_fehler.length);
   const haken = new Map(), fehler = h("div");
   const ziehen = knopf("Stichprobe ziehen", "clipboard-check", () => versuche(fehler, "Die Stichprobe wurde nicht gezogen", async () => { await api("stichprobe_ziehen", { ids: [...haken].filter(([, x]) => x.checked).map(([i]) => i) }); await neuLaden(); }), "haupt");
@@ -572,6 +646,7 @@ function pruefen() {
         h("details", {}, h("summary", {}, `Alle ${Object.keys(s.eintraege).length} Einträge dieser Freigabe`), h("ul", {}, Object.keys(s.eintraege).map((i) => h("li", {}, titelVon(i))))),
         u.felder, ort, h("div", {}, h("button", { class: fertig ? "haupt" : "" }, sym("check"), `Alle ${Object.keys(s.eintraege).length} freigeben`)));
     }),
+    faellig.length > 0 && h("section", { class: "karte", id: "faellig" }, h("h2", {}, "Neu zu lesen"), h("p", { class: "leise" }, "Freigegeben, aber die selbst gesetzte Zeit ist um. Die Apps zeigen sie weiter."), h("ul", { class: "liste" }, faellig.map((e) => eintragZeile(e, marker(`seit ${datum(e.pruefen_bis)}`, "clock", "offen"))))),
     !offen.length && h("section", { class: "karte" }, h("p", {}, "Kein offener Entwurf."), h("div", {}, h("a", { class: "knopf", href: "#/themen" }, sym("lightbulb"), "Zu den Themen"))),
     bereit.length > 0 && h("section", { class: "karte" }, h("h2", {}, "Bereit zur Freigabe"), h("ul", { class: "liste" }, bereit.map((e) => { const z = eintragZeile(e); z.prepend(haken.get(e.id)); return z; })), fehler, h("div", {}, ziehen)),
     unfertig.length > 0 && h("section", { class: "karte" }, h("h2", {}, "Noch nicht vollständig"), h("ul", { class: "liste" }, unfertig.map((e) => eintragZeile(e, h("div", { class: "unter leise" }, e.freigabe_fehler.map((f) => h("p", {}, klartext(f)))))))),

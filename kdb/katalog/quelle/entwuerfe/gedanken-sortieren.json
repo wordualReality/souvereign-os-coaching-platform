@@ -1,6 +1,17 @@
 {
   "protokolle": [
     {
+      "angaben": {
+        "beschreibung": "Offenes aus dem Kopf aufs Papier bringen und für höchstens drei Punkte den nächsten Schritt festlegen.",
+        "grenzen": "Nimmt nicht jede Sorge. Geprüft wurden unerledigte Vorhaben, keine belastenden Erlebnisse.",
+        "intensitaet": "leicht",
+        "kosten": "keine",
+        "phasen": [
+          "S",
+          "O"
+        ],
+        "zielzustand": "Höchstens drei Punkte haben einen nächsten Schritt mit Tag und Ort."
+      },
       "area": "MIND",
       "aussagen": [
         {
@@ -20,6 +31,7 @@
         },
         {
           "fundstelle": "\"reminders do not influence future-oriented thinking in block 1 but do improve PM target detection [...].\"",
+          "gegenbeleg": true,
           "quelle_id": "dupre-2023",
           "text": "Gegenbeleg: Erinnerungen halfen beim Drandenken, machten den Kopf vorher aber nicht freier."
         }

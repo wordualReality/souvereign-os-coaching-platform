@@ -4,7 +4,7 @@ Geprüfte Dateien, die SOV, Arcava und Kompass gleich lesen:
 
 | Datei in `ausgabe/` | Inhalt |
 |---|---|
-| `katalog.json` | Areas, Domains, Module. Seit Version 1.1.0 je Domain das Feld `heikel` |
+| `katalog.json` | Areas, Domains, Module. Seit Version 1.1.0 je Domain das Feld `heikel`, seit 1.2.0 freiwillig `subdomains` |
 | `protokolle.json` | Protokolle in der Form `protokolle.v1`, unverändert seit PR 25 |
 | `protokolle.v1_1.json` | Dieselben Protokolle mit Evidenz, Quellen, Fundstellen und Freigaben |
 | `baeume.json` | Fähigkeitsbäume je Ziel mit Meilensteinen und Cross-Referenzen, Form `baeume.v1` |
@@ -243,3 +243,21 @@ Zwei freiwillige Felder am Protokoll, im Export in `protokolle.v1_1.json`:
 - `danach_schwer`: Stichworte wie `kochen` oder `denken`. Das ist Erfahrung und kein Beleg. Die App fragt damit beim Planen nach und sperrt nichts.
 
 Fehlen die Felder, ändert sich für die Apps nichts. Dauert die Vorbereitung länger, etwa Einkaufen vor dem Vorkochen, gehört sie als eigener Block in den Plan und nicht auf die Karte am Vorabend.
+
+## Freiwillige Angaben
+
+`angaben` am Protokoll sammelt, was die Apps nutzen können, aber nicht brauchen (KDB-C28 und Lücken aus dem Archiv). Jedes Feld lässt sich einzeln weglassen. Fehlt eines, weiß die KDB es nicht, und die App zeigt nichts.
+
+| Felder | Wofür |
+|---|---|
+| `beschreibung`, `warum_enthalten`, `grenzen`, `zielzustand`, `kpi` | Erklärung in der App. Gefahren stehen weiter in `gegenanzeige`, denn nur die sperrt |
+| `phasen`, `intensitaet`, `kosten`, `zeitpunkt`, `monate`, `regionen`, `lebenslagen`, `berufe` | Auswahl und Planung. `zeitpunkt` ist ein Vorschlag. Ein Abstand ohne Quelle ist ein Startwert aus Erfahrung |
+| `subdomains`, `zusammenhang` | Ebene unter den Modulen und Verbindungen zu anderen Protokollen oder Modulen |
+| `gruppen` | Was für Kinder, Ältere, Schwangere oder Einsteiger anders ist, nur mit Quelle |
+| `tradition` | Überlieferte Lehre, immer zusammen mit dem, was daran nicht belegt ist. Nie eine Diagnose |
+| `punkte` | Akupressurpunkte, nur mit `heilkunde_bezug` |
+| `pruefen_nach_monaten`, `strittig` | Erinnerung auf der Seite Prüfen. Strittiges lässt sich nicht freigeben. Wird ein freigegebener Eintrag strittig, musst du ihn zurückziehen |
+
+Dazu kommen `interessenkonflikt` an der Quelle und `gegenbeleg: true` an einer Aussage, die gegen den Eintrag spricht oder ihn einschränkt.
+
+`katalog.json` kennt ab 1.2.0 freiwillig `subdomains` aus amtlichen Verzeichnissen: MeSH für Körper, KldB 2010 für Arbeit, ESVG 2010 für Finanzen, COICOP 2018 für Kleidung. Alle 34 stehen auf `vorschlag` und damit nur im Testexport. `frueher` hält alte Namen nach einer Umbenennung, der Schlüssel bleibt.

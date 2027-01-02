@@ -1,6 +1,6 @@
 {
   "schema": "katalog.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "vollstaendig": true,
   "soll": {
     "domains": 27,
@@ -627,6 +627,348 @@
       "name": "WorkDirectionOS",
       "area": "WORK",
       "domain": "WORK_DIRECTION_ENGAGEMENT"
+    }
+  ],
+  "subdomains": [
+    {
+      "key": "BODY_A01",
+      "name": "Körperregionen",
+      "area": "BODY",
+      "modul": "MOVEMENT_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A01",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A02",
+      "name": "Bewegungsapparat",
+      "area": "BODY",
+      "modul": "MOVEMENT_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A02",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A03",
+      "name": "Verdauungssystem",
+      "area": "BODY",
+      "modul": "DIGESTIVE_FUNCTION_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A03",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A04",
+      "name": "Atmungssystem",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A04",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A05",
+      "name": "Harn- und Geschlechtsorgane",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A05",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A06",
+      "name": "Hormonsystem",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A06",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A07",
+      "name": "Herz-Kreislauf-System",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A07",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A08",
+      "name": "Nervensystem",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A08",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A09",
+      "name": "Sinnesorgane",
+      "area": "BODY",
+      "modul": null,
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A09",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A10",
+      "name": "Gewebe",
+      "area": "BODY",
+      "modul": "RECOVERY_ADAPTATION_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A10",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A12",
+      "name": "Körperflüssigkeiten",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A12",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A14",
+      "name": "Mund, Kiefer und Zähne",
+      "area": "BODY",
+      "modul": "DIGESTIVE_FUNCTION_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A14",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A15",
+      "name": "Blut und Immunsystem",
+      "area": "BODY",
+      "modul": "HOMEOSTASIS_OS",
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A15",
+      "status": "vorschlag"
+    },
+    {
+      "key": "BODY_A17",
+      "name": "Haut, Haare und Nägel",
+      "area": "BODY",
+      "modul": null,
+      "eltern": null,
+      "verzeichnis": "mesh",
+      "kennung": "A17",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K0",
+      "name": "Militär",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "0",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K1",
+      "name": "Land-, Forst- und Tierwirtschaft und Gartenbau",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "1",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K2",
+      "name": "Rohstoffgewinnung, Produktion und Fertigung",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "2",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K3",
+      "name": "Bau, Architektur, Vermessung und Gebäudetechnik",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "3",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K4",
+      "name": "Naturwissenschaft, Geografie und Informatik",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "4",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K5",
+      "name": "Verkehr, Logistik, Schutz und Sicherheit",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "5",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K6",
+      "name": "Kaufmännische Dienstleistungen, Warenhandel, Vertrieb, Hotel und Tourismus",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "6",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K7",
+      "name": "Unternehmensorganisation, Buchhaltung, Recht und Verwaltung",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "7",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K8",
+      "name": "Gesundheit, Soziales, Lehre und Erziehung",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "8",
+      "status": "vorschlag"
+    },
+    {
+      "key": "WORK_K9",
+      "name": "Sprach-, Literatur-, Geistes-, Gesellschafts- und Wirtschaftswissenschaften, Medien, Kunst, Kultur und Gestaltung",
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "eltern": null,
+      "verzeichnis": "kldb-2010",
+      "kennung": "9",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F1",
+      "name": "Währungsgold und SZR",
+      "area": "FINANCE",
+      "modul": "INVESTMENT_STEWARDSHIP_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.1",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F2",
+      "name": "Bargeld und Einlagen",
+      "area": "FINANCE",
+      "modul": "LIQUIDITY_RUNWAY_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.2",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F3",
+      "name": "Wertpapiere",
+      "area": "FINANCE",
+      "modul": "INVESTMENT_STEWARDSHIP_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.3",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F4",
+      "name": "Kredite",
+      "area": "FINANCE",
+      "modul": "LIABILITY_MANAGEMENT_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.4",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F5",
+      "name": "Anteilsrechte",
+      "area": "FINANCE",
+      "modul": "INVESTMENT_STEWARDSHIP_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.5",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F6",
+      "name": "Versicherungs-, Alterssicherungs- und Standardgarantiesysteme",
+      "area": "FINANCE",
+      "modul": "FINANCIAL_RISK_PROTECTION_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.6",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F7",
+      "name": "Finanzderivate und Mitarbeiteraktienoptionen",
+      "area": "FINANCE",
+      "modul": "INVESTMENT_STEWARDSHIP_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.7",
+      "status": "vorschlag"
+    },
+    {
+      "key": "FIN_F8",
+      "name": "Sonstige Forderungen/Verbindlichkeiten",
+      "area": "FINANCE",
+      "modul": "LIABILITY_MANAGEMENT_OS",
+      "eltern": null,
+      "verzeichnis": "esvg-2010",
+      "kennung": "F.8",
+      "status": "vorschlag"
+    },
+    {
+      "key": "HOME_C031",
+      "name": "Bekleidung",
+      "area": "HOME",
+      "modul": "PHYSICAL_ASSET_STEWARDSHIP_OS",
+      "eltern": null,
+      "verzeichnis": "coicop-2018",
+      "kennung": "03.1",
+      "status": "vorschlag"
+    },
+    {
+      "key": "HOME_C032",
+      "name": "Schuhe",
+      "area": "HOME",
+      "modul": "PHYSICAL_ASSET_STEWARDSHIP_OS",
+      "eltern": null,
+      "verzeichnis": "coicop-2018",
+      "kennung": "03.2",
+      "status": "vorschlag"
     }
   ]
 }

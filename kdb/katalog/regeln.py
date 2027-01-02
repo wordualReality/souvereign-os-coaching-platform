@@ -1,4 +1,6 @@
 """Inhaltliche Regeln für Protokolle. Reine Funktionen: kein Netz, kein Schreiben."""
+import calendar
+import datetime
 import re
 import unicodedata
 from urllib.parse import urlsplit
@@ -191,6 +193,51 @@ def vorbereitung_fehler(p):
     return fehler
 
 
+def angaben_fehler(katalog, p):
+    """Freiwillige Angaben (Etappe 2 aus PB-KDB-20270101-03). Geprüft wird nur, was dasteht."""
+    a = p.get("angaben")
+    if a is None:
+        return []
+    fehler, bekannt = [], {q["id"] for q in p["quellen"]}
+    abstaende = a.get("zeitpunkt", {}).get("abstand", [])
+    for x in abstaende:
+        if (x["quelle_id"] is None) != (x["fundstelle"] is None):
+            fehler.append("angaben: Abstand braucht Quelle und Fundstelle zusammen oder keine von beiden")
+    for x in abstaende + a.get("gruppen", []):
+        if x["quelle_id"] is not None and x["quelle_id"] not in bekannt:
+            fehler.append(f"angaben: Quelle {x['quelle_id']} steht nicht im Protokoll")
+        if anzahl_saetze(x["fundstelle"] or "") > 2:
+            fehler.append("angaben: Fundstelle hat mehr als zwei Sätze")
+    gruppen = [g["gruppe"] for g in a.get("gruppen", [])]
+    fehler += [f"angaben: Gruppe {g} ist doppelt" for g in sorted({g for g in gruppen if gruppen.count(g) > 1})]
+    subdomains = {s["key"]: s["area"] for s in katalog.get("subdomains", [])}
+    fehler += [f"angaben: unbekannte Subdomain {s}" for s in a.get("subdomains", []) + a.get("berufe", []) if s not in subdomains]
+    fehler += [f"angaben: Subdomain {s} gehört nicht zur Area {p['area']}" for s in a.get("subdomains", []) if subdomains.get(s, p["area"]) != p["area"]]
+    module = {m["key"] for m in katalog["module"]}
+    for z in a.get("zusammenhang", []):
+        art, ziel = z["auf"].split(":")
+        if art == "modul" and ziel not in module:
+            fehler.append(f"angaben: unbekanntes Modul {ziel}")
+        if ziel == p["id"]:
+            fehler.append("angaben: Ein Eintrag hängt nicht mit sich selbst zusammen")
+    if a.get("punkte") and not p["heilkunde_bezug"]:
+        fehler.append("angaben: Akupressurpunkte brauchen heilkunde_bezug")
+    fehler += [f"angaben: Punkt {x['kennung']}: Schritt {x['schritt']} gibt es nicht" for x in a.get("punkte", []) if x["schritt"] > len(p["schritte"])]
+    if p["status"] == "geprueft" and a.get("strittig"):
+        fehler.append("angaben: Strittig. Erst die offene Frage klären, dann freigeben")
+    return fehler
+
+
+def pruefen_bis(p):
+    """Wann ein freigegebener Eintrag neu zu lesen ist (KDB-NEU-03), oder None."""
+    monate = (p.get("angaben") or {}).get("pruefen_nach_monaten")
+    if p["status"] != "geprueft" or not monate or leer(p["geprueft_am"]):
+        return None
+    tag = datetime.date.fromisoformat(p["geprueft_am"])
+    jahr, monat = divmod(tag.year * 12 + tag.month - 1 + monate, 12)
+    return tag.replace(year=jahr, month=monat + 1, day=min(tag.day, calendar.monthrange(jahr, monat + 1)[1])).isoformat()
+
+
 def nur_belegte_stufen(p):
     """Für den Export: Stufen ohne Quelle und Fundstelle bleiben in der Werkstatt."""
     if "leichtere_stufen" not in p:
@@ -269,7 +316,7 @@ def protokoll_fehler(katalog, p, v1_1):
     for q in p["quellen"]:
         fehler += quellen_fehler(q)
     fehler += aussagen_fehler(p, domain_von(katalog, p) == ERNAEHRUNG_DOMAIN)
-    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", [])) + einsatz_fehler(p) + vorbereitung_fehler(p)
+    fehler += stufen_fehler(p) + mittel_fehler(p.get("mittel", [])) + einsatz_fehler(p) + vorbereitung_fehler(p) + angaben_fehler(katalog, p)
     if geprueft:
         fehler += _freigabe_fehler(p, heikel)
     return fehler
