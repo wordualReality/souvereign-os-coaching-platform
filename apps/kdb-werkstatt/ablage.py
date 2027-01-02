@@ -69,8 +69,9 @@ def _kurz(fehler):
 
 
 class Ablage:
-    def __init__(self, quelle, ausgabe, testausgabe):
+    def __init__(self, quelle, ausgabe, testausgabe, arcava=None):
         self.quelle, self.ausgabe, self.testausgabe = Path(quelle), Path(ausgabe), Path(testausgabe)
+        self.arcava = arcava and Path(arcava)
         self.sperre = threading.RLock()
 
     # Dateien
@@ -168,7 +169,8 @@ class Ablage:
                     defekt.append({"id": pid, "fehler": _kurz(fehler) or ["Datei ist nicht lesbar"]})
             fertig = set(bestand.ids())
             quellen = {q["id"]: q for q in bestand.quellen["quellen"]}
-            return {"katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
+            luecken, luecken_fehler = self._luecken(bestand)
+            return {"luecken": luecken, "luecken_fehler": luecken_fehler, "katalog": bestand.katalog, "eintraege": eintraege, "defekt": defekt, "quellen": list(quellen.values()),
                     "themen": [{**t, "offen": t["id"] not in fertig} for t in bestand.themen["themen"]],
                     "stichproben": [{**s, "veraltet": self._geaendert(bestand, s)} for s in bestand.stichproben.values()
                                     if s["freigegeben_am"] is None and not s.get("verworfen_am")],
@@ -177,6 +179,18 @@ class Ablage:
                     "sperren": {k: name for k, (name, _) in gegenanzeigen.SPERREN.items()},
                     "schluessel": gegenanzeigen.SCHLUESSEL,
                     "ausgabe": str(self.ausgabe), "testausgabe": str(self.testausgabe)}
+
+    def _luecken(self, bestand):
+        """Fragen ohne Antwort aus Arcava, nur lesend. In der Datei stehen auch Klienten, deshalb geht nur Text und Tag dieser Liste weiter."""
+        if not self.arcava:
+            return [], None
+        try:
+            daten = kdb.lade(self.arcava).get("kdb_luecken", [])
+            offen = [{"text": " ".join(x["text"].split()), "am": x["created_at"][:10]} for x in daten]
+        except (kdb.Pruefung, KeyError, TypeError, AttributeError):
+            return [], "Die Datei von Arcava ist nicht lesbar"
+        bekannt = {t[f].strip().lower() for t in bestand.themen["themen"] for f in ("titel", "frage")}
+        return [x for x in offen if x["text"] and x["text"].lower() not in bekannt], None
 
     def _videoliste(self, bestand):
         """Öffentliche Liste und die private Datei dieses Rechners. Die private geht nie in den Export."""

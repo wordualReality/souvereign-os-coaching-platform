@@ -182,7 +182,12 @@ function themen() {
   const leer = S.katalog.module.filter((m) => !S.eintraege.some((e) => e.modul === m.key) && !offen.some((t) => t.modul === m.key));
   return [
     kopf("Offene Themen", "Auftrag kopieren und in Claude Code einfügen. Claude sucht Quellen und legt einen Entwurf unter Prüfen ab."),
-    auftrag, gruppe("sov", "Zuerst, für SOV"), gruppe("breite", "Danach, in die Breite"),
+    auftrag,
+    (S.luecken.length > 0 || S.luecken_fehler) && h("section", { class: "karte", id: "luecken" }, h("h2", {}, "Fragen ohne Antwort"),
+      h("p", { class: "leise" }, S.luecken_fehler || "Coaches haben das in Arcava notiert, weil die KDB nichts dazu hat. Themen stehen im öffentlichen Repository, deshalb Namen und Persönliches vorher herausnehmen."),
+      h("ul", { class: "liste" }, S.luecken.map((l) => h("li", {}, h("div", { class: "weit" }, h("h3", {}, l.text), h("p", { class: "leise" }, `Notiert am ${l.am.split("-").reverse().join(".")}`)),
+        knopf("Als Thema übernehmen", "plus", () => { titel.value = frage.value = l.text; titel.closest("form").scrollIntoView(); titel.focus(); }))))),
+    gruppe("sov", "Zuerst, für SOV"), gruppe("breite", "Danach, in die Breite"),
     h("form", { class: "karte", onsubmit: async (ev) => {
       ev.preventDefault();
       if (await versuche(fehler, "Das Thema wurde nicht angelegt", () => api("thema", { titel: titel.value, frage: frage.value, area: ort.a.value, modul: ort.m.value || null, reihe: reihe.value }))) { await neuLaden(); melde("Thema angelegt"); }

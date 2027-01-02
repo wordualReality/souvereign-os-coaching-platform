@@ -104,9 +104,10 @@ def main(argv=None):
     parser.add_argument("--quelle", type=Path, default=REPO / "kdb/katalog/quelle")
     parser.add_argument("--ausgabe", type=Path, default=REPO / "kdb/katalog/ausgabe")
     parser.add_argument("--testausgabe", type=Path, default=HIER / "testausgabe")
+    parser.add_argument("--arcava", type=Path, help="Datei store.json von Arcava auf diesem Rechner, zeigt deren Fragen ohne Antwort unter Themen")
     args = parser.parse_args(argv)
     try:
-        server = baue_server(Ablage(args.quelle, args.ausgabe, args.testausgabe), args.port)
+        server = baue_server(Ablage(args.quelle, args.ausgabe, args.testausgabe, args.arcava), args.port)
     except OSError:
         sys.exit(f"Anschluss {args.port} ist belegt. Läuft die Werkstatt schon? Sonst: --port {args.port + 1}")
     adresse = f"http://127.0.0.1:{server.server_address[1]}/"

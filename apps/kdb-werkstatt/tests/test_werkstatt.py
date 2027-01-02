@@ -54,6 +54,20 @@ class Basis(unittest.TestCase):
 
 
 class AblageTest(Basis):
+    def test_fragen_ohne_antwort_aus_arcava(self):
+        datei = self.quelle.parent / "store.json"
+        self.assertEqual(self.a.stand()["luecken"], [])
+        self.a.arcava = datei
+        self.assertIn("nicht lesbar", self.a.stand()["luecken_fehler"])
+        datei.write_text(json.dumps({"clients": [{"name": "Erfundener Mensch"}], "kdb_luecken": [
+            {"id": "1", "text": "Erfundene  Frage", "created_at": "2027-01-02T08:00:00Z", "client_id": "c1"}]}))
+        vorher, stand = datei.read_bytes(), self.a.stand()
+        self.assertEqual(stand["luecken"], [{"text": "Erfundene Frage", "am": "2027-01-02"}])
+        self.assertNotIn("Erfundener Mensch", json.dumps(stand, ensure_ascii=False))
+        self.a.thema("Anderer Titel", "erfundene frage", "MIND", None, "breite")
+        self.assertEqual(self.a.stand()["luecken"], [])
+        self.assertEqual(datei.read_bytes(), vorher)
+
     def test_durchlauf_freigeben_und_exportieren(self):
         pid = "beispiel-tagesfokus"
         self.assertEqual(self.a.exportiere()["anzahl"], 0)

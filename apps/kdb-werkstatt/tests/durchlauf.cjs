@@ -33,7 +33,9 @@ async function main() {
   fs.writeFileSync(path.join(quelle, "baeume/entwuerfe/erfundenes-ziel.json"), JSON.stringify(baum));
   const video = (n, dauer_min, ausruestung) => ({ id: `erfunden-${n}`, titel: `Erfunden ${n}`, art: "video", url: `https://example.org/${n}`, anbieter: "Erfundener Kanal", start_sekunden: 21, dauer_min, niveau: "einstieg", ausruestung, area: "MIND", modul: "ATTENTION_OS", weitere_module: [], vorsicht: null, vorschlagen: true, status: "entwurf", geprueft_von: null, geprueft_am: null, fachfreigabe_von: null, fachfreigabe_am: null });
   fs.writeFileSync(path.join(quelle, "ressourcen.privat.json"), JSON.stringify({ schema: "ressourcen.v1", version: "1.0.0", ressourcen: [video(9, 9, []), video(15, 15, ["Matte"]), video(30, 30, []), video(99, null, [])] }));
-  const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test")]);
+  const arcava = path.join(TMP, "store.json"); // erfunden
+  fs.writeFileSync(arcava, JSON.stringify({ clients: [{ name: "Erfundener Mensch" }], kdb_luecken: [{ id: "1", text: "Erfundene Frage ohne Antwort", created_at: "2027-01-02T08:00:00Z" }] }));
+  const server = spawn(PYTHON, [path.join(REPO, "apps/kdb-werkstatt/werkstatt.py"), "--ohne-browser", "--port", "0", "--quelle", quelle, "--ausgabe", path.join(TMP, "ausgabe"), "--testausgabe", path.join(TMP, "test"), "--arcava", arcava]);
   server.stderr.pipe(process.stderr);
   const adresse = await new Promise((ja, nein) => { server.stdout.on("data", (d) => { const m = /http:\S+/.exec(d); if (m) ja(m[0]); }); server.on("exit", () => nein(new Error("Server startet nicht"))); });
   const browser = await chromium.launch();
@@ -66,6 +68,11 @@ async function main() {
     await bild("02_fuellstand_je_modul");
     await geh("themen", "Offene Themen");
     await bild("03_themen");
+    pruefe("Frage ohne Antwort erscheint, ohne Klienten", (await seite.locator("#luecken").innerText()).includes("Erfundene Frage ohne Antwort") && !(await seite.content()).includes("Erfundener Mensch"));
+    await seite.getByRole("button", { name: "Als Thema übernehmen" }).click();
+    await seite.getByRole("button", { name: "Thema anlegen" }).click();
+    await seite.locator("#luecken").waitFor({ state: "detached" });
+    pruefe("Als Thema übernommen verschwindet die Frage", await seite.getByRole("heading", { name: "Erfundene Frage ohne Antwort" }).count() === 1);
 
     // Quelle erfassen
     await geh("quellen", "Quellen");
