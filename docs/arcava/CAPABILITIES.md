@@ -292,3 +292,16 @@ Auftrag P20 aus Doc 105, dazu P26 Punkt 4. Geprüft lokal mit erfundenen Daten �
 | Bild beim Coach: was, wann, wird es besser, was hilft | GEBAUT | Keine für Klienten |
 | Vorschläge mit Betreuungshinweis, Übernahme in den Entwurf | GEBAUT, INHALT FEHLT | Keine für Klienten |
 | Nächster Schritt aus den Stufen nur für den Coach | GEBAUT, INHALT FEHLT | Keine für Klienten |
+
+## 22 Stand Überblick für Coaches (02.01.2027)
+
+Aufträge P23 und P26 Punkt 5 und 6. Geprüft lokal mit erfundenen Daten, `tests/lage.test.ts`, `tests/stand.test.ts` und `e2e/ueberblick.mjs` (35 Prüfungen). Ob ein Coach die Lage in einer Minute erfasst, ist nicht mit einer Person geprüft. Die unabhängige Abnahme steht aus.
+
+| Zuwachs | Ist | App-Zeit |
+|---|---|---|
+| Vier Antworten je Klient, nur aus Geteiltem | GEBAUT | Keine für Klienten |
+| Tage einer Woche hinter jeder Säule, alle Messwerte aufklappbar | GEBAUT | Nur Anzeige |
+| Was hilft und was zu viel war, ab drei Bewertungen | GEBAUT | Nur Anzeige |
+| Druckseite für das Gespräch | GEBAUT | Keine für Klienten |
+| Laufende Journeys auf der Startseite des Coaches | GEBAUT | Keine für Klienten |
+| Stand in freundlichen Worten, „Das sehe ich anders“ | GEBAUT | Ein Satz, nur auf eigenen Wunsch |

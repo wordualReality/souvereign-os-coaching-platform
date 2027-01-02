@@ -161,7 +161,7 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 
 - Die Stufe steht an der Journey und nicht an einer Version. Einordnen ändert keine Schritte und braucht deshalb keine neue Version.
 - `einstufungen[]` wächst nur. Der neueste Eintrag des Coaches gilt, sonst die Antwort im Assessment (`assessments[].stand`), sonst ist der Stand offen.
-- Der Klient bekommt `einstufungen` nicht, auch nicht den Grund. Teilt er einen Bereich nicht, fehlt dem Coach die Antwort dazu.
+- Der Klient bekommt `einstufungen` nur beim Lesen und ohne `grund` und `von`. Er sieht dazu freundliche Worte aus `KLIENT_WORTE` in `lib/stand.ts`. Teilt er einen Bereich nicht, fehlt dem Coach die Antwort dazu.
 - Offene Grundpfeiler kommen aus `stufen.json`, nur freigegebene. Ein Grundpfeiler trägt, wenn der Klient es sagt, wenn er an genug Tagen gemacht wurde oder wenn der Stand schon bei Vertiefung liegt. Ohne Grundpfeiler in der KDB vergleicht der Hinweis nur die Stufen.
 - Der Lebensbereich einer Journey ergibt sich aus ihren Schritten.
 - Fehlt `stufen.json` im Export, läuft alles ohne diese Angaben weiter.
@@ -209,3 +209,15 @@ Die Durchklick-Tests überschreiben ihre Datenablage. Nie auf eigene Daten richt
 - Höchstens drei Vorschläge, einer davon aus den Stufen, dieser höchstens einmal je Woche. „Außerhalb deines Angebots“ heißt: weder in einer eigenen Journey noch in einer angebotenen Methode.
 - Fehlt der KDB etwas, merkt es nur der Coach vor, ohne Bezug zum Klienten.
 - Denkschleifen trägt man nur im Rückblick ein. Die App unterbricht dabei nicht.
+
+## Notfallworte vor freiem Text
+
+- `notfallIn` in `lib/kdb/erst.ts` steht vor jedem Speichern von freiem Text, auf den die App antwortet. Es nutzt die Liste aus `anliegen.ts` und geht auch ohne erreichbare KDB.
+- `tests/notfall.test.ts` schickt alle Sätze aus `notfall-faelle.json` durch diesen Weg und durch die Skillsuche. Liste und Regeln kommen unverändert aus Pull Request 43.
+
+## Überblick für Coaches und Stand in Worten (P23, P26 Punkt 5 und 6)
+
+- `lib/lage.ts` rechnet, `lib/ueberblick.ts` holt die Angaben dazu, `app/Lage.tsx` zeigt. Überblick und Druckseite nutzen dieselben Funktionen. Gezählt wird nur Geteiltes, und das steht dabei.
+- Lesarten ohne Vorgabe: Das letzte Gespräch ist die letzte abgeschlossene Gesprächsseite vor heute, sonst gelten 14 Tage. Verglichen wird mit einer gleich langen Zeit davor, und nur, wenn die Begleitung da schon lief. „Was hilft“ beginnt bei drei Bewertungen und behauptet keine Ursache. Zahlen über mehrere Klienten stehen erst ab drei aktiven Klienten da, in der Reihenfolge des Alphabets.
+- Wie es dem Klienten ging, sieht nur er selbst.
+- `stand_einwaende[]` hält „Das sehe ich anders“. Der Einwand ist erledigt, wenn der Coach ihn gesehen hat oder neu einstuft. Er zählt nicht als dringend.

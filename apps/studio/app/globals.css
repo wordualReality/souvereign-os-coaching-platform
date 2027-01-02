@@ -152,4 +152,4 @@ button.leise { background: none; color: var(--soft); text-decoration: underline;
 .choice > input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .15rem; }
 /* Hinweis bei langsamen Seitenwechseln */
 .laedt { position: fixed; top: .6rem; left: 50%; transform: translateX(-50%); z-index: 20; background: var(--mint); color: var(--ink); border: 1px solid var(--accent); border-radius: 99px; padding: .35rem 1rem; font-weight: 600; }
-@media print { nav.top { display: none; } body { background: #fff; } .shell { padding: 0; max-width: none; } }
+@media print { nav.top { display: none; } html, body { background: #fff; } .shell { padding: 0; max-width: none; } }

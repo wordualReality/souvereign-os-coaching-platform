@@ -54,6 +54,11 @@ Der Überblick führt dich durch die Aufnahme: Vereinbarung, Einladung, erste An
 ### Stufen und Stand
 Jede Journey kann eine Stufe haben: Grundlage, Vertiefung oder Fortgeschritten. Danach filterst du die Liste. Im Reiter Überblick des Klienten tippst du unter „Was schon steht“ an, was er je Bereich mitbringt. Passt eine Journey nicht dazu, sagt dir das beim Zuweisen ein Hinweis. Zuweisen kannst du trotzdem.
 
+Dein Klient liest die Stufe in freundlichen Worten, nie deinen Grund. Sieht er es anders, steht sein Satz an dieser Stelle. Mit „Gesehen“ ist er erledigt.
+
+### Ein Klient in Kürze
+Oben im Reiter Überblick stehen vier Antworten: wo er steht, was sich seit dem letzten Gespräch verändert hat, was zu viel war und was als Nächstes ansteht. Tippst du auf eine Säule, siehst du die Tage dieser Woche. „Seite für das Gespräch drucken“ öffnet eine Seite, die auf ein Blatt passt. Auf deiner Startseite siehst du zusätzlich alle laufenden Journeys.
+
 ### Methoden anbieten
 Unter „Methoden“ suchst du einen Skill, zum Beispiel Handstand, vergleichst die Methoden und hakst an, womit du arbeitest. Darunter trägst du eigene Methoden ein, auch zu Themen, die die KDB nicht kennt. Im Reiter Journey des Klienten bietest du unter „Etwas lernen“ eine Methode fest an oder mehrere zur Wahl. Danach legst du mit einem Tipp den Journey-Entwurf an, änderst ihn und weist ihn zu.
 
@@ -115,6 +120,8 @@ Hier pflegst du die Anleitungen hinter dem Akut-Knopf. Nutzt ein Klient sie, sie
 
 ### Messwerte und Rückblick
 Unter „Deine Messwerte“ hältst du fest, was du messen willst, zum Beispiel Klimmzüge oder Schlafdauer. Die App vergleicht dich nur mit dir selbst und zeigt deinen Bestwert mit dem davor. Ein Tippfehler lässt sich jederzeit ändern, der Bestwert stimmt danach wieder. Dein Coach sieht eine Messgröße erst, wenn du sie teilst. Den Rückblick auf die Woche und auf den letzten Meilenstein findest du unter Fortschritt.
+
+Unter Fortschritt siehst du auch, was dir hilft, wie es dir ging und wo du stehst. Wie es dir ging, siehst nur du. Passt dir nicht, wie dein Coach dich sieht, tippst du auf „Das sehe ich anders“ und schreibst ihm einen Satz.
 
 ### Eine Methode wählen
 Stellt dir dein Coach mehrere Methoden zur Wahl, steht das auf deiner Startseite. Du vergleichst sie und wählst eine. Wechseln kannst du, bis dein Coach daraus die Journey anlegt. Eigene Methoden deines Coaches sind als solche gekennzeichnet.
