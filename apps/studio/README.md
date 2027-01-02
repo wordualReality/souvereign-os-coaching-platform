@@ -47,7 +47,7 @@ Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in
     ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3115
     node e2e/einstieg.mjs ./screens /tmp/einstieg.json   # Server auf Port 3117 mit leerer Ablage ARCAVA_STUDIO_DATA=/tmp/einstieg.json: erster Start von Coach und Klient
     node e2e/kdb-testdaten.mjs /tmp/kdb-test   # erfundene KDB, den Server dann mit ARCAVA_KDB=/tmp/kdb-test starten
-    ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116
+    ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116, ARCAVA_KDB wie beim Server
     ARCAVA_STUDIO_DATA=/tmp/alltag.json node e2e/alltag.mjs ./screens     # ebenso, Port 3114
     ARCAVA_STUDIO_DATA=/tmp/teilen.json node e2e/teilen.mjs ./screens     # ebenso, Port 3118
     ARCAVA_STUDIO_DATA=/tmp/material.json node e2e/material.mjs ./screens   # ebenso, Port 3119
@@ -59,6 +59,7 @@ Beim ersten Start legst du unter `/anmelden` das erste Konto an. Daten liegen in
     ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/lernen.json node e2e/lernen.mjs ./screens   # ebenso, Port 3125, Server mit ARCAVA_KDB
     ARCAVA_STUDIO_DATA=/tmp/fenster.json node e2e/fenster.mjs ./screens   # ebenso, Port 3126
     ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/reize.json node e2e/reize.mjs ./screens   # ebenso, Port 3127, Server mit ARCAVA_KDB
+    ARCAVA_STUDIO_DATA=/tmp/ueberblick.json node e2e/ueberblick.mjs ./screens   # ebenso, Port 3128
     node --experimental-strip-types e2e/rhythmus.mjs                      # Regeln für Tag und Woche, ohne Server
 
 Die Durchläufe melden sich über `e2e/anmelden.mjs` an. Auch `flow.mjs` braucht dafür `ARCAVA_STUDIO_DATA`. Auf anderen Systemen als dem Mac zeigt `CHROME_PATH` auf Chrome.

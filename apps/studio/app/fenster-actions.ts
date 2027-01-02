@@ -4,11 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { schliesseSchrittAb } from "@/lib/abschluss";
 import { setzeHaken } from "@/lib/anfrage";
-import { suche } from "@/lib/anliegen";
 import { ERINNERUNG, GENUG, leseAntwort, leseUhr, MAX_COACHFRAGEN, standardWahl, WAHL, type FensterWahl } from "@/lib/fenster";
 import { fensterFuer } from "@/lib/fensterlage";
 import { abschluesseFuer } from "@/lib/fortschritt";
-import { kdbLesen } from "@/lib/kdb/lesen";
+import { notfallIn } from "@/lib/kdb/erst";
 import { aus, BEWERTUNG, ERFUELLT } from "@/lib/reize";
 import { rhythmusFuer, tagVon } from "@/lib/rhythmus";
 import { newId, now, programInVersion, zeitFuer, type Rating, type Store } from "@/lib/store";
@@ -30,7 +29,7 @@ export async function beantworte(form: FormData) {
   if (was === "antwort" && werte[0]) {
     // Notfallworte gehen vor: Hilfe steht sofort da, gespeichert wird nichts.
     await klientLies(token);
-    const not = suche((await kdbLesen(false)).daten, werte[0]).notfall;
+    const not = await notfallIn(werte[0]);
     if (not.length) redirect(daheim(token) + "?hilfe=" + not.join(","));
   }
   await klientSchreibt(token, s => {

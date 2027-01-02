@@ -6,6 +6,7 @@ import { planStart, suche, wegAusProtokoll, type Anliegen, type Weg } from "@/li
 import { beende, bestandFuer, freieWochenzeit, gibFrei, hakeEinkauf, heute, lesePlan, MELDUNG, merkeMittel, seitherZu, setzeEigenes, setzeGericht, setzeHaken, uebernimm, waehleRolle, type KdbAnfrage, type VorschlagProtokoll } from "@/lib/anfrage";
 import { eintragId } from "@/lib/eingabe";
 import { KAPAZITAET_PUFFER } from "@/lib/katalog";
+import { notfallIn } from "@/lib/kdb/erst";
 import { kdbLesen, type Kdb } from "@/lib/kdb/lesen";
 import { darfHeilkunde } from "@/lib/profile";
 import { newId, now, type Client, type Store } from "@/lib/store";
@@ -63,7 +64,7 @@ export async function zieheAnfrageZurueck(form: FormData) {
 }
 export async function lehneVorschlagAb(form: FormData) {
   // Auch eine Begründung kann ein Hilferuf sein. Dann steht Hilfe da, und nichts wird gespeichert.
-  const notfall = suche((await kdbLesen(false)).daten, text(form, "grund")).notfall;
+  const notfall = await notfallIn(text(form, "grund"));
   if (notfall.length) redirect(klientPfad(form, "anfragen") + "?hilfe=" + notfall.join(","));
   await klientSchreibt(form, (_s, _c, a) => {
     if (a?.status !== "freigegeben") return;

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { suche } from "@/lib/anliegen";
+import { notfallIn } from "@/lib/kdb/erst";
 import { kdbLesen } from "@/lib/kdb/lesen";
 import { kdbSchritt } from "@/lib/kdb/schritt";
 import { darfHeilkunde } from "@/lib/profile";
@@ -19,10 +19,9 @@ const finde = (s: Store, id: string) => s.reize.find(r => r.id === id && r.clien
 
 /** Notfallworte gehen vor: Hilfe steht sofort da, gespeichert wird nichts. */
 async function erstHilfe(token: string, ...texte: string[]) {
-  const t = texte.filter(Boolean).join(" ");
-  if (!t) return;
+  if (!texte.some(Boolean)) return;
   await klientLies(token);
-  const not = suche((await kdbLesen(false)).daten, t).notfall;
+  const not = await notfallIn(...texte);
   if (not.length) redirect(daheim(token) + "?hilfe=" + not.join(","));
 }
 const freigabe = (s: Store) => { const w = s.reiz_wahl[0]; return { geteilt: w?.teilen ?? false, notiz_geteilt: Boolean(w?.teilen && w.notizen) }; };
