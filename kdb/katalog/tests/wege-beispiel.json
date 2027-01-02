@@ -110,6 +110,52 @@
       "mal_pro_woche": 5,
       "zaehlt_wenn": "Du bist an dem Tag viermal aufgestanden."
      }
+    ],
+    "sprache": [
+     {
+      "id": "gaertner",
+      "rolle": "Jemand, der einen Garten pflegt",
+      "satz": "Ich kümmere mich jeden Tag ein wenig.",
+      "benutzen": [
+       "pflegen",
+       "ruhig",
+       "Schritt",
+       "genug",
+       "wachsen"
+      ],
+      "weglassen": [
+       "müssen",
+       "kaputt",
+       "sofort"
+      ],
+      "mantra": {
+       "titel": "Ein wenig, jeden Tag.",
+       "herkunft": "Erfunden"
+      },
+      "klang": null
+     },
+     {
+      "id": "handwerkerin",
+      "rolle": "Jemand, der ein Haus instand hält",
+      "satz": "Ich baue auf, was mich trägt.",
+      "benutzen": [
+       "aufbauen",
+       "tragen",
+       "sauber",
+       "Maß",
+       "fertig"
+      ],
+      "weglassen": [
+       "irgendwie",
+       "nie",
+       "schwach"
+      ],
+      "mantra": null,
+      "klang": {
+       "titel": "Regen auf einem Dach",
+       "herkunft": "Erfunden"
+      }
+     }
     ]
    }
   ],
@@ -191,6 +237,52 @@
       "rhythmus": "mehrmals pro Woche",
       "mal_pro_woche": 5,
       "zaehlt_wenn": "Du bist an dem Tag viermal aufgestanden."
+     }
+    ],
+    "sprache": [
+     {
+      "id": "gaertner",
+      "rolle": "Jemand, der einen Garten pflegt",
+      "satz": "Ich kümmere mich jeden Tag ein wenig.",
+      "benutzen": [
+       "pflegen",
+       "ruhig",
+       "Schritt",
+       "genug",
+       "wachsen"
+      ],
+      "weglassen": [
+       "müssen",
+       "kaputt",
+       "sofort"
+      ],
+      "mantra": {
+       "titel": "Ein wenig, jeden Tag.",
+       "herkunft": "Erfunden"
+      },
+      "klang": null
+     },
+     {
+      "id": "handwerkerin",
+      "rolle": "Jemand, der ein Haus instand hält",
+      "satz": "Ich baue auf, was mich trägt.",
+      "benutzen": [
+       "aufbauen",
+       "tragen",
+       "sauber",
+       "Maß",
+       "fertig"
+      ],
+      "weglassen": [
+       "irgendwie",
+       "nie",
+       "schwach"
+      ],
+      "mantra": null,
+      "klang": {
+       "titel": "Regen auf einem Dach",
+       "herkunft": "Erfunden"
+      }
      }
     ],
     "protokolle": [

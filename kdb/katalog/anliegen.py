@@ -112,12 +112,30 @@ def schonen_fehler(daten, belege):
             for a in daten["anliegen"] for w in a["wege"] for p in w["protokolle"] if (x := sperre.get(p["protokoll"], set()) & set(w.get("schonen", [])))]
 
 
+# Die Sprachkarte hat kein Feld für eine Quelle, also darf sie auch keine Wirkung auf den Körper behaupten.
+_WIRKUNG = re.compile(r"hormon|testosteron|[ck]ortisol|dopamin|serotonin|oxytocin|adrenalin|blutdruck|blutzucker|nervensystem|immunsystem|stoffwechsel|heilt|heilung|heilend|lindert|entgift", re.IGNORECASE)
+
+
+def sprache_fehler(karten):
+    """Sprachkarte je Weg (P10). Ob eine Rolle allgemein ist und keine echte Person meint, erkennt nur der Mensch bei der Prüfung."""
+    fehler = [f"Sprachkarte {i} ist doppelt" for i in doppelte(k["id"] for k in karten)]
+    for k in karten:
+        nutzen, lassen = ({normal(x) for x in k[f]} for f in ("benutzen", "weglassen"))
+        fehler += [f"Sprachkarte {k['id']}: {x} steht bei benutzen und bei weglassen" for x in sorted(nutzen & lassen)]
+        if len(nutzen) < len(k["benutzen"]) or len(lassen) < len(k["weglassen"]):
+            fehler.append(f"Sprachkarte {k['id']}: Ein Wort steht doppelt")
+        texte = [k["rolle"], k["satz"], *k["benutzen"], *(x for f in ("mantra", "klang") if k[f] for x in k[f].values())]
+        fehler += [f"Sprachkarte {k['id']}: Eine Wirkung auf den Körper gehört mit Quelle in aussagen: {t}" for t in texte if _WIRKUNG.search(t)]
+    return fehler
+
+
 def _weg_fehler(katalog, a, w, protokolle):
     geprueft, quellen = a["status"] == "geprueft", {q["id"] for q in a["quellen"]}
     fehler = [f"Auswirkung {i} ist doppelt" for i in doppelte(c["id"] for c in w["auswirkungen"])]
     fehler += [f"Protokoll {i} ist doppelt" for i in doppelte([p["protokoll"] for p in w["protokolle"]] + [c["protokoll"] for c in w["auswirkungen"] if c["protokoll"]])]
     fehler += [f"{c['id']}: {text}" for c in w["auswirkungen"] for text in _auswirkung_fehler(katalog, c, quellen, geprueft)]
     fehler += regeln.mittel_fehler(w.get("mittel", []))
+    fehler += sprache_fehler(w.get("sprache", []))
     ziele = {f"protokoll:{p['protokoll']}" for p in w["protokolle"]} | {c["id"] for c in w["auswirkungen"] if c["was"] != "pruefen"}
     fehler += [f"Gewohnheit {i} ist doppelt" for i in doppelte(g["id"] for g in w.get("gewohnheiten", []))]
     fehler += [f"Gewohnheit {g['id']} gehört zu nichts in diesem Weg: {g['gehoert_zu']}" for g in w.get("gewohnheiten", []) if g["gehoert_zu"] not in ziele]

@@ -62,6 +62,7 @@ Die Regeln stehen in `regeln.py`. Heikel sind 14 von 27 Domains. Dort und bei `h
 | `mittel` | Was der Weg braucht, jede Sache einmal: `id`, `titel`, `art` (16 Arten, Vorschlag, siehe Schema), `domains` (aus den 27, wofür der Weg sie braucht, nicht alles, wozu sie sonst noch taugt), `areas` (daraus abgeleitet), `pflicht`, `ersatz` |
 | `gewohnheiten` | Zum Abhaken: `titel`, `rhythmus` (`täglich`, `mehrmals pro Woche`, `wöchentlich`), `mal_pro_woche`, `zaehlt_wenn` (zählt als erledigt, wenn) und die `aenderung`, zu der sie gehört. Jedes Protokoll des Wegs hat mindestens eine |
 | `protokolle` | Die Anleitung zu jedem Protokoll des Wegs, jedes einmal: `schritte` in Reihenfolge (`nr`, `text`), `dauer_min`, `voraussetzung` und die `aenderungen`, zu denen es gehört. `gegenanzeige` und `hinweis` gehören sichtbar zu den Schritten. `protokoll` in `eintraege` nennt dieselbe `id` |
+| `sprache` | Sprachkarten, Rollen zur Auswahl: `rolle`, `satz`, fünf Wörter in `benutzen`, drei in `weglassen`, auf Wunsch `mantra` und `klang` mit `herkunft`. Die erste ist der Vorschlag, leer heißt keine |
 | `schonen` | Was in dieser Zeit ruhen soll: `id` (zum Beispiel `knie`), `titel` und ein `satz` für Menschen |
 | `bereiche` | Genau neun Zeilen: `area`, `antwort` (`betroffen`, `nicht_betroffen`, `ungeprueft`), stärkste `art`, `folge` (ein Satz, auch wenn der Weg dort nur etwas Nötiges braucht) und die Kennungen der `aenderungen` |
 | `aenderungen` | Jede einzelne Änderung: `area`, `modul`, `art` (`braucht`, `hilft`, `stoert`), `grund`, Quelle mit Fundstelle. `vorbelegt` heißt: startet auf Übernehmen. `aendert: false` ist nur ein Hinweis |
@@ -102,6 +103,7 @@ python3 kdb/katalog/anliegen.py "Ich kann abends nicht abschalten" --mit-entwuer
 - **Jede der neun Areas braucht eine Antwort**, sonst lässt sich ein Weg nicht freigeben. Ein Weg trifft immer `RHYTHM`, eine Mahlzeit über die Einkaufsliste immer `HOME`.
 - `muss`, `hilft` und `stoert` bedeuten dasselbe wie in den Fähigkeitsbäumen. `stoert` ändert nichts, es warnt.
 - `mittel` steht am besten am Protokoll, dann gilt es für jeden Weg und jedes Ziel damit. Gleiche Sache heißt gleiche `id`. Kosten in Euro gibt es noch nicht, unbekannt heißt nicht kostenlos.
+- `sprache` trägt bis zu drei Sprachkarten. Nur allgemeine Rollen, keine echten Personen. Eine Wirkung auf den Körper lehnt die Prüfung dort ab, sie gehört mit Quelle in `aussagen`.
 - `schonen` darf nichts nennen, was ein Protokoll des Wegs selbst belastet. Das prüft der Export.
 - Eine Wirkung von Lebensmitteln steht nie an der Mahlzeit. Sie gehört mit Claim-Kennung in `aussagen`.
 - Nicht Freigegebenes geht nur mit Titel und Stichworten in `ungeprueft` hinaus. So kann die App ehrlich sagen, dass es den Begriff gibt.

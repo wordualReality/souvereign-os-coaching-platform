@@ -637,6 +637,8 @@ function wegKarte(d, w) {
   return h("section", { class: "block" }, h("h3", {}, w.titel), h("p", {}, w.warum),
     h("p", { class: "leise" }, `${mehr(w.wochen, "Woche", "Wochen")}. ${w.protokolle.map((p) => `${titel(p.protokoll)}: ${p.tage_pro_woche} mal pro Woche, ${TAGESZEIT[p.tageszeit]}`).join(". ")}.`),
     d.mittel[w.id].length > 0 && h("p", {}, h("strong", {}, "Dafür nötig: "), d.mittel[w.id].map(mittelText).join(", ")),
+    (w.sprache || []).map((k) => h("div", { class: "hinweis" }, h("strong", {}, `Sprachkarte: ${k.rolle}`), h("p", {}, `„${k.satz}“`), h("p", {}, `Benutzen: ${k.benutzen.join(", ")}. Weglassen: ${k.weglassen.join(", ")}.`),
+      ["mantra", "klang"].filter((f) => k[f]).map((f) => h("p", { class: "leise" }, `${f === "mantra" ? "Mantra" : "Klang"}: ${k[f].titel}. Herkunft: ${k[f].herkunft}`)))),
     d.schonen[w.id].length > 0 && h("p", { class: "leise" }, `Soll in dieser Zeit ruhen: ${d.schonen[w.id].join(", ")}`),
     h("ul", { class: "liste" }, S.katalog.areas.map(({ key }) => {
       const hier = w.auswirkungen.filter((c) => c.area === key), betroffen = d.betroffen[w.id].includes(key);

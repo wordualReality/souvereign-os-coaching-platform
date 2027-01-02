@@ -94,6 +94,12 @@ test('Braucht ein Weg irgendwo etwas Nötiges, ist der Bereich betroffen', () =>
   assert.deepEqual([von('HOME').stand, von('HOME').folgen], ['betroffen', ['Dafür brauchst du: Platz.']]);
   assert.equal(von('SPIRIT').stand, 'nicht_betroffen');
 });
+test('das Wort des Tages wechselt täglich und kommt nach fünf Tagen wieder', () => {
+  const karte = { benutzen: ['a', 'b', 'c', 'd', 'e'] }, tage = [0, 1, 2, 3, 4, 5].map((n) => A.wortAm(karte, A.tagNach('2026-12-30', n)));
+  assert.equal(new Set(tage.slice(0, 5)).size, 5);
+  assert.equal(tage[5], tage[0]);
+});
+
 test('die 27 Domains stimmen mit dem Katalog überein', () => {
   const k = JSON.parse(readFileSync(new URL('../katalog/quelle/katalog.json', import.meta.url), 'utf8')) as { domains: { key: string; area: string }[] };
   assert.deepEqual(Object.entries(A.DOMAINS).map(([key, d]) => [key, d.area]), k.domains.map((d) => [d.key, d.area]));
