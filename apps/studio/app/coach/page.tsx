@@ -24,6 +24,7 @@ const FILTER: { wert: ReturnType<typeof leseFilter>; label: string; zeichen: str
 const GRUND_ZEICHEN: Record<GrundArt, string> = {
   akut: "▲",
   assessment: "▣",
+  anfrage: "?",
   nachricht: "✉",
   risiko: "◷",
 };

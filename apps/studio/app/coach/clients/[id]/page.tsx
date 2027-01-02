@@ -3,9 +3,11 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { addCoachNote, assignProgram, freigebenAssessment, markAcuteSeen, reopenAssessment, saveCoachArea, saveZiel, sendCoachMessage } from "../../../actions";
 import { Aktivitaet } from "./Aktivitaet";
+import { Anfragen, type AnfragenSuche } from "./Anfragen";
 import { Gespraech } from "./Gespraech";
 import { SchrittBegleitung } from "./SchrittBegleitung";
 import { uebergebeneSeiten } from "@/lib/gespraech";
+import { DOMAINS } from "@/lib/anliegen";
 import * as K from "@/lib/katalog";
 import * as KDB from "@/lib/kdb/konstitution";
 import * as P from "@/lib/profile";
@@ -14,7 +16,7 @@ import { AREAS as ALT_AREAS, assignedPrograms, newId, progressFor, read, type As
 export const dynamic = "force-dynamic";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" });
-const TABS = [["ueberblick", "Überblick"], ["assessment", "Assessment"], ["ziele", "Ziele"], ["journey", "Journey"], ["aktivitaet", "Aktivität"], ["nachrichten", "Nachrichten"], ["notizen", "Notizen"]] as const;
+const TABS = [["ueberblick", "Überblick"], ["assessment", "Assessment"], ["ziele", "Ziele"], ["journey", "Journey"], ["anfragen", "Anfragen"], ["aktivitaet", "Aktivität"], ["nachrichten", "Nachrichten"], ["notizen", "Notizen"]] as const;
 type Tab = (typeof TABS)[number][0];
 const PHASE_TEXT: Record<string, string> = { S: "Alarm, stabilisieren", O: "Stabil, ordnen", W: "Wachstum, wachsen" };
 const FEHLER: Record<string, string> = {
@@ -52,11 +54,15 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
         <label>Minuten pro Woche<input type="number" name="zeit_pro_woche_min" min={0} step={1} defaultValue={z?.zeit_pro_woche_min ?? 30} /></label>
         <label>Entscheidung<select name="entscheidung" defaultValue={z?.entscheidung ?? "aktiv"}><option value="aktiv">aktiv</option><option value="spaeter">später</option><option value="verworfen">verworfen</option></select></label>
       </div>
+      <label>Domain<select name="domain" defaultValue={z?.domain ?? ""} data-testid="domain">
+        <option value="">noch offen</option>
+        {Object.entries(DOMAINS).filter(([, d]) => d.area === area.toUpperCase()).map(([k, d]) => <option key={k} value={k}>{d.name}</option>)}
+        {z?.domain && !Object.hasOwn(DOMAINS, z.domain) && <option value={z.domain}>{z.domain} (frei eingetragen)</option>}
+      </select></label>
       <details>
         <summary className="muted">Weitere Felder: Modul, Voraussetzung, Unterstützung, Konflikt, Status</summary>
         <div className="stack" style={{ marginTop: ".6rem" }}>
           <div className="row">
-            <label>Domain<input name="domain" defaultValue={z?.domain} /></label>
             <label>Modul<input name="module" defaultValue={z?.module} /></label>
           </div>
           <label>Voraussetzung (muss vorher stehen)<input name="voraussetzung" defaultValue={z?.voraussetzung} /></label>
@@ -70,7 +76,7 @@ function ZielForm({ clientId, area, z }: { clientId: string; area: K.AreaKey; z?
   );
 }
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string }> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; fehler?: string; art?: string } & AnfragenSuche> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab: Tab = (TABS.find(t => t[0] === sp.tab)?.[0] ?? "ueberblick") as Tab;
@@ -109,6 +115,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
         <h1>{c.name}</h1>
         <span className={"pill" + (a?.status === "abgeschlossen" ? " S" : "")} data-testid="assessment-status">Assessment: {statusText}</span>
         {offeneAkut > 0 && <span className="pill S">{offeneAkut} Akut ungesehen</span>}
+        {s.kdb_anfragen.some(x => x.client_id === c.id && x.von === "client" && x.status === "neu") && <Link className="pill S" href={"/coach/clients/" + c.id + "?tab=anfragen"}>Neue Anfrage</Link>}
       </div>
       <nav className="tabs" aria-label="Bereiche des Klienten">
         {TABS.map(([k, l]) => <Link key={k} href={"/coach/clients/" + c.id + "?tab=" + k} className={k === tab ? "on" : ""}>{l}</Link>)}
@@ -322,7 +329,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
                   {sichtbar(ar.key) && a.areas[ar.key].g1 && <p className="muted">Wunsch: {a.areas[ar.key].g1}</p>}
                   {zs.map(z => (
                     <details key={z.id} className="card">
-                      <summary><strong>{z.ziel}</strong> <span className="pill">{z.entscheidung === "spaeter" ? "später" : z.entscheidung}</span> <span className="muted">{z.zeit_pro_woche_min} Min/Woche</span></summary>
+                      <summary><strong>{z.ziel}</strong> <span className="pill">{z.entscheidung === "spaeter" ? "später" : z.entscheidung}</span> <span className="muted">{z.zeit_pro_woche_min} Min/Woche{z.domain && ", " + (DOMAINS[z.domain]?.name ?? z.domain)}</span></summary>
                       <ZielForm clientId={c.id} area={ar.key} z={z} />
                     </details>
                   ))}
@@ -372,6 +379,8 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
           )}
         </section>
       )}
+
+      {tab === "anfragen" && <Anfragen s={s} clientId={c.id} vorname={vor} sp={sp} />}
 
       {tab === "aktivitaet" && <Aktivitaet s={s} clientId={c.id} vorname={vor} art={sp.art} />}
 

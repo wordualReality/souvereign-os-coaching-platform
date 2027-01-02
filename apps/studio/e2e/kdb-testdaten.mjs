@@ -1,0 +1,63 @@
+// Erfundene KDB zum Durchklicken. Kein Inhalt daraus ist geprüft oder für Menschen gedacht.
+// Aufruf: node e2e/kdb-testdaten.mjs <ordner>   danach den Server mit ARCAVA_KDB=<ordner> starten.
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import notfall from "../lib/kdb/notfall.json" with { type: "json" };
+
+const SATZ = "Erfundene Testdaten. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.";
+const frei = { status: "geprueft", geprueft_von: "Testperson A", geprueft_am: "2026-12-31", fachfreigabe_von: "Testperson B", fachfreigabe_am: "2026-12-31" };
+const quelle = { id: "erfunden", titel: "Erfundene Quelle für Tests", typ: "webseite", kennung: { art: "url", wert: "https://example.org/test" }, jahr: 2026, lizenz: "test", nutzung: "zusammenfassen" };
+const protokoll = (id, titel, area, dauer_min, mehr = {}) => ({ id, titel, area, modul: null, schritte: ["Erfundener Schritt eins.", "Erfundener Schritt zwei."], dauer_min, haeufigkeit: "nach Plan", voraussetzung: null,
+  gegenanzeige: "Erfundene Gegenanzeige: nicht bei Testfieber.", hinweis: SATZ, quelle: quelle.titel, quellen: [quelle], heilkunde_bezug: false, freigabe_art: "einzeln", version: "1.0.0", ...frei, ...mehr });
+const c = (id, area, art, was, titel, text, mehr = {}) => ({ id, area, modul: null, art, was, titel, text, klasse: "COACH", quelle: null, herkunft: "Erfunden", fundstelle: null, rezept: null, minuten: null, protokoll: null, tage_pro_woche: null, tageszeit: null, ...mehr });
+const abend = (id, titel) => ({
+  id, titel, warum: "Erfundener Grund: ruhige Abende und passendes Essen gehören in diesem Test zusammen.", wochen: 3,
+  protokolle: [{ protokoll: "test-abendruhe", tage_pro_woche: 5, tageszeit: "abends" }], nicht_betroffen: ["ADMIN", "FINANCE", "SPIRIT"],
+  auswirkungen: [
+    c("test-pfanne", "BODY", "muss", "mahlzeit", "Gemüsepfanne", "Erfundener Grund für dieses Gericht.", { klasse: "TRADITION", quelle: "erfunden", herkunft: null, fundstelle: "Erfunden", tage_pro_woche: 2, rezept: { titel: "Gemüsepfanne", zutaten: ["Tofu", "Chinakohl", "Reis"], mahlzeit: "abend" } }),
+    c("test-birne", "BODY", "hilft", "mahlzeit", "Birne mit Joghurt", "Erfundener Grund für dieses Frühstück.", { tage_pro_woche: 1, rezept: { titel: "Birne mit Joghurt", zutaten: ["Birnen", "Joghurt"], mahlzeit: "fruehstueck" } }),
+    c("test-atem", "MIND", "hilft", "protokoll", "Danach kurz atmen", "Passt direkt an die Abendruhe.", { protokoll: "test-atem", tage_pro_woche: 2, tageszeit: "abends" }),
+    c("test-licht", "HOME", "muss", "aufgabe", "Lampe ans Bett stellen", "Das helle Deckenlicht bleibt dann aus.", { minuten: 15 }),
+    c("test-absprache", "RELATIONSHIPS", "hilft", "aufgabe", "Zuhause sagen, wann du Ruhe brauchst", "Dann wird der Abend seltener unterbrochen.", { minuten: 5 }),
+    c("test-spaet", "WORK", "stoert", "pruefen", "Arbeit am späten Abend", "Prüfe, ob späte Termine wegkönnen."),
+  ],
+});
+const anliegen = (id, titel, stichworte, mehr) => ({ id, titel, tradition: null, area: "BODY", modul: null, stichworte, kurz: "Erfundene Erklärung zum Testen.", abklaeren: "Testhinweis: Hält es an, kläre es ärztlich.",
+  heilkunde_bezug: false, hinweis: SATZ, quellen: [quelle], aussagen: [{ text: "Erfundene Aussage zum Testen.", quelle_id: "erfunden", fundstelle: "Erfunden" }], wege: [], version: "1.0.0", ...frei, ...mehr });
+
+// Ein Thema mit zwei Wegen: einer braucht Zeit und eine Matte, der andere nichts.
+const matte = { id: "test-matte", titel: "Matte", art: "geraet", domains: ["MOVEMENT_PHYSICAL_CAPACITY"], pflicht: true, ersatz: null };
+// Zwei erfundene, allgemeine Rollen. Keine echten Personen.
+const sprache = [
+  { id: "gaertnerei", rolle: "Gärtnerei", satz: "Ich kümmere mich jeden Tag ein wenig.", benutzen: ["pflegen", "ruhig", "Schritt", "genug", "wachsen"], weglassen: ["müssen", "kaputt", "sofort"], mantra: { titel: "Ein wenig, jeden Tag.", herkunft: "Erfunden" }, klang: null },
+  { id: "handwerk", rolle: "Handwerk", satz: "Ich baue auf, was mich trägt.", benutzen: ["aufbauen", "tragen", "sauber", "Maß", "fertig"], weglassen: ["irgendwie", "nie", "schwach"], mantra: null, klang: { titel: "Regen auf einem Dach", herkunft: "Erfunden" } },
+];
+const ruecken = (id, titel, protokoll, tage_pro_woche, mehr = {}) => ({ id, titel, ...mehr, warum: "Erfundener Grund zum Testen.", wochen: 4, protokolle: [{ protokoll, tage_pro_woche, tageszeit: "morgens" }], schonen: ["ueberkopf"], auswirkungen: [], nicht_betroffen: ["ADMIN", "FINANCE", "HOME", "MIND", "RELATIONSHIPS", "SPIRIT", "WORK"] });
+
+export const DATEN = {
+  "katalog.json": { schema: "katalog.v1", version: "1.0.0", domains: ["BODY", "RHYTHM", "MIND", "HOME", "WORK", "RELATIONSHIPS"].map(a => ({ key: "TEST_" + a, area: a, heikel: a === "BODY" || a === "MIND" })), module: [] },
+  "protokolle.v1_1.json": { schema: "protokolle.v1_1", version: "1.0.0", protokolle: [protokoll("test-abendruhe", "Abendruhe", "RHYTHM", 20), protokoll("test-atem", "Ruhig atmen", "MIND", 5), protokoll("test-matte", "Kräftigen auf der Matte", "BODY", 20, { mittel: [matte] }), protokoll("test-ruecken", "Rücken lockern", "BODY", 10), protokoll("test-entwurf", "Morgenlauf", "BODY", 30, { status: "entwurf", geprueft_von: null })] },
+  "belege.json": { schema: "belege.v1", version: "1.0.0", belege: ["test-abendruhe", "test-matte", "test-ruecken"].map(protokoll => ({ protokoll })) },
+  "anliegen.json": { schema: "anliegen.v1", version: "1.0.0", ...notfall, ungeprueft: [{ id: "test-offen", titel: "Offenes Testthema", stichworte: ["testthema"], tradition: null, grund: "noch nicht freigegeben" }], anliegen: [
+    anliegen("test-yin", "Yin-Mangel", ["yin mangel", "yin deficiency", "young deficiency"], { tradition: "TCM", heilkunde_bezug: true, wege: [abend("yin-auffuellen", "Yin auffüllen")] }),
+    anliegen("test-yang", "Yang-Mangel", ["yang mangel", "yang deficiency", "young deficiency"], { tradition: "TCM", heilkunde_bezug: true }),
+    anliegen("test-abend", "Ich kann abends nicht abschalten", ["abschalten", "abends unruhig"], { area: "RHYTHM", wege: [abend("ruhige-abende", "Ruhige Abende")] }),
+    anliegen("test-ruecken", "Mein unterer Rücken schmerzt", ["unterer ruecken", "rueckenschmerz"], { wege: [ruecken("auf-der-matte", "Rücken kräftigen auf der Matte", "test-matte", 4, { sprache }), ruecken("ruecken-entlasten", "Rücken entlasten", "test-ruecken", 5)] }),
+  ] },
+};
+export function schreibe(ordner, daten = DATEN) {
+  mkdirSync(ordner, { recursive: true });
+  const dateien = {};
+  for (const [name, d] of Object.entries(daten)) {
+    const text = JSON.stringify(d, null, 2);
+    writeFileSync(ordner + "/" + name, text);
+    dateien[name] = { version: d.version, sha256: createHash("sha256").update(text).digest("hex") };
+  }
+  writeFileSync(ordner + "/manifest.json", JSON.stringify({ schema: "manifest.v1", mit_entwuerfen: false, dateien }));
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (!process.argv[2]) { console.error("Ordner fehlt"); process.exit(1); }
+  schreibe(process.argv[2]);
+  console.log("Erfundene KDB geschrieben: " + process.argv[2]);
+}

@@ -26,6 +26,9 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
 - `/coach/akut` Akut-Protokolle pflegen (Schritte, Video, KDB-Kennung)
 - `/k/[token]/akut` Akut-Knopf: Protokoll wählen, Stärke vorher/nachher, Notiz an Coach, Krisennummern
 - `/k/[token]` Klientenansicht (mobil): beim ersten Öffnen Assessment und Onboarding (9 Lebensbereiche, Zufriedenheit, Last, Fokus max. 3, Zeitbudget), danach nächste Aktion, Journey nach Phasen mit Kadenz, Videos, abhaken mit Bewertung leicht/passend/zu viel, Reflexion und Frage je Schritt, bestätigte Ziele, Chat
+- `/coach/clients/[id]?tab=anfragen` Anfrage prüfen, Vorschlag aus der KDB mit Auswirkungen auf neun Bereiche, streichen, freigeben
+- `/k/[token]/anfragen` anfragen, auswählen, laufende Wege, Kalenderdatei, beenden
+- `/k/[token]/essen` Essensplan je Tag und Mahlzeit, Einkaufsliste
 - `/k/[token]/fortschritt` Meilensteine, Stand je Phase, erledigte Schritte
 - `/k/[token]/reflexionen` alle eigenen Reflexionen, teilen, wieder privat machen, löschen
 - `/k/[token]/gespraech` Seite „Zum Mitbringen“ für das nächste Gespräch, privat bis zur Übergabe
@@ -36,6 +39,8 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     node e2e/flow.mjs ./screens
     ARCAVA_STUDIO_DATA=/tmp/journey.json node e2e/journey.mjs ./screens   # Server auf Port 3113 mit derselben Datei, sie wird überschrieben
     ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3115
+    node e2e/kdb-testdaten.mjs /tmp/kdb-test   # erfundene KDB, den Server dann mit ARCAVA_KDB=/tmp/kdb-test starten
+    ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116, ARCAVA_KDB wie beim Server
 
 ## Bewusst noch nicht drin
 
