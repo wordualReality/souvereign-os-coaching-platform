@@ -56,7 +56,7 @@ Solange `start:wlan` läuft, kann jeder in diesem WLAN den Coach-Bereich öffnen
 
 ### Die Wissensdatenbank (KDB)
 
-Arcava liest den Export aus `kdb/katalog/ausgabe` im selben Repository. Liegt er woanders, zeigt `ARCAVA_KDB` auf den Ordner mit `manifest.json`. Ohne KDB läuft die App weiter, der Coach sieht dann einen Hinweis und keine Vorschläge. Notfallworte gelten immer.
+Arcava liest den Export aus `kdb/katalog/ausgabe` im selben Repository. Liegt er woanders, zeigt `ARCAVA_KDB` auf den Ordner mit `manifest.json`. Ohne KDB läuft die App weiter, der Coach sieht dann einen Hinweis und keine Vorschläge. Notfallworte gelten immer. Sperrt die KDB ein Protokoll nach der Freigabe, lässt sich der Vorschlag nicht mehr übernehmen, und in einem laufenden Weg pausiert die Übung. Der Coach sieht den Grund. Ist die KDB nicht lesbar, bleibt es beim bisherigen Stand.
 Zum Ausprobieren mit erfundenen Inhalten:
 
     node e2e/kdb-testdaten.mjs /tmp/kdb-test

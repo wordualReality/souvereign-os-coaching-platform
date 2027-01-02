@@ -1,14 +1,18 @@
 import { hakeTermin } from "../../anfrage-actions";
 import { ErledigtKnopf } from "./ErledigtKnopf";
 import { MAHLZEIT, serienAm, wochentag, type Mahlzeit } from "@/lib/anliegen";
-import { abgelaufen, essenVon, fuerKlient, heute, impulse, laufende } from "@/lib/anfrage";
+import { abgelaufen, essenVon, fuerKlient, heute, impulse, laufende, seitherZu } from "@/lib/anfrage";
+import { kdbLesen } from "@/lib/kdb/lesen";
+import { darfHeilkunde } from "@/lib/profile";
 import type { Store } from "@/lib/store";
 import styles from "../../anfrage.module.css";
 
 /** Startseite: was aus übernommenen Wegen heute dran ist, und der Weg zur Anfrage. */
-export function Heute({ s, clientId, token }: { s: Store; clientId: string; token: string }) {
+export async function Heute({ s, clientId, token }: { s: Store; clientId: string; token: string }) {
   const datum = heute(), meine = fuerKlient(s.kdb_anfragen, clientId), pfad = "/k/" + token;
-  const termine = laufende(s.kdb_anfragen, clientId).flatMap(a => serienAm(a.uebernommen!.serien, datum).map(x => ({ a, x }))).sort((p, q) => p.x.uhrzeit.localeCompare(q.x.uhrzeit));
+  const kdb = await kdbLesen(darfHeilkunde(s.coach_profile?.fachrichtungen ?? []));
+  // Was die KDB seither gesperrt hat, ruht. Warum, steht unter Anfragen.
+  const termine = laufende(s.kdb_anfragen, clientId).flatMap(a => serienAm(a.uebernommen!.serien.filter(x => !seitherZu(a.vorschlag!, kdb).has(x.protokoll)), datum).map(x => ({ a, x }))).sort((p, q) => p.x.uhrzeit.localeCompare(q.x.uhrzeit));
   const gerichte = (Object.keys(MAHLZEIT) as Mahlzeit[]).flatMap(m => essenVon(s, clientId).gerichte.filter(g => g.tag === wochentag(datum) && g.mahlzeit === m));
   const neu = meine.filter(a => a.status === "freigegeben").length, vorbei = meine.filter(a => abgelaufen(a, datum)).length, wartet = meine.some(a => a.status === "neu" && a.von === "client");
   const worte = impulse(s.kdb_anfragen, clientId, datum);
