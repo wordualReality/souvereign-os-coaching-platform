@@ -41,7 +41,7 @@ Daten liegen in `apps/studio/data/store.json` (nicht im Git).
     ARCAVA_STUDIO_DATA=/tmp/begleitung.json node e2e/begleitung.mjs ./screens   # ebenso, Port 3115
     node e2e/einstieg.mjs ./screens /tmp/einstieg.json   # Server auf Port 3117 mit leerer Ablage ARCAVA_STUDIO_DATA=/tmp/einstieg.json: erster Start von Coach und Klient
     node e2e/kdb-testdaten.mjs /tmp/kdb-test   # erfundene KDB, den Server dann mit ARCAVA_KDB=/tmp/kdb-test starten
-    ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116
+    ARCAVA_KDB=/tmp/kdb-test ARCAVA_STUDIO_DATA=/tmp/anfrage.json node e2e/anfrage.mjs ./screens   # ebenso, Port 3116, ARCAVA_KDB wie beim Server
 
 ## Bewusst noch nicht drin
 
