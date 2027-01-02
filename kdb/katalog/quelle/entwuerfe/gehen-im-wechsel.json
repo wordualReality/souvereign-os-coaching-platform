@@ -1,0 +1,106 @@
+{
+  "protokolle": [
+    {
+      "area": "BODY",
+      "aussagen": [
+        {
+          "fundstelle": "Ergebnisteil: Kniestreckung plus 13 Prozent, Ausdauer beim Gehen plus 9 Prozent.",
+          "quelle_id": "nemoto-2007",
+          "text": "Nach fünf Monaten hatten Menschen zwischen 44 und 78 Jahren mit dem Wechsel mehr Ausdauer und Kraft in den Beinen als mit gleichmäßigem Gehen."
+        },
+        {
+          "fundstelle": "Methodenteil und Grenzen der Studie.",
+          "quelle_id": "nemoto-2007",
+          "text": "Einschränkung: Rund 40 Prozent je Gruppe wurden nicht ausgewertet, weil sie das Ziel nicht schafften. Das kann das Ergebnis besser aussehen lassen."
+        },
+        {
+          "fundstelle": "47471 Erwachsene, Risikoverhältnis 0,60 bis 0,47 gegenüber dem Viertel mit den wenigsten Schritten.",
+          "quelle_id": "paluch-2022",
+          "text": "Wer mehr Schritte am Tag geht, starb in 15 Langzeitstudien seltener. Ab etwa 6000 bis 10000 Schritten kam je nach Alter kaum noch etwas dazu. Das zeigt einen Zusammenhang, keine Ursache."
+        }
+      ],
+      "dauer_min": 20,
+      "evidenz": {
+        "herkunft": "forschung",
+        "note": null,
+        "stufe_cebm": null
+      },
+      "evidenzklasse": "forschung",
+      "fachfreigabe_am": null,
+      "fachfreigabe_von": null,
+      "freigabe_art": null,
+      "gegenanzeige": "Nicht bei Brustschmerz, Atemnot in Ruhe, Ohnmacht, Fieber oder frischer Verletzung. Bei Herzkrankheit, Bluthochdruck, Schwangerschaft und Beschwerden an Knie, Hüfte oder Fuß vorher ärztlich klären. Diese Angabe ist eine Vorsicht ohne eigene Quelle, die Fachperson prüft sie.",
+      "geprueft_am": null,
+      "geprueft_von": null,
+      "haeufigkeit": "drei bis vier Mal pro Woche",
+      "heilkunde_bezug": false,
+      "hinweis": "Im Versuch waren es mindestens fünf Runden an vier Tagen pro Woche. Drei Runden sind ein Startwert. Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "id": "gehen-im-wechsel",
+      "mittel": [
+        {
+          "art": "geraet",
+          "domains": [
+            "MOVEMENT_PHYSICAL_CAPACITY"
+          ],
+          "ersatz": null,
+          "id": "bequeme-schuhe",
+          "pflicht": true,
+          "titel": "Bequeme Schuhe"
+        }
+      ],
+      "modul": "MOVEMENT_OS",
+      "quelle": "Nemoto, Gen-no, Masuki, Okazaki, Nose: Effects of high-intensity interval walking training on physical fitness and blood pressure in middle-aged and older people. Mayo Clinic Proceedings 82 (2007, url https://soar-ir.repo.nii.ac.jp/record/4031/files/mcpNemoto.pdf); Paluch, Bajpai, Bassett und andere: Daily steps and all-cause mortality, a meta-analysis of 15 international cohorts. Lancet Public Health 7 (2022, doi 10.1016/S2468-2667(21)00302-9)",
+      "quellen": [
+        {
+          "id": "nemoto-2007",
+          "jahr": 2007,
+          "kennung": {
+            "art": "url",
+            "wert": "https://soar-ir.repo.nii.ac.jp/record/4031/files/mcpNemoto.pdf"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Nemoto, Gen-no, Masuki, Okazaki, Nose: Effects of high-intensity interval walking training on physical fitness and blood pressure in middle-aged and older people. Mayo Clinic Proceedings 82",
+          "typ": "studie"
+        },
+        {
+          "id": "paluch-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S2468-2667(21)00302-9"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Paluch, Bajpai, Bassett und andere: Daily steps and all-cause mortality, a meta-analysis of 15 international cohorts. Lancet Public Health 7",
+          "typ": "review"
+        }
+      ],
+      "rueckzug_grund": null,
+      "schritte": [
+        "Geh drei Minuten langsam.",
+        "Geh drei Minuten so zügig, dass Reden schwerfällt.",
+        "Wiederhol beides dreimal. Schaffst du es leicht, mach nach und nach bis zu fünf Runden.",
+        "Geh zum Schluss zwei Minuten langsam aus."
+      ],
+      "status": "entwurf",
+      "stichprobe": null,
+      "titel": "Zügig und langsam gehen im Wechsel",
+      "version": "0.1.0",
+      "voraussetzung": "Du kannst 20 Minuten ohne Beschwerden gehen.",
+      "vorbereitung": {
+        "dauer_min": 2,
+        "schritte": [
+          "Stell bequeme Schuhe an die Tür.",
+          "Stell auf dem Handy einen Wecker, der alle drei Minuten läutet."
+        ],
+        "tage": null,
+        "vorlauf": "gleicher_tag"
+      },
+      "zurueckgezogen_am": null,
+      "zurueckgezogen_von": null
+    }
+  ],
+  "schema": "protokolle.v1_1",
+  "version": "0.1.0"
+}

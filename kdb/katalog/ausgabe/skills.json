@@ -3,6 +3,19 @@
   "skills": [],
   "ungeprueft": [
     {
+      "area": "BODY",
+      "art": "leistung",
+      "grund": "noch nicht freigegeben",
+      "id": "ausdauer",
+      "stichworte": [
+        "ausdauer",
+        "kondition",
+        "laufen anfangen",
+        "joggen"
+      ],
+      "titel": "Ausdauer aufbauen"
+    },
+    {
       "area": "FINANCE",
       "art": "skill",
       "grund": "noch nicht freigegeben",
@@ -78,6 +91,32 @@
         "journal führen"
       ],
       "titel": "Journaling"
+    },
+    {
+      "area": "RELATIONSHIPS",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "kontakte-pflegen",
+      "stichworte": [
+        "kontakte pflegen",
+        "freunde melden",
+        "freundschaft pflegen",
+        "alte freunde"
+      ],
+      "titel": "Kontakte pflegen"
+    },
+    {
+      "area": "WORK",
+      "art": "skill",
+      "grund": "noch nicht freigegeben",
+      "id": "konzentriert-arbeiten",
+      "stichworte": [
+        "konzentriert arbeiten",
+        "ungestört arbeiten",
+        "ständig unterbrochen",
+        "unterbrechungen"
+      ],
+      "titel": "Ungestört arbeiten"
     },
     {
       "area": "SPIRIT",

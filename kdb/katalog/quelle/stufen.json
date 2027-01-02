@@ -1,6 +1,6 @@
 {
   "schema": "stufen.v1",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "bereiche": [
     {
       "area": "BODY",
@@ -886,6 +886,51 @@
       "baut_auf": [
         {
           "auf": "methode:gewohnheit/wenn-dann",
+          "art": "hilft"
+        }
+      ]
+    },
+    {
+      "auf": "protokoll:wiedereinstieg-notieren",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "protokoll:gehen-im-wechsel",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:kontakte-pflegen/anrufen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:kontakte-pflegen/schreiben",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:konzentriert-arbeiten/fester-block",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:konzentriert-arbeiten/zettel-bei-stoerung",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:ausdauer/gehen",
+      "stufe": "einstieg",
+      "baut_auf": []
+    },
+    {
+      "auf": "methode:ausdauer/laufen",
+      "stufe": "mittel",
+      "baut_auf": [
+        {
+          "auf": "methode:ausdauer/gehen",
           "art": "hilft"
         }
       ]

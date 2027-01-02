@@ -29,12 +29,12 @@
       "version": "1.0.0"
     },
     "skills.json": {
-      "sha256": "350a57f8e29aaa088e74145145863fcf06c170988e8d185cc5abf3e368dd329a",
+      "sha256": "c035319a475604eadf9b5005175431b1fb4a8730503a861847b4c5849de0be00",
       "version": "1.0.0"
     },
     "stufen.json": {
-      "sha256": "29f072acac0765cc9725141a30d217a3d0ceb6a3748b4b568a376a72884b4a6c",
-      "version": "0.2.0"
+      "sha256": "35ec10cd47a609a0cb0f8aa2991fbee5107e0c229f7db2d0831615189580ce1c",
+      "version": "0.3.0"
     },
     "wege.json": {
       "sha256": "fce2fc1aba6af16d4fa04986e05e1e24c0a1ab84688f887faa0c1148b8b9d564",

@@ -3030,6 +3030,626 @@
       "geprueft_am": null,
       "fachfreigabe_von": null,
       "fachfreigabe_am": null
+    },
+    {
+      "id": "kontakte-pflegen",
+      "titel": "Kontakte pflegen",
+      "art": "skill",
+      "stichworte": [
+        "kontakte pflegen",
+        "freunde melden",
+        "freundschaft pflegen",
+        "alte freunde"
+      ],
+      "area": "RELATIONSHIPS",
+      "modul": "FRIENDSHIP_OS",
+      "kurz": "Sich regelmäßig bei Menschen melden, die dir wichtig sind, ohne großen Anlass.",
+      "abklaeren": "Fühlst du dich dauerhaft einsam oder niedergeschlagen, sprich mit einer Fachperson oder der Telefonseelsorge, 0800 1110111.",
+      "hinweis": "Hat jemand um Abstand gebeten, melde dich nicht. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "liste-der-menschen",
+          "area": "ADMIN",
+          "modul": "RECORDS_STEWARDSHIP_OS",
+          "art": "hilft",
+          "titel": "Eine kurze Liste",
+          "text": "Drei bis fünf Namen mit Nummer reichen für den Anfang.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "MIND",
+        "SPIRIT",
+        "WORK",
+        "HOME",
+        "FINANCE"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Bei wie vielen Menschen hast du dich in den letzten vier Wochen von dir aus gemeldet?",
+            "einheit": "Menschen",
+            "richtung": "hoch",
+            "ziel": 1
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Bei wie vielen Menschen hast du dich in den letzten vier Wochen von dir aus gemeldet?",
+            "einheit": "Menschen",
+            "richtung": "hoch",
+            "ziel": 3
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Bei wie vielen Menschen hast du dich in den letzten vier Wochen von dir aus gemeldet?",
+            "einheit": "Menschen",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "kumar-2020",
+          "jahr": 2020,
+          "kennung": {
+            "art": "url",
+            "wert": "https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Kumar, Epley: Mitteilung der University of Texas, Phone calls create stronger bonds than text-based communications",
+          "typ": "webseite"
+        },
+        {
+          "id": "liu-2022",
+          "jahr": 2022,
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Liu u. a.: The surprise of reaching out, appreciated more than we think. Mitteilung der American Psychological Association",
+          "typ": "webseite"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "anrufen",
+          "titel": "Kurz anrufen",
+          "von": "kdb",
+          "unterschied": "Du rufst an und sagst gleich, dass du zehn Minuten hast.",
+          "passt_fuer": "Wenn du dich nach einem echten Gespräch sehnst.",
+          "nicht_fuer": "Wenn die andere Person ungern telefoniert.",
+          "vorsicht": "Ein Anruf je Woche reicht.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            2
+          ],
+          "tageszeit": "abends",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "kurz-anrufen",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Nach einem Anruf bei alten Freunden fühlten sich Menschen stärker verbunden als nach einer E-Mail.",
+              "klasse": "FORSCHUNG",
+              "quelle": "kumar-2020",
+              "fundstelle": "Mitteilung der Hochschule, Versuch mit 200 Personen."
+            }
+          ]
+        },
+        {
+          "id": "schreiben",
+          "titel": "Kurz schreiben",
+          "von": "kdb",
+          "unterschied": "Du schreibst zwei Sätze und erwartest keine schnelle Antwort.",
+          "passt_fuer": "Wenn ein Anruf gerade zu viel ist oder der letzte Kontakt lange her ist.",
+          "nicht_fuer": "Wenn es etwas Schwieriges zu klären gibt.",
+          "vorsicht": "Keine Antwort heißt nicht, dass es falsch war.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            1,
+            3
+          ],
+          "tageszeit": "mittags",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "nachricht-senden",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Menschen unterschätzen, wie sehr sich andere über eine unerwartete Nachricht freuen.",
+              "klasse": "FORSCHUNG",
+              "quelle": "liu-2022",
+              "fundstelle": "Mitteilung der American Psychological Association, Versuche mit mehr als 5900 Personen."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "konzentriert-arbeiten",
+      "titel": "Ungestört arbeiten",
+      "art": "skill",
+      "stichworte": [
+        "konzentriert arbeiten",
+        "ungestört arbeiten",
+        "ständig unterbrochen",
+        "unterbrechungen"
+      ],
+      "area": "WORK",
+      "modul": "PROFESSIONAL_PRACTICE_OS",
+      "kurz": "An einer Sache bleiben, auch wenn der Arbeitstag voller Störungen ist.",
+      "abklaeren": "Fehlt dir die Konzentration seit Wochen in allen Lebensbereichen, lass das abklären.",
+      "hinweis": "Nicht jede Störung ist schlecht. Wer Hilfe braucht, soll dich erreichen. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "absprache",
+          "area": "RELATIONSHIPS",
+          "modul": "FAMILY_CONNECTION_OS",
+          "art": "hilft",
+          "titel": "Absprache zu Hause",
+          "text": "Wer zu Hause arbeitet, sagt den anderen, ab wann er wieder Zeit hat.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "absprache-im-team",
+          "area": "WORK",
+          "modul": "COLLABORATION_LEADERSHIP_OS",
+          "art": "hilft",
+          "titel": "Absprache im Team",
+          "text": "Sag im Team, wann du wieder erreichbar bist und wer bis dahin hilft.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        },
+        {
+          "id": "meldungen-aus",
+          "area": "MIND",
+          "modul": "ATTENTION_OS",
+          "art": "hilft",
+          "titel": "Meldungen aus",
+          "text": "Schalte Meldungen aus, bevor du anfängst.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "BODY",
+        "SPIRIT",
+        "HOME",
+        "FINANCE",
+        "ADMIN"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "An wie vielen der letzten zehn Arbeitstage bist du mindestens 25 Minuten an einer Sache geblieben?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 2
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "An wie vielen der letzten zehn Arbeitstage bist du mindestens 25 Minuten an einer Sache geblieben?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 5
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "An wie vielen der letzten zehn Arbeitstage bist du mindestens 25 Minuten an einer Sache geblieben?",
+            "einheit": "Tage",
+            "richtung": "hoch",
+            "ziel": 8
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "koenig-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.erap.2012.12.003"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "König, Kleinmann, Höhmann: A field test of the quiet hour as a time management technique. European Review of Applied Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "kaeser-2013",
+          "jahr": 2013,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1111/j.1464-0597.2012.00517.x"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Käser, Fischbacher, König: Helping and Quiet Hours: Interruption-Free Time Spans Can Harm Performance. Applied Psychology",
+          "typ": "studie"
+        },
+        {
+          "id": "leroy-2018",
+          "titel": "Leroy, Glomb: Tasks interrupted, how a ready-to-resume plan mitigates the effects. Organization Science 29",
+          "typ": "studie",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1287/orsc.2017.1184"
+          },
+          "jahr": 2018,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "leroy-uw-2018",
+          "titel": "University of Washington: Task interrupted, a plan for returning helps you move on",
+          "typ": "webseite",
+          "kennung": {
+            "art": "url",
+            "wert": "https://www.washington.edu/news/2018/01/16/task-interrupted-a-plan-for-returning-helps-you-move-on/"
+          },
+          "jahr": 2018,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "fester-block",
+          "titel": "Fester Block im Kalender",
+          "von": "kdb",
+          "unterschied": "Du sperrst vorher eine Zeit, in der dich niemand stört.",
+          "passt_fuer": "Wenn du über deinen Kalender selbst bestimmen kannst.",
+          "nicht_fuer": "Wenn andere ständig auf dich angewiesen sind.",
+          "vorsicht": "Halte einen Weg für Notfälle offen.",
+          "niveau": "anfang",
+          "wochen": 4,
+          "einheiten_pro_woche": [
+            2,
+            4
+          ],
+          "tageszeit": "morgens",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "fokusblock",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "27 Führungskräfte schätzten ihre Leistung an Tagen mit stiller Stunde höher ein. Gemessen wurde sie nicht.",
+              "klasse": "FORSCHUNG",
+              "quelle": "koenig-2013",
+              "fundstelle": "Zweiwöchige Tagebuchstudie, Zusammenfassung."
+            },
+            {
+              "text": "Gegenbeleg: Brauchte einer Hilfe, leisteten mit festen Ruhezeiten beide Seiten weniger.",
+              "klasse": "FORSCHUNG",
+              "quelle": "kaeser-2013",
+              "fundstelle": "Laborversuch, Zusammenfassung."
+            }
+          ]
+        },
+        {
+          "id": "zettel-bei-stoerung",
+          "titel": "Zettel bei Störung",
+          "von": "kdb",
+          "unterschied": "Du lässt Störungen zu und notierst vorher in einer Minute, wie es weitergeht.",
+          "passt_fuer": "Wenn du dir die Ruhe nicht aussuchen kannst.",
+          "nicht_fuer": "Wenn du dich vor allem selbst ablenkst.",
+          "vorsicht": "Im Notfall gehst du sofort, ohne Zettel.",
+          "niveau": "anfang",
+          "wochen": 2,
+          "einheiten_pro_woche": [
+            3,
+            5
+          ],
+          "tageszeit": "egal",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "wiedereinstieg-notieren",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Ein kurzer Plan vor dem Wechsel machte den Kopf freier für die neue Aufgabe.",
+              "klasse": "FORSCHUNG",
+              "quelle": "leroy-2018",
+              "fundstelle": "Zusammenfassung, vier Studien."
+            },
+            {
+              "text": "Einschränkung: Ob man danach besser in die alte Aufgabe zurückfindet, wurde nicht untersucht.",
+              "klasse": "FORSCHUNG",
+              "quelle": "leroy-uw-2018",
+              "fundstelle": "Mitteilung der Hochschule, sinngemäß wiedergegeben."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
+    },
+    {
+      "id": "ausdauer",
+      "titel": "Ausdauer aufbauen",
+      "art": "leistung",
+      "stichworte": [
+        "ausdauer",
+        "kondition",
+        "laufen anfangen",
+        "joggen"
+      ],
+      "area": "BODY",
+      "modul": "MOVEMENT_OS",
+      "kurz": "Länger in Bewegung bleiben, ohne schnell außer Atem zu sein.",
+      "abklaeren": "Bei Herzkrankheit, Bluthochdruck, Brustschmerz, Schwindel oder nach langer Pause zuerst ärztlich klären.",
+      "hinweis": "Hör bei Schmerz oder Schwindel sofort auf. Kein Ersatz für ärztlichen Rat. Ersetzt keine Beratung durch eine Fachperson.",
+      "heilkunde_bezug": false,
+      "baum": null,
+      "querbezuege": [
+        {
+          "id": "sachen-bereitlegen",
+          "area": "HOME",
+          "modul": "LIVING_SPACE_CONFIGURATION_OS",
+          "art": "hilft",
+          "titel": "Sachen bereitlegen",
+          "text": "Schuhe und Kleidung an einem festen Platz sparen dir die Suche.",
+          "klasse": "COACH",
+          "quelle": null,
+          "fundstelle": null,
+          "herkunft": "Praktische Folge des Skills, keine Aussage über eine Wirkung"
+        }
+      ],
+      "nicht_betroffen": [
+        "MIND",
+        "SPIRIT",
+        "RELATIONSHIPS",
+        "WORK",
+        "FINANCE",
+        "ADMIN"
+      ],
+      "stufen": [
+        {
+          "id": "neu",
+          "titel": "Neu",
+          "test": {
+            "frage": "Wie viele Minuten bleibst du in zügiger Bewegung, ohne Pause und ohne Beschwerden?",
+            "einheit": "Minuten",
+            "richtung": "hoch",
+            "ziel": 10
+          }
+        },
+        {
+          "id": "dabei",
+          "titel": "Dabei",
+          "test": {
+            "frage": "Wie viele Minuten bleibst du in zügiger Bewegung, ohne Pause und ohne Beschwerden?",
+            "einheit": "Minuten",
+            "richtung": "hoch",
+            "ziel": 20
+          }
+        },
+        {
+          "id": "sicher",
+          "titel": "Sicher",
+          "test": {
+            "frage": "Wie viele Minuten bleibst du in zügiger Bewegung, ohne Pause und ohne Beschwerden?",
+            "einheit": "Minuten",
+            "richtung": "hoch",
+            "ziel": 30
+          }
+        }
+      ],
+      "quellen": [
+        {
+          "id": "nemoto-2007",
+          "titel": "Nemoto, Gen-no, Masuki, Okazaki, Nose: Effects of high-intensity interval walking training on physical fitness and blood pressure in middle-aged and older people. Mayo Clinic Proceedings 82",
+          "typ": "studie",
+          "kennung": {
+            "art": "url",
+            "wert": "https://soar-ir.repo.nii.ac.jp/record/4031/files/mcpNemoto.pdf"
+          },
+          "jahr": 2007,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "paluch-2022",
+          "titel": "Paluch, Bajpai, Bassett und andere: Daily steps and all-cause mortality, a meta-analysis of 15 international cohorts. Lancet Public Health 7",
+          "typ": "review",
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/S2468-2667(21)00302-9"
+          },
+          "jahr": 2022,
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen"
+        },
+        {
+          "id": "lee-2014",
+          "jahr": 2014,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1016/j.jacc.2014.04.058"
+          },
+          "lizenz": "alle-rechte-vorbehalten",
+          "nutzung": "zusammenfassen",
+          "titel": "Lee, Pate, Lavie, Sui, Church, Blair: Leisure-time running reduces all-cause and cardiovascular mortality risk. Journal of the American College of Cardiology 64",
+          "typ": "studie"
+        },
+        {
+          "id": "kluitenberg-2015",
+          "jahr": 2015,
+          "kennung": {
+            "art": "doi",
+            "wert": "10.1007/s40279-015-0331-x"
+          },
+          "lizenz": "cc-by",
+          "nutzung": "zusammenfassen",
+          "titel": "Kluitenberg, van Middelkoop, Diercks, van der Worp: What are the differences in injury proportions between different populations of runners? Sports Medicine 45",
+          "typ": "review"
+        }
+      ],
+      "methoden": [
+        {
+          "id": "gehen",
+          "titel": "Zügig und langsam gehen",
+          "von": "kdb",
+          "unterschied": "Du bleibst beim Gehen und wechselst nur das Tempo.",
+          "passt_fuer": "Wenn du lange nichts gemacht hast oder deine Gelenke schonen willst.",
+          "nicht_fuer": "Wenn dir zügiges Gehen schon lange leichtfällt.",
+          "vorsicht": "Steigere erst die Runden, dann das Tempo.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            3,
+            4
+          ],
+          "tageszeit": "morgens",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "gehen-im-wechsel",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Der Wechsel brachte mehr Ausdauer und Kraft als gleichmäßiges Gehen. Rund 40 Prozent je Gruppe wurden aber nicht ausgewertet.",
+              "klasse": "FORSCHUNG",
+              "quelle": "nemoto-2007",
+              "fundstelle": "Versuch über fünf Monate, Alter 44 bis 78 Jahre."
+            }
+          ]
+        },
+        {
+          "id": "laufen",
+          "titel": "Laufen und gehen",
+          "von": "kdb",
+          "unterschied": "Du läufst kurze Stücke und gehst dazwischen.",
+          "passt_fuer": "Wenn du laufen willst und 30 Minuten Gehen leicht ist.",
+          "nicht_fuer": "Bei Beschwerden an Knie, Hüfte oder Fuß.",
+          "vorsicht": "Steigere langsam, Anfänger verletzen sich eher.",
+          "niveau": "anfang",
+          "wochen": 8,
+          "einheiten_pro_woche": [
+            2,
+            3
+          ],
+          "tageszeit": "morgens",
+          "mittel": [],
+          "techniken": [
+            {
+              "protokoll": "laufen-locker",
+              "stufen": [
+                "neu",
+                "dabei",
+                "sicher"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "text": "Schon 5 bis 10 Minuten langsames Laufen am Tag hingen mit einem niedrigeren Sterberisiko zusammen. Das ist keine bewiesene Ursache.",
+              "klasse": "FORSCHUNG",
+              "quelle": "lee-2014",
+              "fundstelle": "Beobachtungsstudie mit 55137 Erwachsenen über rund 15 Jahre."
+            },
+            {
+              "text": "Anfänger hatten in einzelnen Studien rund 30 bis 38 Verletzungen je 1000 Stunden Laufen.",
+              "klasse": "FORSCHUNG",
+              "quelle": "kluitenberg-2015",
+              "fundstelle": "Übersichtsarbeit, Zahlen aus einzelnen Studien."
+            }
+          ]
+        }
+      ],
+      "keine_zweite": null,
+      "version": "0.1.0",
+      "status": "entwurf",
+      "geprueft_von": null,
+      "geprueft_am": null,
+      "fachfreigabe_von": null,
+      "fachfreigabe_am": null
     }
   ]
 }
